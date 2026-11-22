@@ -1,0 +1,766 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 11,
+   "section": "Table captions (extension)",
+   "markdown": "| a | b |\n|---|---|\n| 1 | 2 |\n\n: The *caption* {#tbl-x .c k=v}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "tbl-x",
+        [
+         "c"
+        ],
+        [
+         [
+          "k",
+          "v"
+         ]
+        ]
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "The"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "caption"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table id=\"tbl-x\" class=\"c\" data-k=\"v\">\n<caption>The <em>caption</em></caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 2,
+   "line": 35,
+   "section": "Table captions (extension)",
+   "markdown": "Table: Before the table\n\n| a |\n|---|\n| 1 |\n: not this one\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Before"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "table"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": ":"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "one"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<caption>Before the table</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n<p>: not this one</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 59,
+   "section": "Table captions (extension)",
+   "markdown": "| a |\n|---|\n\n: one\n\n| b |\n|---|\n\n: two\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<caption>one</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<table>\n<caption>two</caption>\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 4,
+   "line": 94,
+   "section": "Table captions (extension)",
+   "markdown": "| a |\n|---|\n\n:: not a caption\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "::"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "caption"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<p>:: not a caption</p>\n"
+  }
+ ]
+}

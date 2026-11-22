@@ -1,0 +1,307 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 10,
+   "section": "",
+   "markdown": "[[https://example.org]]\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "wikilink"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "https://example.org"
+          }
+         ],
+         [
+          "https://example.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://example.org\" class=\"wikilink\">https://example.org</a></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 16,
+   "section": "",
+   "markdown": "[[title|https://example.org]]\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "wikilink"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "title"
+          }
+         ],
+         [
+          "https://example.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://example.org\" class=\"wikilink\">title</a></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 22,
+   "section": "",
+   "markdown": "[[Name of page]]\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "wikilink"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Name"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "of"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "page"
+          }
+         ],
+         [
+          "Name of page",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"Name of page\" class=\"wikilink\">Name of page</a></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 28,
+   "section": "",
+   "markdown": "[[Title|Name of page]]\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "wikilink"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Title"
+          }
+         ],
+         [
+          "Name of page",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"Name of page\" class=\"wikilink\">Title</a></p>\n"
+  },
+  {
+   "example": 5,
+   "line": 36,
+   "section": "",
+   "markdown": "[Title](Name%20of%20page)\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Title"
+          }
+         ],
+         [
+          "Name%20of%20page",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"Name%20of%20page\">Title</a></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 44,
+   "section": "",
+   "markdown": "[[&#xDC;ber &amp;nbsp;|Gesch&uuml;tztes Leerzeichen]]\n",
+   "format": "commonmark+wikilinks_title_before_pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "wikilink"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Über"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "&nbsp;"
+          }
+         ],
+         [
+          "Geschütztes Leerzeichen",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"Geschütztes Leerzeichen\" class=\"wikilink\">Über &amp;nbsp;</a></p>\n"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "mmd_header_identifiers",
+   "markdown": "# Head [myid]\n## Two [x Y] ##\n\nThree [z]\n-----\n",
+   "format": "pfm+mmd_header_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "myid",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "xy",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Two"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "z",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Three"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"myid\">Head</h1>\n<h2 id=\"xy\">Two</h2>\n<h2 id=\"z\">Three</h2>\n"
+  }
+ ]
+}

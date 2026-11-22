@@ -1,0 +1,250 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 5,
+   "section": "Subscript",
+   "markdown": "E=mc~2~.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "E=mc"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>E=mc<sub>2</sub>.</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 13,
+   "section": "Subscript",
+   "markdown": "E=mc\\~2\\~.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "E=mc~2~."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>E=mc~2~.</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 21,
+   "section": "Subscript",
+   "markdown": "E=mc~2 or *3*~.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "E=mc"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "or"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "3"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>E=mc<sub>2 or <em>3</em></sub>.</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 30,
+   "section": "Subscript",
+   "markdown": "E=mc~!~.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "E=mc"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "!"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>E=mc<sub>!</sub>.</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 38,
+   "section": "Subscript",
+   "markdown": "E=mc~ 2~.\n\nE=mc~2 ~.\n\n~ ~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "E=mc~"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "2~."
+       }
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "E=mc~2"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "~."
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "~"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>E=mc~ 2~.</p>\n<dl>\n<dt>E=mc~2 ~.</dt>\n<dd>\n<p>~</p>\n</dd>\n</dl>\n"
+  }
+ ]
+}

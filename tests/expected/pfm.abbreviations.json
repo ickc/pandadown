@@ -1,0 +1,56 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "abbreviations",
+   "markdown": "*[HTML]: Hyper Text\n\ntext HTML\n\n*[a]: b\nc\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "HTML"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text HTML</p>\n<p>c</p>\n"
+  }
+ ]
+}

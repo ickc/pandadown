@@ -1,0 +1,150 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 3,
+   "section": "",
+   "markdown": ":blush:\nA:broken_heart:\n:smiley_cat:\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "emoji"
+          ],
+          [
+           [
+            "data-emoji",
+            "blush"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "😊"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "A"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "emoji"
+          ],
+          [
+           [
+            "data-emoji",
+            "broken_heart"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "💔"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "emoji"
+          ],
+          [
+           [
+            "data-emoji",
+            "smiley_cat"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "😺"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"emoji\" data-emoji=\"blush\">😊</span>\nA<span class=\"emoji\" data-emoji=\"broken_heart\">💔</span>\n<span class=\"emoji\" data-emoji=\"smiley_cat\">😺</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 13,
+   "section": "",
+   "markdown": ":nothing_really:\n:broken_heart\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": ":nothing_really:"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ":broken_heart"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>:nothing_really:\n:broken_heart</p>\n"
+  }
+ ]
+}

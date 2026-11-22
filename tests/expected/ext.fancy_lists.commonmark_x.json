@@ -1,0 +1,1801 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 5,
+   "section": "",
+   "markdown": "1. decimal\n2. decimal\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>decimal</li>\n<li>decimal</li>\n</ol>\n"
+  },
+  {
+   "example": 2,
+   "line": 15,
+   "section": "",
+   "markdown": "A.  upper alpha\nB.  upper alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"A\">\n<li>upper alpha</li>\n<li>upper alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 3,
+   "line": 25,
+   "section": "",
+   "markdown": "a. lower alpha\nb. lower alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"a\">\n<li>lower alpha</li>\n<li>lower alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 4,
+   "line": 35,
+   "section": "",
+   "markdown": "I.  Upper Roman\nII.  Upper Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"I\">\n<li>Upper Roman</li>\n<li>Upper Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 5,
+   "line": 45,
+   "section": "",
+   "markdown": "i. Lower Roman\nii. Lower Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"i\">\n<li>Lower Roman</li>\n<li>Lower Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 6,
+   "line": 57,
+   "section": "",
+   "markdown": "1) decimal\n2) decimal\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>decimal</li>\n<li>decimal</li>\n</ol>\n"
+  },
+  {
+   "example": 7,
+   "line": 67,
+   "section": "",
+   "markdown": "A)  upper alpha\nB)  upper alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperAlpha"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"A\">\n<li>upper alpha</li>\n<li>upper alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 8,
+   "line": 77,
+   "section": "",
+   "markdown": "a) lower alpha\nb) lower alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"a\">\n<li>lower alpha</li>\n<li>lower alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 9,
+   "line": 87,
+   "section": "",
+   "markdown": "I)  Upper Roman\nII)  Upper Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"I\">\n<li>Upper Roman</li>\n<li>Upper Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 10,
+   "line": 97,
+   "section": "",
+   "markdown": "i) Lower Roman\nii) Lower Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"i\">\n<li>Lower Roman</li>\n<li>Lower Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 11,
+   "line": 109,
+   "section": "",
+   "markdown": "(1) decimal\n(2) decimal\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "decimal"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>decimal</li>\n<li>decimal</li>\n</ol>\n"
+  },
+  {
+   "example": 12,
+   "line": 119,
+   "section": "",
+   "markdown": "(A)  upper alpha\n(B)  upper alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperAlpha"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"A\">\n<li>upper alpha</li>\n<li>upper alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 13,
+   "line": 129,
+   "section": "",
+   "markdown": "(a) lower alpha\n(b) lower alpha\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "alpha"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"a\">\n<li>lower alpha</li>\n<li>lower alpha</li>\n</ol>\n"
+  },
+  {
+   "example": 14,
+   "line": 139,
+   "section": "",
+   "markdown": "(I)  Upper Roman\n(II)  Upper Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Upper"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"I\">\n<li>Upper Roman</li>\n<li>Upper Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 15,
+   "line": 149,
+   "section": "",
+   "markdown": "(i) Lower Roman\n(ii) Lower Roman\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Roman"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"i\">\n<li>Lower Roman</li>\n<li>Lower Roman</li>\n</ol>\n"
+  },
+  {
+   "example": 16,
+   "line": 164,
+   "section": "",
+   "markdown": "B.  Russell\n\nB. Russell\n\nI.  J. Good\n\nI. J. Good\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "UpperAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Russell"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "B."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Russell"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "J."
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "Good"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "I."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "J."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Good"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"2\" type=\"A\">\n<li>Russell</li>\n</ol>\n<p>B. Russell</p>\n<ol type=\"I\">\n<li>J. Good</li>\n</ol>\n<p>I. J. Good</p>\n"
+  },
+  {
+   "example": 17,
+   "line": 185,
+   "section": "",
+   "markdown": "1. one\n2) one\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>one</li>\n</ol>\n<ol start=\"2\" type=\"1\">\n<li>one</li>\n</ol>\n"
+  },
+  {
+   "example": 18,
+   "line": 197,
+   "section": "",
+   "markdown": "1. one\na. one\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>one</li>\n</ol>\n<ol type=\"a\">\n<li>one</li>\n</ol>\n"
+  },
+  {
+   "example": 19,
+   "line": 211,
+   "section": "",
+   "markdown": "b. two\n\n(vi) six\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        6,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "six"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"2\" type=\"a\">\n<li>two</li>\n</ol>\n<ol start=\"6\" type=\"i\">\n<li>six</li>\n</ol>\n"
+  },
+  {
+   "example": 20,
+   "line": 228,
+   "section": "",
+   "markdown": "u. one\nv. two\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        21,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"21\" type=\"a\">\n<li>one</li>\n<li>two</li>\n</ol>\n"
+  },
+  {
+   "example": 21,
+   "line": 238,
+   "section": "",
+   "markdown": "iv. one\nv. two\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        4,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"4\" type=\"i\">\n<li>one</li>\n<li>two</li>\n</ol>\n"
+  },
+  {
+   "example": 22,
+   "line": 252,
+   "section": "",
+   "markdown": "i. one\nii. two\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"i\">\n<li>one</li>\n<li>two</li>\n</ol>\n"
+  },
+  {
+   "example": 23,
+   "line": 262,
+   "section": "",
+   "markdown": "I.  one\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"I\">\n<li>one</li>\n</ol>\n"
+  },
+  {
+   "example": 24,
+   "line": 270,
+   "section": "",
+   "markdown": "C.  one\nCI.  one\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        3,
+        {
+         "t": "UpperAlpha"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        101,
+        {
+         "t": "UpperRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"3\" type=\"A\">\n<li>one</li>\n</ol>\n<ol start=\"101\" type=\"I\">\n<li>one</li>\n</ol>\n"
+  },
+  {
+   "example": 25,
+   "line": 286,
+   "section": "",
+   "markdown": "vv. not a list\n\nil. not a list\n\niv. a list\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "vv."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "il."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        4,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "list"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>vv. not a list</p>\n<p>il. not a list</p>\n<ol start=\"4\" type=\"i\">\n<li>a list</li>\n</ol>\n"
+  },
+  {
+   "example": 26,
+   "line": 303,
+   "section": "",
+   "markdown": "* * *\n\n- - -\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "HorizontalRule"
+     },
+     {
+      "t": "HorizontalRule"
+     }
+    ]
+   },
+   "html": "<hr />\n<hr />\n"
+  }
+ ]
+}

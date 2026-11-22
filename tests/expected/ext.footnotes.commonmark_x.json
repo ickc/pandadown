@@ -1,0 +1,964 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "Footnotes",
+   "markdown": "This is some text![^1]. Other text.[^footnote].\n\nHere's a thing[^other-note].\n\nAnd another thing[^codeblock-note].\n\nThis doesn't have a referent[^nope].\n\n\n[^1]: Some *bolded* footnote definition.\n\n[^footnote]:\n    > Blockquotes can be in a footnote.\n\n        as well as code blocks\n\n    or, naturally, simple paragraphs.\n\n[^other-note]:       no code block here (spaces are stripped away)\n\n[^codeblock-note]:\n        this is now a code block (8 spaces indentation)\n\nHi!\n\n[^unused]: This is unused.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "some"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text!"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Some"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "bolded"
+             }
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "footnote"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "definition."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Other"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text."
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "BlockQuote",
+          "c": [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Blockquotes"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "can"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "be"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "in"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "a"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "footnote."
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "CodeBlock",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "as well as code blocks"
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "or,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "naturally,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "simple"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "paragraphs."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Here’s"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "thing"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "CodeBlock",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "   no code block here (spaces are stripped away)"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "And"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "another"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "thing"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "CodeBlock",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "this is now a code block (8 spaces indentation)"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "doesn’t"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "have"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "referent[^nope]."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Hi!"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>This is some text!<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>. Other text.<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a>.</p>\n<p>Here’s a thing<a href=\"#fn3\" class=\"footnote-ref\" id=\"fnref3\" role=\"doc-noteref\"><sup>3</sup></a>.</p>\n<p>And another thing<a href=\"#fn4\" class=\"footnote-ref\" id=\"fnref4\" role=\"doc-noteref\"><sup>4</sup></a>.</p>\n<p>This doesn’t have a referent[^nope].</p>\n<p>Hi!</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>Some <em>bolded</em> footnote definition.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><blockquote>\n<p>Blockquotes can be in a footnote.</p>\n</blockquote>\n<pre><code>as well as code blocks</code></pre>\n<p>or, naturally, simple paragraphs.<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn3\"><pre><code>   no code block here (spaces are stripped away)</code></pre>\n<a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n<li id=\"fn4\"><pre><code>this is now a code block (8 spaces indentation)</code></pre>\n<a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 2,
+   "line": 93,
+   "section": "Footnotes",
+   "markdown": "Hello[^test]\n\nFootnote containing a list[^list]\n\n[^test]:\n    > first\n    >\n    > second\n    >\n    > third\n\n[^list]:\n    1. First element\n    1. Second element\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Hello"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "BlockQuote",
+          "c": [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "first"
+             }
+            ]
+           },
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "second"
+             }
+            ]
+           },
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "third"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Footnote"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "containing"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "OrderedList",
+          "c": [
+           [
+            1,
+            {
+             "t": "Decimal"
+            },
+            {
+             "t": "Period"
+            }
+           ],
+           [
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "First"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "element"
+               }
+              ]
+             }
+            ],
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Second"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "element"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Hello<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>Footnote containing a list<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><blockquote>\n<p>first</p>\n<p>second</p>\n<p>third</p>\n</blockquote>\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n<li id=\"fn2\"><ol type=\"1\">\n<li>First element</li>\n<li>Second element</li>\n</ol>\n<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 3,
+   "line": 140,
+   "section": "Footnotes",
+   "markdown": "Test [^] link [^ ]\n\n[^]: https://haskell.org\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "^"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "link"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "^"
+          },
+          {
+           "t": "Space"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Test <a href=\"https://haskell.org\">^</a> link <a href=\"https://haskell.org\">^ </a></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 148,
+   "section": "Footnotes",
+   "markdown": "[^]: not a footnote\n\n[^ ]: not a footnote\n\n[^\n]: not a footnote\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[^]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "footnote"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "footnote"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[^"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "footnote"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[^]: not a footnote</p>\n<p>[^ ]: not a footnote</p>\n<p>[^\n]: not a footnote</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 164,
+   "section": "Footnotes",
+   "markdown": "[^foo\\\nbar]: not a footnote definition\n\n[baz\\\nquux]: https://haskell.org\n\n[first\nsecond]: https://haskell.org\n\n[^third\nfourth]: not a footnote definition\n\n[baz\\\nquux]\n[^foo\\\nbar]\n[first\nsecond]\n[^third\nfourth]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[^foo"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "bar]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "footnote"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "definition"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[^third"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "fourth]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "footnote"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "definition"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "baz"
+          },
+          {
+           "t": "LineBreak"
+          },
+          {
+           "t": "Str",
+           "c": "quux"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "["
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "foo"
+         },
+         {
+          "t": "LineBreak"
+         },
+         {
+          "t": "Str",
+          "c": "bar]"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "first"
+            },
+            {
+             "t": "SoftBreak"
+            },
+            {
+             "t": "Str",
+             "c": "second"
+            }
+           ],
+           [
+            "https://haskell.org",
+            ""
+           ]
+          ]
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "["
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "third"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "fourth]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[^foo<br />\nbar]: not a footnote definition</p>\n<p>[^third\nfourth]: not a footnote definition</p>\n<p><a href=\"https://haskell.org\">baz<br />\nquux</a>\n[<sup>foo<br />\nbar]\n<a href=\"https://haskell.org\">first\nsecond</a>\n[</sup>third\nfourth]</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 202,
+   "section": "Footnotes",
+   "markdown": "[^foo]:bar\nbaz\n\n[^foo]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "bar"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "baz"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>bar\nbaz<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  }
+ ]
+}

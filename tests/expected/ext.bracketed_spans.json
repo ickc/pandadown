@@ -1,0 +1,145 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 4,
+   "section": "",
+   "markdown": "[foo]{#ident .class key=\"value value\" key2=value2}\n",
+   "format": "commonmark+bracketed_spans",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          [
+           [
+            "key",
+            "value value"
+           ],
+           [
+            "key2",
+            "value2"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span id=\"ident\" class=\"class\" data-key=\"value value\" data-key2=\"value2\">foo</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 10,
+   "section": "",
+   "markdown": "[foo\n*bar*]{#ident\n.class}\n",
+   "format": "commonmark+bracketed_spans",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "bar"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span id=\"ident\" class=\"class\">foo\n<em>bar</em></span></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 21,
+   "section": "",
+   "markdown": "[foo]\n",
+   "format": "commonmark+bracketed_spans",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[foo]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[foo]</p>\n"
+  }
+ ]
+}

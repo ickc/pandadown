@@ -1,0 +1,1153 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 12,
+   "section": "Definition lists",
+   "markdown": "apple\n:   red fruit\n\norange\n:   orange fruit\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\nred fruit\n</dd>\n<dt>orange</dt>\n<dd>\norange fruit\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 2,
+   "line": 31,
+   "section": "Definition lists",
+   "markdown": "apple\n\n:   red fruit\n\norange\n\n:   orange fruit\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\n<p>red fruit</p>\n</dd>\n<dt>orange</dt>\n<dd>\n<p>orange fruit</p>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 3,
+   "line": 54,
+   "section": "Definition lists",
+   "markdown": "apple\n  : red fruit\n\norange\n  : orange fruit\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\nred fruit\n</dd>\n<dt>orange</dt>\n<dd>\norange fruit\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 4,
+   "line": 71,
+   "section": "Definition lists",
+   "markdown": "apple\n\n : red fruit\n\norange\n\n : orange fruit\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\n<p>red fruit</p>\n</dd>\n<dt>orange</dt>\n<dd>\n<p>orange fruit</p>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 5,
+   "line": 94,
+   "section": "Definition lists",
+   "markdown": "*apple*\n\n:   red fruit\n\n    contains seeds,\n    crisp, pleasant to taste\n\n*orange*\n\n:   orange fruit\n\n        { orange code block }\n\n    > orange block quote\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "apple"
+           }
+          ]
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          },
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "contains"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "seeds,"
+            },
+            {
+             "t": "SoftBreak"
+            },
+            {
+             "t": "Str",
+             "c": "crisp,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "pleasant"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "to"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "taste"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "orange"
+           }
+          ]
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          },
+          {
+           "t": "CodeBlock",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            "{ orange code block }"
+           ]
+          },
+          {
+           "t": "BlockQuote",
+           "c": [
+            {
+             "t": "Para",
+             "c": [
+              {
+               "t": "Str",
+               "c": "orange"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "block"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "quote"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt><em>apple</em></dt>\n<dd>\n<p>red fruit</p>\n<p>contains seeds,\ncrisp, pleasant to taste</p>\n</dd>\n<dt><em>orange</em></dt>\n<dd>\n<p>orange fruit</p>\n<pre><code>{ orange code block }</code></pre>\n<blockquote>\n<p>orange block quote</p>\n</blockquote>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 6,
+   "line": 131,
+   "section": "Definition lists",
+   "markdown": "term\n\n:   1. Para one\n\n       Para two\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "term"
+         }
+        ],
+        [
+         [
+          {
+           "t": "OrderedList",
+           "c": [
+            [
+             1,
+             {
+              "t": "Decimal"
+             },
+             {
+              "t": "Period"
+             }
+            ],
+            [
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Para"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "one"
+                }
+               ]
+              },
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Para"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "two"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>term</dt>\n<dd>\n<ol type=\"1\">\n<li><p>Para one</p>\n<p>Para two</p></li>\n</ol>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 7,
+   "line": 151,
+   "section": "Definition lists",
+   "markdown": "apple\n:   red fruit\n:   computer company\n\norange\n:   orange fruit\n:   telecom company\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "computer"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "telecom"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\nred fruit\n</dd>\n<dd>\ncomputer company\n</dd>\n<dt>orange</dt>\n<dd>\norange fruit\n</dd>\n<dd>\ntelecom company\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 8,
+   "line": 176,
+   "section": "Definition lists",
+   "markdown": "apple\n\n:   red fruit\n\n:   computer company\n\norange\n\n:   orange fruit\n:   telecom company\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "computer"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "telecom"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\n<p>red fruit</p>\n</dd>\n<dd>\n<p>computer company</p>\n</dd>\n<dt>orange</dt>\n<dd>\n<p>orange fruit</p>\n</dd>\n<dd>\n<p>telecom company</p>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 9,
+   "line": 208,
+   "section": "Definition lists",
+   "markdown": "apple\n\n:   red fruit\n\n:   computer\ncompany\n\norange\n\n:   orange\nfruit\n:   telecom company\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "computer"
+            },
+            {
+             "t": "SoftBreak"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "SoftBreak"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "telecom"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "company"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\n<p>red fruit</p>\n</dd>\n<dd>\n<p>computer\ncompany</p>\n</dd>\n<dt>orange</dt>\n<dd>\n<p>orange\nfruit</p>\n</dd>\n<dd>\n<p>telecom company</p>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 10,
+   "line": 246,
+   "section": "Definition lists",
+   "markdown": "apple\n  ~ red fruit\n\norange\n  ~ orange fruit\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "apple"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "red"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "orange"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "orange"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "fruit"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>apple</dt>\n<dd>\nred fruit\n</dd>\n<dt>orange</dt>\n<dd>\norange fruit\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 11,
+   "line": 265,
+   "section": "Definition lists",
+   "markdown": "a\nb\\\nc\n\n:   foo\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "LineBreak"
+         },
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "foo"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>a\nb<br />\nc</dt>\n<dd>\n<p>foo</p>\n</dd>\n</dl>\n"
+  },
+  {
+   "example": 12,
+   "line": 285,
+   "section": "Definition lists",
+   "markdown": "Foo\n\nbar\n:   baz\n\nbim\n:   bor\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Foo"
+       }
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "bar"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "baz"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "bim"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "bor"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>Foo</p>\n<dl>\n<dt>bar</dt>\n<dd>\nbaz\n</dd>\n<dt>bim</dt>\n<dd>\nbor\n</dd>\n</dl>\n"
+  }
+ ]
+}

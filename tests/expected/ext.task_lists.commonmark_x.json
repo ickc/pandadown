@@ -1,0 +1,790 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 5,
+   "section": "Task lists",
+   "markdown": "- [ ] an unchecked task list item\n- [x] checked item\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "an"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "unchecked"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "task"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "item"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "checked"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "item"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />an unchecked task list item</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />checked item</label></li>\n</ul>\n"
+  },
+  {
+   "example": 2,
+   "line": 15,
+   "section": "Task lists",
+   "markdown": "* [ ] an unchecked task list item\n\n  with two paragraphs\n\n* [x] checked item\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "an"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "unchecked"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "task"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "item"
+          }
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "with"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "two"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "paragraphs"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "checked"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "item"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><p><label><input type=\"checkbox\" />an unchecked task list item</label></p>\n<p>with two paragraphs</p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" />checked item</label></p></li>\n</ul>\n"
+  },
+  {
+   "example": 3,
+   "line": 32,
+   "section": "Task lists",
+   "markdown": "- [x]unreal\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "[x]unreal"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>[x]unreal</li>\n</ul>\n"
+  },
+  {
+   "example": 4,
+   "line": 41,
+   "section": "Task lists",
+   "markdown": "-  [x] real\n\n  not indented enough\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "real"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "indented"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "enough"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" checked=\"\" />real</label></li>\n</ul>\n<p>not indented enough</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 53,
+   "section": "Task lists",
+   "markdown": "- [x] * some text\n- [ ] > some text\n- [x]\n  * some text\n- [ ]\n  > some text\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "some"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": ">"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "some"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "some"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "text"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          }
+         ]
+        },
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "some"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "text"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" checked=\"\" />* some text</label></li>\n<li><label><input type=\"checkbox\" />&gt; some text</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" /></label>\n<ul>\n<li>some text</li>\n</ul></li>\n<li><label><input type=\"checkbox\" /></label>\n<blockquote>\n<p>some text</p>\n</blockquote></li>\n</ul>\n"
+  },
+  {
+   "example": 6,
+   "line": 75,
+   "section": "Task lists",
+   "markdown": "- [x] * some text\n\n- [x]\n\n  some text\n\n- [x]\t\n\n  some text\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "some"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "some"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "some"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><p><label><input type=\"checkbox\" checked=\"\" />* some text</label></p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" />some text</label></p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" />some text</label></p></li>\n</ul>\n"
+  },
+  {
+   "example": 7,
+   "line": 95,
+   "section": "Task lists",
+   "markdown": "- [ ]\n- [ ] b\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" /></label></li>\n<li><label><input type=\"checkbox\" />b</label></li>\n</ul>\n"
+  },
+  {
+   "example": 8,
+   "line": 108,
+   "section": "Task lists",
+   "markdown": "- [ ] a\n- [ ] b\n\n\nx\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" />b</label></li>\n</ul>\n<p>x</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 125,
+   "section": "Task lists",
+   "markdown": "- [ ] a\n  - [ ] b\n\n- [ ] c\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "☐"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><p><label><input type=\"checkbox\" />a</label></p>\n<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />b</label></li>\n</ul></li>\n<li><p><label><input type=\"checkbox\" />c</label></p></li>\n</ul>\n"
+  }
+ ]
+}

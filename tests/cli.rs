@@ -1,0 +1,119 @@
+//! The command line: `-f json` reads pandoc's JSON.
+
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
+
+fn pandadown(args: &[&str], input: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pandadown"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("pandadown runs");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(input.as_bytes())
+        .expect("writing stdin");
+    child.wait_with_output().expect("pandadown ends")
+}
+
+fn stdout(o: &Output) -> &str {
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    std::str::from_utf8(&o.stdout).expect("UTF-8")
+}
+
+#[test]
+fn json_in() {
+    let md = "---\ntitle: T\n---\n\n*a* [b]{.c}^[note]\n";
+    let json = pandadown(&["-f", "pfm", "-t", "json"], md);
+    let json = stdout(&json);
+    let html = pandadown(&["-f", "pfm"], md);
+    let back = pandadown(&["-f", "json"], json);
+    assert_eq!(stdout(&back), stdout(&html));
+    let again = pandadown(&["-f", "json", "-t", "json"], json);
+    assert_eq!(stdout(&again), json);
+    let pfm = pandadown(&["-f", "json", "-t", "pfm"], json);
+    let pfm = stdout(&pfm);
+    assert!(pfm.starts_with("---\n"), "{pfm}");
+    let reread = pandadown(&["-f", "pfm", "-t", "json"], pfm);
+    assert_eq!(stdout(&reread), json);
+}
+
+#[test]
+fn json_errors() {
+    let old = pandadown(
+        &["-f", "json"],
+        r#"{"pandoc-api-version":[1,22],"meta":{},"blocks":[]}"#,
+    );
+    assert!(!old.status.success());
+    assert!(String::from_utf8_lossy(&old.stderr).contains("pandoc-api-version"));
+    let bad = pandadown(&["-f", "json"], "not json");
+    assert!(!bad.status.success());
+    // JSON after the document: an error, not a panic (found by fuzzing)
+    let trailing = pandadown(
+        &["-f", "json"],
+        r#"{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[]} x"#,
+    );
+    assert!(String::from_utf8_lossy(&trailing.stderr).contains("trailing"));
+}
+
+#[test]
+fn byte_order_marks() {
+    // dropped, as the pandoc command drops them: from each file, and from
+    // JSON
+    let bom = "\u{feff}";
+    assert_eq!(
+        stdout(&pandadown(&[], &format!("{bom}# Hi\n"))),
+        "<h1>Hi</h1>\n"
+    );
+    let dir = std::env::temp_dir().join(format!("pandadown-cli-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (a, b) = (dir.join("a.md"), dir.join("b.md"));
+    std::fs::write(&a, format!("{bom}one\n")).unwrap();
+    std::fs::write(&b, format!("{bom}# Two\n")).unwrap();
+    let both = pandadown(&[a.to_str().unwrap(), b.to_str().unwrap()], "");
+    assert_eq!(stdout(&both), "<p>one</p>\n<h1>Two</h1>\n");
+    std::fs::remove_dir_all(&dir).ok();
+    let json = r#"{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[]}"#;
+    let read = pandadown(&["-f", "json", "-t", "json"], &format!("{bom}{json}"));
+    assert_eq!(stdout(&read), format!("{json}\n"));
+}
+
+#[test]
+fn help_and_version() {
+    let help = pandadown(&["--help"], "");
+    assert!(stdout(&help).starts_with("usage: pandadown"));
+    let version = pandadown(&["--version"], "");
+    assert_eq!(
+        stdout(&version),
+        format!("pandadown {}\n", env!("CARGO_PKG_VERSION"))
+    );
+    let bad = pandadown(&["--nope"], "");
+    assert_eq!(bad.status.code(), Some(2));
+}
+
+/// `-o FILE` writes there (`-o -`: standard output), as pandoc's.
+#[test]
+fn output_file() {
+    // (a directory of its own: the tests run at once)
+    let dir = std::env::temp_dir().join(format!("pandadown-cli-out-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("a directory");
+    let path = dir.join("out.html");
+    let o = pandadown(&["-o", path.to_str().expect("UTF-8")], "*a*");
+    assert_eq!(stdout(&o), "");
+    assert_eq!(
+        std::fs::read_to_string(&path).expect("written"),
+        "<p><em>a</em></p>\n"
+    );
+    std::fs::remove_dir_all(&dir).expect("removed");
+    let o = pandadown(&["--output=-", "-t", "commonmark"], "*a*");
+    assert_eq!(stdout(&o), "*a*\n");
+    let o = pandadown(
+        &["-o", dir.join("no/such/dir").to_str().expect("UTF-8")],
+        "a",
+    );
+    assert!(!o.status.success());
+}

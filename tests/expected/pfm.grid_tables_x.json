@@ -1,0 +1,3558 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 35,
+   "section": "Bodies",
+   "markdown": "+-------+-------+\n| Name  | Moons |\n+=======+=======+\n| Mars  | 2     |\n+-------+-------+\n| Earth | 1     |\n+=======+=======+\n| Io    | 0     |\n+-------+-------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Name"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Earth"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Io"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 2,
+   "line": 157,
+   "section": "Bodies",
+   "markdown": "+-------+-------+\n| Name  | Moons |\n+=======+=======+\n| Mars  | 2     |\n+=======+=======+\n| Io    | 0     |\n+=======+=======+\n| Total | 2     |\n+=======+=======+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Name"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Io"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Total"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "2"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>Total</td>\n<td>2</td>\n</tr>\n</tfoot>\n\n</table>\n"
+  },
+  {
+   "example": 3,
+   "line": 285,
+   "section": "Bodies",
+   "markdown": "+---+---+\n|   |   |\n+===+===+\n| a | b |\n+===+===+\n| c | d |\n+---+---+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "a"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "b"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "c"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "d"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>c</td>\n<td>d</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 4,
+   "line": 366,
+   "section": "The parts' attributes",
+   "markdown": "+-------+-------+ {.head}\n| Name  | Moons |\n+=======+=======+ {#inner .rocky}\n| Mars  | 2     |\n+=======+=======+ {.moons data-n=1}\n| Io    | 0     |\n+=======+=======+ {.foot}\n| Total | 2     |\n+=======+=======+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [
+          "head"
+         ],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Name"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "inner",
+          [
+           "rocky"
+          ],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [
+           "moons"
+          ],
+          [
+           [
+            "data-n",
+            "1"
+           ]
+          ]
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Io"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [
+          "foot"
+         ],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Total"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "2"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead class=\"head\">\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody id=\"inner\" class=\"rocky\">\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody class=\"moons\" data-n=\"1\">\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody><tfoot class=\"foot\">\n<tr>\n<td>Total</td>\n<td>2</td>\n</tr>\n</tfoot>\n\n</table>\n"
+  },
+  {
+   "example": 5,
+   "line": 492,
+   "section": "The parts' attributes",
+   "markdown": "+------+---+ {.only}\n| Mars | 2 |\n+------+---+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [
+           "only"
+          ],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody class=\"only\">\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 6,
+   "line": 540,
+   "section": "The parts' attributes",
+   "markdown": "+------+---+ {.head}\n|      |   |\n+======+===+\n| Mars | 2 |\n+------+---+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [
+          "head"
+         ],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 7,
+   "line": 592,
+   "section": "A row's attributes",
+   "markdown": "+-------+-------+\n| Name  | Moons | {.head-row}\n+=======+=======+\n| Mars  | 2     | {#mars .odd}\n|       |       |\n+-------+-------+\n| Earth | 1     |\n+-------+-------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [
+            "head-row"
+           ],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Name"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "mars",
+            [
+             "odd"
+            ],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Earth"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr class=\"head-row\">\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr id=\"mars\" class=\"odd\">\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 8,
+   "line": 688,
+   "section": "A row's attributes",
+   "markdown": "+-------+-------+\n| Mars  | 2     |\n|       |       | {.odd}\n+-------+-------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 9,
+   "line": 737,
+   "section": "A row's attributes",
+   "markdown": "+-------+-------+\n| Mars  | 2     |\n+-------+-------+ {.x}\n| Earth | 1     |\n+-------+-------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Earth"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 10,
+   "line": 804,
+   "section": "A row's attributes",
+   "markdown": "+-------+-------+\n| Mars  | 2     |\n+-------+-------+ {.x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 11,
+   "line": 852,
+   "section": "A row's attributes",
+   "markdown": "+---+---+{.x}\n| a | b |\n+---+---+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "+—+—+{.x}"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "+—+—+"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>+—+—+{.x}\n| a | b |\n+—+—+</p>\n"
+  },
+  {
+   "example": 12,
+   "line": 884,
+   "section": "A cell's attributes",
+   "markdown": "+-------------+-----------------+\n| {#m .name}  | {data-unit=km}  |\n| Mars        | 3389            |\n+-------------+-----------------+\n| Earth       | {.big}          |\n|             |                 |\n|             | - 6371          |\n|             | - a list        |\n+-------------+-----------------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "m",
+              [
+               "name"
+              ],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "data-unit",
+                "km"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3389"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Earth"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [
+               "big"
+              ],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "6371"
+                   }
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "a"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "list"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td id=\"m\" class=\"name\"><p>Mars</p></td>\n<td data-unit=\"km\"><p>3389</p></td>\n</tr>\n<tr>\n<td><p>Earth</p></td>\n<td class=\"big\"><ul>\n<li>6371</li>\n<li>a list</li>\n</ul></td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 13,
+   "line": 966,
+   "section": "A cell's attributes",
+   "markdown": "+--------+-----------------+\n| Planet | {align=center}  |\n|        | Moons           |\n+:=======+:=======+=======:+\n| Mars   | Phobos | 22 km  |\n+--------+--------+--------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Planet"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignCenter"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Phobos"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "22"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "km"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">Planet</th>\n<th colspan=\"2\" style=\"text-align: center;\">Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">Mars</td>\n<td style=\"text-align: left;\">Phobos</td>\n<td style=\"text-align: right;\">22 km</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 14,
+   "line": 1048,
+   "section": "A cell's attributes",
+   "markdown": "+------------------+\n| {align=middle}   |\n| x                |\n+------------------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "align",
+                "middle"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td data-align=\"middle\">x</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 15,
+   "line": 1089,
+   "section": "A cell's attributes",
+   "markdown": "+-------------+-----+---------------+\n| {.x} text   | {}  |     {.code}   |\n+-------------+-----+---------------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "{.x}"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "text"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "{}"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "CodeBlock",
+               "c": [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                "{.code}"
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td><p>{.x} text</p></td>\n<td><p>{}</p></td>\n<td><pre><code>{.code}</code></pre></td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 16,
+   "line": 1145,
+   "section": "A cell's attributes",
+   "markdown": "+--------+\n| {.a}   |\n| {.b}   |\n+--------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [
+               "a"
+              ],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "{.b}"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td class=\"a\">{.b}</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 17,
+   "line": 1185,
+   "section": "All of it",
+   "markdown": "+--------+--------+---------+ {.head-class}\n| Planet | {align=center}   |\n|        | Moons            |\n+========+========+=========+ {.inner}\n| Mars   | 2      | rocky   | {.row-class}\n+--------+--------+---------+\n| Earth  | 1      | rocky   |\n+========+========+=========+ {.outer}\n| Saturn | 146    | gas     |\n+========+========+=========+ {.foot-class}\n| Total  | 149    |         |\n+========+========+=========+\n\n: Planets and moons {#tbl-planets short-caption=\"Planets\"}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "tbl-planets",
+        [],
+        []
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "Planets"
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Planets"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "and"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "moons"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [
+          "head-class"
+         ],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Planet"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignCenter"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Moons"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [
+           "inner"
+          ],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [
+             "row-class"
+            ],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Mars"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "rocky"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Earth"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "rocky"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [
+           "outer"
+          ],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Saturn"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "146"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "gas"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [
+          "foot-class"
+         ],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Total"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "149"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table id=\"tbl-planets\">\n<caption>Planets and moons</caption>\n<thead class=\"head-class\">\n<tr>\n<th>Planet</th>\n<th colspan=\"2\" style=\"text-align: center;\">Moons</th>\n</tr>\n</thead>\n<tbody class=\"inner\">\n<tr class=\"row-class\">\n<td>Mars</td>\n<td>2</td>\n<td>rocky</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n<td>rocky</td>\n</tr>\n</tbody>\n<tbody class=\"outer\">\n<tr>\n<td>Saturn</td>\n<td>146</td>\n<td>gas</td>\n</tr>\n</tbody><tfoot class=\"foot-class\">\n<tr>\n<td>Total</td>\n<td>149</td>\n<td></td>\n</tr>\n</tfoot>\n\n</table>\n"
+  }
+ ]
+}

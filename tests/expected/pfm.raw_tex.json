@@ -1,0 +1,1755 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 19,
+   "section": "Commands in text",
+   "markdown": "a \\foo b and \\é c and \\foo\nd\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\é "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a b and c and \nd</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 30,
+   "section": "Commands in text",
+   "markdown": "a \\foo [o]{x}{y} {z} and \\foo* b and \\bar[1][2]\n[3]{x} c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo [o]{x}{y}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "{z}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo* "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\bar"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "[1][2]"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "[3]{x}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  {z} and b and [1][2]\n[3]{x} c</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 41,
+   "section": "Commands in text",
+   "markdown": "a \\foo{\\}} b \\foo{[} *c \\foo{*} d*\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo{\\}}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo{[}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "c"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "RawInline",
+          "c": [
+           "tex",
+           "\\foo{*}"
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "d"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  b  <em>c  d</em></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 51,
+   "section": "Commands in text",
+   "markdown": "a \\foo{%x} b \\foo{x c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\foo{%x}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\foo{x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a \\foo{%x} b \\foo{x c</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 57,
+   "section": "Commands in text",
+   "markdown": "a \\foo[x c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "[x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a [x c</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 67,
+   "section": "Commands in text",
+   "markdown": "a \\emph{x}{y} \\small{z} \\textbf{u}{v} \\foo{w}{t} b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\emph{x}"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{y}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\small"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{z}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\textbf{u}"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{v}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo{w}{t}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a {y} {z} {v}  b</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 75,
+   "section": "Commands in text",
+   "markdown": "a \\hspace 3pt b \\foo=-1.5cm c \\foo1 d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\hspace 3pt"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo=-1.5cm"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo1"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  b  c  d</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 83,
+   "section": "Commands in text",
+   "markdown": "a \\verb|x y| b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\verb|x y|"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  b</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 91,
+   "section": "Commands in text",
+   "markdown": "a \\foo@bar b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo"
+        ]
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "bar",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@bar"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span class=\"citation\" data-cites=\"bar\">@bar</span> b</p>\n"
+  },
+  {
+   "example": 10,
+   "line": 99,
+   "section": "Commands in text",
+   "markdown": "`\\foo{x}` and \\\\foo{x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "\\foo{x}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\foo{x}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>\\foo{x}</code> and \\foo{x}</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 111,
+   "section": "Environments in text",
+   "markdown": "a \\begin{align}\nx &= y\n\\end{align}\nb\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\begin{align}\nx &= y\n\\end{align}"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span class=\"math display\">\\[\\begin{align}\nx &amp;= y\n\\end{align}\\]</span>\nb</p>\n"
+  },
+  {
+   "example": 12,
+   "line": 125,
+   "section": "Environments in text",
+   "markdown": "a \\end{x} b \\begin{y} c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\end{x}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\begin{y}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a \\end{x} b \\begin{y} c</p>\n"
+  },
+  {
+   "example": 13,
+   "line": 133,
+   "section": "Environments in text",
+   "markdown": "see \\eqref{eq:1} and \\ref{fig:a}.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "see"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\eqref{eq:1}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\ref{fig:a}"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>see <span class=\"math inline\">\\(\\eqref{eq:1}\\)</span> and <span class=\"math inline\">\\(\\ref{fig:a}\\)</span>.</p>\n"
+  },
+  {
+   "example": 14,
+   "line": 145,
+   "section": "Blocks",
+   "markdown": "\\FloatBarrier\n\\newcommand{\\R}{\\mathbb{R}} \\newcommand\\C{\\mathbb{C}}\n\n\\appendix\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\FloatBarrier\n\\newcommand{\\R}{\\mathbb{R}} \\newcommand\\C{\\mathbb{C}}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\appendix"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "example": 15,
+   "line": 159,
+   "section": "Blocks",
+   "markdown": "\\label{x}\n\n\\noindent text\n\n\\FloatBarrier \\label{y}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\label{x}"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\noindent "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\FloatBarrier "
+        ]
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\label{y}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "example": 16,
+   "line": 173,
+   "section": "Blocks",
+   "markdown": "\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\n",
+   "as_html": "```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\\)</span>\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}"
+      ]
+     }
+    ]
+   },
+   "html": "<span class=\"math inline\">\\(\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\\)</span>\n"
+  },
+  {
+   "example": 17,
+   "line": 198,
+   "section": "Blocks",
+   "markdown": "\\begin{figure}\nx\n\n\\begin{figure}y\\end{figure}\n\\end{figure}\n\nz\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\begin{figure}\nx\n\n\\begin{figure}y\\end{figure}\n\\end{figure}"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "z"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>z</p>\n"
+  },
+  {
+   "example": 18,
+   "line": 212,
+   "section": "Blocks",
+   "markdown": "\\begin{equation}\nx = y\n\\end{equation}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\begin{equation}\nx = y\n\\end{equation}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[\\begin{equation}\nx = y\n\\end{equation}\\]</span></p>\n"
+  },
+  {
+   "example": 19,
+   "line": 224,
+   "section": "Blocks",
+   "markdown": "> \\FloatBarrier\n> text\n\n- \\FloatBarrier\n  text\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "RawBlock",
+        "c": [
+         "tex",
+         "\\FloatBarrier"
+        ]
+       },
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "text"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "RawBlock",
+         "c": [
+          "tex",
+          "\\FloatBarrier"
+         ]
+        },
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<p>text</p>\n</blockquote>\n<ul>\n<li>text</li>\n</ul>\n"
+  },
+  {
+   "example": 20,
+   "line": 242,
+   "section": "Blocks",
+   "markdown": "text\n\\FloatBarrier\n\n  \\FloatBarrier\n\n    \\FloatBarrier\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\FloatBarrier"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\FloatBarrier"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "\\FloatBarrier"
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n</p>\n<pre><code>\\FloatBarrier</code></pre>\n"
+  },
+  {
+   "example": 21,
+   "line": 263,
+   "section": "Deviations",
+   "markdown": "a \\begin{figure}x\\end{figure} b\n",
+   "as": "a `\\begin{figure}x\\end{figure}`{=tex} b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\begin{figure}x\\end{figure}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  b</p>\n"
+  },
+  {
+   "example": 22,
+   "line": 271,
+   "section": "Deviations",
+   "markdown": "\\section{A} text\n",
+   "as": "`\\section{A}`{=tex} text\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\section{A}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p> text</p>\n"
+  },
+  {
+   "example": 23,
+   "line": 283,
+   "section": "Deviations",
+   "markdown": "a \\foo{x\n\ny} b\n",
+   "as": "a \\\\foo{x\n\ny} b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\foo{x"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "y}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a \\foo{x</p>\n<p>y} b</p>\n"
+  },
+  {
+   "example": 24,
+   "line": 299,
+   "section": "Deviations",
+   "markdown": "\\bigskip\n\n[x]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\bigskip"
+      ]
+     }
+    ]
+   },
+   "html": "\n"
+  },
+  {
+   "example": 25,
+   "line": 313,
+   "section": "Deviations",
+   "markdown": "a \\v is b, \\emph \\alpha c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\v i"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "s"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\emph \\alpha "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a s b, c</p>\n"
+  },
+  {
+   "example": 26,
+   "line": 319,
+   "section": "Deviations",
+   "markdown": "a \\b* x \\b\ny \\b\\* z \\b- w \\b\\\\ v \\b~ u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b* x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\ny"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\*"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "z"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b-"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\\\ "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "~"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "u"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a    z  w v ~ u</p>\n"
+  },
+  {
+   "example": 27,
+   "line": 332,
+   "section": "Deviations",
+   "markdown": "a \\emph[x] y \\b[z] w \\footnote[1]{n} v \\foo[t] u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\emph["
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "x]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b["
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "z]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\footnote[1]{n}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo[t] "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "u"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a x] y z] w  v u</p>\n"
+  },
+  {
+   "example": 28,
+   "line": 340,
+   "section": "Math environments in HTML",
+   "markdown": "\\begin{align}\na &= b\n\\end{align}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\begin{align}\na &= b\n\\end{align}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[\\begin{align}\na &amp;= b\n\\end{align}\\]</span></p>\n"
+  },
+  {
+   "example": 29,
+   "line": 350,
+   "section": "Math environments in HTML",
+   "markdown": "\\begin{align*}\na\n\\end{align*}\n\n\\begin{tabular}{c}\nx\n\\end{tabular}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\begin{align*}\na\n\\end{align*}"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\begin{tabular}{c}\nx\n\\end{tabular}"
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[\\begin{align*}\na\n\\end{align*}\\]</span></p>\n"
+  },
+  {
+   "example": 30,
+   "line": 364,
+   "section": "Math environments in HTML",
+   "markdown": "\\begin{CD}a\\end{CD}\n\n\\begin{prooftree}a\\end{prooftree}\n\n\\begin{subarray}{c}a\\end{subarray}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\begin{CD}a\\end{CD}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\begin{prooftree}a\\end{prooftree}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\begin{subarray}{c}a\\end{subarray}"
+      ]
+     }
+    ]
+   },
+   "html": "<span class=\"math display\">\\[\\begin{CD}a\\end{CD}\\]</span>\n<span class=\"math display\">\\[\\begin{prooftree}a\\end{prooftree}\\]</span>\n<span class=\"math display\">\\[\\begin{subarray}{c}a\\end{subarray}\\]</span>\n"
+  }
+ ]
+}

@@ -1,0 +1,767 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 20,
+   "section": "Autolinks (extension)",
+   "markdown": "www.commonmark.org\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.commonmark.org"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>www.commonmark.org</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 28,
+   "section": "Autolinks (extension)",
+   "markdown": "a-www.foo.com\n\nfoo(www.foo.com)\n\nsee:http://example.com\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a-www.foo.com"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "foo(www.foo.com)"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "see:http://example.com"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a-www.foo.com</p>\n<p>foo(www.foo.com)</p>\n<p>see:http://example.com</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 42,
+   "section": "Autolinks (extension)",
+   "markdown": "Visit www.commonmark.org/help for more information.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "www.commonmark.org/help"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "for"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "more"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "information."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Visit www.commonmark.org/help for more information.</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 54,
+   "section": "Autolinks (extension)",
+   "markdown": "Visit www.commonmark.org.\n\nVisit www.commonmark.org/a.b.\n\nVisit www.commonmark.org/~jm/foo/bar.pdf.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "www.commonmark.org."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "www.commonmark.org/a.b."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "www.commonmark.org/~jm/foo/bar.pdf."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Visit www.commonmark.org.</p>\n<p>Visit www.commonmark.org/a.b.</p>\n<p>Visit www.commonmark.org/~jm/foo/bar.pdf.</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 98,
+   "section": "Autolinks (extension)",
+   "markdown": "www.google.com/search?q=Markup+(business)\n\n(www.google.com/search?q=Markup+(business))\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.google.com/search?q=Markup+(business)"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "(www.google.com/search?q=Markup+(business))"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>www.google.com/search?q=Markup+(business)</p>\n<p>(www.google.com/search?q=Markup+(business))</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 111,
+   "section": "Autolinks (extension)",
+   "markdown": "www.example.com/a[b]c\n\nwww.example.com/a]b\n\nwww.example.com/a(b]c\n\n[www.example.com/a]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.example.com/a[b]c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.example.com/a]b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.example.com/a(b]c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[www.example.com/a]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>www.example.com/a[b]c</p>\n<p>www.example.com/a]b</p>\n<p>www.example.com/a(b]c</p>\n<p>[www.example.com/a]</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 127,
+   "section": "Autolinks (extension)",
+   "markdown": "[link](https://baidu.com)aaa<span></span>bbb\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "https://baidu.com",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "aaa"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</span>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "bbb"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://baidu.com\">link</a>aaa<span></span>bbb</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 140,
+   "section": "Autolinks (extension)",
+   "markdown": "www.google.com/search?q=commonmark&hl=en\n\nwww.google.com/search?q=commonmark&hl;\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.google.com/search?q=commonmark&hl=en"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.google.com/search?q=commonmark&hl;"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>www.google.com/search?q=commonmark&amp;hl=en</p>\n<p>www.google.com/search?q=commonmark&amp;hl;</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 151,
+   "section": "Autolinks (extension)",
+   "markdown": "www.commonmark.org/he<lp\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "www.commonmark.org/he<lp"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>www.commonmark.org/he&lt;lp</p>\n"
+  },
+  {
+   "example": 10,
+   "line": 162,
+   "section": "Autolinks (extension)",
+   "markdown": "http://commonmark.org\n\n(Visit https://encrypted.google.com/search?q=Markup+(business))\n\nAnonymous FTP is available at ftp://foo.bar.baz.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "http://commonmark.org"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "(Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "https://encrypted.google.com/search?q=Markup+(business))"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Anonymous"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "FTP"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "available"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "at"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ftp://foo.bar.baz."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>http://commonmark.org</p>\n<p>(Visit https://encrypted.google.com/search?q=Markup+(business))</p>\n<p>Anonymous FTP is available at ftp://foo.bar.baz.</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 188,
+   "section": "Autolinks (extension)",
+   "markdown": "foo@bar.baz\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "foo@bar.baz"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>foo@bar.baz</p>\n"
+  },
+  {
+   "example": 12,
+   "line": 196,
+   "section": "Autolinks (extension)",
+   "markdown": "hello@mail+xyz.example isn't valid, but hello+xyz@mail.example is.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "hello@mail+xyz.example"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "isn’t"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "valid,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "but"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "hello+xyz@mail.example"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>hello@mail+xyz.example isn’t valid, but hello+xyz@mail.example is.</p>\n"
+  },
+  {
+   "example": 13,
+   "line": 206,
+   "section": "Autolinks (extension)",
+   "markdown": "a.b-c_d@a.b\n\na.b-c_d@a.b.\n\na.b-c_d@a.b-\n\na.b-c_d@a.b_\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a.b-c_d@a.b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a.b-c_d@a.b."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a.b-c_d@a.b-"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a.b-c_d@a.b_"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a.b-c_d@a.b</p>\n<p>a.b-c_d@a.b.</p>\n<p>a.b-c_d@a.b-</p>\n<p>a.b-c_d@a.b_</p>\n"
+  },
+  {
+   "example": 14,
+   "line": 225,
+   "section": "Autolinks (extension)",
+   "markdown": "[a link](http://www.google.com/)stuff?\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "http://www.google.com/",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "stuff?"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"http://www.google.com/\">a link</a>stuff?</p>\n"
+  },
+  {
+   "example": 15,
+   "line": 233,
+   "section": "Autolinks (extension)",
+   "markdown": "https://en.wikipedia.org/wiki/St._Petersburg_paradox\n\nhttps://en.wikipedia.org/wiki/Liaison_(French)\n\nhttps://en.wikipedia.org/wiki/Frederick_III,_German_Emperor\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "https://en.wikipedia.org/wiki/St._Petersburg_paradox"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "https://en.wikipedia.org/wiki/Liaison_(French)"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "https://en.wikipedia.org/wiki/Frederick_III,_German_Emperor"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>https://en.wikipedia.org/wiki/St._Petersburg_paradox</p>\n<p>https://en.wikipedia.org/wiki/Liaison_(French)</p>\n<p>https://en.wikipedia.org/wiki/Frederick_III,_German_Emperor</p>\n"
+  }
+ ]
+}

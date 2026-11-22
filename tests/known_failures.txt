@@ -1,0 +1,6 @@
+# Cases where pandadown differs from pandoc, and why (see tests/conformance.rs).
+# "deviation": on purpose (DESIGN.md); "todo": not done yet.
+pandoc:7863.md:2:ast  # not supported: pandoc's sourcepos (DESIGN.md)
+pandoc:7863.md:2:html  # not supported: pandoc's sourcepos (DESIGN.md)
+regression.commonmark_x:34:ast  # commonmark-hs re-chunks after a raw HTML token straddling a link destination; smart quotes then do not pair
+regression.commonmark_x:34:html  # commonmark-hs re-chunks after a raw HTML token straddling a link destination; smart quotes then do not pair

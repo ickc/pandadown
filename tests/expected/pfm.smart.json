@@ -1,0 +1,228 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 18,
+   "section": "Dashes",
+   "markdown": "a--b a---b a----b a-----b a------b a-------b\n",
+   "as": "a–b a—b a––b a—–b a——b a—––b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a–b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a—b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a––b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a—–b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a——b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a—––b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a–b a—b a––b a—–b a——b a—––b</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 35,
+   "section": "Quotes",
+   "markdown": "a\" b and \"c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a”"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "“c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a” b and “c</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 45,
+   "section": "Quotes",
+   "markdown": "*c*'d'\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>c</em>‘d’</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 60,
+   "section": "Abbreviations",
+   "markdown": "Mr. Smith, No. 5, No\\. The end.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Mr. Smith,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "No. 5,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "No."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "The"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "end."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Mr. Smith, No. 5, No. The end.</p>\n"
+  }
+ ]
+}

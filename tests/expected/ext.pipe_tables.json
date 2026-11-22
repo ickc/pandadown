@@ -1,0 +1,3852 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 20,
+   "section": "Tables (extension)",
+   "markdown": "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "foo"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "bar"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bim"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>foo</th>\n<th>bar</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>baz</td>\n<td>bim</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 2,
+   "line": 44,
+   "section": "Tables (extension)",
+   "markdown": "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "defghi"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align: center;\">abc</th>\n<th style=\"text-align: right;\">defghi</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: center;\">bar</td>\n<td style=\"text-align: right;\">baz</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 3,
+   "line": 68,
+   "section": "Tables (extension)",
+   "markdown": "| f\\|oo  |\n| ------ |\n| b `\\|` az |\n| b **\\|** im |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "f|oo"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "b"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "|"
+                 ]
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "az"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "b"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Strong",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "|"
+                  }
+                 ]
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "im"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>f|oo</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>b <code>|</code> az</td>\n</tr>\n<tr>\n<td>b <strong>|</strong> im</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 4,
+   "line": 94,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- | --- |\n| bar | baz |\n> bar\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "def"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "bar"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+  },
+  {
+   "example": 5,
+   "line": 119,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- | --- |\n| bar | baz |\n\nbar\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "def"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "bar"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n<p>bar</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 143,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "def"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "bar"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n<p>bar</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 169,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- |\n| bar |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "abc"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "def"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "---"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "bar"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>| abc | def |\n| --- |\n| bar |</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 183,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- | --- |\n| bar |\n| bar | baz | boo |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "def"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "bar"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "baz"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td></td>\n</tr>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 9,
+   "line": 211,
+   "section": "Tables (extension)",
+   "markdown": "| abc | def |\n| --- | --- |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "abc"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "def"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 10,
+   "line": 227,
+   "section": "Tables (extension)",
+   "markdown": "| Not enough table | to be considered table |\n\n| Not enough table | to be considered table |\n| Not enough table | to be considered table |\n\n| ---- | --- |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "enough"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "enough"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "enough"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "----"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "---"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>| Not enough table | to be considered table |</p>\n<p>| Not enough table | to be considered table |\n| Not enough table | to be considered table |</p>\n<p>| ---- | --- |</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 243,
+   "section": "Tables (extension)",
+   "markdown": "   a | b | c\n   - | - | -\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "|"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "-"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "|"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "-"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a | b | c</p>\n<ul>\n<li>| - | -</li>\n</ul>\n"
+  },
+  {
+   "example": 12,
+   "line": 258,
+   "section": "Tables (extension)",
+   "markdown": "    a | b | c\n    - | - | -\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "a | b | c\n- | - | -"
+      ]
+     }
+    ]
+   },
+   "html": "<pre><code>a | b | c\n- | - | -</code></pre>\n"
+  },
+  {
+   "example": 13,
+   "line": 270,
+   "section": "Tables (extension)",
+   "markdown": "| Too much table | to be considered table |\n| Too much table | to be considered table |\n|----------------|------------------------|\n| Too much table | to be considered table |\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Too"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "much"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Too"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "much"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|----------------|------------------------|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Too"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "much"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "considered"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "table"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>| Too much table | to be considered table |\n| Too much table | to be considered table |\n|----------------|------------------------|\n| Too much table | to be considered table |</p>\n"
+  },
+  {
+   "example": 14,
+   "line": 286,
+   "section": "Tables (extension)",
+   "markdown": "# abc | def\n------|-----\n\n\n> abc | def\n> ----|-----\n\n\n> abc | def\n----|-----\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "abc"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "|"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "def"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "------|-----"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Table",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          null,
+          []
+         ],
+         [
+          [
+           {
+            "t": "AlignDefault"
+           },
+           {
+            "t": "ColWidthDefault"
+           }
+          ],
+          [
+           {
+            "t": "AlignDefault"
+           },
+           {
+            "t": "ColWidthDefault"
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              {
+               "t": "AlignDefault"
+              },
+              1,
+              1,
+              [
+               {
+                "t": "Plain",
+                "c": [
+                 {
+                  "t": "Str",
+                  "c": "abc"
+                 }
+                ]
+               }
+              ]
+             ],
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              {
+               "t": "AlignDefault"
+              },
+              1,
+              1,
+              [
+               {
+                "t": "Plain",
+                "c": [
+                 {
+                  "t": "Str",
+                  "c": "def"
+                 }
+                ]
+               }
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           0,
+           [],
+           []
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          []
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "abc"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "|"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "def"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "----|-----"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1>abc | def</h1>\n<p>------|-----</p>\n<blockquote>\n<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n</blockquote>\n<blockquote>\n<p>abc | def\n----|-----</p>\n</blockquote>\n"
+  },
+  {
+   "example": 15,
+   "line": 364,
+   "section": "Tables (extension)",
+   "markdown": "| Description | Test case |\n|-------------|-----------|\n| Single      | `\\`       |\n| Double      | `\\\\`      |\n| Basic test  | `\\|`      |\n| Basic test 2| `\\|\\|\\`   |\n| Basic test 3| `x\\|y\\|z\\`|\n| Not pipe    | `\\.`      |\n| Combo       | `\\.\\|\\`   |\n| Extra       | `\\\\\\.`    |\n| Wait, what? | `\\\\|`     |\n| Wait, what? | `\\\\\\|`    |\n| Wait, what? | `\\\\\\\\|`   |\n| Wait, what? | `\\\\\\\\\\|`  |\n| Wait, what? |          \\|\n| Wait, what? |         \\\\|\n| Wait, what? |        \\\\\\|\n| Wait, what?x|          \\|x\n| Wait, what?x|         \\\\|x\n| Wait, what?x|        \\\\\\|x\n",
+   "format": "commonmark+pipe_tables",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Description"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Test"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "case"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Single"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Double"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\\\"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Basic"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "test"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Basic"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "test"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "||\\"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Basic"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "test"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "x|y|z\\"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Not"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "pipe"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\."
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Combo"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\.|\\"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Extra"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\\\\\."
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\\\|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\\\\\|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\\\\\\\|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "|"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "|"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "\\|"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "|x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "|x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Wait,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "what?x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "\\|x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>Description</th>\n<th>Test case</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Single</td>\n<td><code>\\</code></td>\n</tr>\n<tr>\n<td>Double</td>\n<td><code>\\\\</code></td>\n</tr>\n<tr>\n<td>Basic test</td>\n<td><code>|</code></td>\n</tr>\n<tr>\n<td>Basic test 2</td>\n<td><code>||\\</code></td>\n</tr>\n<tr>\n<td>Basic test 3</td>\n<td><code>x|y|z\\</code></td>\n</tr>\n<tr>\n<td>Not pipe</td>\n<td><code>\\.</code></td>\n</tr>\n<tr>\n<td>Combo</td>\n<td><code>\\.|\\</code></td>\n</tr>\n<tr>\n<td>Extra</td>\n<td><code>\\\\\\.</code></td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td><code>\\|</code></td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td><code>\\\\|</code></td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td><code>\\\\\\|</code></td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td><code>\\\\\\\\|</code></td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td>|</td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td>|</td>\n</tr>\n<tr>\n<td>Wait, what?</td>\n<td>\\|</td>\n</tr>\n<tr>\n<td>Wait, what?x</td>\n<td>|x</td>\n</tr>\n<tr>\n<td>Wait, what?x</td>\n<td>|x</td>\n</tr>\n<tr>\n<td>Wait, what?x</td>\n<td>\\|x</td>\n</tr>\n</tbody>\n</table>\n"
+  }
+ ]
+}

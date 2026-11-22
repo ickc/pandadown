@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Diff how two parsers read the same files.
+#
+#   scripts/parse-diff [-a PARSER] [-b PARSER] [-t native|json|html|FORMAT] [-s] [FILE...]
+#
+# A parser is TOOL:FORMAT, the tool being pandoc or pandadown:
+#   pandoc:markdown-latex_macros   (default -a: pfm's oracle)
+#   pandadown:pfm                    (default -b)
+#   pandoc:commonmark_x, pandadown:commonmark_x, pandadown:gfm, ...
+# -t is what is compared: pandoc's native AST (the default; pandadown's goes
+# through `pandoc -f json -t native`), json, html, or any output format both
+# can write; with -s, the whole document (metadata too). With no FILE,
+# stdin is read. The exit status is diff's: 0 when every file reads the
+# same.
+#
+# pandoc is $PANDOC if set, else pixi's; pandadown is
+# target/release/pandadown, built if missing. DIFF overrides the diff command, e.g.
+#   DIFF='git diff --no-index --word-diff' scripts/parse-diff notes.md
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+a=pandoc:markdown-latex_macros
+b=pandadown:pfm
+to=native
+standalone=()
+
+usage() { sed -n '2,/^set /p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; }
+while getopts a:b:t:sh opt; do
+    case $opt in
+        a) a=$OPTARG ;;
+        b) b=$OPTARG ;;
+        t) to=$OPTARG ;;
+        s) standalone=(-s) ;;
+        h) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+pandoc=${PANDOC:-$(pixi run -q --manifest-path "$root/pixi.toml" which pandoc)}
+pandadown=$root/target/release/pandadown
+[[ -x $pandadown ]] || cargo build -q --release --manifest-path "$root/Cargo.toml"
+
+# read FILE with PARSER, write the -t form
+run() {
+    local tool=${1%%:*} format=${1#*:} file=$2
+    case $tool in
+        pandoc) "$pandoc" -f "$format" -t "$to" "${standalone[@]}" "$file" ;;
+        pandadown)
+            if [[ $to == native ]]; then
+                "$pandadown" -f "$format" -t json "$file" | "$pandoc" -f json -t native "${standalone[@]}"
+            else
+                "$pandadown" -f "$format" -t "$to" "$file"
+            fi ;;
+        *) echo "parse-diff: unknown tool '$tool' in '$1' (pandoc or pandadown)" >&2; exit 2 ;;
+    esac
+}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+if [[ $# -eq 0 ]]; then
+    cat > "$tmp/stdin"
+    set -- "$tmp/stdin"
+fi
+
+status=0
+for f in "$@"; do
+    run "$a" "$f" > "$tmp/a"
+    run "$b" "$f" > "$tmp/b"
+    if [[ -n ${DIFF:-} ]]; then
+        $DIFF "$tmp/a" "$tmp/b" || status=1
+    else
+        diff -u --color=auto --label "$a $f" --label "$b $f" "$tmp/a" "$tmp/b" || status=1
+    fi
+done
+exit $status

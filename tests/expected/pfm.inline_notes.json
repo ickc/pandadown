@@ -1,0 +1,1532 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 11,
+   "section": "Inline notes (extension)",
+   "markdown": "The river rose overnight.^[By two metres, the ferryman's\nlog says, though the gauge at the bridge was\nbroken.]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "The"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "river"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "rose"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "overnight."
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "By"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "two"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "metres,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "ferryman’s"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "log"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "says,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "though"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "gauge"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "at"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "bridge"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "was"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "broken."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>The river rose overnight.<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>By two metres, the ferryman’s\nlog says, though the gauge at the bridge was\nbroken.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 2,
+   "line": 29,
+   "section": "Inline notes (extension)",
+   "markdown": "a^[note with *emphasis*, `code` and $x$] c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "note"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "with"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "emphasis"
+             }
+            ]
+           },
+           {
+            "t": "Str",
+            "c": ","
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Code",
+            "c": [
+             [
+              "",
+              [],
+              []
+             ],
+             "code"
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "and"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Math",
+            "c": [
+             {
+              "t": "InlineMath"
+             },
+             "x"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> c</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>note with <em>emphasis</em>, <code>code</code> and <span class=\"math inline\">\\(x\\)</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 3,
+   "line": 44,
+   "section": "Inline notes (extension)",
+   "markdown": "^[a [b] c] d]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "[b]"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a [b] c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 4,
+   "line": 58,
+   "section": "Inline notes (extension)",
+   "markdown": "^[a `]` b] c]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Code",
+            "c": [
+             [
+              "",
+              [],
+              []
+             ],
+             "]"
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> c]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <code>]</code> b<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 5,
+   "line": 72,
+   "section": "Inline notes (extension)",
+   "markdown": "*a ^[b* c] d*\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Note",
+          "c": [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "b*"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "c"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "d"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d</em></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b* c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 6,
+   "line": 86,
+   "section": "Inline notes (extension)",
+   "markdown": "^[a\nb]\n\n^[c\n\nd]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "^[c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "d]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>^[c</p>\n<p>d]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a\nb<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 7,
+   "line": 108,
+   "section": "Inline notes (extension)",
+   "markdown": "a ^[b c\n\n\\^[d] and ^\\[e]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^[b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "^[d]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^[e]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a ^[b c</p>\n<p>^[d] and ^[e]</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 119,
+   "section": "Inline notes (extension)",
+   "markdown": "a^[]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 9,
+   "line": 135,
+   "section": "Links, notes and other brackets",
+   "markdown": "x ^[a [b](/u) c] y [d ^[e] f](/v)\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Link",
+            "c": [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "b"
+              }
+             ],
+             [
+              "/u",
+              ""
+             ]
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Note",
+           "c": [
+            {
+             "t": "Para",
+             "c": [
+              {
+               "t": "Str",
+               "c": "e"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "f"
+          }
+         ],
+         [
+          "/v",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> y <a href=\"/v\">d <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> f</a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"/u\">b</a> c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>e<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 10,
+   "line": 150,
+   "section": "Links, notes and other brackets",
+   "markdown": "a ^[b ^[c] d] e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Note",
+            "c": [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> e</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 11,
+   "line": 166,
+   "section": "Links, notes and other brackets",
+   "markdown": "^[link](/foo)^ and ^[a]{.c}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "link"
+            }
+           ],
+           [
+            "/foo",
+            ""
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><sup><a href=\"/foo\">link</a></sup> and ^<span class=\"c\">a</span></p>\n"
+  },
+  {
+   "example": 12,
+   "line": 172,
+   "section": "Links, notes and other brackets",
+   "markdown": "^[a][b] and ^[a][]\n\n[a]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "^[a][b]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>^[a][b] and ^<a href=\"/u\">a</a></p>\n"
+  },
+  {
+   "example": 13,
+   "line": 182,
+   "section": "Links, notes and other brackets",
+   "markdown": "^[a] and ^[^1]\n\n[a]: /u\n[^1]: x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "^1"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> and <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>^1<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 14,
+   "line": 204,
+   "section": "In a note",
+   "markdown": "x[^1]\n\n[^1]: a ^[b] [^2]\n\n    [^1]\n\n[^2]: c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Note",
+            "c": [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "[^2]"
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "[^1]"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> [^2]</p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 15,
+   "line": 228,
+   "section": "Citations",
+   "markdown": "^[see @a] [@b] ^[x [@c]] [^1] and ^[n @d] @e\n\n[^1]: y [@f]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "see"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "a",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 1,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@a"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "c",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "NormalCitation"
+               },
+               "citationNoteNum": 3,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "[@c]"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "f",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "NormalCitation"
+               },
+               "citationNoteNum": 4,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "[@f]"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "d",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 5,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@d"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "e",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 6,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@e"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> <span class=\"citation\" data-cites=\"b\">[@b]</span> <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <a href=\"#fn3\" class=\"footnote-ref\" id=\"fnref3\" role=\"doc-noteref\"><sup>3</sup></a> and <a href=\"#fn4\" class=\"footnote-ref\" id=\"fnref4\" role=\"doc-noteref\"><sup>4</sup></a> <span class=\"citation\" data-cites=\"e\">@e</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>see <span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>x <span class=\"citation\" data-cites=\"c\">[@c]</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn3\"><p>y <span class=\"citation\" data-cites=\"f\">[@f]</span><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn4\"><p>n <span class=\"citation\" data-cites=\"d\">@d</span><a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 16,
+   "line": 250,
+   "section": "Smart quotes",
+   "markdown": "\"a ^[b \"c] d\"\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Note",
+           "c": [
+            {
+             "t": "Para",
+             "c": [
+              {
+               "t": "Str",
+               "c": "b"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "“c"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>“a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d”</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b “c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 17,
+   "line": 270,
+   "section": "Deviation: superscript first",
+   "markdown": "H^2^[n]\n",
+   "as": "H\\^2^[n]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "H^2"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>H^2<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 18,
+   "line": 286,
+   "section": "After a superscript",
+   "markdown": "H^2^^[n]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>H<sup>2</sup><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  }
+ ]
+}

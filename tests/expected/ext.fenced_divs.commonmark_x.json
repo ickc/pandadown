@@ -1,0 +1,474 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 16,
+   "section": "",
+   "markdown": "::: {#bar .foo}\nHi\n\n> A block quote.\n:::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "bar",
+        [
+         "foo"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          }
+         ]
+        },
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "A"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "block"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "quote."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"bar\" class=\"foo\">\n<p>Hi</p>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</div>\n"
+  },
+  {
+   "example": 2,
+   "line": 31,
+   "section": "",
+   "markdown": ":::: {#bar .foo} \nHi\n\n> A block quote.\n::::::::::::::::::::::::: \n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "bar",
+        [
+         "foo"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          }
+         ]
+        },
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "A"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "block"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "quote."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"bar\" class=\"foo\">\n<p>Hi</p>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</div>\n"
+  },
+  {
+   "example": 3,
+   "line": 48,
+   "section": "",
+   "markdown": "::: {#bar .foo}\nHi\n::: {.baz}\n> A block quote.\n:::\n:::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "bar",
+        [
+         "foo"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          }
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "baz"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "BlockQuote",
+            "c": [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "A"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "block"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "quote."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"bar\" class=\"foo\">\n<p>Hi</p>\n<div class=\"baz\">\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</div>\n</div>\n"
+  },
+  {
+   "example": 4,
+   "line": 69,
+   "section": "",
+   "markdown": "Paragraph text\n::: {#bar .foo}\nHi\n:::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Paragraph"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "bar",
+        [
+         "foo"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>Paragraph text</p>\n<div id=\"bar\" class=\"foo\">\n<p>Hi</p>\n</div>\n"
+  },
+  {
+   "example": 5,
+   "line": 83,
+   "section": "",
+   "markdown": ":::\nHi\n:::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": ":::"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "Hi"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ":::"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>:::\nHi\n:::</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 96,
+   "section": "",
+   "markdown": "::::: {.foo}\nHi\n:::\n::::::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "foo"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": ":::"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"foo\">\n<p>Hi\n:::</p>\n</div>\n"
+  },
+  {
+   "example": 7,
+   "line": 111,
+   "section": "",
+   "markdown": "> ::: {.foo}\n> Hi\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Div",
+        "c": [
+         [
+          "",
+          [
+           "foo"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Hi"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<div class=\"foo\">\n<p>Hi</p>\n</div>\n</blockquote>\n"
+  },
+  {
+   "example": 8,
+   "line": 126,
+   "section": "",
+   "markdown": "::: c_d\nHi\n:::\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "c_d"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Hi"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"c_d\">\n<p>Hi</p>\n</div>\n"
+  }
+ ]
+}

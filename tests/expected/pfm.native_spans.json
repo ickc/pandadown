@@ -1,0 +1,572 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 9,
+   "section": "Native spans (extension)",
+   "markdown": "a <span class=\"x y\" id=\"i\" data-k=\"v\" title=\"t&amp;u\">b *c*</span> d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [
+           "x",
+           "y"
+          ],
+          [
+           [
+            "data-k",
+            "v"
+           ],
+           [
+            "title",
+            "t&u"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "c"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span id=\"i\" class=\"x y\" data-k=\"v\" title=\"t&amp;u\">b <em>c</em></span> d</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 18,
+   "section": "Native spans (extension)",
+   "markdown": "<SPAN class=x>a</SPAN> and <span>b</span>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"x\">a</span> and <span>b</span></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 26,
+   "section": "Native spans (extension)",
+   "markdown": "a <span> b <span>c</span> d </span> e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "c"
+             }
+            ]
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "d"
+          },
+          {
+           "t": "Space"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span> b <span>c</span> d </span> e</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 35,
+   "section": "Native spans (extension)",
+   "markdown": "a <span class=\"x\">b and c</span> d </span> e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</span>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span class=\"x\">b and c</span> d </span> e</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 46,
+   "section": "Spans as brackets",
+   "markdown": "*a <span>b* c</span>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>*a <span>b* c</span></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 56,
+   "section": "Spans as brackets",
+   "markdown": "[a <span>b](/u) c</span>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "RawInline",
+           "c": [
+            "html",
+            "<span>"
+           ]
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</span>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">a <span>b</a> c</span></p>\n"
+  },
+  {
+   "example": 7,
+   "line": 62,
+   "section": "Spans as brackets",
+   "markdown": "<span>[a</span>]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "[a"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</span>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span>[a</span>]</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 74,
+   "section": "Small caps and underline",
+   "markdown": "<span class=\"smallcaps\">a</span> <span class=\"underline\" id=\"i\">b</span> <span style=\"font-variant: small-caps;\">c</span>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "SmallCaps",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Underline",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "SmallCaps",
+        "c": [
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"smallcaps\">a</span> <span id=\"i\"><u>b</u></span> <span class=\"smallcaps\">c</span></p>\n"
+  }
+ ]
+}

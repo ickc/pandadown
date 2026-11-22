@@ -1,0 +1,309 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 12,
+   "section": "Native divs (extension)",
+   "markdown": "<div class=\"x\" id=\"d\" data-k=\"v\">\n\ntext\n\n</div>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [
+         "x"
+        ],
+        [
+         [
+          "data-k",
+          "v"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"d\" class=\"x\" data-k=\"v\">\n<p>text</p>\n</div>\n"
+  },
+  {
+   "example": 2,
+   "line": 24,
+   "section": "Native divs (extension)",
+   "markdown": "<DIV id=\"a\">\n\n<div>\n\n- b\n\n</div>\n\n</DIV>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "BulletList",
+            "c": [
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "b"
+                }
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"a\">\n<div>\n<ul>\n<li>b</li>\n</ul>\n</div>\n</div>\n"
+  },
+  {
+   "example": 3,
+   "line": 44,
+   "section": "Native divs (extension)",
+   "markdown": "> <div class=\"q\">\n>\n> x\n>\n> </div>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Div",
+        "c": [
+         [
+          "",
+          [
+           "q"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "x"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<div class=\"q\">\n<p>x</p>\n</div>\n</blockquote>\n"
+  },
+  {
+   "example": 4,
+   "line": 58,
+   "section": "Native divs (extension)",
+   "markdown": "<div class=\"x\">\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "x"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"x\">\n<p>text</p>\n</div>\n"
+  },
+  {
+   "example": 5,
+   "line": 68,
+   "section": "Native divs (extension)",
+   "markdown": "text\n\n</div>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "</div>"
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n</div>\n"
+  },
+  {
+   "example": 6,
+   "line": 80,
+   "section": "Native divs (extension)",
+   "markdown": "<div>\n\ntext\n</div>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div>\n<p>text</p>\n</div>\n"
+  },
+  {
+   "example": 7,
+   "line": 98,
+   "section": "Deviation: markdown next to the tags",
+   "markdown": "<div class=\"x\">\n**a**\n</div>\n",
+   "as": "```{=html}\n<div class=\"x\">\n**a**\n</div>\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<div class=\"x\">\n**a**\n</div>"
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"x\">\n**a**\n</div>\n"
+  }
+ ]
+}

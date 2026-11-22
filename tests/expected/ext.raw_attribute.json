@@ -1,0 +1,147 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 13,
+   "section": "",
+   "markdown": "``` {=html}\n<b>foo</b>\n```\n",
+   "format": "commonmark+raw_attribute",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<b>foo</b>\n"
+      ]
+     }
+    ]
+   },
+   "html": "<b>foo</b>\n"
+  },
+  {
+   "example": 2,
+   "line": 21,
+   "section": "",
+   "markdown": "`<b>foo</b>`{=html}\n",
+   "format": "commonmark+raw_attribute",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<b>foo</b>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><b>foo</b></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 29,
+   "section": "",
+   "markdown": "``` {=html #id}\n<b>foo</b>\n",
+   "format": "commonmark+raw_attribute",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "{=html"
+        ],
+        []
+       ],
+       "<b>foo</b>\n"
+      ]
+     }
+    ]
+   },
+   "html": "<pre class=\"{=html\"><code>&lt;b&gt;foo&lt;/b&gt;\n</code></pre>\n"
+  },
+  {
+   "example": 4,
+   "line": 37,
+   "section": "",
+   "markdown": "`<b>foo</b>`{=html .bar}\n",
+   "format": "commonmark+raw_attribute",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "<b>foo</b>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{=html"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".bar}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>&lt;b&gt;foo&lt;/b&gt;</code>{=html .bar}</p>\n"
+  }
+ ]
+}

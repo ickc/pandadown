@@ -1,0 +1,355 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 19,
+   "section": "Auto identifiers (extension)",
+   "markdown": "#   Heading  with_two_spaces! \n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading-with_two_spaces",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "with_two_spaces!"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"heading-with_two_spaces\">Heading with_two_spaces!</h1>\n"
+  },
+  {
+   "example": 2,
+   "line": 25,
+   "section": "Auto identifiers (extension)",
+   "markdown": "Heading  with_two_spaces!\n-------------------------\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "heading-with_two_spaces",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "with_two_spaces!"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h2 id=\"heading-with_two_spaces\">Heading with_two_spaces!</h2>\n"
+  },
+  {
+   "example": 3,
+   "line": 35,
+   "section": "Auto identifiers (extension)",
+   "markdown": "# Heading {#foo}\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "foo",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"foo\">Heading</h1>\n"
+  },
+  {
+   "example": 4,
+   "line": 41,
+   "section": "Auto identifiers (extension)",
+   "markdown": "{#foo}\n# Heading\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "foo",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"foo\">Heading</h1>\n"
+  },
+  {
+   "example": 5,
+   "line": 50,
+   "section": "Auto identifiers (extension)",
+   "markdown": "Hi\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Hi"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Hi</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 59,
+   "section": "Auto identifiers (extension)",
+   "markdown": "# Hi\n# Hi\n# Hi\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"hi\">Hi</h1>\n<h1 id=\"hi-1\">Hi</h1>\n<h1 id=\"hi-2\">Hi</h1>\n"
+  },
+  {
+   "example": 7,
+   "line": 72,
+   "section": "Auto identifiers (extension)",
+   "markdown": "# Hi\n# Hi {#hi}\n# Hi\n\nHi\n==\n",
+   "format": "commonmark+gfm_auto_identifiers+attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hi-3",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"hi-1\">Hi</h1>\n<h1 id=\"hi\">Hi</h1>\n<h1 id=\"hi-2\">Hi</h1>\n<h1 id=\"hi-3\">Hi</h1>\n"
+  }
+ ]
+}

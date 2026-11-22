@@ -1,0 +1,87 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "Hard line breaks",
+   "markdown": "Hello\nthere\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Hello"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "there"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Hello\nthere</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 14,
+   "section": "Hard line breaks",
+   "markdown": "*Hello \nthere*\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Hello"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "there"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>Hello\nthere</em></p>\n"
+  }
+ ]
+}

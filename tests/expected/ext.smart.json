@@ -1,0 +1,1387 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 7,
+   "section": "Smart punctuation",
+   "markdown": "\"Hello,\" said the spider.\n\"'Shelob' is my name.\"\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "Hello,"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "said"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "spider."
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Quoted",
+           "c": [
+            {
+             "t": "SingleQuote"
+            },
+            [
+             {
+              "t": "Str",
+              "c": "Shelob"
+             }
+            ]
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "my"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "name."
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>“Hello,” said the spider.\n“‘Shelob’ is my name.”</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 15,
+   "section": "Smart punctuation",
+   "markdown": "'A', 'B', and 'C' are letters.\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "A"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ","
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "B"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ","
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "C"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "are"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "letters."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>‘A’, ‘B’, and ‘C’ are letters.</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 21,
+   "section": "Smart punctuation",
+   "markdown": "'Oak,' 'elm,' and 'beech' are names of trees.\nSo is 'pine.'\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "Oak,"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "elm,"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "beech"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "are"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "names"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "trees."
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "So"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "pine."
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>‘Oak,’ ‘elm,’ and ‘beech’ are names of trees.\nSo is ‘pine.’</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 29,
+   "section": "Smart punctuation",
+   "markdown": "'He said, \"I want to go.\"'\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "He"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "said,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Quoted",
+           "c": [
+            {
+             "t": "DoubleQuote"
+            },
+            [
+             {
+              "t": "Str",
+              "c": "I"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "want"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "to"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "go."
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>‘He said, “I want to go.”’</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 39,
+   "section": "Smart punctuation",
+   "markdown": "Were you alive in the 70's?\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Were"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "you"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "alive"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "in"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "70’s?"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Were you alive in the 70’s?</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 45,
+   "section": "Smart punctuation",
+   "markdown": "Here is some quoted '`code`' and a \"[quoted link](url)\".\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Here"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "some"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "quoted"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Code",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            "code"
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "quoted"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "link"
+             }
+            ],
+            [
+             "url",
+             ""
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Here is some quoted ‘<code>code</code>’ and a “<a href=\"url\">quoted link</a>”.</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 55,
+   "section": "Smart punctuation",
+   "markdown": "'tis the season to be 'jolly'\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "’tis"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "season"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "jolly"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>’tis the season to be ‘jolly’</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 63,
+   "section": "Smart punctuation",
+   "markdown": "'We'll use Jane's boat and John's truck,' Jenna said.\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "We’ll"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "use"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Jane’s"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "boat"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "John’s"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "truck,"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Jenna"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "said."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>‘We’ll use Jane’s boat and John’s truck,’ Jenna said.</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 72,
+   "section": "Smart punctuation",
+   "markdown": "\"A paragraph with no closing quote.\n\n\"Second paragraph by same speaker, in fiction.\"\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "“A"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "paragraph"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "with"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "no"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "closing"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "quote."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "Second"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "paragraph"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "by"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "same"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "speaker,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "in"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "fiction."
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>“A paragraph with no closing quote.</p>\n<p>“Second paragraph by same speaker, in fiction.”</p>\n"
+  },
+  {
+   "example": 10,
+   "line": 84,
+   "section": "Smart punctuation",
+   "markdown": "[a]'s b'\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a]’s"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b’"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a]’s b’</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 93,
+   "section": "Smart punctuation",
+   "markdown": "\\\"This is not smart.\\\"\nThis isn\\'t either.\n5\\'8\\\"\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "\"This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "smart.\""
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "isn't"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "either."
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "5'8\""
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>\"This is not smart.\"\nThis isn't either.\n5'8\"</p>\n"
+  },
+  {
+   "example": 12,
+   "line": 105,
+   "section": "Smart punctuation",
+   "markdown": "''hi''\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Quoted",
+           "c": [
+            {
+             "t": "SingleQuote"
+            },
+            [
+             {
+              "t": "Str",
+              "c": "hi"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>‘‘hi’’</p>\n"
+  },
+  {
+   "example": 13,
+   "line": 113,
+   "section": "Smart punctuation",
+   "markdown": "Some dashes:  em---em\nen--en\nem --- em\nen -- en\n2--3\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Some"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "dashes:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "em—em"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "en–en"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "em"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "—"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "em"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "en"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "–"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "en"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "2–3"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Some dashes: em—em\nen–en\nem — em\nen – en\n2–3</p>\n"
+  },
+  {
+   "example": 14,
+   "line": 138,
+   "section": "Smart punctuation",
+   "markdown": "one-\ntwo--\nthree---\nfour----\nfive-----\nsix------\nseven-------\neight--------\nnine---------\nthirteen-------------.\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "one-"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "two–"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "three—"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "four––"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "five—–"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "six——"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "seven—––"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "eight––––"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "nine———"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "thirteen———––."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>one-\ntwo–\nthree—\nfour––\nfive—–\nsix——\nseven—––\neight––––\nnine———\nthirteen———––.</p>\n"
+  },
+  {
+   "example": 15,
+   "line": 164,
+   "section": "Smart punctuation",
+   "markdown": "Escaped hyphens: \\-- \\-\\-\\-.\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Escaped"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "hyphens:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "--"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "---."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Escaped hyphens: -- ---.</p>\n"
+  },
+  {
+   "example": 16,
+   "line": 172,
+   "section": "Smart punctuation",
+   "markdown": "Ellipses...and...and....\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ellipses…and…and…."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Ellipses…and…and….</p>\n"
+  },
+  {
+   "example": 17,
+   "line": 181,
+   "section": "Smart punctuation",
+   "markdown": "No ellipses\\.\\.\\.\n",
+   "format": "commonmark+smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "No"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ellipses..."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>No ellipses...</p>\n"
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "short_subsuperscripts",
+   "markdown": "x^2 H~2~O a^bc^ x^2.5 e^-1 y~i,j\n",
+   "format": "pfm+short_subsuperscripts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "O"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "bc"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ".5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e^-1"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "i"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ",j"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<sup>2</sup> H<sub>2</sub>O a<sup>bc</sup> x<sup>2</sup>.5 e^-1 y<sub>i</sub>,j</p>\n"
+  }
+ ]
+}

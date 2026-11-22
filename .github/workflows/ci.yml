@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+# scripts/ci-local runs the Linux jobs below locally
+jobs:
+  test:
+    # In a private repository only a run asked for by hand does anything
+    # (its minutes are billed); in a public one every push and pull request.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      # pandoc's own tests (GPL: fetched, never committed) need pixi's pandoc
+      # to make their expected outputs; elsewhere, and offline, the tests
+      # skip them with a note
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        if: matrix.os == 'ubuntu-latest'
+      - run: pixi run fetch-pandoc-tests
+        if: matrix.os == 'ubuntu-latest'
+      - run: cargo test
+      - run: cargo test --no-default-features --lib
+      - name: Linear time on pathological inputs
+        if: matrix.os == 'ubuntu-latest'
+        # one at a time: the tests time themselves, and must not share the CPU
+        run: cargo test --release --test pathological -- --ignored --test-threads=1
+
+  pandoc:
+    # In a private repository only a run asked for by hand does anything
+    # (its minutes are billed); in a public one every push and pull request.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    # pandadown as pandoc's reader (pandoc/pandadown.lua), with pixi's pandoc (3.14)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - run: cargo build --release
+      - run: pixi run test-lua
+
+  lint:
+    # In a private repository only a run asked for by hand does anything
+    # (its minutes are billed); in a public one every push and pull request.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  # the oldest Rust Cargo.toml's rust-version claims, default features
+  msrv:
+    # In a private repository only a run asked for by hand does anything
+    # (its minutes are billed); in a public one every push and pull request.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.97
+      - run: cargo test
+
+  wasm:
+    # In a private repository only a run asked for by hand does anything
+    # (its minutes are billed); in a public one every push and pull request.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+      - run: cargo build --release --target wasm32-wasip1
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      - name: Run the wasm CLI
+        run: |
+          printf '# Hi\n\n*x* $y$\n' | wasmtime target/wasm32-wasip1/release/pandadown.wasm -f commonmark_x > out.html
+          grep -q '<h1 id="hi">Hi</h1>' out.html
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: JavaScript (js/pandadown.mjs) gives what the native command gives
+        run: |
+          cargo build --release
+          node js/test.mjs target/wasm32-wasip1/release/pandadown.wasm target/release/pandadown

@@ -1,0 +1,204 @@
+# pandadown
+
+pandoc's CommonMark readers (`commonmark`, `commonmark_x`, `gfm`, with any
+of their extensions) and pandoc's HTML writer, in safe Rust; and, in
+progress, `pfm`: pandoc's own markdown, with its extensions, on CommonMark's
+rules. The output is
+pandoc's own AST ([panir](https://github.com/ickc/panir)'s types, which
+encode as pandoc's JSON), the same AST pandoc gives, checked case by case
+against pandoc 3.14.
+
+(Named panmark until 2026-11-22.)
+
+pandadown is a Rust library and a command, at version 0.x: its API and
+the command's options may change in any release, without a deprecation
+period. It is not published on crates.io yet; use it from this repository
+(Cargo's `git` dependency) or build the command from source. It reads
+markdown and writes HTML, pandoc's JSON and markdown; it is not a
+replacement for pandoc, whose other readers and writers, filters and
+citation processing it leaves to pandoc (pandoc can use it as its reader:
+below).
+
+```rust
+use pandadown::{Extensions, Options, WriteOptions};
+
+let doc = pandadown::parse("Hello *world*", Extensions::COMMONMARK);
+assert_eq!(pandadown::to_html(&doc), "<p>Hello <em>world</em></p>\n");
+
+let doc = pandadown::parse_format("# Hi {#top}\n\n- [x] done", "commonmark_x").unwrap();
+let json = pandadown::panir::to_string(&doc); // what `pandoc -f commonmark_x -t json` gives
+
+// big documents: straight to HTML, one top-level block at a time
+let html = pandadown::markdown_to_html("...", &Options::new(Extensions::GFM));
+
+// and back to markdown: reading it again gives the same AST
+let md = pandadown::to_markdown(&doc, Extensions::COMMONMARK_X);
+// filled at 72 columns, as pandoc's --wrap=auto (soft breaks and spaces
+// take each other's place)
+let md = pandadown::to_markdown_with(&doc, Extensions::COMMONMARK_X, &WriteOptions::default());
+```
+
+The command line:
+
+```sh
+pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+pandadown -f commonmark_x+implicit_figures -t json README.md
+pandoc -t json doc.docx | pandadown -f json -t pfm   # pandoc's JSON to pandadown's writers
+```
+
+In JavaScript (Node, Deno, Bun, browsers; no dependencies), the command
+built for `wasm32-wasip1` (1.2 MB optimized for size, 0.5 MB compressed) with `js/pandadown.mjs`:
+
+```js
+import { load } from "./js/pandadown.mjs";
+const pandadown = await load(await (await fetch("pandadown.wasm")).arrayBuffer());
+pandadown.convert("Hello *world*", { from: "gfm", to: "html" }); // or "json", "commonmark_x"
+```
+
+As pandoc's reader (`pandoc/pandadown.lua`, pandoc 3): pandoc reads with
+pandadown, then does everything else (filters, `--citeproc`, its writers).
+pfm's extensions are switched on and off as for any format:
+
+```sh
+PANDADOWN=path/to/pandadown pandoc -f pandoc/pandadown.lua+mark-smart --citeproc -o out.docx in.md
+```
+
+The HTML is what `pandoc -t html5 --math-method=mathjax
+--syntax-highlighting=none --wrap=preserve` writes, without `--standalone`.
+
+## Status
+
+- **CommonMark**: all 652 spec examples and commonmark-hs's 37 regression
+  tests give pandoc's AST exactly.
+- **Extensions**: all 30 of pandoc's for these formats, except sourcepos
+  (not supported, on purpose: DESIGN.md).
+- **Test cases**: 2566 of 2568 give pandoc's AST, and the HTML writer
+  matches all 2568. The other 2 are a quirk of pandoc's reader and a case
+  that uses sourcepos.
+- **Where pandoc and CommonMark's spec disagree, the spec wins**: 15
+  deliberate deviations, each rare in real text (an inline tag after a
+  list item's paragraph, `[a](b )`, a zero-width joiner beside a `*`...),
+  listed in DESIGN.md with a test each (`tests/deviations.rs`), and
+  checked against commonmark.js, the reference implementation.
+- **Real documents**: pandoc's MANUAL, changelog and docs give pandoc's AST
+  and byte-identical HTML.
+- **Safety and speed**:
+  - `#![forbid(unsafe_code)]`;
+  - linear time on pathological inputs;
+  - no stack overflow on any nesting;
+  - no output out of proportion to the input (what references and
+    YAML's aliases copy is bounded);
+  - about 30× faster than pandoc (50 MB/s), with about a tenth of its
+    memory (`markdown_to_html`, `markdown_to_json`).
+- **pfm** (phase 3, DESIGN.md): pandoc's markdown on CommonMark's rules,
+  all 74 of its extension names and defaults, all read but 6 out of scope
+  (simple and multiline tables among them); tables' widths come from a
+  `widths` attribute, not from how a table is drawn (pfm's own
+  table_width_attributes), and grid tables and captions hold all of
+  pandoc's table AST: bodies, attributes on every part, row and cell, a
+  cell's own alignment, short captions and captions of several blocks
+  (pfm's own grid_tables_x, table_captions_x and smart_x). The pfm writer
+  (`-t pfm`) writes text that pfm reads back the same, and pandoc too with
+  pfm's own extensions off (STATUS.md).
+- **Markdown writer** (`to_markdown`, `-t commonmark_x`): every test input
+  reads back to the same AST. The command fills paragraphs as pandoc
+  does (`--wrap auto|none|preserve`, `--columns`; pandoc's defaults). On pandoc's own docs the text is a fixed
+  point, and pandoc reads it back the same.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works (the pipeline,
+the modules, diagrams), [DESIGN.md](DESIGN.md) for the reasons and
+[STATUS.md](STATUS.md) for what comes next.
+
+## Building and testing
+
+Rust 1.97 or later; nothing else for the library, the command and
+`cargo test`:
+
+```sh
+cargo build --release          # target/release/pandadown
+cargo test
+```
+
+The scripts that compare with pandoc, and the expected outputs, use
+pandoc 3.14 through [pixi](https://pixi.sh) (`pixi.toml`). pandoc's own
+tests are GPL-licensed and are not in this repository: `pixi run
+fetch-pandoc-tests` fetches them into `target/` and makes their expected
+outputs; without them (offline, or without pixi) `cargo test` says that it
+skipped them.
+
+## Development
+
+```sh
+cargo test                                                # conformance, robustness, unit
+cargo test --release --test pathological -- --ignored --test-threads=1  # linear time
+cargo run --release --example pathological                # timings
+cargo run --release --example superlinear [SEED [TRIES]]  # a random search for superlinear inputs
+cargo run --release --manifest-path bench/Cargo.toml      # against pulldown-cmark, comrak, markdown-rs, markdown-it
+pixi run gen-expected                                     # regenerate tests/expected (pandoc 3.14)
+pixi run gen-expected --fill                              # pandoc's HTML into pfm's specs; dialect check
+pixi run fetch-pandoc-tests                               # pandoc's own tests, into target/ (GPL: never committed)
+pixi run python scripts/gen_tex_commands.py               # src/tex_commands.rs (raw_tex): public candidates asked of pandoc
+pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs, gen_block_tags.py, gen_abbreviations.py
+pixi run test-lua                                         # pandoc/pandadown.lua through pandoc (cargo build --release first)
+pixi run python scripts/difftest.py -n 4000 --real DIR    # differential test against pandoc
+pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against pandoc's markdown
+pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back by pfm and pandoc
+pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
+scripts/ci-local [test|pandoc|lint|msrv|wasm...]         # CI's Linux jobs, run locally
+scripts/parse-diff [-a pandoc:markdown] [-b pandadown:pfm] [-t native|html] FILE...  # two parsers' output, as a diff
+PANDADOWN_SHOW=spec.commonmark_x/ast cargo test --test conformance  # show failures
+```
+
+`--real DIR` runs a script on a folder of your own documents, read in
+place.
+
+## How it was made, and from what
+
+pandoc is the oracle: pandadown's expected outputs are pandoc 3.14's, and
+its behaviour is read off pandoc's output, not off pandoc's code. In pfm's
+first days (2026-10-01 to 10-17), though, pandoc's source code was read for
+some constructs. The 27 places known to have been written that way were
+written again in a clean room from pandoc's behaviour alone, and the lists
+of names that had come from pandoc's source are now made by scripts from
+public sources asked of pandoc. Other code of those days may have been
+informed by the same reading without saying so. DESIGN.md tells the whole
+of it, with its limits ("Prior art, and what was taken
+from where", "The clean room of 2026-11", "The lists and the test data,
+made clean"), and `cleanroom/` holds the contracts and notes. What comes
+from permissively licensed projects (commonmark-hs and
+commonmark-extensions, commonmark.js, pandoc-types, doclayout, gridtables
+and others) is listed, with their notices, in `THIRD-PARTY-NOTICES.md`.
+
+## Contributing
+
+Thank you for your interest. Outside contributions (pull requests,
+patches) cannot be accepted yet: a contributor agreement still has to be
+written, and until it exists no code from others can come in. This will
+be said here when it changes.
+
+[OWNER TO FILL IN: how the issue tracker is to be used, for example
+whether bug reports and questions are welcome there.]
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## Licence
+
+Copyright (C) 2026 Kolen Cheung
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+for more details.
+
+The licence is in [LICENSE.md](LICENSE.md) (the Free Software Foundation's
+own Markdown text, from <https://www.gnu.org/licenses/agpl-3.0.md>). Parts
+come from others' BSD and MIT projects, whose notices are in
+`THIRD-PARTY-NOTICES.md` and go with every copy. Test data under `tests/`
+has its own licences (DESIGN.md).

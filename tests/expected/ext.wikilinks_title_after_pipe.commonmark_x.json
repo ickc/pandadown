@@ -1,0 +1,194 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 10,
+   "section": "",
+   "markdown": "[[https://example.org]]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[[https://example.org]]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[[https://example.org]]</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 16,
+   "section": "",
+   "markdown": "[[https://example.org|title]]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[[https://example.org|title]]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[[https://example.org|title]]</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 22,
+   "section": "",
+   "markdown": "[[Name of page]]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[[Name"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "page]]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[[Name of page]]</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 28,
+   "section": "",
+   "markdown": "[[Name of page|Title]]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[[Name"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "page|Title]]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[[Name of page|Title]]</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 36,
+   "section": "",
+   "markdown": "[[Gesch&uuml;tztes Leerzeichen|&#xDC;ber &amp;nbsp;]]\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[[Geschütztes"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Leerzeichen|Über"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "&nbsp;]]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[[Geschütztes Leerzeichen|Über &amp;nbsp;]]</p>\n"
+  }
+ ]
+}

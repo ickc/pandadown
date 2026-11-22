@@ -1,0 +1,204 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 13,
+   "section": "TeX math with dollars (extension)",
+   "markdown": "text\n\n$$\n\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n> 3\n$$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n> 3"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<p><span class=\"math display\">\\[\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n&gt; 3\\]</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 32,
+   "section": "TeX math with dollars (extension)",
+   "markdown": "a\n$$\n  x &= y \\\\\n    &= z\n$$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "x &= y \\\\\n    &= z"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a\n<span class=\"math display\">\\[x &amp;= y \\\\\n    &amp;= z\\]</span></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 46,
+   "section": "TeX math with dollars (extension)",
+   "markdown": "$$\nx\n\ny\n$$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$$"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "$$"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>$$\nx</p>\n<p>y\n$$</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 63,
+   "section": "TeX math with dollars (extension)",
+   "markdown": "Hence $$\nx\n=\ny$$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "hence-x",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hence"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "$$"
+        },
+        {
+         "t": "SoftBreak"
+        },
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "y$$"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"hence-x\">Hence $$\nx</h1>\n<p>y$$</p>\n"
+  }
+ ]
+}

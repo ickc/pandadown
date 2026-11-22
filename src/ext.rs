@@ -1,0 +1,567 @@
+//! Extensions, named as pandoc names them, and formats (`commonmark_x+smart`).
+
+use std::fmt;
+
+/// An extension, as pandoc names it: one of the 30 of pandoc's commonmark
+/// readers, or of the 74 of its markdown reader (pfm's), plus pfm's own
+/// `table_width_attributes`, `grid_tables_x`, `table_captions_x` and
+/// `smart_x`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum Extension {
+    Abbreviations,
+    Alerts,
+    AllSymbolsEscapable,
+    AngleBracketsEscapable,
+    AsciiIdentifiers,
+    Attributes,
+    AutoIdentifiers,
+    AutolinkBareUris,
+    BacktickCodeBlocks,
+    BlankBeforeBlockquote,
+    BlankBeforeHeader,
+    BracketedSpans,
+    Citations,
+    DefinitionLists,
+    EastAsianLineBreaks,
+    Emoji,
+    EscapedLineBreaks,
+    ExampleLists,
+    FancyLists,
+    FencedCodeAttributes,
+    FencedCodeBlocks,
+    FencedDivs,
+    Footnotes,
+    FourSpaceRule,
+    GfmAutoIdentifiers,
+    GridTables,
+    GridTablesX,
+    Gutenberg,
+    HardLineBreaks,
+    HeaderAttributes,
+    IgnoreLineBreaks,
+    ImplicitFigures,
+    ImplicitHeaderReferences,
+    InlineCodeAttributes,
+    InlineNotes,
+    IntrawordUnderscores,
+    LatexMacros,
+    LineBlocks,
+    LinkAttributes,
+    ListsWithoutPrecedingBlankline,
+    LiterateHaskell,
+    Mark,
+    MarkdownAttribute,
+    MarkdownInHtmlBlocks,
+    MmdHeaderIdentifiers,
+    MmdLinkAttributes,
+    MmdTitleBlock,
+    MultilineTables,
+    NativeDivs,
+    NativeSpans,
+    OldDashes,
+    PandocTitleBlock,
+    PipeTables,
+    RawAttribute,
+    RawHtml,
+    RawTex,
+    RebaseRelativePaths,
+    ShortSubsuperscripts,
+    ShortcutReferenceLinks,
+    SimpleTables,
+    Smart,
+    SmartX,
+    Sourcepos,
+    SpaceInAtxHeader,
+    SpacedReferenceLinks,
+    Startnum,
+    Strikeout,
+    Subscript,
+    Superscript,
+    TableAttributes,
+    TableCaptions,
+    TableCaptionsX,
+    TableWidthAttributes,
+    TaskLists,
+    TexMathDollars,
+    TexMathDoubleBackslash,
+    TexMathGfm,
+    TexMathSingleBackslash,
+    WikilinksTitleAfterPipe,
+    WikilinksTitleBeforePipe,
+    YamlMetadataBlock,
+}
+
+use Extension::*;
+
+/// (extension, name, a commonmark extension, a markdown (pfm) extension)
+const ALL: [(Extension, &str, bool, bool); 81] = [
+    (Abbreviations, "abbreviations", false, true),
+    (Alerts, "alerts", true, true),
+    (AllSymbolsEscapable, "all_symbols_escapable", false, true),
+    (
+        AngleBracketsEscapable,
+        "angle_brackets_escapable",
+        false,
+        true,
+    ),
+    (AsciiIdentifiers, "ascii_identifiers", true, true),
+    (Attributes, "attributes", true, false),
+    (AutoIdentifiers, "auto_identifiers", false, true),
+    (AutolinkBareUris, "autolink_bare_uris", true, true),
+    (BacktickCodeBlocks, "backtick_code_blocks", false, true),
+    (
+        BlankBeforeBlockquote,
+        "blank_before_blockquote",
+        false,
+        true,
+    ),
+    (BlankBeforeHeader, "blank_before_header", false, true),
+    (BracketedSpans, "bracketed_spans", true, true),
+    (Citations, "citations", false, true),
+    (DefinitionLists, "definition_lists", true, true),
+    (EastAsianLineBreaks, "east_asian_line_breaks", true, true),
+    (Emoji, "emoji", true, true),
+    (EscapedLineBreaks, "escaped_line_breaks", false, true),
+    (ExampleLists, "example_lists", false, true),
+    (FancyLists, "fancy_lists", true, true),
+    (FencedCodeAttributes, "fenced_code_attributes", false, true),
+    (FencedCodeBlocks, "fenced_code_blocks", false, true),
+    (FencedDivs, "fenced_divs", true, true),
+    (Footnotes, "footnotes", true, true),
+    (FourSpaceRule, "four_space_rule", false, true),
+    (GfmAutoIdentifiers, "gfm_auto_identifiers", true, true),
+    (GridTables, "grid_tables", false, true),
+    (GridTablesX, "grid_tables_x", false, true),
+    (Gutenberg, "gutenberg", false, true),
+    (HardLineBreaks, "hard_line_breaks", true, true),
+    (HeaderAttributes, "header_attributes", false, true),
+    (IgnoreLineBreaks, "ignore_line_breaks", false, true),
+    (ImplicitFigures, "implicit_figures", true, true),
+    (
+        ImplicitHeaderReferences,
+        "implicit_header_references",
+        true,
+        true,
+    ),
+    (InlineCodeAttributes, "inline_code_attributes", false, true),
+    (InlineNotes, "inline_notes", false, true),
+    (IntrawordUnderscores, "intraword_underscores", false, true),
+    (LatexMacros, "latex_macros", false, true),
+    (LineBlocks, "line_blocks", false, true),
+    (LinkAttributes, "link_attributes", false, true),
+    (
+        ListsWithoutPrecedingBlankline,
+        "lists_without_preceding_blankline",
+        false,
+        true,
+    ),
+    (LiterateHaskell, "literate_haskell", false, true),
+    (Mark, "mark", false, true),
+    (MarkdownAttribute, "markdown_attribute", false, true),
+    (MarkdownInHtmlBlocks, "markdown_in_html_blocks", false, true),
+    (MmdHeaderIdentifiers, "mmd_header_identifiers", false, true),
+    (MmdLinkAttributes, "mmd_link_attributes", false, true),
+    (MmdTitleBlock, "mmd_title_block", false, true),
+    (MultilineTables, "multiline_tables", false, true),
+    (NativeDivs, "native_divs", false, true),
+    (NativeSpans, "native_spans", false, true),
+    (OldDashes, "old_dashes", false, true),
+    (PandocTitleBlock, "pandoc_title_block", false, true),
+    (PipeTables, "pipe_tables", true, true),
+    (RawAttribute, "raw_attribute", true, true),
+    (RawHtml, "raw_html", true, true),
+    (RawTex, "raw_tex", false, true),
+    (RebaseRelativePaths, "rebase_relative_paths", true, true),
+    (ShortSubsuperscripts, "short_subsuperscripts", false, true),
+    (
+        ShortcutReferenceLinks,
+        "shortcut_reference_links",
+        false,
+        true,
+    ),
+    (SimpleTables, "simple_tables", false, true),
+    (Smart, "smart", true, true),
+    (SmartX, "smart_x", false, true),
+    (Sourcepos, "sourcepos", true, false),
+    (SpaceInAtxHeader, "space_in_atx_header", false, true),
+    (SpacedReferenceLinks, "spaced_reference_links", false, true),
+    (Startnum, "startnum", false, true),
+    (Strikeout, "strikeout", true, true),
+    (Subscript, "subscript", true, true),
+    (Superscript, "superscript", true, true),
+    (TableAttributes, "table_attributes", false, true),
+    (TableCaptions, "table_captions", false, true),
+    (TableCaptionsX, "table_captions_x", false, true),
+    (TableWidthAttributes, "table_width_attributes", false, true),
+    (TaskLists, "task_lists", true, true),
+    (TexMathDollars, "tex_math_dollars", true, true),
+    (
+        TexMathDoubleBackslash,
+        "tex_math_double_backslash",
+        false,
+        true,
+    ),
+    (TexMathGfm, "tex_math_gfm", true, false),
+    (
+        TexMathSingleBackslash,
+        "tex_math_single_backslash",
+        false,
+        true,
+    ),
+    (
+        WikilinksTitleAfterPipe,
+        "wikilinks_title_after_pipe",
+        true,
+        true,
+    ),
+    (
+        WikilinksTitleBeforePipe,
+        "wikilinks_title_before_pipe",
+        true,
+        true,
+    ),
+    (YamlMetadataBlock, "yaml_metadata_block", true, true),
+];
+
+impl Extension {
+    /// pandoc's name for it.
+    pub fn name(self) -> &'static str {
+        ALL[self as usize].1
+    }
+
+    /// The extension pandoc calls `name`.
+    pub fn from_name(name: &str) -> Option<Extension> {
+        ALL.iter().find(|x| x.1 == name).map(|x| x.0)
+    }
+
+    /// Every extension, in pandoc's (alphabetical) order.
+    pub fn all() -> impl Iterator<Item = Extension> {
+        ALL.iter().map(|x| x.0)
+    }
+
+    /// pandoc's commonmark, commonmark_x and gfm accept it.
+    pub fn for_commonmark(self) -> bool {
+        ALL[self as usize].2
+    }
+
+    /// pandoc's markdown, and so pfm, accepts it.
+    pub fn for_markdown(self) -> bool {
+        ALL[self as usize].3
+    }
+}
+
+/// A set of extensions.
+///
+/// It also knows the dialect: CommonMark's (`commonmark`, `commonmark_x`,
+/// `gfm`) or pfm's (pandoc's markdown on CommonMark). Where an extension
+/// reads differently in pandoc's markdown, pfm reads it as markdown does.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub struct Extensions {
+    bits: u128,
+    pfm: bool,
+}
+
+impl Extensions {
+    pub const fn empty() -> Self {
+        Extensions {
+            bits: 0,
+            pfm: false,
+        }
+    }
+
+    pub const fn of(list: &[Extension]) -> Self {
+        let mut bits = 0u128;
+        let mut i = 0;
+        while i < list.len() {
+            bits |= 1 << list[i] as u8;
+            i += 1;
+        }
+        Extensions { bits, pfm: false }
+    }
+
+    /// The same extensions, in pfm's dialect.
+    pub const fn pfm(self) -> Self {
+        Extensions {
+            bits: self.bits,
+            pfm: true,
+        }
+    }
+
+    /// pfm's dialect (pandoc's markdown), not CommonMark's.
+    #[inline]
+    pub const fn is_pfm(self) -> bool {
+        self.pfm
+    }
+
+    /// pandoc's `commonmark`: CommonMark with raw HTML.
+    pub const COMMONMARK: Extensions = Extensions::of(&[RawHtml]);
+
+    /// pandoc's `commonmark_x`: CommonMark with most of pandoc's extensions.
+    pub const COMMONMARK_X: Extensions = Extensions::of(&[
+        Alerts,
+        Attributes,
+        BracketedSpans,
+        DefinitionLists,
+        Emoji,
+        FancyLists,
+        FencedDivs,
+        Footnotes,
+        GfmAutoIdentifiers,
+        ImplicitHeaderReferences,
+        PipeTables,
+        RawAttribute,
+        RawHtml,
+        Smart,
+        Strikeout,
+        Subscript,
+        Superscript,
+        TaskLists,
+        TexMathDollars,
+        YamlMetadataBlock,
+    ]);
+
+    /// `pfm`: pandoc's `markdown` on CommonMark, with markdown's defaults, but
+    /// for tables: simple and multiline ones aren't read, widths come from
+    /// a `widths` attribute (table_width_attributes), and grid tables and
+    /// captions hold the rest of the table AST (grid_tables_x,
+    /// table_captions_x); smart_x makes primes after digits.
+    pub const PFM: Extensions = Extensions::of(&[
+        AllSymbolsEscapable,
+        AutoIdentifiers,
+        BacktickCodeBlocks,
+        BlankBeforeBlockquote,
+        BlankBeforeHeader,
+        BracketedSpans,
+        Citations,
+        DefinitionLists,
+        EscapedLineBreaks,
+        ExampleLists,
+        FancyLists,
+        FencedCodeAttributes,
+        FencedCodeBlocks,
+        FencedDivs,
+        Footnotes,
+        GridTables,
+        GridTablesX,
+        HeaderAttributes,
+        ImplicitFigures,
+        ImplicitHeaderReferences,
+        InlineCodeAttributes,
+        InlineNotes,
+        IntrawordUnderscores,
+        LatexMacros,
+        LineBlocks,
+        LinkAttributes,
+        MarkdownInHtmlBlocks,
+        NativeDivs,
+        NativeSpans,
+        PandocTitleBlock,
+        PipeTables,
+        RawAttribute,
+        RawHtml,
+        RawTex,
+        ShortcutReferenceLinks,
+        Smart,
+        SmartX,
+        SpaceInAtxHeader,
+        Startnum,
+        Strikeout,
+        Subscript,
+        Superscript,
+        TableAttributes,
+        TableCaptions,
+        TableCaptionsX,
+        TableWidthAttributes,
+        TaskLists,
+        TexMathDollars,
+        YamlMetadataBlock,
+    ])
+    .pfm();
+
+    /// pandoc's `gfm`: GitHub-flavored markdown.
+    pub const GFM: Extensions = Extensions::of(&[
+        Alerts,
+        AutolinkBareUris,
+        Emoji,
+        Footnotes,
+        GfmAutoIdentifiers,
+        PipeTables,
+        RawHtml,
+        Strikeout,
+        TaskLists,
+        TexMathDollars,
+        TexMathGfm,
+        YamlMetadataBlock,
+    ]);
+
+    #[inline]
+    pub const fn has(self, e: Extension) -> bool {
+        self.bits & (1 << e as u8) != 0
+    }
+
+    /// The same set, with `e` on. A `const fn`, so that sets can be
+    /// constants: `const X: Extensions = Extensions::GFM.with(Extension::Smart);`.
+    pub const fn with(self, e: Extension) -> Self {
+        Extensions {
+            bits: self.bits | (1 << e as u8),
+            pfm: self.pfm,
+        }
+    }
+
+    /// The same set, with `e` off.
+    pub const fn without(self, e: Extension) -> Self {
+        Extensions {
+            bits: self.bits & !(1 << e as u8),
+            pfm: self.pfm,
+        }
+    }
+
+    pub fn iter(self) -> impl Iterator<Item = Extension> {
+        Extension::all().filter(move |e| self.has(*e))
+    }
+
+    /// Parse a pandoc format with extensions: `commonmark`, `commonmark_x`,
+    /// `gfm` or `pfm`, each followed by any number of `+ext` or `-ext`. As
+    /// pandoc, a format refuses an extension it doesn't have (`pfm` has
+    /// markdown's 74 and its own 4, the others commonmark's 30). Also
+    /// `"gfm+smart".parse::<Extensions>()`.
+    pub fn from_format(format: &str) -> Result<Extensions, FormatError> {
+        let end = format.find(['+', '-']).unwrap_or(format.len());
+        let (base, mut rest) = format.split_at(end);
+        let mut exts = match base {
+            "commonmark" => Extensions::COMMONMARK,
+            "commonmark_x" => Extensions::COMMONMARK_X,
+            "gfm" => Extensions::GFM,
+            "pfm" => Extensions::PFM,
+            _ => return Err(FormatError::UnknownFormat(base.to_owned())),
+        };
+        while !rest.is_empty() {
+            let on = rest.starts_with('+');
+            rest = &rest[1..];
+            let end = rest.find(['+', '-']).unwrap_or(rest.len());
+            let name = &rest[..end];
+            rest = &rest[end..];
+            let e = Extension::from_name(name)
+                .filter(|e| {
+                    if exts.pfm {
+                        e.for_markdown()
+                    } else {
+                        e.for_commonmark()
+                    }
+                })
+                .ok_or_else(|| FormatError::UnknownExtension(name.to_owned()))?;
+            if on && matches!(e, SimpleTables | MultilineTables) {
+                return Err(FormatError::Unsupported(name.to_owned()));
+            }
+            exts = if on { exts.with(e) } else { exts.without(e) };
+        }
+        Ok(exts)
+    }
+}
+
+impl std::str::FromStr for Extensions {
+    type Err = FormatError;
+
+    /// As [`Extensions::from_format`].
+    fn from_str(format: &str) -> Result<Self, FormatError> {
+        Extensions::from_format(format)
+    }
+}
+
+impl fmt::Display for Extension {
+    /// pandoc's name for it.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+impl std::str::FromStr for Extension {
+    type Err = FormatError;
+
+    /// The extension pandoc calls `name` (as [`Extension::from_name`]).
+    fn from_str(name: &str) -> Result<Self, FormatError> {
+        Extension::from_name(name).ok_or_else(|| FormatError::UnknownExtension(name.to_owned()))
+    }
+}
+
+impl fmt::Debug for Extensions {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_set()
+            .entries(self.iter().map(Extension::name))
+            .entries(self.pfm.then_some("(pfm)"))
+            .finish()
+    }
+}
+
+/// Why a format string was refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FormatError {
+    UnknownFormat(String),
+    UnknownExtension(String),
+    /// an extension pfm knows by name but doesn't read (simple and
+    /// multiline tables); turning it off is accepted
+    Unsupported(String),
+}
+
+impl fmt::Display for FormatError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            FormatError::UnknownFormat(s) => {
+                write!(
+                    f,
+                    "unknown format {s:?} (commonmark, commonmark_x, gfm or pfm)"
+                )
+            }
+            FormatError::UnknownExtension(s) => write!(f, "unknown extension {s:?}"),
+            FormatError::Unsupported(s) => write!(
+                f,
+                "extension {s:?} is not supported: convert those tables to pipe or grid tables"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for FormatError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn formats() {
+        let x = Extensions::from_format("commonmark_x-smart+autolink_bare_uris").unwrap();
+        assert!(!x.has(Smart));
+        assert!(x.has(AutolinkBareUris));
+        assert!(x.has(PipeTables));
+        assert_eq!(
+            Extensions::from_format("commonmark"),
+            Ok(Extensions::COMMONMARK)
+        );
+        assert!(Extensions::from_format("markdown").is_err());
+        assert!(Extensions::from_format("gfm+nope").is_err());
+        assert!(Extensions::from_format("commonmark+citations").is_err());
+        assert!(Extensions::from_format("pfm+attributes").is_err());
+        let p = Extensions::from_format("pfm-citations+mark").unwrap();
+        assert!(p.is_pfm() && !p.has(Citations) && p.has(Mark) && p.has(Smart));
+        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 78);
+        assert_eq!(Extension::all().filter(|e| e.for_commonmark()).count(), 30);
+        assert_eq!(Extensions::PFM.iter().count(), 49);
+        assert!(Extensions::from_format("pfm-simple_tables-multiline_tables").is_ok());
+        assert_eq!(
+            Extensions::from_format("pfm+simple_tables"),
+            Err(FormatError::Unsupported("simple_tables".into()))
+        );
+        assert!(Extensions::from_format("commonmark+table_width_attributes").is_err());
+        assert!(Extensions::from_format("commonmark_x+grid_tables_x").is_err());
+        for e in Extension::all() {
+            assert_eq!(Extension::from_name(e.name()), Some(e));
+            assert_eq!(e.to_string().parse::<Extension>(), Ok(e));
+        }
+        assert_eq!("gfm-emoji".parse(), Extensions::from_format("gfm-emoji"));
+        assert!("nope".parse::<Extension>().is_err());
+        // sets can be constants
+        const X: Extensions = Extensions::GFM.with(Smart).without(Emoji);
+        assert!(X.has(Smart) && !X.has(Emoji) && !X.is_pfm());
+    }
+}

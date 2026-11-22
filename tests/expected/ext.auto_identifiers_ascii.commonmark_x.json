@@ -1,0 +1,126 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 9,
+   "section": "Auto identifiers ASCII (extension)",
+   "markdown": "# Heading with &auml; and &alpha;\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading-with-ä-and-α",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "with"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ä"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "and"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "α"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"heading-with-ä-and-α\">Heading with ä and α</h1>\n"
+  },
+  {
+   "example": 2,
+   "line": 15,
+   "section": "Auto identifiers ASCII (extension)",
+   "markdown": "# Heading with ❤️\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading-with-heart",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "with"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "❤️"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"heading-with-heart\">Heading with ❤️</h1>\n"
+  }
+ ]
+}

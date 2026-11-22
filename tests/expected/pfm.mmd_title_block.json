@@ -1,0 +1,140 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "mmd_title_block",
+   "markdown": "Title:  My title\nAuthor: Jane\n    Doe\nSome Key: v\n\ntext\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Jane"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "Doe"
+       }
+      ]
+     },
+     "somekey": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "My"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "title"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 17,
+   "section": "mmd_title_block",
+   "markdown": "Not a title block\n\ntext\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "title"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "block"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Not a title block</p>\n<p>text</p>\n"
+  }
+ ]
+}

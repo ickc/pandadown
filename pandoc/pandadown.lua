@@ -1,0 +1,118 @@
+-- pandadown as a pandoc reader: pandoc reads with pandadown, then does the rest
+-- (filters, --citeproc, every writer).
+--
+--     pandoc -f pandadown.lua+smart-citations --citeproc -o out.docx in.md
+--
+-- pandadown reads pfm (pandoc's markdown on CommonMark's rules: pandadown's
+-- DESIGN.md), with the extensions pandoc is given; pfm has markdown's 74,
+-- with markdown's defaults but simple and multiline tables, which pfm
+-- doesn't read. pfm's own extensions are on unless turned off:
+-- table_width_attributes (tables' widths from a `widths` attribute),
+-- grid_tables_x (bodies and attributes in grid tables) and
+-- table_captions_x (short captions, captions of several blocks) and
+-- smart_x (primes after digits, `33"`). The
+-- `pandadown` command must be on PATH, or named
+-- by the environment variable PANDADOWN. It hands pandoc the document as
+-- pandoc's JSON.
+--
+-- Not passed on: pandoc's --abbreviations file (pandadown uses pandoc's
+-- default list), and the input files' names (rebase_relative_paths).
+
+Extensions = {
+  abbreviations = 'disable',
+  alerts = 'disable',
+  all_symbols_escapable = 'enable',
+  angle_brackets_escapable = 'disable',
+  ascii_identifiers = 'disable',
+  auto_identifiers = 'enable',
+  autolink_bare_uris = 'disable',
+  backtick_code_blocks = 'enable',
+  blank_before_blockquote = 'enable',
+  blank_before_header = 'enable',
+  bracketed_spans = 'enable',
+  citations = 'enable',
+  definition_lists = 'enable',
+  east_asian_line_breaks = 'disable',
+  emoji = 'disable',
+  escaped_line_breaks = 'enable',
+  example_lists = 'enable',
+  fancy_lists = 'enable',
+  fenced_code_attributes = 'enable',
+  fenced_code_blocks = 'enable',
+  fenced_divs = 'enable',
+  footnotes = 'enable',
+  four_space_rule = 'disable',
+  gfm_auto_identifiers = 'disable',
+  grid_tables = 'enable',
+  gutenberg = 'disable',
+  hard_line_breaks = 'disable',
+  header_attributes = 'enable',
+  table_attributes = 'enable',
+  ignore_line_breaks = 'disable',
+  implicit_figures = 'enable',
+  implicit_header_references = 'enable',
+  inline_code_attributes = 'enable',
+  inline_notes = 'enable',
+  intraword_underscores = 'enable',
+  latex_macros = 'enable',
+  line_blocks = 'enable',
+  link_attributes = 'enable',
+  lists_without_preceding_blankline = 'disable',
+  literate_haskell = 'disable',
+  mark = 'disable',
+  markdown_attribute = 'disable',
+  markdown_in_html_blocks = 'enable',
+  mmd_header_identifiers = 'disable',
+  mmd_link_attributes = 'disable',
+  mmd_title_block = 'disable',
+  multiline_tables = 'disable',
+  native_divs = 'enable',
+  native_spans = 'enable',
+  old_dashes = 'disable',
+  pandoc_title_block = 'enable',
+  pipe_tables = 'enable',
+  raw_attribute = 'enable',
+  raw_html = 'enable',
+  raw_tex = 'enable',
+  rebase_relative_paths = 'disable',
+  short_subsuperscripts = 'disable',
+  shortcut_reference_links = 'enable',
+  simple_tables = 'disable',
+  smart = 'enable',
+  space_in_atx_header = 'enable',
+  spaced_reference_links = 'disable',
+  startnum = 'enable',
+  strikeout = 'enable',
+  subscript = 'enable',
+  superscript = 'enable',
+  task_lists = 'enable',
+  table_captions = 'enable',
+  tex_math_dollars = 'enable',
+  tex_math_double_backslash = 'disable',
+  tex_math_single_backslash = 'disable',
+  wikilinks_title_after_pipe = 'disable',
+  wikilinks_title_before_pipe = 'disable',
+  yaml_metadata_block = 'enable',
+  table_width_attributes = 'enable',
+  grid_tables_x = 'enable',
+  table_captions_x = 'enable',
+  smart_x = 'enable',
+}
+
+local function format(opts)
+  local f = { 'pfm' }
+  for name in pairs(Extensions) do
+    f[#f + 1] = (opts.extensions:includes(name) and '+' or '-') .. name
+  end
+  return table.concat(f)
+end
+
+function Reader(input, opts)
+  local pandadown = os.getenv('PANDADOWN') or 'pandadown'
+  local args = {
+    '-f', format(opts), '-t', 'json',
+    '--tab-stop', tostring(opts.tab_stop),
+    '--columns', tostring(opts.columns),
+  }
+  return pandoc.read(pandoc.pipe(pandadown, args, tostring(input)), 'json')
+end

@@ -1,0 +1,7 @@
+# Cases of tests/html_writer.json that pandadown writes otherwise than
+# pandoc, on purpose (DESIGN.md, "The HTML writer on any AST"); what it
+# writes is pinned in tests/html_writer.rs (`deliberate`).
+empty-list  # pandoc: class task-list on a list of no items (every item of none is a task)
+note-in-link  # pandoc: a note's links are spans when its reference is in a link
+span-classes-before  # pandoc: drops a span's classes before an element class, writes two `class` with smallcaps
+slides-duplicate-class  # pandoc: two `class` attributes (incremental and example or task-list)

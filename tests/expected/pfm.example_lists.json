@@ -1,0 +1,928 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 13,
+   "section": "Example lists (extension)",
+   "markdown": "(@)  Water boils at a lower heat up a mountain.\n(@)  Salt water freezes below zero.\n\nBoth are about pressure or solutes.\n\n(@)  Ice floats on water.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Water"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "boils"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "at"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "lower"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "heat"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "up"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "mountain."
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Salt"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "water"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "freezes"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "below"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "zero."
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Both"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "are"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "about"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "pressure"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "or"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "solutes."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        3,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Ice"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "floats"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "on"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "water."
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>Water boils at a lower heat up a mountain.</li>\n<li>Salt water freezes below zero.</li>\n</ol>\n<p>Both are about pressure or solutes.</p>\n<ol start=\"3\" class=\"example\" type=\"1\">\n<li>Ice floats on water.</li>\n</ol>\n"
+  },
+  {
+   "example": 2,
+   "line": 31,
+   "section": "Example lists (extension)",
+   "markdown": "(@ice)  Ice is lighter than water.\n\nAs (@ice) shows, ...\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Ice"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "is"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "lighter"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "than"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "water."
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "As"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(1)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "shows,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "…"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>Ice is lighter than water.</li>\n</ol>\n<p>As (1) shows, …</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 42,
+   "section": "Example lists (extension)",
+   "markdown": "See @later and @later [p. 3].\n\n(@first) one\n@later. two\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "2"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "later",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "p. 3"
+            }
+           ],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@later"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>See 2 and <span class=\"citation\" data-cites=\"later\">@later [p. 3]</span>.</p>\n<ol class=\"example\" type=\"1\">\n<li>one</li>\n</ol>\n<ol start=\"2\" class=\"example\" type=\"1\">\n<li>two</li>\n</ol>\n"
+  },
+  {
+   "example": 4,
+   "line": 60,
+   "section": "Example lists (extension)",
+   "markdown": "@x. one\n@y) two\n1. three\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "three"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>one</li>\n</ol>\n<ol start=\"2\" class=\"example\" type=\"1\">\n<li>two</li>\n</ol>\n<ol type=\"1\">\n<li>three</li>\n</ol>\n"
+  },
+  {
+   "example": 5,
+   "line": 80,
+   "section": "Example lists (extension)",
+   "markdown": "@a.b x\n\n1. y\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a.b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a.b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a.b\">@a.b</span> x</p>\n<ol type=\"1\">\n<li>y</li>\n</ol>\n"
+  },
+  {
+   "example": 6,
+   "line": 96,
+   "section": "Labels",
+   "markdown": "@_a) x\n@-a) y\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n<li>y</li>\n</ol>\n"
+  },
+  {
+   "example": 7,
+   "line": 106,
+   "section": "Labels",
+   "markdown": "@a-) y\n@a--b) z\n@-) w\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "-)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "–b)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "z"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "@-)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span>-) y\n<span class=\"citation\" data-cites=\"a\">@a</span>–b) z\n@-) w</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 116,
+   "section": "Labels",
+   "markdown": "(@é) x\n(@中2) y\n\nSee (@é) and (@中2).\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(1)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(2)."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n<li>y</li>\n</ol>\n<p>See (1) and (2).</p>\n"
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+//! Deep nesting, odd bytes and big inputs: no panic, no stack overflow:
+//! optimized, in a thread with 1 MiB of stack (wasm32's default); without
+//! optimization, 2 MiB (Rust's default for a thread).
+
+use std::thread;
+
+fn run_small_stack<F: FnOnce() + Send + 'static>(f: F) {
+    thread::Builder::new()
+        .stack_size(if cfg!(debug_assertions) {
+            2 << 20
+        } else {
+            1 << 20
+        })
+        .spawn(f)
+        .unwrap()
+        .join()
+        .expect("no panic, no stack overflow");
+}
+
+fn exercise(input: String, format: &'static str) {
+    run_small_stack(move || {
+        let doc = pandadown::parse_format(&input, format).unwrap();
+        let html = pandadown::to_html(&doc);
+        let json = pandadown::panir::to_string(&doc);
+        assert!(!html.is_empty() || input.trim().is_empty());
+        assert!(!json.is_empty());
+        drop(doc);
+    });
+}
+
+#[test]
+fn deep_block_quotes() {
+    exercise("> ".repeat(100_000) + "a", "commonmark");
+}
+
+#[test]
+fn deep_lists() {
+    let s: String = (0..2000).map(|i| " ".repeat(2 * i) + "- a\n").collect();
+    exercise(s, "commonmark");
+    exercise("- ".repeat(50_000) + "a", "commonmark");
+    exercise("1. ".repeat(50_000) + "a", "commonmark_x");
+}
+
+#[test]
+fn deep_divs_and_notes() {
+    let s: String = (0..2000).map(|i| ":".repeat(3 + i) + " a\n").collect();
+    exercise(s, "commonmark_x");
+    exercise("[^a]: ".repeat(10_000) + "x\n\n[^a]\n", "commonmark_x");
+    exercise(": ".repeat(10_000) + "x", "commonmark_x");
+    exercise(
+        "a\n".to_owned() + &": ".repeat(10_000) + "x",
+        "commonmark_x",
+    );
+}
+
+#[test]
+fn deep_inlines() {
+    exercise(
+        "*a **a ".repeat(50_000) + "b" + &" a** a*".repeat(50_000),
+        "commonmark",
+    );
+    exercise(
+        "[".repeat(50_000) + "a" + &"](b)".repeat(50_000),
+        "commonmark",
+    );
+    exercise(
+        "![".repeat(50_000) + "a" + &"](b)".repeat(50_000),
+        "commonmark",
+    );
+    exercise(
+        "[".repeat(50_000) + "a" + &"]{.c}".repeat(50_000),
+        "commonmark_x",
+    );
+    exercise(
+        "~".repeat(50_000) + "a" + &"~".repeat(50_000),
+        "commonmark_x",
+    );
+    exercise(
+        "\"".repeat(50_000) + "a" + &"\"".repeat(50_000),
+        "commonmark_x",
+    );
+}
+
+#[test]
+fn odd_bytes() {
+    exercise("a\0b\r\nc\rd\u{feff}e\u{2028}".repeat(1000), "commonmark_x");
+    exercise("\t> \t- \t1.\t```\t".repeat(1000), "commonmark_x");
+    exercise("é\u{301}a\u{308}\u{1F600}".repeat(1000), "gfm");
+}
+
+#[test]
+fn deep_blocks_and_inlines() {
+    let inline = "*a **a ".repeat(500) + "b" + &" a** a*".repeat(500);
+    exercise("> ".repeat(500) + &inline, "commonmark");
+    exercise(
+        "- ".repeat(500) + &"[".repeat(500) + "a" + &"]{.c}".repeat(500),
+        "commonmark_x",
+    );
+    let s: String = (0..500).map(|i| ":".repeat(3 + i) + " a\n").collect();
+    exercise(
+        s + "> - 1. " + "_a " + &"*".repeat(1000) + "x" + &"*".repeat(1000),
+        "commonmark_x",
+    );
+}
+
+/// Random text from characters markdown cares about (and some it doesn't),
+/// with every extension on: no panic in the reader or any writer.
+#[test]
+fn random_text() {
+    const PIECES: &[&str] = &[
+        "*",
+        "_",
+        "**",
+        "~",
+        "^",
+        "`",
+        "```",
+        "~~~",
+        ":::",
+        "$",
+        "$$",
+        "[",
+        "]",
+        "(",
+        ")",
+        "![",
+        "[^",
+        "]:",
+        "{",
+        "}",
+        "{#a .b c=d}",
+        "{=html}",
+        "<",
+        ">",
+        "</div>",
+        "<div>",
+        "<!--",
+        "-->",
+        "&",
+        "&amp;",
+        "&#x41;",
+        "\\",
+        "\n",
+        "\n\n",
+        "\t",
+        " ",
+        "    ",
+        "-",
+        "+",
+        "1.",
+        "a)",
+        "(i)",
+        "#",
+        "|",
+        "|-|",
+        ":",
+        ":smile:",
+        "'",
+        "\"",
+        "...",
+        "--",
+        "http://a.b",
+        "www.x.y",
+        "a@b.c",
+        "> [!NOTE]",
+        "- [ ]",
+        "[[w|x]]",
+        "---\nk: v\n---\n",
+        "é",
+        "\u{301}",
+        "日本",
+        "\u{a0}",
+        "\0",
+        "\r\n",
+        "\r",
+        "x",
+        "word ",
+    ];
+    let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+    let mut rand = move |k: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % k as u64) as usize
+    };
+    let all = pandadown::Extension::all().fold(pandadown::Extensions::COMMONMARK, |e, x| e.with(x));
+    let formats = [
+        pandadown::Extensions::COMMONMARK,
+        pandadown::Extensions::COMMONMARK_X,
+        pandadown::Extensions::GFM,
+        all.without(pandadown::Extension::WikilinksTitleBeforePipe),
+        all,
+    ];
+    let n: usize = std::env::var("PANDADOWN_RANDOM")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3000);
+    for _ in 0..n {
+        let len = 1 + rand(40);
+        let text: String = (0..len).map(|_| PIECES[rand(PIECES.len())]).collect();
+        let ext = formats[rand(formats.len())];
+        let opts = pandadown::Options::new(ext);
+        let doc = pandadown::parse_with(&text, &opts);
+        let _ = pandadown::to_html(&doc);
+        let _ = pandadown::to_markdown(&doc, ext);
+        let _ = pandadown::markdown_to_html(&text, &opts);
+        let mut json = Vec::new();
+        pandadown::markdown_to_json(&text, &opts, &mut json).unwrap();
+    }
+}

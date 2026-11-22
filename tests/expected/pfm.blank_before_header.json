@@ -1,0 +1,154 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 8,
+   "section": "Blank before header (extension)",
+   "markdown": "text\n# not a heading\n\n> a\n# not a heading either\n\n- a\n  # nor this\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "heading"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "#"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "not"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "heading"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "either"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "#"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "nor"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "this"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n# not a heading</p>\n<blockquote>\n<p>a\n# not a heading either</p>\n</blockquote>\n<ul>\n<li>a\n# nor this</li>\n</ul>\n"
+  }
+ ]
+}

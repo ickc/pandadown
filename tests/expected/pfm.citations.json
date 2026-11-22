@@ -1,0 +1,5118 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 23,
+   "section": "Citation keys",
+   "markdown": "@marsh88 and @1999 and @_x and @*\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "1999",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@1999"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "_x",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@_x"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "*",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@*"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88</span> and <span class=\"citation\" data-cites=\"1999\">@1999</span> and <span class=\"citation\" data-cites=\"_x\">@_x</span> and <span class=\"citation\" data-cites=\"*\">@*</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 31,
+   "section": "Citation keys",
+   "markdown": "@Foo_bar.baz. and @a's book\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "Foo_bar.baz",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@Foo_bar.baz"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "’s"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "book"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"Foo_bar.baz\">@Foo_bar.baz</span>. and <span class=\"citation\" data-cites=\"a\">@a</span>’s book</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 39,
+   "section": "Citation keys",
+   "markdown": "@Foo_bar--baz\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "Foo_bar",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@Foo_bar"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "–baz"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"Foo_bar\">@Foo_bar</span>–baz</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 45,
+   "section": "Citation keys",
+   "markdown": "@a:b/c and @http://example.com/x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a:b/c",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a:b/c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "http://example.com/x",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@http://example.com/x"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a:b/c\">@a:b/c</span> and <span class=\"citation\" data-cites=\"http://example.com/x\">@http://example.com/x</span></p>\n"
+  },
+  {
+   "example": 5,
+   "line": 53,
+   "section": "Citation keys",
+   "markdown": "@ключ5 and @über\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "ключ5",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@ключ5"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "über",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@über"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"ключ5\">@ключ5</span> and <span class=\"citation\" data-cites=\"über\">@über</span></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 63,
+   "section": "Citation keys",
+   "markdown": "@{Foo_bar.baz.} and [@{https://example.com/bib?name=foobar&date=2000}, p. 33]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "Foo_bar.baz.",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@Foo_bar.baz."
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "https://example.com/bib?name=foobar&date=2000",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 33"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@{https://example.com/bib?name=foobar&date=2000},"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "33]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"Foo_bar.baz.\">@Foo_bar.baz.</span> and <span class=\"citation\" data-cites=\"https://example.com/bib?name=foobar&amp;date=2000\">[@{https://example.com/bib?name=foobar&amp;date=2000}, p. 33]</span></p>\n"
+  },
+  {
+   "example": 7,
+   "line": 69,
+   "section": "Citation keys",
+   "markdown": "@{a{b}c} and @{a b}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a{b}c",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a{b}c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "@{a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a{b}c\">@a{b}c</span> and @{a b}</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 78,
+   "section": "Citation keys",
+   "markdown": "foo@bar.com and x@a and é@a\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "foo@bar.com"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x@a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "é@a"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>foo@bar.com and x@a and é@a</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 86,
+   "section": "Citation keys",
+   "markdown": "See (@a), <@a> and \"@a\".\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "("
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "),"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "<"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ">"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 3,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>See (<span class=\"citation\" data-cites=\"a\">@a</span>), &lt;<span class=\"citation\" data-cites=\"a\">@a</span>&gt; and “<span class=\"citation\" data-cites=\"a\">@a</span>”.</p>\n"
+  },
+  {
+   "example": 10,
+   "line": 94,
+   "section": "Citation keys",
+   "markdown": "\\@a\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "@a"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>@a</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 105,
+   "section": "Bracketed citations",
+   "markdown": "Wrens nest low [@marsh88; @okafor2001; @okafor2003].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Wrens"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nest"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "low"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "okafor2001",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "okafor2003",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@marsh88;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@okafor2001;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@okafor2003]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Wrens nest low <span class=\"citation\" data-cites=\"marsh88 okafor2001 okafor2003\">[@marsh88; @okafor2001; @okafor2003]</span>.</p>\n"
+  },
+  {
+   "example": 12,
+   "line": 111,
+   "section": "Bracketed citations",
+   "markdown": "[@a;@b] [ @a ]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a;@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "["
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a b\">[@a;@b]</span> <span class=\"citation\" data-cites=\"a\">[ @a ]</span></p>\n"
+  },
+  {
+   "example": 13,
+   "line": 121,
+   "section": "Bracketed citations",
+   "markdown": "Wrens nest low [see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Wrens"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nest"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "low"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "pp. 12-14"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Emph",
+             "c": [
+              {
+               "t": "Str",
+               "c": "elsewhere"
+              }
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "okafor03",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "chap. 4"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@marsh88,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "pp."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "12-14"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "*elsewhere*;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@okafor03,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "chap."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "4]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Wrens nest low <span class=\"citation\" data-cites=\"marsh88 okafor03\">[see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4]</span>.</p>\n"
+  },
+  {
+   "example": 14,
+   "line": 127,
+   "section": "Bracketed citations",
+   "markdown": "A group of them [see @marsh88 chap. 2; also @ключ5 p. 10-12].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "A"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "group"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "them"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "chap. 2"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "ключ5",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "also"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 10-12"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "chap."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "2;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "also"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@ключ5"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "10-12]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>A group of them <span class=\"citation\" data-cites=\"marsh88 ключ5\">[see @marsh88 chap. 2; also @ключ5 p. 10-12]</span>.</p>\n"
+  },
+  {
+   "example": 15,
+   "line": 136,
+   "section": "Bracketed citations",
+   "markdown": "With markup in it [*compare* @marsh88 p. **7**] and [@b, `p;q` r].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "With"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "markup"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "in"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "it"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [
+            {
+             "t": "Emph",
+             "c": [
+              {
+               "t": "Str",
+               "c": "compare"
+              }
+             ]
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. "
+            },
+            {
+             "t": "Strong",
+             "c": [
+              {
+               "t": "Str",
+               "c": "7"
+              }
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[*compare*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "**7**]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Code",
+             "c": [
+              [
+               "",
+               [],
+               []
+              ],
+              "p;q"
+             ]
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "r"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@b,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "`p;q`"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "r]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>With markup in it <span class=\"citation\" data-cites=\"marsh88\">[*compare* @marsh88 p. **7**]</span> and <span class=\"citation\" data-cites=\"b\">[@b, `p;q` r]</span>.</p>\n"
+  },
+  {
+   "example": 16,
+   "line": 144,
+   "section": "Bracketed citations",
+   "markdown": "[@lee{iv, B, F-K}, then a suffix]\n[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]\n[@lee{}, 12 pages on]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "lee",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "{iv,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "B,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "F-K},"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "then"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "a"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "suffix"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@lee{iv,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "B,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "F-K},"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "then"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "suffix]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "lee",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "{pp. ix,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "xii-xiv,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "(ii)-(iv)}"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "more"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "after"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@lee,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "{pp."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "ix,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "xii-xiv,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "(ii)-(iv)}"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "more"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "after]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "lee",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "{},"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "12"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "pages"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "on"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@lee{},"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "12"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "pages"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "on]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"lee\">[@lee{iv, B, F-K}, then a suffix]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee{}, 12 pages on]</span></p>\n"
+  },
+  {
+   "example": 17,
+   "line": 156,
+   "section": "Bracketed citations",
+   "markdown": "Okafor argues [-@okafor03] and [-@lee p. 8].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Okafor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "argues"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "okafor03",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "SuppressAuthor"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[-@okafor03]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "lee",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 8"
+            }
+           ],
+           "citationMode": {
+            "t": "SuppressAuthor"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[-@lee"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "8]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Okafor argues <span class=\"citation\" data-cites=\"okafor03\">[-@okafor03]</span> and <span class=\"citation\" data-cites=\"lee\">[-@lee p. 8]</span>.</p>\n"
+  },
+  {
+   "example": 18,
+   "line": 164,
+   "section": "Bracketed citations",
+   "markdown": "[see\n@a, p. 3;\n@b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 3"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "@a,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3;"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "@b]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a b\">[see\n@a, p. 3;\n@b]</span></p>\n"
+  },
+  {
+   "example": 19,
+   "line": 177,
+   "section": "Bracketed citations",
+   "markdown": "[@a @b] [@a and @b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Cite",
+             "c": [
+              [
+               {
+                "citationId": "b",
+                "citationPrefix": [],
+                "citationSuffix": [],
+                "citationMode": {
+                 "t": "AuthorInText"
+                },
+                "citationNoteNum": 2,
+                "citationHash": 0
+               }
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "@b"
+               }
+              ]
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Cite",
+             "c": [
+              [
+               {
+                "citationId": "b",
+                "citationPrefix": [],
+                "citationSuffix": [],
+                "citationMode": {
+                 "t": "AuthorInText"
+                },
+                "citationNoteNum": 4,
+                "citationHash": 0
+               }
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "@b"
+               }
+              ]
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@b]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">[@a @b]</span> <span class=\"citation\" data-cites=\"a\">[@a and @b]</span></p>\n"
+  },
+  {
+   "example": 20,
+   "line": 186,
+   "section": "Bracketed citations",
+   "markdown": "[@a; ] [see] [@a;; @b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "["
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ";"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[see]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "["
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ";;"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[<span class=\"citation\" data-cites=\"a\">@a</span>; ] [see] [<span class=\"citation\" data-cites=\"a\">@a</span>;; <span class=\"citation\" data-cites=\"b\">@b</span>]</p>\n"
+  },
+  {
+   "example": 21,
+   "line": 194,
+   "section": "Bracketed citations",
+   "markdown": "[see *@a*]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[see"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Cite",
+          "c": [
+           [
+            {
+             "citationId": "a",
+             "citationPrefix": [],
+             "citationSuffix": [],
+             "citationMode": {
+              "t": "AuthorInText"
+             },
+             "citationNoteNum": 1,
+             "citationHash": 0
+            }
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "@a"
+            }
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[see <em><span class=\"citation\" data-cites=\"a\">@a</span></em>]</p>\n"
+  },
+  {
+   "example": 22,
+   "line": 206,
+   "section": "Links and spans win",
+   "markdown": "[@a](/u) [@a]{.x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\"><span class=\"citation\" data-cites=\"a\">@a</span></a> <span class=\"x\"><span class=\"citation\" data-cites=\"a\">@a</span></span></p>\n"
+  },
+  {
+   "example": 23,
+   "line": 212,
+   "section": "Links and spans win",
+   "markdown": "[@a][r]\n\n[r]: /v\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "/v",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/v\"><span class=\"citation\" data-cites=\"a\">@a</span></a></p>\n"
+  },
+  {
+   "example": 24,
+   "line": 222,
+   "section": "Links and spans win",
+   "markdown": "[see [@a]](/u) [link @a](/u)\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "NormalCitation"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "[@a]"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">see <span class=\"citation\" data-cites=\"a\">[@a]</span></a> <a href=\"/u\">link <span class=\"citation\" data-cites=\"a\">@a</span></a></p>\n"
+  },
+  {
+   "example": 25,
+   "line": 232,
+   "section": "Links and spans win",
+   "markdown": "*foo [@a* bar]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*foo"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "*"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "bar"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "bar]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>*foo <span class=\"citation\" data-cites=\"a\">[@a* bar]</span></p>\n"
+  },
+  {
+   "example": 26,
+   "line": 238,
+   "section": "Links and spans win",
+   "markdown": "*foo [@a] bar*\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "foo"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Cite",
+          "c": [
+           [
+            {
+             "citationId": "a",
+             "citationPrefix": [],
+             "citationSuffix": [],
+             "citationMode": {
+              "t": "NormalCitation"
+             },
+             "citationNoteNum": 1,
+             "citationHash": 0
+            }
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "[@a]"
+            }
+           ]
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "bar"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>foo <span class=\"citation\" data-cites=\"a\">[@a]</span> bar</em></p>\n"
+  },
+  {
+   "example": 27,
+   "line": 246,
+   "section": "Links and spans win",
+   "markdown": "[@a\\]]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "]"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a\\]]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">[@a\\]]</span></p>\n"
+  },
+  {
+   "example": 28,
+   "line": 255,
+   "section": "Links and spans win",
+   "markdown": "[a [`b`](/u) c] `d` and [see `x`; @a] `e`\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Code",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            "b"
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "d"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[see"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ";"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "e"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a <a href=\"/u\"><code>b</code></a> c] <code>d</code> and [see <code>x</code>; <span class=\"citation\" data-cites=\"a\">@a</span>] <code>e</code></p>\n"
+  },
+  {
+   "example": 29,
+   "line": 265,
+   "section": "Author-in-text citations",
+   "markdown": "@okafor03 disagrees.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "okafor03",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@okafor03"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "disagrees."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"okafor03\">@okafor03</span> disagrees.</p>\n"
+  },
+  {
+   "example": 30,
+   "line": 274,
+   "section": "Author-in-text citations",
+   "markdown": "@marsh88 [p. 12] argues otherwise.\n\n@marsh88 [p. 12, and a suffix] argues otherwise.\n\n@marsh88 [-@lee p. 12; compare @ключ5] argues otherwise.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "p. 12"
+            }
+           ],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "12]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "argues"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "otherwise."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "p. 12,"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "a"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "suffix"
+            }
+           ],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "12,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "suffix]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "argues"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "otherwise."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "marsh88",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          },
+          {
+           "citationId": "lee",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 12"
+            }
+           ],
+           "citationMode": {
+            "t": "SuppressAuthor"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          },
+          {
+           "citationId": "ключ5",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "compare"
+            }
+           ],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@marsh88"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[-@lee"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "12;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "compare"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@ключ5]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "argues"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "otherwise."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [p. 12]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [p. 12, and a suffix]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88 lee ключ5\">@marsh88 [-@lee p. 12; compare @ключ5]</span> argues otherwise.</p>\n"
+  },
+  {
+   "example": 31,
+   "line": 286,
+   "section": "Author-in-text citations",
+   "markdown": "@a\n[p. 3]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": "p. 3"
+            }
+           ],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "[p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a\n[p. 3]</span></p>\n"
+  },
+  {
+   "example": 32,
+   "line": 294,
+   "section": "Author-in-text citations",
+   "markdown": "@a [@b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a b\">@a [@b]</span></p>\n"
+  },
+  {
+   "example": 33,
+   "line": 303,
+   "section": "Author-in-text citations",
+   "markdown": "@a [p. 3](/u) and @a [foo]\n\n[foo]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "p. 3"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">p. 3</a> and <span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">foo</a></p>\n"
+  },
+  {
+   "example": 34,
+   "line": 311,
+   "section": "Author-in-text citations",
+   "markdown": "@a [^1]\n\n[^1]: A note.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "A"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "note."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>A note.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 35,
+   "line": 329,
+   "section": "Where citations are",
+   "markdown": "# Of @a {#h}\n\n- @b\n\n> [@c]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Of"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Cite",
+         "c": [
+          [
+           {
+            "citationId": "a",
+            "citationPrefix": [],
+            "citationSuffix": [],
+            "citationMode": {
+             "t": "AuthorInText"
+            },
+            "citationNoteNum": 1,
+            "citationHash": 0
+           }
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "@a"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "b",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 2,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@b"
+             }
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Cite",
+          "c": [
+           [
+            {
+             "citationId": "c",
+             "citationPrefix": [],
+             "citationSuffix": [],
+             "citationMode": {
+              "t": "NormalCitation"
+             },
+             "citationNoteNum": 3,
+             "citationHash": 0
+            }
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "[@c]"
+            }
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h\">Of <span class=\"citation\" data-cites=\"a\">@a</span></h1>\n<ul>\n<li><span class=\"citation\" data-cites=\"b\">@b</span></li>\n</ul>\n<blockquote>\n<p><span class=\"citation\" data-cites=\"c\">[@c]</span></p>\n</blockquote>\n"
+  },
+  {
+   "example": 36,
+   "line": 347,
+   "section": "Where citations are",
+   "markdown": "`@a` and\n\n    [@b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "@a"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "[@b]"
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>@a</code> and</p>\n<pre><code>[@b]</code></pre>\n"
+  },
+  {
+   "example": 37,
+   "line": 364,
+   "section": "Note numbers",
+   "markdown": "@a [@b] and [see @c @d].[^1] Then ^[An inline note, @e.] @f.\n\n[^1]: In @g note [@h].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          },
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Cite",
+             "c": [
+              [
+               {
+                "citationId": "d",
+                "citationPrefix": [],
+                "citationSuffix": [],
+                "citationMode": {
+                 "t": "AuthorInText"
+                },
+                "citationNoteNum": 3,
+                "citationHash": 0
+               }
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "@d"
+               }
+              ]
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@c"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@d]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "In"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "g",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 4,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@g"
+              }
+             ]
+            ]
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "note"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "h",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "NormalCitation"
+               },
+               "citationNoteNum": 4,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "[@h]"
+              }
+             ]
+            ]
+           },
+           {
+            "t": "Str",
+            "c": "."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Then"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "An"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "inline"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "note,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "e",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 5,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@e"
+              }
+             ]
+            ]
+           },
+           {
+            "t": "Str",
+            "c": "."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "f",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 6,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@f"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a b\">@a [@b]</span> and <span class=\"citation\" data-cites=\"c\">[see @c @d]</span>.<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> Then <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <span class=\"citation\" data-cites=\"f\">@f</span>.</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>In <span class=\"citation\" data-cites=\"g\">@g</span> note <span class=\"citation\" data-cites=\"h\">[@h]</span>.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>An inline note, <span class=\"citation\" data-cites=\"e\">@e</span>.<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 38,
+   "line": 382,
+   "section": "Note numbers",
+   "markdown": "---\nnocite: |\n  @a\n---\n\n[@b] and @c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "nocite": {
+      "t": "MetaBlocks",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Cite",
+          "c": [
+           [
+            {
+             "citationId": "a",
+             "citationPrefix": [],
+             "citationSuffix": [],
+             "citationMode": {
+              "t": "AuthorInText"
+             },
+             "citationNoteNum": 1,
+             "citationHash": 0
+            }
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "@a"
+            }
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"b\">[@b]</span> and <span class=\"citation\" data-cites=\"c\">@c</span></p>\n"
+  },
+  {
+   "example": 39,
+   "line": 395,
+   "section": "Note numbers",
+   "markdown": "x[^1] y[^1] @c\n\n[^1]: @a\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "a",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 1,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@a"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Cite",
+            "c": [
+             [
+              {
+               "citationId": "a",
+               "citationPrefix": [],
+               "citationSuffix": [],
+               "citationMode": {
+                "t": "AuthorInText"
+               },
+               "citationNoteNum": 2,
+               "citationHash": 0
+              }
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "@a"
+              }
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> y<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <span class=\"citation\" data-cites=\"c\">@c</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p><span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p><span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 40,
+   "line": 415,
+   "section": "With link reference definitions",
+   "markdown": "[@a]\n\n[@a]: /u\n",
+   "as": "[@a]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">[@a]</span></p>\n"
+  },
+  {
+   "example": 41,
+   "line": 432,
+   "section": "With link reference definitions",
+   "markdown": "x*@a\n\n*b*@c\n\n@d\n[e]\n\n[e]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x*"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "@c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "d",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@d"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "e"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x*<span class=\"citation\" data-cites=\"a\">@a</span></p>\n<p><em>b</em>@c</p>\n<p><span class=\"citation\" data-cites=\"d\">@d</span> <a href=\"/u\">e</a></p>\n"
+  },
+  {
+   "example": 42,
+   "line": 453,
+   "section": "Note numbers after links, spans and images",
+   "markdown": "[x @a](u) @b\n\n[y @c]{.s} @d\n\n<span>@e</span> @f\n\n[x @g][r] @h\n\n![i @i](p.png) @j\n\n[r]: u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@b"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "s"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "y"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "c",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 2,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@c"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "d",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@d"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "e",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 4,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@e"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "f",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 5,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@f"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "g",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 6,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@g"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "h",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 7,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@h"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "i"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "i",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 8,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@i"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "p.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "j",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 9,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@j"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"u\">x <span class=\"citation\" data-cites=\"a\">@a</span></a> <span class=\"citation\" data-cites=\"b\">@b</span></p>\n<p><span class=\"s\">y <span class=\"citation\" data-cites=\"c\">@c</span></span> <span class=\"citation\" data-cites=\"d\">@d</span></p>\n<p><span><span class=\"citation\" data-cites=\"e\">@e</span></span> <span class=\"citation\" data-cites=\"f\">@f</span></p>\n<p><a href=\"u\">x <span class=\"citation\" data-cites=\"g\">@g</span></a> <span class=\"citation\" data-cites=\"h\">@h</span></p>\n<p><img src=\"p.png\" alt=\"i @i\" /> <span class=\"citation\" data-cites=\"j\">@j</span></p>\n"
+  }
+ ]
+}

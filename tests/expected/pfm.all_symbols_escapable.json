@@ -1,0 +1,187 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 8,
+   "section": "All symbols escapable (extension)",
+   "markdown": "a\\—b and \\«c\\» and \\£5\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a—b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "«c»"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "£5"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a—b and «c» and £5</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 14,
+   "section": "All symbols escapable (extension)",
+   "markdown": "i.e.\\ the and 5\\ kg\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "i.e. the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5 kg"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>i.e. the and 5 kg</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 23,
+   "section": "All symbols escapable (extension)",
+   "markdown": "\\1 and \\2\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "\\1"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\2"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>\\1 and \\2</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 31,
+   "section": "All symbols escapable (extension)",
+   "markdown": "a\\\nb\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<br />\nb</p>\n"
+  }
+ ]
+}

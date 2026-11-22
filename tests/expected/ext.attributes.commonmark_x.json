@@ -1,0 +1,1215 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 19,
+   "section": "",
+   "markdown": "# Heading {#ident .class key=\"value value\" key2=value2}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ident",
+        [
+         "class"
+        ],
+        [
+         [
+          "key",
+          "value value"
+         ],
+         [
+          "key2",
+          "value2"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"class\" data-key=\"value value\" data-key2=\"value2\" id=\"ident\">Heading</h1>\n"
+  },
+  {
+   "example": 2,
+   "line": 25,
+   "section": "",
+   "markdown": "Heading {#ident .class key=\"value\"}\n=====\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ident",
+        [
+         "class"
+        ],
+        [
+         [
+          "key",
+          "value"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"class\" data-key=\"value\" id=\"ident\">Heading</h1>\n"
+  },
+  {
+   "example": 3,
+   "line": 34,
+   "section": "",
+   "markdown": "# Heading {  #ident  .class key=\"value\" }\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ident",
+        [
+         "class"
+        ],
+        [
+         [
+          "key",
+          "value"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"class\" data-key=\"value\" id=\"ident\">Heading</h1>\n"
+  },
+  {
+   "example": 4,
+   "line": 42,
+   "section": "",
+   "markdown": "# Heading {.class1 .class2 class=\"class3\"}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [
+         "class1",
+         "class2",
+         "class3"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"class1 class2 class3\" id=\"heading\">Heading</h1>\n"
+  },
+  {
+   "example": 5,
+   "line": 50,
+   "section": "",
+   "markdown": "# Heading {#id1 #id2 id=\"id3\"}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"id1\">Heading</h1>\n"
+  },
+  {
+   "example": 6,
+   "line": 59,
+   "section": "",
+   "markdown": "# Foo {#bar}   \n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "bar",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Foo"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"bar\">Foo</h1>\n"
+  },
+  {
+   "example": 7,
+   "line": 67,
+   "section": "",
+   "markdown": "# ATX\n\nSetext\n------\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "atx",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "ATX"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "setext",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Setext"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"atx\">ATX</h1>\n<h2 id=\"setext\">Setext</h2>\n"
+  },
+  {
+   "example": 8,
+   "line": 80,
+   "section": "",
+   "markdown": "``` {#ident .class key=\"value value\" key2=value2} \nxyz\n```\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "ident",
+        [
+         "class"
+        ],
+        [
+         [
+          "key",
+          "value value"
+         ],
+         [
+          "key2",
+          "value2"
+         ]
+        ]
+       ],
+       "xyz"
+      ]
+     }
+    ]
+   },
+   "html": "<pre id=\"ident\" class=\"class\" data-key=\"value value\" data-key2=\"value2\"><code>xyz</code></pre>\n"
+  },
+  {
+   "example": 9,
+   "line": 89,
+   "section": "",
+   "markdown": "~~~~{#mycode .ruby .number-lines}\nxyz\n~~~~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "mycode",
+        [
+         "ruby",
+         "number-lines"
+        ],
+        []
+       ],
+       "xyz"
+      ]
+     }
+    ]
+   },
+   "html": "<pre id=\"mycode\" class=\"ruby number-lines\"><code>xyz</code></pre>\n"
+  },
+  {
+   "example": 10,
+   "line": 101,
+   "section": "",
+   "markdown": "``` {#foo} bar\nxyz\n```\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "{#foo}"
+        ],
+        []
+       ],
+       "xyz"
+      ]
+     }
+    ]
+   },
+   "html": "<pre class=\"{#foo}\"><code>xyz</code></pre>\n"
+  },
+  {
+   "example": 11,
+   "line": 114,
+   "section": "",
+   "markdown": "``` bar {#foo}\nxyz\n```\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "foo",
+        [
+         "bar"
+        ],
+        []
+       ],
+       "xyz"
+      ]
+     }
+    ]
+   },
+   "html": "<pre id=\"foo\" class=\"bar\"><code>xyz</code></pre>\n"
+  },
+  {
+   "example": 12,
+   "line": 127,
+   "section": "",
+   "markdown": "`hi`{#ident .class key=value}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          [
+           [
+            "key",
+            "value"
+           ]
+          ]
+         ],
+         "hi"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code id=\"ident\" class=\"class\" data-key=\"value\">hi</code></p>\n"
+  },
+  {
+   "example": 13,
+   "line": 133,
+   "section": "",
+   "markdown": "`hi` {#ident .class key=value}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "hi"
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ],
+           [
+            "key",
+            "value"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Space"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>hi</code><span id=\"ident\" class=\"class\" data-wrapper=\"1\" data-key=\"value\"> </span></p>\n"
+  },
+  {
+   "example": 14,
+   "line": 141,
+   "section": "",
+   "markdown": "`hi`{#ident .class\nkey=value}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          [
+           [
+            "key",
+            "value"
+           ]
+          ]
+         ],
+         "hi"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code id=\"ident\" class=\"class\" data-key=\"value\">hi</code></p>\n"
+  },
+  {
+   "example": 15,
+   "line": 152,
+   "section": "",
+   "markdown": "{.special}\n* * * *\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "special"
+        ],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "HorizontalRule"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<hr class=\"special\" />\n"
+  },
+  {
+   "example": 16,
+   "line": 159,
+   "section": "",
+   "markdown": "{#foo .special}\nbar\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "foo",
+        [
+         "special"
+        ],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "bar"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p id=\"foo\" class=\"special\">bar</p>\n"
+  },
+  {
+   "example": 17,
+   "line": 166,
+   "section": "",
+   "markdown": "{#foo .special}\n# Hi\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "foo",
+        [
+         "special"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Hi"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"special\" id=\"foo\">Hi</h1>\n"
+  },
+  {
+   "example": 18,
+   "line": 177,
+   "section": "",
+   "markdown": "{#id1}\n{#id2}\n# Heading {#id3}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"id1\">Heading</h1>\n"
+  },
+  {
+   "example": 19,
+   "line": 185,
+   "section": "",
+   "markdown": "{#id1}\n{#id3}\n# Heading\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"id1\">Heading</h1>\n"
+  },
+  {
+   "example": 20,
+   "line": 193,
+   "section": "",
+   "markdown": "{.class1 k=1}\n{.class2 .class3 k=2}\n# Heading {.class4}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [
+         "class1",
+         "class2",
+         "class3",
+         "class4"
+        ],
+        [
+         [
+          "k",
+          "2"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"class1 class2 class3 class4\" data-k=\"2\" id=\"heading\">Heading</h1>\n"
+  },
+  {
+   "example": 21,
+   "line": 206,
+   "section": "",
+   "markdown": "[foo]\n\n[foo]: bar \"title\" {#ident .centered .big}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "ident",
+          [
+           "centered",
+           "big"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ],
+         [
+          "bar",
+          "title"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"bar\" id=\"ident\" class=\"centered big\" title=\"title\">foo</a></p>\n"
+  },
+  {
+   "example": 22,
+   "line": 217,
+   "section": "",
+   "markdown": "[foo](bar){#ident .class key=\"value value\" key2=value2}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "ident",
+          [
+           "class"
+          ],
+          [
+           [
+            "key",
+            "value value"
+           ],
+           [
+            "key2",
+            "value2"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ],
+         [
+          "bar",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"bar\" id=\"ident\" class=\"class\" data-key=\"value value\" data-key2=\"value2\">foo</a></p>\n"
+  },
+  {
+   "example": 23,
+   "line": 223,
+   "section": "",
+   "markdown": "![foo](bar){#ident .centered .big}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "ident",
+          [
+           "centered",
+           "big"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ],
+         [
+          "bar",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><img src=\"bar\" id=\"ident\" class=\"centered big\" alt=\"foo\" /></p>\n"
+  },
+  {
+   "example": 24,
+   "line": 229,
+   "section": "",
+   "markdown": "[foo]{#ident .centered .big}\n\n[foo]: bar\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "ident",
+          [
+           "centered",
+           "big"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span id=\"ident\" class=\"centered big\">foo</span></p>\n"
+  },
+  {
+   "example": 25,
+   "line": 237,
+   "section": "",
+   "markdown": "*hi*{.underline}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "underline"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "hi"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><u data-wrapper=\"1\"><em>hi</em></u></p>\n"
+  },
+  {
+   "example": 26,
+   "line": 246,
+   "section": "",
+   "markdown": "*hi*{.underline}{#foo}\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "foo",
+          [
+           "underline"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "hi"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><u id=\"foo\" data-wrapper=\"1\"><em>hi</em></u></p>\n"
+  },
+  {
+   "example": 27,
+   "line": 252,
+   "section": "",
+   "markdown": "{.special}\n{#foo}\n* * * *\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "foo",
+        [
+         "special"
+        ],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "HorizontalRule"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<hr id=\"foo\" class=\"special\" />\n"
+  },
+  {
+   "example": 28,
+   "line": 262,
+   "section": "",
+   "markdown": "# Heading {key=\"v&#97;lue\" }\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [],
+        [
+         [
+          "key",
+          "value"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 data-key=\"value\" id=\"heading\">Heading</h1>\n"
+  }
+ ]
+}

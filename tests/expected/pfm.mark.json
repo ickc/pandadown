@@ -1,0 +1,215 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "mark",
+   "markdown": "a ==b *c*== d ==e= f== x==y==\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "c"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "e="
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "f"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "y"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <mark>b <em>c</em></mark> d <mark>e= f</mark> x<mark>y</mark></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 12,
+   "section": "mark",
+   "markdown": "==*a*== and a === b ===\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "==="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "==="
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark><em>a</em></mark> and a === b ===</p>\n"
+  }
+ ]
+}

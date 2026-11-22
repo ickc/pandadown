@@ -1,0 +1,3669 @@
+{
+ "pandoc": "pandoc 3.14",
+ "cases": [
+  {
+   "name": "caption-para",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "cap"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Figure",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "fig"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [],
+            [
+             "a.png",
+             ""
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<caption><p>cap</p></caption>\n<tbody>\n<tr>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<figure>\n<img src=\"a.png\" />\n<figcaption><p>fig</p></figcaption>\n</figure>\n"
+  },
+  {
+   "name": "caption-empty",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": ""
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": []
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Figure",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": []
+         },
+         {
+          "t": "Plain",
+          "c": []
+         }
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "f"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<caption><p></p></caption>\n\n</table>\n<table>\n<caption></caption>\n\n</table>\n<table>\n\n</table>\n<figure>\n<p>f</p>\n<figcaption></figcaption>\n</figure>\n"
+  },
+  {
+   "name": "cell-attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "i",
+              [
+               "c"
+              ],
+              [
+               [
+                "k",
+                "v"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignRight"
+             },
+             2,
+             2,
+             []
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           []
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td colspan=\"2\" rowspan=\"2\" id=\"i\" class=\"c\" style=\"text-align: right;\" data-k=\"v\"></td>\n</tr>\n<tr>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "name": "cell-style",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "style",
+                "color:red;font-weight: bold;"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignCenter"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "a"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "style",
+                "text-align:left"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignRight"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "b"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "style",
+                "color:red"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "c"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              [
+               [
+                "style",
+                "color:red;;"
+               ]
+              ]
+             ],
+             {
+              "t": "AlignLeft"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "d"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<tbody>\n<tr>\n<td style=\"text-align: center; color: red; font-weight: bold;\">a</td>\n</tr>\n<tr>\n<td style=\"text-align: right;\">b</td>\n</tr>\n<tr>\n<td style=\"color:red\">c</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">d</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "name": "attributes-once",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "a",
+         "",
+         "b",
+         "a"
+        ],
+        [
+         [
+          "k",
+          "1"
+         ],
+         [
+          "j",
+          "2"
+         ],
+         [
+          "k",
+          "3"
+         ],
+         [
+          "",
+          "x"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "c",
+              "c"
+             ],
+             [
+              [
+               "k",
+               "1"
+              ],
+              [
+               "k",
+               "2"
+              ]
+             ]
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "s"
+             }
+            ]
+           ]
+          },
+          {
+           "t": "Code",
+           "c": [
+            [
+             "",
+             [
+              "d",
+              "d"
+             ],
+             []
+            ],
+            "c"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"a b\" data-k=\"1\" data-j=\"2\">\n<p><span class=\"c\" data-k=\"1\">s</span><code class=\"d\">c</code></p>\n</div>\n"
+  },
+  {
+   "name": "image-dimensions",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "1cm"
+           ],
+           [
+            "height",
+            "50%"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "100"
+           ],
+           [
+            "height",
+            "20px"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "1.5inch"
+           ],
+           [
+            "height",
+            "2.50em"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "99.9"
+           ],
+           [
+            "height",
+            "0.01%"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "bad"
+           ],
+           [
+            "height",
+            "3ex"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "i",
+          [
+           "c"
+          ],
+          [
+           [
+            "k",
+            "v"
+           ],
+           [
+            "width",
+            "1cm"
+           ],
+           [
+            "height",
+            "3"
+           ],
+           [
+            "style",
+            "color:red"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "alt"
+          }
+         ],
+         [
+          "a.png",
+          "t"
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "height",
+            "2cm"
+           ],
+           [
+            "width",
+            "1cm"
+           ]
+          ]
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><img src=\"a.png\" style=\"width:1cm;height:50.0%\" /><img src=\"a.png\" width=\"100\" height=\"20\" /><img src=\"a.png\" style=\"width:1.5in;height:2.5em\" /><img src=\"a.png\" style=\"height:1.0e-2%\" width=\"99\" /><img src=\"a.png\" /></p>\n<p><img src=\"a.png\" title=\"t\" id=\"i\" class=\"c\" style=\"color:red;width:1cm\" data-k=\"v\" height=\"3\" alt=\"alt\" /><img src=\"a.png\" style=\"width:1cm;height:2cm\" /></p>\n"
+  },
+  {
+   "name": "image-dimensions.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "1cm"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "x.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "50%"
+           ],
+           [
+            "height",
+            "100"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "x.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "12.345678pt"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ],
+         [
+          "x.png",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><img src=\"x.png\" style=\"width:1cm\" alt=\"a\" /> <img src=\"x.png\" style=\"width:50.0%\" height=\"100\" alt=\"b\" /> <img src=\"x.png\" style=\"width:12.34568pt\" alt=\"c\" /></p>\n",
+   "markdown": "![a](x.png){width=1cm} ![b](x.png){width=50% height=100} ![c](x.png){width=12.345678pt}\n"
+  },
+  {
+   "name": "image-alt",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": ""
+          }
+         ],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "LineBreak"
+          }
+         ],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><img src=\"a.png\" /><img src=\"a.png\" alt=\"\" /><img src=\"a.png\" alt=\" \" /></p>\n"
+  },
+  {
+   "name": "image-media",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "320"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "clip"
+          }
+         ],
+         [
+          "v.mp4",
+          "t"
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "s.MP3",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "fig"
+          }
+         ],
+         [
+          "f.pdf",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "v.webm?x=1#t",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "data:audio/ogg;base64,AA",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "data:image/png;base64,AA",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "https://example.org",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [],
+         [
+          "dir.mp4/x",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><video src=\"v.mp4\" title=\"t\" width=\"320\" controls=\"\"><a href=\"v.mp4\">clip</a></video><audio src=\"s.MP3\" controls=\"\"><a href=\"s.MP3\">Audio</a></audio><embed src=\"f.pdf\" /><video src=\"v.webm?x=1#t\" controls=\"\"><a href=\"v.webm?x=1#t\">Video</a></video><audio src=\"data:audio/ogg;base64,AA\" controls=\"\"><a href=\"data:audio/ogg;base64,AA\">Audio</a></audio><img src=\"data:image/png;base64,AA\" /><img src=\"https://example.org\" /><img src=\"dir.mp4/x\" /></p>\n"
+  },
+  {
+   "name": "image-media.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Figure",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "A"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "clip"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "A"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "clip"
+             }
+            ],
+            [
+             "clip.mp4",
+             ""
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "50%"
+           ]
+          ]
+         ],
+         [],
+         [
+          "figure.pdf",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<figure>\n<video src=\"clip.mp4\" controls=\"\"><a href=\"clip.mp4\">A clip</a></video>\n<figcaption aria-hidden=\"true\">A clip</figcaption>\n</figure>\n<p><embed src=\"figure.pdf\" style=\"width:50.0%\" /></p>\n",
+   "markdown": "![A clip](clip.mp4)\n\n![](figure.pdf){width=50%}\n"
+  },
+  {
+   "name": "section-div",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "a"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "h",
+           [
+            "c"
+           ],
+           [
+            [
+             "k",
+             "v"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "p"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [
+         "section",
+         "b"
+        ],
+        [
+         [
+          "k",
+          "w"
+         ],
+         [
+          "j",
+          "u"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "h",
+           [
+            "c"
+           ],
+           [
+            [
+             "k",
+             "v"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": []
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "h",
+           [
+            "c"
+           ],
+           [
+            [
+             "k",
+             "v"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "",
+           [
+            "c"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "d",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<section id=\"h\" class=\"c a\" data-k=\"v\">\n<h2 class=\"c\" data-k=\"v\">x</h2>\n<p>p</p>\n</section>\n<section id=\"d\" class=\"c b\" data-j=\"u\" data-k=\"v\">\n<h2 id=\"h\" class=\"c\" data-k=\"v\">x</h2>\n\n</section>\n<h2 class=\"c\" data-k=\"v\" id=\"h\">x</h2>\n<h2 class=\"c\" id=\"d\">x</h2>\n<h2 id=\"d\">x</h2>\n"
+  },
+  {
+   "name": "section-div.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "heading",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "Heading"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Text."
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "cell"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "in-a-cell",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "In"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "cell"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<section id=\"heading\" class=\"note\">\n<h1>Heading</h1>\n<p>Text.</p>\n</section>\n<div class=\"cell\">\n<h1 id=\"in-a-cell\">In a cell</h1>\n</div>\n",
+   "markdown": "::: note\n# Heading\n\nText.\n:::\n\n::: {.cell}\n# In a cell\n:::\n"
+  },
+  {
+   "name": "section-div-extent",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "a",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "p"
+          }
+         ]
+        },
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "b",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "a",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Header",
+            "c": [
+             2,
+             [
+              "b",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "y"
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "a",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Header",
+         "c": [
+          3,
+          [
+           "b",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "column"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "c",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "z"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Div",
+        "c": [
+         [
+          "d",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Header",
+           "c": [
+            2,
+            [
+             "e",
+             [
+              "c"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "q"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<div id=\"d\">\n<h2 id=\"a\">x</h2>\n<p>p</p>\n<h1 id=\"b\">y</h1>\n</div>\n<div id=\"d\">\n<h2 id=\"a\">x</h2>\n<h2 id=\"b\">y</h2>\n</div>\n<section id=\"d\">\n<h2 id=\"a\">x</h2>\n<h3 id=\"b\">y</h3>\n</section>\n<div class=\"column\">\n<h2 id=\"c\">z</h2>\n</div>\n<blockquote>\n<div id=\"d\">\n<h2 id=\"e\" class=\"c\">q</h2>\n</div>\n</blockquote>\n"
+  },
+  {
+   "name": "section-class",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "s",
+        [
+         "section",
+         "b"
+        ],
+        [
+         [
+          "k",
+          "v"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "p"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Div",
+        "c": [
+         [
+          "",
+          [
+           "section"
+          ],
+          []
+         ],
+         []
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<section id=\"s\" class=\"b\" data-k=\"v\">\n<p>p</p>\n</section>\n<blockquote>\n<section>\n\n</section>\n</blockquote>\n"
+  },
+  {
+   "name": "heading-levels",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       0,
+       [
+        "a",
+        [
+         "c"
+        ],
+        [
+         [
+          "k",
+          "v"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "zero"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       7,
+       [
+        "b",
+        [
+         "c",
+         "heading"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "seven"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Header",
+        "c": [
+         9,
+         [
+          "c",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "nine"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "d",
+          [
+           "c"
+          ],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "two"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p class=\"c\" data-k=\"v\" id=\"a\">zero</p>\n<p class=\"heading c\" id=\"b\">seven</p>\n<blockquote>\n<p id=\"c\" class=\"heading\">nine</p>\n<h2 id=\"d\" class=\"c\" data-k=\"v\">two</h2>\n</blockquote>\n"
+  },
+  {
+   "name": "heading-section-lines",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\clearpage"
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "p"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "c"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Plain",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       3,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "d"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "latex",
+       "\\x"
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "e"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "d"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "p"
+          }
+         ]
+        },
+        {
+         "t": "Header",
+         "c": [
+          2,
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "f"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": []
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "g"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Para",
+        "c": []
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1>a</h1>\n\n<h1>b</h1>\n<p>p</p>\n<h2>c</h2>\n<h3>d</h3>\n\n<h2>e</h2>\n<div class=\"d\">\n<p>p</p>\n<h2>f</h2>\n\n</div>\n<blockquote>\n<h2>g</h2>\n</blockquote>\n"
+  },
+  {
+   "name": "heading-section-lines.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\clearpage"
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "b",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "B"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">A</h1>\n\n<h1 id=\"b\">B</h1>\n<p>text</p>\n",
+   "markdown": "# A\n\n\\clearpage\n\n# B\n\ntext\n"
+  },
+  {
+   "name": "empty-blocks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": ""
+       }
+      ]
+     },
+     {
+      "t": "Plain",
+      "c": [
+       {
+        "t": "Str",
+        "c": ""
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       ""
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ""
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a</p>\n<p></p>\n\n\n<p></p>\n<p>b</p>\n"
+  },
+  {
+   "name": "link-in-link",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "i",
+          [
+           "c"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a "
+          },
+          {
+           "t": "Link",
+           "c": [
+            [
+             "j",
+             [
+              "d"
+             ],
+             [
+              [
+               "k",
+               "v"
+              ]
+             ]
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ],
+            [
+             "v",
+             "t"
+            ]
+           ]
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Link",
+             "c": [
+              [
+               "",
+               [],
+               []
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ],
+              [
+               "w",
+               ""
+              ]
+             ]
+            }
+           ]
+          }
+         ],
+         [
+          "u",
+          "t"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"u\" id=\"i\" class=\"c\" title=\"t\">a <span id=\"j\" class=\"d\" data-k=\"v\">b</span><em><span>c</span></em></a></p>\n"
+  },
+  {
+   "name": "note-in-link",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Note",
+           "c": [
+            {
+             "t": "Para",
+             "c": [
+              {
+               "t": "Link",
+               "c": [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                [
+                 {
+                  "t": "Str",
+                  "c": "n"
+                 }
+                ],
+                [
+                 "n",
+                 ""
+                ]
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ],
+         [
+          "u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"u\">a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p><span>n</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "name": "citeproc",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [],
+         [
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "A"
+             }
+            ],
+            [
+             "#ref-a",
+             ""
+            ]
+           ]
+          },
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             [
+              [
+               "role",
+               "r"
+              ]
+             ]
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "B"
+             }
+            ],
+            [
+             "#ref-b",
+             ""
+            ]
+           ]
+          },
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "C"
+             }
+            ],
+            [
+             "#c",
+             ""
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "D"
+          }
+         ],
+         [
+          "#ref-a",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "refs",
+        [
+         "references",
+         "csl-bib-body"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "ref-a",
+           [
+            "csl-entry"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "A,"
+             },
+             {
+              "t": "Span",
+              "c": [
+               [
+                "",
+                [
+                 "csl-no-emph"
+                ],
+                []
+               ],
+               [
+                {
+                 "t": "Str",
+                 "c": "B"
+                }
+               ]
+              ]
+             }
+            ]
+           },
+           {
+            "t": "BlockQuote",
+            "c": [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "q"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "refs",
+        [],
+        []
+       ],
+       []
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"\"><a href=\"#ref-a\" role=\"doc-biblioref\">A</a><a href=\"#ref-b\" role=\"doc-biblioref\">B</a><a href=\"#c\">C</a></span><a href=\"#ref-a\">D</a></p>\n<div id=\"refs\" class=\"references csl-bib-body\" role=\"list\">\n<div id=\"ref-a\" class=\"csl-entry\" role=\"listitem\">\nA,<span style=\"font-style:normal;\">B</span>\n<blockquote>\nq\n</blockquote>\n</div>\n</div>\n<div id=\"refs\" role=\"list\">\n\n</div>\n"
+  },
+  {
+   "name": "empty-list",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": []
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n</ul>\n"
+  },
+  {
+   "name": "definition-without-definitions",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ],
+        []
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "d"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>a</dt>\n\n<dt>b</dt>\n<dd>\nd\n</dd>\n</dl>\n"
+  },
+  {
+   "name": "note-of-raw-tex",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "RawBlock",
+          "c": [
+           "tex",
+           "\\x"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "RawBlock",
+          "c": [
+           "tex",
+           "\\x"
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a><a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n<li id=\"fn2\"><p>n<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "name": "code-elements",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "i",
+          [
+           "variable",
+           "x"
+          ],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         "O<"
+        ]
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [
+           "sample"
+          ],
+          []
+         ],
+         "s"
+        ]
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "a↔b↩c"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><var id=\"i\" class=\"x\" data-k=\"v\">O&lt;</var><samp>s</samp><code>a↔︎b↩︎c</code></p>\n"
+  },
+  {
+   "name": "code-elements.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [
+           "variable"
+          ],
+          []
+         ],
+         "x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "a ↔ b"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><var>x</var> and <code>a ↔︎ b</code></p>\n",
+   "markdown": "`x`{.variable} and `a ↔ b`\n"
+  },
+  {
+   "name": "span-elements",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [
+           "kbd"
+          ],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "k"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "dfn",
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "abbr"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark",
+           "underline"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "m"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "s",
+          [
+           "smallcaps"
+          ],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "csl-no-emph",
+           "csl-no-strong",
+           "csl-no-smallcaps",
+           "y"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "n"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><kbd id=\"i\" data-k=\"v\">k</kbd><dfn class=\"x\">d</dfn><abbr>a</abbr><mark><u>m</u></mark><span class=\"smallcaps\" id=\"s\" data-k=\"v\">c</span><span class=\"y\" style=\"font-style:normal;font-weight:normal;font-variant:normal;\">n</span></p>\n"
+  },
+  {
+   "name": "span-elements.md",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Press"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "kbd"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Ctrl"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "for"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "abbr"
+          ],
+          [
+           [
+            "title",
+            "HyperText Markup Language"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "HTML"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Press <kbd>Ctrl</kbd> for <abbr title=\"HyperText Markup Language\">HTML</abbr>.</p>\n",
+   "markdown": "Press [Ctrl]{.kbd} for [HTML]{.abbr title=\"HyperText Markup Language\"}.\n"
+  },
+  {
+   "name": "span-classes-before",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x",
+           "dfn"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "smallcaps",
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "s"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><dfn>d</dfn><span class=\"smallcaps\" class=\"x\">s</span></p>\n"
+  },
+  {
+   "name": "slides",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "columns"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "column"
+           ],
+           [
+            [
+             "width",
+             "40%"
+            ],
+            [
+             "k",
+             "v"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "a"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "column"
+           ],
+           [
+            [
+             "width",
+             "60%"
+            ],
+            [
+             "style",
+             "color:red"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "incremental"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "a"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "OrderedList",
+         "c": [
+          [
+           3,
+           {
+            "t": "LowerRoman"
+           },
+           {
+            "t": "DefaultDelim"
+           }
+          ],
+          [
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "b"
+              }
+             ]
+            },
+            {
+             "t": "DefinitionList",
+             "c": [
+              [
+               [
+                {
+                 "t": "Str",
+                 "c": "t"
+                }
+               ],
+               [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "d"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              ]
+             ]
+            }
+           ]
+          ]
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "nonincremental"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "BulletList",
+            "c": [
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "c"
+                }
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"columns\">\n<div class=\"column\" data-k=\"v\" style=\"width:40%;\">\n<p>a</p>\n</div><div class=\"column\" style=\"color:red\">\n<p>b</p>\n</div>\n</div>\n<div class=\"incremental\">\n<ul class=\"incremental\">\n<li>a</li>\n</ul>\n<ol class=\"incremental\" start=\"3\" type=\"i\">\n<li>b\n<dl class=\"incremental\">\n<dt>t</dt>\n<dd>\nd\n</dd>\n</dl></li>\n</ol>\n<div class=\"nonincremental\">\n<ul>\n<li>c</li>\n</ul>\n</div>\n</div>\n"
+  },
+  {
+   "name": "slides-duplicate-class",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "incremental"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "OrderedList",
+         "c": [
+          [
+           1,
+           {
+            "t": "Example"
+           },
+           {
+            "t": "DefaultDelim"
+           }
+          ],
+          [
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "a"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "☐"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "t"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"incremental\">\n<ol class=\"incremental\" class=\"example\" type=\"1\">\n<li>a</li>\n</ol>\n<ul class=\"incremental\" class=\"task-list\">\n<li><label><input type=\"checkbox\" />t</label></li>\n</ul>\n</div>\n"
+  }
+ ]
+}

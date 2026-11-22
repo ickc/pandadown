@@ -1,0 +1,1417 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "TeX Math",
+   "markdown": "Let $x$ and $y$ be integers such that\n$$x=y + 2$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Let"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "y"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "be"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "integers"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "such"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "that"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "x=y + 2"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Let <span class=\"math inline\">\\(x\\)</span> and <span class=\"math inline\">\\(y\\)</span> be integers such that\n<span class=\"math display\">\\[x=y + 2\\]</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 18,
+   "section": "TeX Math",
+   "markdown": "This is not math: 2000$.\nAnd neither is this $ 4 $.\nOr this $4\n$.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "math:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "2000$."
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "And"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "neither"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "4"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$."
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "Or"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$4"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "$."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>This is not math: 2000$.\nAnd neither is this $ 4 $.\nOr this $4\n$.</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 32,
+   "section": "TeX Math",
+   "markdown": "This is display math:\n$$\ne=mc^2\n$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "display"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "math:"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "\ne=mc^2\n"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>This is display math:\n<span class=\"math display\">\\[\ne=mc^2\n\\]</span></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 48,
+   "section": "TeX Math",
+   "markdown": "This is display math:\n$$\n\\text{Hello $x^2$}\n$$\nAnd this is inline math:\n$\\text{Hello $x$ there!}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "display"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "math:"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "\n\\text{Hello $x^2$}\n"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "And"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "inline"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "math:"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "\\text{Hello $x$ there!}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>This is display math:\n<span class=\"math display\">\\[\n\\text{Hello $x^2$}\n\\]</span>\nAnd this is inline math:\n<span class=\"math inline\">\\(\\text{Hello $x$ there!}\\)</span></p>\n"
+  },
+  {
+   "example": 5,
+   "line": 68,
+   "section": "TeX Math",
+   "markdown": "$$a $ b$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a $ b"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a $ b\\]</span></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 77,
+   "section": "TeX Math",
+   "markdown": "The cost is between \\$10 and 30$.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "The"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cost"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "between"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$10"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "30$."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>The cost is between $10 and 30$.</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 86,
+   "section": "TeX Math",
+   "markdown": "$\\text{\\$}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "\\text{\\$}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(\\text{\\$}\\)</span></p>\n"
+  },
+  {
+   "example": 8,
+   "line": 94,
+   "section": "TeX Math",
+   "markdown": "$b<a>c$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "b<a>c"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(b&lt;a&gt;c\\)</span></p>\n"
+  },
+  {
+   "example": 9,
+   "line": 103,
+   "section": "TeX Math",
+   "markdown": "$1$2$3\n\n$1$2$3$\n\n$1{$2$}3$\n\n$$1$$2$$3\n\n$$1$$2$$3$$\n\n$$1{$$2$$}3$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$1$2$3"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$1$2"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "3"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "1{$2$}3"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "1"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "2$$3"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "1"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "2"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "3"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "1{$$2$$}3"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>$1$2$3</p>\n<p>$1$2<span class=\"math inline\">\\(3\\)</span></p>\n<p><span class=\"math inline\">\\(1{$2$}3\\)</span></p>\n<p><span class=\"math display\">\\[1\\]</span>2$$3</p>\n<p><span class=\"math display\">\\[1\\]</span>2<span class=\"math display\">\\[3\\]</span></p>\n<p><span class=\"math display\">\\[1{$$2$$}3\\]</span></p>\n"
+  },
+  {
+   "example": 10,
+   "line": 131,
+   "section": "TeX comments",
+   "markdown": "$a%$ ignored\n+b$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a%$ ignored\n+b"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a%$ ignored\n+b\\)</span></p>\n"
+  },
+  {
+   "example": 11,
+   "line": 139,
+   "section": "TeX comments",
+   "markdown": "${a%} $\nb}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "{a%} $\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\({a%} $\nb}\\)</span></p>\n"
+  },
+  {
+   "example": 12,
+   "line": 147,
+   "section": "TeX comments",
+   "markdown": "${a%{\nb}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "{a%{\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\({a%{\nb}\\)</span></p>\n"
+  },
+  {
+   "example": 13,
+   "line": 155,
+   "section": "TeX comments",
+   "markdown": "$a\\%$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\%"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a\\%\\)</span></p>\n"
+  },
+  {
+   "example": 14,
+   "line": 161,
+   "section": "TeX comments",
+   "markdown": "${a\\%}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "{a\\%}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\({a\\%}\\)</span></p>\n"
+  },
+  {
+   "example": 15,
+   "line": 167,
+   "section": "TeX comments",
+   "markdown": "$a\\%{b$c$}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\%{b$c$}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a\\%{b$c$}\\)</span></p>\n"
+  },
+  {
+   "example": 16,
+   "line": 173,
+   "section": "TeX comments",
+   "markdown": "$a\\\\%$\nb$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\\\%$\nb"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a\\\\%$\nb\\)</span></p>\n"
+  },
+  {
+   "example": 17,
+   "line": 181,
+   "section": "TeX comments",
+   "markdown": "${a\\\\%}\nb}$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "{a\\\\%}\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\({a\\\\%}\nb}\\)</span></p>\n"
+  },
+  {
+   "example": 18,
+   "line": 189,
+   "section": "TeX comments",
+   "markdown": "$a\\\\\\%$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\\\\\%"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a\\\\\\%\\)</span></p>\n"
+  },
+  {
+   "example": 19,
+   "line": 195,
+   "section": "TeX comments",
+   "markdown": "$a%\n% } $ \\\nb$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a%\n% } $ \\\nb"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a%\n% } $ \\\nb\\)</span></p>\n"
+  },
+  {
+   "example": 20,
+   "line": 207,
+   "section": "TeX comments",
+   "markdown": "$a%$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$a%$"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>$a%$</p>\n"
+  },
+  {
+   "example": 21,
+   "line": 213,
+   "section": "TeX comments",
+   "markdown": "$$a%$$ ignored\n+b$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a%$$ ignored\n+b"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a%$$ ignored\n+b\\]</span></p>\n"
+  },
+  {
+   "example": 22,
+   "line": 221,
+   "section": "TeX comments",
+   "markdown": "$${a%} $$\nb}$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "{a%} $$\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[{a%} $$\nb}\\]</span></p>\n"
+  },
+  {
+   "example": 23,
+   "line": 229,
+   "section": "TeX comments",
+   "markdown": "$${a%{\nb}$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "{a%{\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[{a%{\nb}\\]</span></p>\n"
+  },
+  {
+   "example": 24,
+   "line": 237,
+   "section": "TeX comments",
+   "markdown": "$$a\\%$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a\\%"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a\\%\\]</span></p>\n"
+  },
+  {
+   "example": 25,
+   "line": 243,
+   "section": "TeX comments",
+   "markdown": "$${a\\%}$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "{a\\%}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[{a\\%}\\]</span></p>\n"
+  },
+  {
+   "example": 26,
+   "line": 249,
+   "section": "TeX comments",
+   "markdown": "$$a\\%{b$$c$$}$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a\\%{b$$c$$}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a\\%{b$$c$$}\\]</span></p>\n"
+  },
+  {
+   "example": 27,
+   "line": 255,
+   "section": "TeX comments",
+   "markdown": "$$a\\\\%$$\nb$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a\\\\%$$\nb"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a\\\\%$$\nb\\]</span></p>\n"
+  },
+  {
+   "example": 28,
+   "line": 263,
+   "section": "TeX comments",
+   "markdown": "$${a\\\\%}\nb}$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "{a\\\\%}\nb}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[{a\\\\%}\nb}\\]</span></p>\n"
+  },
+  {
+   "example": 29,
+   "line": 271,
+   "section": "TeX comments",
+   "markdown": "$$a\\\\\\%$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a\\\\\\%"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a\\\\\\%\\]</span></p>\n"
+  },
+  {
+   "example": 30,
+   "line": 277,
+   "section": "TeX comments",
+   "markdown": "$$a%\n% } $$ \\\nb$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "a%\n% } $$ \\\nb"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math display\">\\[a%\n% } $$ \\\nb\\]</span></p>\n"
+  },
+  {
+   "example": 31,
+   "line": 289,
+   "section": "TeX comments",
+   "markdown": "$$a%$$\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$$a%$$"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>$$a%$$</p>\n"
+  }
+ ]
+}

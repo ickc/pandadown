@@ -1,0 +1,436 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 5,
+   "section": "Strikethrough",
+   "markdown": "~~This is *stricken out*~~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "This"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "is"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "stricken"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "out"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><del>This is <em>stricken out</em></del></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 13,
+   "section": "Strikethrough",
+   "markdown": "~This is nothing~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "This"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "is"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "nothing"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><sub>This is nothing</sub></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 21,
+   "section": "Strikethrough",
+   "markdown": "~~This is \\~\\~stricken~~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "This"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "is"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "~~stricken"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><del>This is ~~stricken</del></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 29,
+   "section": "Strikethrough",
+   "markdown": "This~~is~~stricken\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "This"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "is"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "stricken"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>This<del>is</del>stricken</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 35,
+   "section": "Strikethrough",
+   "markdown": "~~This~~is~~stricken~~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "This"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "stricken"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><del>This</del>is<del>stricken</del></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 44,
+   "section": "Strikethrough",
+   "markdown": "Here I strike out an exclamation point~~!~~.\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Here"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "I"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "strike"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "out"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "an"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "exclamation"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "point"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "!"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Here I strike out an exclamation point<del>!</del>.</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 55,
+   "section": "Strikethrough",
+   "markdown": "~4 **~75 GB.**\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "4"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "**"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "75"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "GB.**"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><sub>4 **</sub>75 GB.**</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 61,
+   "section": "Strikethrough",
+   "markdown": "~~a~ ~b~~\n",
+   "format": "commonmark_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Subscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Subscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><sub><sub>a</sub> <sub>b</sub></sub></p>\n"
+  }
+ ]
+}

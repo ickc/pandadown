@@ -1,0 +1,108 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 12,
+   "section": "LaTeX macros (extension)",
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\n$x \\in \\R$\n",
+   "as_html": "```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\R}{\\mathbb{R}}\\)</span>\n```\n\n$x \\in \\R$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand{\\R}{\\mathbb{R}}"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x \\in \\R"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<span class=\"math inline\">\\(\\newcommand{\\R}{\\mathbb{R}}\\)</span>\n<p><span class=\"math inline\">\\(x \\in \\R\\)</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 29,
+   "section": "LaTeX macros (extension)",
+   "markdown": "Let \\def\\N{\\mathbb{N}} $n \\in \\N$.\n",
+   "as_html": "Let `<span class=\"math inline\">\\(\\def\\N{\\mathbb{N}}\\)</span>`{=html} $n \\in \\N$.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Let"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\def\\N{\\mathbb{N}}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "n \\in \\N"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Let <span class=\"math inline\">\\(\\def\\N{\\mathbb{N}}\\)</span> <span class=\"math inline\">\\(n \\in \\N\\)</span>.</p>\n"
+  }
+ ]
+}

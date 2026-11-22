@@ -1,0 +1,619 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 11,
+   "section": "Line blocks (extension)",
+   "markdown": "| A heron stood in the shallows\n| Still as a post in the rain.\n|    The fish did not notice\n|        Until it was late\n| And the heron flew off again\n\n| 14 Quay Lane\n| Harbourtown, ZZ 00123\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "heron"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "stood"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "in"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "shallows"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Still"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "as"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "post"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "in"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "rain."
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "   The"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "fish"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "did"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "not"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "notice"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "       Until"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "it"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "was"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "late"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "And"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "heron"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "flew"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "off"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "again"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "14"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Quay"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Lane"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Harbourtown,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ZZ"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "00123"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">A heron stood in the shallows<br />\nStill as a post in the rain.<br />\n   The fish did not notice<br />\n       Until it was late<br />\nAnd the heron flew off again</div>\n<div class=\"line-block\">14 Quay Lane<br />\nHarbourtown, ZZ 00123</div>\n"
+  },
+  {
+   "example": 2,
+   "line": 30,
+   "section": "Line blocks (extension)",
+   "markdown": "| The Honourable Society of Amateur Lighthouse Keepers, Ltd.\n  Northern Branch.\n| 14 Quay Lane\n|\n| *Harbourtown*, ZZ 00123\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "The"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Honourable"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Society"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "of"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Amateur"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Lighthouse"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Keepers,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Ltd. Northern"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Branch."
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "14"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Quay"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Lane"
+        }
+       ],
+       [],
+       [
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Harbourtown"
+          }
+         ]
+        },
+        {
+         "t": "Str",
+         "c": ","
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ZZ"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "00123"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">The Honourable Society of Amateur Lighthouse Keepers, Ltd. Northern Branch.<br />\n14 Quay Lane<br />\n<br />\n<em>Harbourtown</em>, ZZ 00123</div>\n"
+  },
+  {
+   "example": 3,
+   "line": 43,
+   "section": "Line blocks (extension)",
+   "markdown": "| a | b |\n|---|---|\n\n| a | b |\n\ntext\n| not a line block\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "|"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "|"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "line"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "block"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<div class=\"line-block\">a | b |</div>\n<p>text\n| not a line block</p>\n"
+  }
+ ]
+}

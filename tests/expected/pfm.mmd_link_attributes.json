@@ -1,0 +1,101 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "mmd_link_attributes",
+   "markdown": "[a][r] ![i][r]\n\n[r]: /u \"t\" width=10 height=\"20\" class=x\n",
+   "format": "pfm+mmd_link_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          [
+           [
+            "width",
+            "10"
+           ],
+           [
+            "height",
+            "20"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          "t"
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          [
+           [
+            "width",
+            "10"
+           ],
+           [
+            "height",
+            "20"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "i"
+          }
+         ],
+         [
+          "/u",
+          "t"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\" class=\"x\" width=\"10\" height=\"20\" title=\"t\">a</a> <img src=\"/u\" title=\"t\" class=\"x\" width=\"10\" height=\"20\" alt=\"i\" /></p>\n"
+  }
+ ]
+}

@@ -1,0 +1,595 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 11,
+   "section": "Pandoc title block (extension)",
+   "markdown": "% My *title*\n% Jane Doe; John Roe\n% 2026-10-02\n\nText.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Jane"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Doe"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "John"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Roe"
+         }
+        ]
+       }
+      ]
+     },
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2026-10-02"
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "My"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "title"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Text."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Text.</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 21,
+   "section": "Pandoc title block (extension)",
+   "markdown": "% Title\n  goes on\n%\n% 3 March 2019\n\nx\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": []
+       }
+      ]
+     },
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "3"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "March"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "2019"
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "goes"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "on"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 32,
+   "section": "Pandoc title block (extension)",
+   "markdown": "%\n% Ada Pike\n  Ben Rowe\n\nx\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Ada"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Pike"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Ben"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Rowe"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x</p>\n"
+  },
+  {
+   "example": 4,
+   "line": 44,
+   "section": "Pandoc title block (extension)",
+   "markdown": "x\n% not a title\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "%"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "title"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x\n% not a title</p>\n"
+  },
+  {
+   "example": 5,
+   "line": 54,
+   "section": "More title blocks",
+   "markdown": "% Title\n  goes on\n% A. One; B. Two\n  C. Three\n% 2026\n\nbody\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A."
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "One"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "B."
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Two"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "C."
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Three"
+         }
+        ]
+       }
+      ]
+     },
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2026"
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "goes"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "on"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "body"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>body</p>\n"
+  },
+  {
+   "example": 6,
+   "line": 66,
+   "section": "More title blocks",
+   "markdown": "%\n% Author\n\nx\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Author"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 75,
+   "section": "More title blocks",
+   "markdown": "% T\n% A;\n% D\n% E\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": []
+       }
+      ]
+     },
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "D"
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "T"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "%"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "E"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>% E</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 86,
+   "section": "More title blocks",
+   "markdown": "% T\n% A\n\n---\ntitle: Y\n---\n\nx\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         }
+        ]
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Y"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x</p>\n"
+  }
+ ]
+}

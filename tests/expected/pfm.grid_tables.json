@@ -1,0 +1,2700 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 20,
+   "section": "Grid tables (extension)",
+   "markdown": ": Tools in the shed.\n\n+---------------+---------------+--------------------+\n| Tool          | Weight        | Uses               |\n+===============+===============+====================+\n| Hammer        | 0.8 kg        | - driving nails    |\n|               |               | - pulling nails    |\n+---------------+---------------+--------------------+\n| Trowel        | 0.3 kg        | - planting bulbs   |\n|               |               | - mixing mortar    |\n+---------------+---------------+--------------------+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Tools"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "in"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "shed."
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2916666666666667
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Tool"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Weight"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Uses"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Hammer"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0.8"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "kg"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "driving"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "nails"
+                   }
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "pulling"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "nails"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Trowel"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0.3"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "kg"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "planting"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "bulbs"
+                   }
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "mixing"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "mortar"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:73%;\">\n<caption>Tools in the shed.</caption>\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>Tool</p></th>\n<th><p>Weight</p></th>\n<th><p>Uses</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>Hammer</p></td>\n<td><p>0.8 kg</p></td>\n<td><ul>\n<li>driving nails</li>\n<li>pulling nails</li>\n</ul></td>\n</tr>\n<tr>\n<td><p>Trowel</p></td>\n<td><p>0.3 kg</p></td>\n<td><ul>\n<li>planting bulbs</li>\n<li>mixing mortar</li>\n</ul></td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 2,
+   "line": 70,
+   "section": "Grid tables (extension)",
+   "markdown": "+---------------------+----------+\n| Reading             | Harbour  |\n+=============+=======+==========+\n|             | low   | 0.4 m    |\n| Tide height +-------+----------+\n| 2020-2024   | mean  | 2.5 m    |\n|             +-------+----------+\n|             | high  | 4.9 m    |\n+-------------+-------+----------+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.19444444444444445
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1527777777777778
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Reading"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Harbour"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             3,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Tide"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "height"
+                },
+                {
+                 "t": "SoftBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "2020-2024"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "low"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0.4"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "m"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "mean"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2.5"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "m"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "high"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4.9"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "m"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:45%;\">\n<colgroup>\n<col style=\"width: 19%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 15%\" />\n</colgroup>\n<thead>\n<tr>\n<th colspan=\"2\">Reading</th>\n<th>Harbour</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td rowspan=\"3\">Tide height\n2020-2024</td>\n<td>low</td>\n<td>0.4 m</td>\n</tr>\n<tr>\n<td>mean</td>\n<td>2.5 m</td>\n</tr>\n<tr>\n<td>high</td>\n<td>4.9 m</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 3,
+   "line": 114,
+   "section": "Grid tables (extension)",
+   "markdown": "+---------------+---------------+--------------------+\n| Right         | Left          | Centered           |\n+==============:+:==============+:==================:+\n| Hammer        | 0.8 kg        | driving nails      |\n+---------------+---------------+--------------------+\n\n+--------------:+:--------------+:------------------:+\n| Right         | Left          | Centered           |\n+---------------+---------------+--------------------+\n\n+---------------+---------------+--------------------+\n| Tool          | Weight        | Uses               |\n+===============+===============+====================+\n| Hammer        | 0.8 kg        | - driving nails    |\n|               |               | - pulling nails    |\n+===============+===============+====================+\n| Footer        |               |                    |\n+===============+===============+====================+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2916666666666667
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Right"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Left"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Centered"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Hammer"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0.8"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "kg"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "driving"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "nails"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2916666666666667
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Right"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Left"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Centered"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2222222222222222
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.2916666666666667
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Tool"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Weight"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Uses"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Hammer"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "0.8"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "kg"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "driving"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "nails"
+                   }
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "pulling"
+                   },
+                   {
+                    "t": "Space"
+                   },
+                   {
+                    "t": "Str",
+                    "c": "nails"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Footer"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: right;\">Right</th>\n<th style=\"text-align: left;\">Left</th>\n<th style=\"text-align: center;\">Centered</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: right;\">Hammer</td>\n<td style=\"text-align: left;\">0.8 kg</td>\n<td style=\"text-align: center;\">driving nails</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<tbody>\n<tr>\n<td style=\"text-align: right;\">Right</td>\n<td style=\"text-align: left;\">Left</td>\n<td style=\"text-align: center;\">Centered</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>Tool</p></th>\n<th><p>Weight</p></th>\n<th><p>Uses</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>Hammer</p></td>\n<td><p>0.8 kg</p></td>\n<td><ul>\n<li>driving nails</li>\n<li>pulling nails</li>\n</ul></td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td><p>Footer</p></td>\n<td></td>\n<td></td>\n</tr>\n</tfoot>\n\n</table>\n"
+  },
+  {
+   "example": 4,
+   "line": 204,
+   "section": "Grid tables (extension)",
+   "markdown": "+-----+---------+\n| [x] | y[^1]   |\n+-----+---------+\n\n[x]: /u\n[^1]: A note.\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1388888888888889
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Link",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  [
+                   {
+                    "t": "Str",
+                    "c": "x"
+                   }
+                  ],
+                  [
+                   "/u",
+                   ""
+                  ]
+                 ]
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "y"
+                },
+                {
+                 "t": "Note",
+                 "c": [
+                  {
+                   "t": "Para",
+                   "c": [
+                    {
+                     "t": "Str",
+                     "c": "A"
+                    },
+                    {
+                     "t": "Space"
+                    },
+                    {
+                     "t": "Str",
+                     "c": "note."
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:22%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 13%\" />\n</colgroup>\n<tbody>\n<tr>\n<td><a href=\"/u\">x</a></td>\n<td>y<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>A note.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 5,
+   "line": 236,
+   "section": "Grid tables (extension)",
+   "markdown": "+-----+---+---+\n| 1 and 2 | 3 |\n+-----+---+---+\n| 4, 5, and 6 |\n+-----+---+---+\n\n+-------+-------+-----------+\n| a             | b         |\n+:======+======:+:=========:+\n| 1     | 2     | 3         |\n+-------+-------+-----------+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.05555555555555555
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.05555555555555555
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             2,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "and"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             3,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "5,"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "and"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "6"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ],
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.16666666666666666
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:19%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 5%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<tbody>\n<tr>\n<td colspan=\"2\">1 and 2</td>\n<td>3</td>\n</tr>\n<tr>\n<td colspan=\"3\">4, 5, and 6</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:38%;\">\n<colgroup>\n<col style=\"width: 11%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 16%\" />\n</colgroup>\n<thead>\n<tr>\n<th colspan=\"2\" style=\"text-align: left;\">a</th>\n<th style=\"text-align: center;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1</td>\n<td style=\"text-align: right;\">2</td>\n<td style=\"text-align: center;\">3</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 6,
+   "line": 291,
+   "section": "Grid tables (extension)",
+   "markdown": "+----+----+----+----+\n| a  | b       | c  |\n+:===+:=======:+===:+\n| 1  | 2       | 3  |\n+----+----+----+----+\n| 4  | 5  | 6  | 7  |\n+----+----+----+----+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.06944444444444445
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.06944444444444445
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.06944444444444445
+         }
+        ],
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.06944444444444445
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             2,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "5"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "6"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "7"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:27%;\">\n<colgroup>\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th colspan=\"2\" style=\"text-align: center;\">b</th>\n<th style=\"text-align: right;\">c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1</td>\n<td colspan=\"2\" style=\"text-align: center;\">2</td>\n<td style=\"text-align: right;\">3</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">4</td>\n<td style=\"text-align: center;\">5</td>\n<td style=\"text-align: center;\">6</td>\n<td style=\"text-align: right;\">7</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 7,
+   "line": 336,
+   "section": "Grid tables (extension)",
+   "markdown": "+-----+---+\n| नमस्ते| b |\n+=====+===+\n| x   | y |\n+-----+---+\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.05555555555555555
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "नमस्ते"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "y"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:13%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<thead>\n<tr>\n<th>नमस्ते</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
+  }
+ ]
+}

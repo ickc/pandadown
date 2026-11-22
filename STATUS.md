@@ -1,0 +1,85 @@
+# Status
+
+What works now, against which pandoc, and what comes next for the library.
+Reasons are in DESIGN.md; how the code works, ARCHITECTURE.md. Last
+updated 2026-11-22.
+
+pandadown is at 0.1.0: its Rust API and its command may still change in
+any release. It is not on crates.io. The oracle is **pandoc 3.14**
+(commonmark 0.3.2, commonmark-extensions 0.2.8): every expected output in
+`tests/expected/` is that pandoc's. "The private corpus" below is about
+1,100 real documents of the author's in pandoc's markdown, read in place
+and never committed (DESIGN.md, "A real-documents corpus").
+
+(Named panmark until 2026-11-22. `pfm` keeps its name: pandoc-flavored
+markdown.)
+
+## What works
+
+| | state |
+|---|---|
+| CommonMark (`commonmark`) | all 652 spec examples, all 37 regressions: pandoc's AST and HTML |
+| `commonmark_x`, `gfm`, extensions | all of their extensions; 2566 of 2568 test cases against pandoc 3.14 (the rest: 1 pandoc quirk, 1 sourcepos) |
+| also | east_asian_line_breaks, rebase_relative_paths (all 30 extensions but sourcepos, which is not supported on purpose) |
+| HTML writer | all 2568 cases, from pandoc's AST; on any AST (`scripts/check_html.py`): 0 unrecorded differences on 75,000 random documents (panir's fuzzer), the 941 outputs of a filter collection ([panir-filters](https://github.com/ickc/panir-filters)), 28 documents of other readers and the private corpus's 1096 readable files (2026-11-21); 31 small cases in `tests/html_writer.rs` (DESIGN.md "The HTML writer on any AST") |
+| real documents | pandoc's MANUAL, changelog, docs: identical AST and HTML in all three formats |
+| differential test | against pandoc 3.14, 90,000 random documents: only the deliberate deviations (DESIGN.md, "Deliberate deviations from pandoc"); against commonmark.js, the reference implementation, 100,000: 1 differs, commonmark.js's own (`scripts/cmjs_check.py`) |
+| safety | `forbid(unsafe_code)`; no panic, no stack overflow (1 MiB stack, optimized); no output out of proportion to the input (what references and YAML's aliases add is bounded) |
+| time | linear on 118 pathological inputs (DESIGN.md "Linear time, again" and "The review"), and on the same inputs in pfm (`linear_time_pfm`) and through the writer; about 40 MB/s to HTML in commonmark, 30–35 in the others; 36–39× pandoc; against Rust's parsers: `bench/` |
+| memory | `markdown_to_html` and `markdown_to_json` (the latter byte-identical to pandoc's): 10–14× the input (pandoc: about 125×); a whole AST (`parse`): about 23× (panir's boxed variants and `Text`) |
+| JavaScript | `js/pandadown.mjs`: the wasm32-wasip1 command (1.2 MB optimized for size, 2.0 MB as the release profile builds it, its debug sections stripped; a browser needs them stripped) with its own WASI; Node, browsers; same output as native, same speed |
+| `pfm` | `-f pfm`: markdown's 74 extension names and defaults, all read but 6 out of scope (simple and multiline tables among them, decided); pfm's own table_width_attributes (widths, row header columns and bodies' head rows as the caption's attributes), grid_tables_x (the rest of the table AST in grid tables) and table_captions_x (short captions, captions of several blocks); 284 spec examples over 40 specs. The private corpus (2026-11-13): 920 of 1131 files give pandoc 3.14's blocks exactly, tables apart from widths (`scripts/difftest.py --formats pfm`); the rest are CommonMark's syntax and HTML blocks, on purpose (DESIGN.md, open questions 7 and 8) |
+| pfm writer | `-t pfm`: its text reads back to the same AST in pfm, and in pandoc with pfm's own grid_tables_x and table_captions_x off, apart from tables' widths. Spec inputs: 263 of 284 read back the same by pfm and pandoc (`scripts/check_writer.py`; most of the rest are tables read with pandoc's widths, which are not written back, decided); pandoc's own test tables (`examples/table_roundtrip`): 164 of 206 read back the same, the rest markdown's limits; the private corpus (2026-11-13): all in pfm, 1066 of 1131 in both; random pfm documents: 129 of 20,000 fail (`--ignored`; most are example references) |
+| JSON in | `-f json`: pandoc's JSON (API 1.23) to any of pandadown's writers, several files' blocks in turn and their metadata merged as pandoc does |
+| pandoc reader | `pandoc/pandadown.lua`: `pandoc -f pandadown.lua --citeproc` gives `pandoc -f markdown --citeproc`'s output; in CI |
+| markdown writer | `to_markdown`: all 2568 CommonMark test inputs round-trip (AST and text); 2000 random documents (at 1,000,000: 3 fail, which CommonMark cannot write: DESIGN.md "The markdown writer"); pandoc's docs: fixed point, and pandoc reads it back the same |
+| wrapping | `to_markdown_with` and `--wrap auto\|none\|preserve`, `--columns`: pandoc's defaults (`auto`, 72) for the command; a fixed point (DESIGN.md "Wrapping"); every round-tripping test input, wrapped at 20 and 72, and 20,000 random documents of each kind read back the same. Wrapped: about 20% more time and 30% more memory than unwrapped |
+| provenance | pandoc's source code was read in pfm's first days (2026-10-01 to 10-17). The 27 sites written then were written again in a clean room (2026-11-22); the lists of names that came from pandoc's source are made again by scripts from public candidates asked of pandoc; pandoc's own tests are fetched when the tests run, never committed. The account and its limits: DESIGN.md, "Prior art", "The clean room of 2026-11" and "The lists and the test data, made clean"; `cleanroom/` |
+| licence | AGPL-3.0-or-later (`LICENSE.md`); the BSD and MIT notices of what it takes from others in `THIRD-PARTY-NOTICES.md` |
+| CI | on every push to `main` and every pull request: the tests on Linux, macOS and Windows; on Linux also linear time, the Lua reader through pandoc, clippy and fmt, the minimum Rust (1.97), wasm32 and JavaScript. `scripts/ci-local` runs the Linux jobs locally |
+
+## Not supported, on purpose
+
+- pandoc's `sourcepos` (DESIGN.md, "Source positions").
+- In pfm: simple and multiline tables, markdown_in_html_blocks,
+  markdown_attribute, literate_haskell, gutenberg (DESIGN.md, "Phase 3"
+  and "Tables"); markdown inside or next to HTML tags (open question 7).
+- HTML: math methods other than MathJax, syntax highlighting,
+  `--standalone`.
+- Where pandoc and CommonMark's spec disagree, the spec: the deliberate
+  deviations (DESIGN.md).
+
+## Known differences and limits
+
+- pfm against pandoc's markdown, on random documents that the two
+  dialects should read alike (`scripts/difftest.py --neutral`): smart
+  quotes (pandoc's are its own recursive parser: about 1 in 10 random
+  quote-heavy strings differ); a metadata value's nested list or
+  reference definition on its unterminated last line; citations' note
+  numbers after an undefined note's reference and in notes in notes
+  (accepted: DESIGN.md).
+- From the clean room, not matched yet: an escaped or entity `;` still
+  separates authors and citations; a braced citation key is read for at
+  most 1 KB; a line block's continuation after an empty line; some rarer
+  raw TeX commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font
+  declarations).
+- The pfm writer: what markdown cannot hold (DESIGN.md, "The pfm writer":
+  an inline HTML tag split over lines, example references, `Para` or
+  `Plain` in table cells and one-paragraph captions...); a note in a title
+  in the metadata is not written as a fixed point.
+- Abbreviations: the generated list misses five lower-case scholarly
+  abbreviations that pandoc knows (DESIGN.md, "The lists and the test
+  data, made clean").
+
+## Next
+
+1. **pfm**: the known differences above, one at a time, under the reading
+   rule (DESIGN.md, "Which reading wins": CommonMark and its extensions'
+   specs first, then pandoc's syntax read CommonMark's way, then pandoc
+   exactly).
+2. **At each pandoc release**: the oracle moved on, the expected outputs
+   and the generated lists made again, their differences read (DESIGN.md,
+   "pandoc 3.13", "pandoc 3.14").
+3. When needed: **a native source map** (when an editor needs it;
+   DESIGN.md, "Source positions"); **an npm package** around
+   `js/pandadown.mjs` (when a JavaScript user exists).

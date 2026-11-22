@@ -1,0 +1,2895 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "Regression tests",
+   "markdown": "line1\n\nline2\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "line1"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "line2"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>line1</p>\n<p>line2</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 18,
+   "section": "Regression tests",
+   "markdown": "By taking it apart\n\n- alternative solutions\n\t\nRepeatedly solving\n\t\n- how techniques\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "By"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "taking"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "it"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "apart"
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "alternative"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "solutions"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Repeatedly"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "solving"
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "how"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "techniques"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>By taking it apart</p>\n<ul>\n<li>alternative solutions</li>\n</ul>\n<p>Repeatedly solving</p>\n<ul>\n<li>how techniques</li>\n</ul>\n"
+  },
+  {
+   "example": 3,
+   "line": 39,
+   "section": "Regression tests",
+   "markdown": "<h1>lorem</h1>\n\n<h2>lorem</h2>\n\n<h3>lorem</h3>\n\n<h4>lorem</h4>\n\n<h5>lorem</h5>\n\n<h6>lorem</h6>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h1>lorem</h1>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h2>lorem</h2>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h3>lorem</h3>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h4>lorem</h4>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h5>lorem</h5>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<h6>lorem</h6>\n"
+      ]
+     }
+    ]
+   },
+   "html": "<h1>lorem</h1>\n\n<h2>lorem</h2>\n\n<h3>lorem</h3>\n\n<h4>lorem</h4>\n\n<h5>lorem</h5>\n\n<h6>lorem</h6>\n"
+  },
+  {
+   "example": 4,
+   "line": 63,
+   "section": "Regression tests",
+   "markdown": "hi\n--\t\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "hi",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "hi"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h2 id=\"hi\">hi</h2>\n"
+  },
+  {
+   "example": 5,
+   "line": 72,
+   "section": "Regression tests",
+   "markdown": "a***b* c*\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a*"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a*<em><em>b</em> c</em></p>\n"
+  },
+  {
+   "example": 6,
+   "line": 80,
+   "section": "Regression tests",
+   "markdown": "[a]\n\n[a]: <te<st>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a]"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "<te"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<st>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a]</p>\n<p>[a]: &lt;te<st></p>\n"
+  },
+  {
+   "example": 7,
+   "line": 92,
+   "section": "Regression tests",
+   "markdown": "[a](te\\ st)\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](te\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "st)"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a](te\\ st)</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 100,
+   "section": "Regression tests",
+   "markdown": "City:\n<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">\n  <meta itemprop=\"name\" content=\"Springfield\">\n</span>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "City:"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<meta itemprop=\"name\" content=\"Springfield\">"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</span>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>City:\n<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">\n<meta itemprop=\"name\" content=\"Springfield\">\n</span></p>\n"
+  },
+  {
+   "example": 9,
+   "line": 114,
+   "section": "Regression tests",
+   "markdown": "[a](\\ b)\n\n[a](<<b)\n\n[a](<b\n)\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b)"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](<<b)"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](<b"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ")"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a](\\ b)</p>\n<p>[a](&lt;&lt;b)</p>\n<p>[a](&lt;b\n)</p>\n"
+  },
+  {
+   "example": 10,
+   "line": 130,
+   "section": "Regression tests",
+   "markdown": "[link](url ((title))\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[link](url"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "((title))"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[link](url ((title))</p>\n"
+  },
+  {
+   "example": 11,
+   "line": 139,
+   "section": "Regression tests",
+   "markdown": "</script>\n\n</pre>\n\n</style>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "</script>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "</pre>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "</style>\n"
+      ]
+     }
+    ]
+   },
+   "html": "</script>\n\n</pre>\n\n</style>\n"
+  },
+  {
+   "example": 12,
+   "line": 153,
+   "section": "Regression tests",
+   "markdown": "[a](<b) c>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](<b)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c>"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a](&lt;b) c&gt;</p>\n"
+  },
+  {
+   "example": 13,
+   "line": 161,
+   "section": "Regression tests",
+   "markdown": "1. Point 1\n    ```bash\n    date\n    pwd\n    ```\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Point"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "1"
+           }
+          ]
+         },
+         {
+          "t": "CodeBlock",
+          "c": [
+           [
+            "",
+            [
+             "bash"
+            ],
+            []
+           ],
+           "date\npwd"
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>Point 1\n<pre class=\"bash\"><code>date\npwd</code></pre></li>\n</ol>\n"
+  },
+  {
+   "example": 14,
+   "line": 179,
+   "section": "Regression tests",
+   "markdown": "- a\n  - b\n  - c\n\n\n\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ]
+           }
+          ],
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "c"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>a\n<ul>\n<li>b</li>\n<li>c</li>\n</ul></li>\n</ul>\n"
+  },
+  {
+   "example": 15,
+   "line": 200,
+   "section": "Regression tests",
+   "markdown": "[test ](http://www.example.com/)\n[ test](http://www.example.com/)\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "test"
+          },
+          {
+           "t": "Space"
+          }
+         ],
+         [
+          "http://www.example.com/",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "test"
+          }
+         ],
+         [
+          "http://www.example.com/",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"http://www.example.com/\">test </a>\n<a href=\"http://www.example.com/\"> test</a></p>\n"
+  },
+  {
+   "example": 16,
+   "line": 209,
+   "section": "Regression tests",
+   "markdown": "*.*̀.\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*.*̀."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>*.*̀.</p>\n"
+  },
+  {
+   "example": 17,
+   "line": 216,
+   "section": "Regression tests",
+   "markdown": "~~~\\\nx\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "\\"
+        ],
+        []
+       ],
+       "x\n"
+      ]
+     }
+    ]
+   },
+   "html": "<pre class=\"\\\"><code>x\n</code></pre>\n"
+  },
+  {
+   "example": 18,
+   "line": 225,
+   "section": "Regression tests",
+   "markdown": "[[]](https://haskell.org)\n\n[[][]](https://haskell.org)\n\n[[[][]](https://haskell.org)\n\n[[][][]](https://haskell.org)\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[]"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[][]"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "["
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[][]"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[][][]"
+          }
+         ],
+         [
+          "https://haskell.org",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://haskell.org\">[]</a></p>\n<p><a href=\"https://haskell.org\">[][]</a></p>\n<p>[<a href=\"https://haskell.org\">[][]</a></p>\n<p><a href=\"https://haskell.org\">[][][]</a></p>\n"
+  },
+  {
+   "example": 19,
+   "line": 241,
+   "section": "Regression tests",
+   "markdown": "* x\n* -\n\n\nTest\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "x"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "BulletList",
+         "c": [
+          []
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>x</li>\n<li><ul>\n<li></li>\n</ul></li>\n</ul>\n<p>Test</p>\n"
+  },
+  {
+   "example": 20,
+   "line": 258,
+   "section": "Regression tests",
+   "markdown": "[my-link]: https://example.com \"\\\n\"\n[my-link]\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "my-link"
+          }
+         ],
+         [
+          "https://example.com",
+          "\\\n"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://example.com\" title=\"\\\n\">my-link</a></p>\n"
+  },
+  {
+   "example": 21,
+   "line": 267,
+   "section": "Regression tests",
+   "markdown": "[my-link](https://example.com \"\\\n\")\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "my-link"
+          }
+         ],
+         [
+          "https://example.com",
+          "\\\n"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://example.com\" title=\"\\\n\">my-link</a></p>\n"
+  },
+  {
+   "example": 22,
+   "line": 277,
+   "section": "Regression tests",
+   "markdown": "  * * xx\n\n      * yy\n\n    zz\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "xx"
+             }
+            ]
+           },
+           {
+            "t": "BulletList",
+            "c": [
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "yy"
+                }
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "zz"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><ul>\n<li><p>xx</p>\n<ul>\n<li>yy</li>\n</ul></li>\n</ul>\n<p>zz</p></li>\n</ul>\n"
+  },
+  {
+   "example": 23,
+   "line": 295,
+   "section": "Regression tests",
+   "markdown": "  * * xx\n      * yy\n\n    zz\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "xx"
+             }
+            ]
+           },
+           {
+            "t": "BulletList",
+            "c": [
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "yy"
+                }
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "zz"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><ul>\n<li>xx\n<ul>\n<li>yy</li>\n</ul></li>\n</ul>\n<p>zz</p></li>\n</ul>\n"
+  },
+  {
+   "example": 24,
+   "line": 314,
+   "section": "Regression tests",
+   "markdown": "Test <?xml?> <?xml?>\n\nTest <?xml?> x <?xml?>\n\nTest <![CDATA[ x ]]> <![CDATA[ x ]]>\n\nTest <![CDATA[ x ]]> x <![CDATA[ x ]]>\n\nTest <!DOCTYPE html> <!DOCTYPE html>\n\nTest <!DOCTYPE html> x <!DOCTYPE html>\n\nTest <span> <span>\n\nTest <span> x <span>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<?xml?>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<?xml?>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<?xml?>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<?xml?>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<![CDATA[ x ]]>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<![CDATA[ x ]]>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<![CDATA[ x ]]>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<![CDATA[ x ]]>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<!DOCTYPE html>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<!DOCTYPE html>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<!DOCTYPE html>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<!DOCTYPE html>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Test"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<span>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Test <?xml?> <?xml?></p>\n<p>Test <?xml?> x <?xml?></p>\n<p>Test <![CDATA[ x ]]> <![CDATA[ x ]]></p>\n<p>Test <![CDATA[ x ]]> x <![CDATA[ x ]]></p>\n<p>Test <!DOCTYPE html> <!DOCTYPE html></p>\n<p>Test <!DOCTYPE html> x <!DOCTYPE html></p>\n<p>Test <span> <span></p>\n<p>Test <span> x <span></p>\n"
+  },
+  {
+   "example": 25,
+   "line": 343,
+   "section": "Regression tests",
+   "markdown": "<!X\n>\n<!x\n>\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!X\n>\n"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!x\n>\n"
+      ]
+     }
+    ]
+   },
+   "html": "<!X\n>\n\n<!x\n>\n"
+  },
+  {
+   "example": 26,
+   "line": 356,
+   "section": "Regression tests",
+   "markdown": "[link](\\&#33;)\n\n[link](&#33;)\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "&#33;",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "!",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"&amp;#33;\">link</a></p>\n<p><a href=\"!\">link</a></p>\n"
+  },
+  {
+   "example": 27,
+   "line": 366,
+   "section": "Regression tests",
+   "markdown": "+ Is this wrapping list tight, or loose?\n  * This nested list is definitely tight.\n  -\n\n\n  -\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "this"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "wrapping"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "tight,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "or"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "loose?"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "This"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "nested"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "list"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "is"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "definitely"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "tight."
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [],
+          []
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>Is this wrapping list tight, or loose?\n<ul>\n<li>This nested list is definitely tight.</li>\n</ul>\n<ul>\n<li></li>\n<li></li>\n</ul></li>\n</ul>\n"
+  },
+  {
+   "example": 28,
+   "line": 386,
+   "section": "Regression tests",
+   "markdown": "+ Is this wrapping list tight, or loose?\n  * This nested list is definitely tight.\n  - First item\n\n\n  -\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "this"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "wrapping"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "tight,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "or"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "loose?"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "This"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "nested"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "list"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "is"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "definitely"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "tight."
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "First"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "item"
+             }
+            ]
+           }
+          ],
+          []
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>Is this wrapping list tight, or loose?\n<ul>\n<li>This nested list is definitely tight.</li>\n</ul>\n<ul>\n<li><p>First item</p></li>\n<li></li>\n</ul></li>\n</ul>\n"
+  },
+  {
+   "example": 29,
+   "line": 408,
+   "section": "Regression tests",
+   "markdown": "+ Is this wrapping list tight, or loose?\n  * This nested list is definitely tight.\n  -\n\n\n  - Second item\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "this"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "wrapping"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "tight,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "or"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "loose?"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "This"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "nested"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "list"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "is"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "definitely"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "tight."
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Second"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "item"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>Is this wrapping list tight, or loose?\n<ul>\n<li>This nested list is definitely tight.</li>\n</ul>\n<ul>\n<li></li>\n<li><p>Second item</p></li>\n</ul></li>\n</ul>\n"
+  },
+  {
+   "example": 30,
+   "line": 430,
+   "section": "Regression tests",
+   "markdown": "+ Is this wrapping list tight, or loose?\n  * This nested list is definitely tight.\n  - First item\n\n\n  - Second item\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "this"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "wrapping"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "tight,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "or"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "loose?"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "This"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "nested"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "list"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "is"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "definitely"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "tight."
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "First"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "item"
+             }
+            ]
+           }
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Second"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "item"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>Is this wrapping list tight, or loose?\n<ul>\n<li>This nested list is definitely tight.</li>\n</ul>\n<ul>\n<li><p>First item</p></li>\n<li><p>Second item</p></li>\n</ul></li>\n</ul>\n"
+  },
+  {
+   "example": 31,
+   "line": 457,
+   "section": "Regression tests",
+   "markdown": "[link](`) `x`\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "`",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"`\">link</a> <code>x</code></p>\n"
+  },
+  {
+   "example": 32,
+   "line": 463,
+   "section": "Regression tests",
+   "markdown": "[link](`)[link](`) `x`\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "`",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "`",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"`\">link</a><a href=\"`\">link</a> <code>x</code></p>\n"
+  },
+  {
+   "example": 33,
+   "line": 469,
+   "section": "Regression tests",
+   "markdown": "[link](<foo bar=\">)\">) `x`\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "link"
+          }
+         ],
+         [
+          "foo bar=\"",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "\">)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"foo bar=&quot;\">link</a>\"&gt;) <code>x</code></p>\n"
+  },
+  {
+   "example": 34,
+   "line": 475,
+   "section": "Regression tests",
+   "markdown": "[![image](<foo bar=\">)\">)![image](<foo bar=\">)\">)](v) `x`\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "image"
+             }
+            ],
+            [
+             "foo bar=\"",
+             ""
+            ]
+           ]
+          },
+          {
+           "t": "Str",
+           "c": "\">)"
+          },
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "image"
+             }
+            ],
+            [
+             "foo bar=\"",
+             ""
+            ]
+           ]
+          },
+          {
+           "t": "Str",
+           "c": "\">)"
+          }
+         ],
+         [
+          "v",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"v\"><img src=\"foo bar=&quot;\" alt=\"image\" />\"&gt;)<img src=\"foo bar=&quot;\" alt=\"image\" />\"&gt;)</a> <code>x</code></p>\n"
+  },
+  {
+   "example": 35,
+   "line": 481,
+   "section": "Regression tests",
+   "markdown": "[x](`) <a href=\"`\">\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          }
+         ],
+         [
+          "`",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<a href=\"`\">"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"`\">x</a> <a href=\"`\"></p>\n"
+  },
+  {
+   "example": 36,
+   "line": 491,
+   "section": "Regression tests",
+   "markdown": "[a](https://example.com\"test\")\n[a](<https://example.com>\"test\")\n[a](https://example.com(test))\n[a](<https://example.com>(test))\n\n[a](https://example.com \"test\")\n[a](<https://example.com> \"test\")\n[a](https://example.com (test))\n[a](<https://example.com> (test))\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com\"test\"",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "[a]("
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "https://example.com"
+          }
+         ],
+         [
+          "https://example.com",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "\"test\")"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com(test)",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "[a]("
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "https://example.com"
+          }
+         ],
+         [
+          "https://example.com",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "(test))"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com",
+          "test"
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com",
+          "test"
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com",
+          "test"
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "https://example.com",
+          "test"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"https://example.com&quot;test&quot;\">a</a>\n[a](<a href=\"https://example.com\">https://example.com</a>\"test\")\n<a href=\"https://example.com(test)\">a</a>\n[a](<a href=\"https://example.com\">https://example.com</a>(test))</p>\n<p><a href=\"https://example.com\" title=\"test\">a</a>\n<a href=\"https://example.com\" title=\"test\">a</a>\n<a href=\"https://example.com\" title=\"test\">a</a>\n<a href=\"https://example.com\" title=\"test\">a</a></p>\n"
+  },
+  {
+   "example": 37,
+   "line": 514,
+   "section": "Regression tests",
+   "markdown": "*****Hello*world****\n",
+   "format": "gfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "**"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Strong",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Hello"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "world"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>**<em><strong>Hello<em>world</em></strong></em></p>\n"
+  }
+ ]
+}

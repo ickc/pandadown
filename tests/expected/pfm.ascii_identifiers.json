@@ -1,0 +1,215 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 8,
+   "section": "ASCII identifiers (extension)",
+   "markdown": "# Ünïcode Ä\n\n# Ünicode A\n\n# 中文\n\n# Ünïcode Ä\n",
+   "format": "pfm+ascii_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "unicode-a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ünïcode"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Ä"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "unicode-a-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ünicode"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "中文"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "unicode-a-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ünïcode"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Ä"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"unicode-a\">Ünïcode Ä</h1>\n<h1 id=\"unicode-a-1\">Ünicode A</h1>\n<h1 id=\"section\">中文</h1>\n<h1 id=\"unicode-a-2\">Ünïcode Ä</h1>\n"
+  },
+  {
+   "example": 2,
+   "line": 23,
+   "section": "ASCII identifiers (extension)",
+   "markdown": "# Œuvre ß æ ø\n\n# Ça va? — oui\n",
+   "format": "pfm+ascii_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "uvre---",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Œuvre"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ß"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "æ"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ø"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ca-va-oui",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ça"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "va?"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "—"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "oui"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"uvre---\">Œuvre ß æ ø</h1>\n<h1 id=\"ca-va-oui\">Ça va? — oui</h1>\n"
+  }
+ ]
+}

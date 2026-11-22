@@ -1,0 +1,220 @@
+//! `pandadown`: markdown in, pandoc's JSON or HTML out.
+//!
+//!     pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+//!
+//! FORMAT is `commonmark`, `commonmark_x`, `gfm` or `pfm`, with
+//! `+ext`/`-ext`, as pandoc's `-f`, or `json` (pandoc's JSON, to write it
+//! with pandadown's writers). With no FILE, standard input; several are joined with a
+//! blank line between them, as pandoc does (JSON: their blocks in turn).
+//! The output goes to standard output, or to `-o FILE`. The options are
+//! pandoc's, by its names.
+
+use std::io::{BufWriter, Read, Write};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage: pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
+
+fn usage() -> ExitCode {
+    eprintln!("{USAGE}");
+    ExitCode::from(2)
+}
+
+fn unknown_output(to: &str) -> ExitCode {
+    eprintln!("pandadown: unknown output format {to} (html, json, or a markdown format)");
+    ExitCode::from(2)
+}
+
+/// What to write: the output's format, as `-t` names it.
+enum Output {
+    Html,
+    Json,
+    Markdown(pandadown::Extensions),
+}
+
+impl Output {
+    fn parse(to: &str) -> Option<Output> {
+        match to {
+            "html" | "html5" => Some(Output::Html),
+            "json" => Some(Output::Json),
+            _ => pandadown::Extensions::from_format(to)
+                .ok()
+                .map(Output::Markdown),
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let mut format = "commonmark".to_owned();
+    let mut to = "html".to_owned();
+    let mut tab_stop = 4;
+    let mut columns = 72;
+    let mut wrap = pandadown::Wrap::Auto;
+    let mut output_file = None;
+    let mut files = Vec::new();
+    // (`--name=value` as `--name value`, as pandoc takes them)
+    let mut args = std::env::args()
+        .skip(1)
+        .flat_map(|a| match a.split_once('=') {
+            Some((k, v)) if k.starts_with("--") => vec![k.to_owned(), v.to_owned()],
+            _ => vec![a],
+        });
+    while let Some(a) = args.next() {
+        let mut value = |name: &str| match args.next() {
+            Some(v) => Ok(v),
+            None => {
+                eprintln!("pandadown: {name} needs a value");
+                Err(usage())
+            }
+        };
+        match a.as_str() {
+            "-f" | "--from" | "-r" | "--read" => match value(&a) {
+                Ok(v) => format = v,
+                Err(e) => return e,
+            },
+            "-t" | "--to" | "-w" | "--write" => match value(&a) {
+                Ok(v) => to = v,
+                Err(e) => return e,
+            },
+            "-o" | "--output" => match value(&a) {
+                // (`-` is standard output, as pandoc's)
+                Ok(v) => output_file = Some(v).filter(|v| v != "-"),
+                Err(e) => return e,
+            },
+            "--tab-stop" => match value(&a).map(|v| v.parse()) {
+                Ok(Ok(n)) => tab_stop = n,
+                _ => return usage(),
+            },
+            "--preserve-tabs" => tab_stop = 0,
+            "--columns" => match value(&a).map(|v| v.parse()) {
+                Ok(Ok(n)) => columns = n,
+                _ => return usage(),
+            },
+            "--wrap" => match value(&a).as_deref() {
+                Ok("auto") => wrap = pandadown::Wrap::Auto,
+                Ok("none") => wrap = pandadown::Wrap::None,
+                Ok("preserve") => wrap = pandadown::Wrap::Preserve,
+                _ => return usage(),
+            },
+            "-h" | "--help" => {
+                println!("{USAGE}");
+                return ExitCode::SUCCESS;
+            }
+            "-v" | "--version" => {
+                println!("pandadown {}", env!("CARGO_PKG_VERSION"));
+                return ExitCode::SUCCESS;
+            }
+            _ if a.starts_with('-') && a != "-" => {
+                eprintln!("pandadown: unknown option {a}");
+                return usage();
+            }
+            _ => files.push(a),
+        }
+    }
+    let Some(output) = Output::parse(&to) else {
+        return unknown_output(&to);
+    };
+    let mut texts = Vec::new();
+    let stdin_only = files.is_empty();
+    if stdin_only {
+        files.push("-".to_owned());
+    }
+    for f in &files {
+        let text = if f == "-" {
+            let mut s = String::new();
+            std::io::stdin().read_to_string(&mut s).map(|_| s)
+        } else {
+            std::fs::read_to_string(f)
+        };
+        match text {
+            // (a byte order mark is not text, as pandoc reads files)
+            Ok(t) => texts.push((
+                if f == "-" { String::new() } else { f.clone() },
+                match t.strip_prefix('\u{feff}') {
+                    Some(rest) => rest.to_owned(),
+                    None => t,
+                },
+            )),
+            Err(e) => {
+                eprintln!("pandadown: {}: {e}", if f == "-" { "stdin" } else { f });
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    // the markdown writers' layout (`--columns` is the readers' too, for
+    // tables' widths)
+    let layout = pandadown::WriteOptions { wrap, columns };
+    let sink: Box<dyn Write> = match &output_file {
+        Some(path) => match std::fs::File::create(path) {
+            Ok(f) => Box::new(f),
+            Err(e) => {
+                eprintln!("pandadown: {path}: {e}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => Box::new(std::io::stdout().lock()),
+    };
+    let mut out = BufWriter::new(sink);
+    let written = if format == "json" {
+        // pandoc's JSON: the documents' blocks in turn, their metadata
+        // merged with the later file's field winning, as pandoc does
+        let mut doc = pandadown::panir::Pandoc::new(Vec::new());
+        for (name, text) in &texts {
+            match pandadown::panir::from_str(text) {
+                Ok(d) => {
+                    doc.blocks.extend(d.blocks);
+                    doc.meta.extend(d.meta);
+                }
+                Err(e) => {
+                    let name = if name.is_empty() { "stdin" } else { name };
+                    eprintln!("pandadown: {name}: {e}");
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
+        match output {
+            Output::Html => out.write_all(pandadown::to_html(&doc).as_bytes()),
+            Output::Json => serde_json::to_writer(&mut out, &doc)
+                .map_err(std::io::Error::from)
+                .and_then(|()| out.write_all(b"\n")),
+            Output::Markdown(ext) => {
+                out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
+            }
+        }
+    } else {
+        let extensions = match pandadown::Extensions::from_format(&format) {
+            Ok(e) => e,
+            Err(e) => {
+                eprintln!("pandadown: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        let (input, sources) = if stdin_only {
+            (texts.pop().map(|t| t.1).unwrap_or_default(), Vec::new())
+        } else {
+            pandadown::join_files(&texts)
+        };
+        let opts = pandadown::Options {
+            extensions,
+            tab_stop,
+            columns,
+            sources,
+        };
+        match output {
+            Output::Html => out.write_all(pandadown::markdown_to_html(&input, &opts).as_bytes()),
+            // (written as it is made, a top-level block at a time)
+            Output::Json => pandadown::markdown_to_json(&input, &opts, &mut out)
+                .and_then(|()| out.write_all(b"\n")),
+            Output::Markdown(ext) => {
+                let doc = pandadown::parse_with(&input, &opts);
+                out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
+            }
+        }
+    };
+    if let Err(e) = written.and_then(|()| out.flush())
+        && e.kind() != std::io::ErrorKind::BrokenPipe
+    {
+        eprintln!("pandadown: {e}");
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
+}

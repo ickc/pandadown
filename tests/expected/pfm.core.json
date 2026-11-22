@@ -1,0 +1,4506 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 15,
+   "section": "Autolinks",
+   "markdown": "<http://example.com/a> and <me@example.com> and <mailto:me@example.com>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "uri"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://example.com/a"
+          }
+         ],
+         [
+          "http://example.com/a",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "email"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "me@example.com"
+          }
+         ],
+         [
+          "mailto:me@example.com",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "uri"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "mailto:me@example.com"
+          }
+         ],
+         [
+          "mailto:me@example.com",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"http://example.com/a\" class=\"uri\">http://example.com/a</a> and <a href=\"mailto:me@example.com\" class=\"email\">me@example.com</a> and <a href=\"mailto:me@example.com\" class=\"uri\">mailto:me@example.com</a></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 26,
+   "section": "Link text",
+   "markdown": "[ a ](/u) and ![ b ](/i.png) and [ c ]{.x} and [\nd\n][r]\n\n[r]: /r\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/i.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          },
+          {
+           "t": "Space"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "/r",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">a</a> and <img src=\"/i.png\" alt=\"b\" /> and <span class=\"x\"> c </span> and <a href=\"/r\">d</a></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 41,
+   "section": "Link text",
+   "markdown": "[a\n]{.x} and [b \n]{.x} and [\nc]{.x}\n",
+   "as": "[a\n ]{.x} and [b\n ]{.x} and [\nc]{.x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "SoftBreak"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "SoftBreak"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"x\">a\n</span> and <span class=\"x\">b\n</span> and <span class=\"x\">\nc</span></p>\n"
+  },
+  {
+   "example": 4,
+   "line": 61,
+   "section": "Link text",
+   "markdown": "![ a figure ](/i.png)\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Figure",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "figure"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "a"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "figure"
+             }
+            ],
+            [
+             "/i.png",
+             ""
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<figure>\n<img src=\"/i.png\" alt=\"a figure\" />\n<figcaption aria-hidden=\"true\">a figure</figcaption>\n</figure>\n"
+  },
+  {
+   "example": 5,
+   "line": 77,
+   "section": "Attributes",
+   "markdown": "# h {}\n\n## {#e .c}\n\n`c`{} [a](b){} ![i](x){ } [s]{}\n\n[u]{class=\"a b\" id=\"1a\"} [v]{.44-1} [w]{#_x .c1.d} [x]{k='v w'}\n\n``` {}\ncode\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "e",
+        [
+         "c"
+        ],
+        []
+       ],
+       []
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "c"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "b",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "i"
+          }
+         ],
+         [
+          "x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "s"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "1a",
+          [
+           "a",
+           "b"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "u"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[v]{.44-1}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "_x",
+          [
+           "c1.d"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "w"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "v w"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "code"
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h\">h</h1>\n<h2 class=\"c\" id=\"e\"></h2>\n<p><code>c</code> <a href=\"b\">a</a> <img src=\"x\" alt=\"i\" /> <span>s</span></p>\n<p><span id=\"1a\" class=\"a b\">u</span> [v]{.44-1} <span id=\"_x\" class=\"c1.d\">w</span> <span data-k=\"v w\">x</span></p>\n<pre><code>code</code></pre>\n"
+  },
+  {
+   "example": 6,
+   "line": 103,
+   "section": "Attributes",
+   "markdown": "[a]{k=\"x \\\"y\\\" \\\\ \\$ \\q &amp;\"} [b]{k=x\"y\\}z} [c]{k= .c}\n[d]{k='x\ny'} [f]{é=1} [h]{_k=2} [g]{- .c}\n\n```{k=\"x\\\"y\"}\ncode\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "x \"y\" \\ $ \\q &"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "x\"y}z"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "k",
+            ""
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "x y"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "é",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "f"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[h]{_k=2}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "unnumbered",
+           "c"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "g"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "k",
+          "x\"y"
+         ]
+        ]
+       ],
+       "code"
+      ]
+     }
+    ]
+   },
+   "html": "<p><span data-k=\"x &quot;y&quot; \\ $ \\q &amp;\">a</span> <span data-k=\"x&quot;y}z\">b</span> <span class=\"c\" data-k=\"\">c</span>\n<span data-k=\"x y\">d</span> <span data-é=\"1\">f</span> [h]{_k=2} <span class=\"unnumbered c\">g</span></p>\n<pre data-k=\"x&quot;y\"><code>code</code></pre>\n"
+  },
+  {
+   "example": 7,
+   "line": 123,
+   "section": "Attributes",
+   "markdown": "[t]{}{.x} [b]{k=z&amp;} [e]{.c#i}\n",
+   "as": "[t]{.x} [b]{k=\"z&\"} [e]\\{.c#i}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "z&"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[e]{.c#i}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"x\">t</span> <span data-k=\"z&amp;\">b</span> [e]{.c#i}</p>\n"
+  },
+  {
+   "example": 8,
+   "line": 137,
+   "section": "Attributes",
+   "markdown": "# a{#x}\n\n# b`c`{.d}\n\n# e {#y} ##\n\ng{#w}\n===\n",
+   "as": "# a\\{#x}\n\n# b`c`{.d}\n\n# e {#y}\n\ng\\{#w}\n===\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ax",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a{#x}"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "bc",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "Code",
+         "c": [
+          [
+           "",
+           [
+            "d"
+           ],
+           []
+          ],
+          "c"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "y",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "e"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "gw",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "g{#w}"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"ax\">a{#x}</h1>\n<h1 id=\"bc\">b<code class=\"d\">c</code></h1>\n<h1 id=\"y\">e</h1>\n<h1 id=\"gw\">g{#w}</h1>\n"
+  },
+  {
+   "example": 9,
+   "line": 165,
+   "section": "Attributes",
+   "markdown": "# A[^Ref] b^[c]\n\n[^Ref]: x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "aref-b",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Note",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "x"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "Note",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "c"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"aref-b\">A<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> b<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></h1>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>x<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>c<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 10,
+   "line": 184,
+   "section": "Attributes",
+   "markdown": "a\n\n \n\nb\n\n|   |\n|---|\n| x |\n\n:  c \n\n| a\n|  \n| b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": " "
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": " c "
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": " "
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": " "
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a</p>\n<p> </p>\n<p>b</p>\n<table>\n<caption> c </caption>\n<thead>\n<tr>\n<th> </th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<div class=\"line-block\">a<br />\n <br />\nb</div>\n"
+  },
+  {
+   "example": 11,
+   "line": 227,
+   "section": "A backslash at the end",
+   "markdown": "# h\\\n\nd\\\n\n> e\\\n\n| f\\\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h"
+        },
+        {
+         "t": "LineBreak"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "e"
+         },
+         {
+          "t": "LineBreak"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "f\\"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h\">h<br />\n</h1>\n<p>d<br />\n</p>\n<blockquote>\n<p>e<br />\n</p>\n</blockquote>\n<div class=\"line-block\">f\\</div>\n"
+  },
+  {
+   "example": 12,
+   "line": 253,
+   "section": "Code spans",
+   "markdown": "` \\x `{=tex} `  c  ` ` d` `a\nb`{=tex}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "c"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "d"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "a b"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p> <code>c</code> <code>d</code> </p>\n"
+  },
+  {
+   "example": 13,
+   "line": 266,
+   "section": "Fenced code's language",
+   "markdown": "```C++\nx\n```\n\n```Python {.a}\ny\n```\n\n``` objective-c\nz\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "c++"
+        ],
+        []
+       ],
+       "x"
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "python",
+         "a"
+        ],
+        []
+       ],
+       "y"
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [
+         "objectivec"
+        ],
+        []
+       ],
+       "z"
+      ]
+     }
+    ]
+   },
+   "html": "<pre class=\"c++\"><code>x</code></pre>\n<pre class=\"python a\"><code>y</code></pre>\n<pre class=\"objectivec\"><code>z</code></pre>\n"
+  },
+  {
+   "example": 14,
+   "line": 289,
+   "section": "Raw blocks",
+   "markdown": "```{=html}\n<!-- a -->\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!-- a -->"
+      ]
+     }
+    ]
+   },
+   "html": "<!-- a -->\n"
+  },
+  {
+   "example": 15,
+   "line": 302,
+   "section": "Entities",
+   "markdown": "a&#32;b &#32;c e&amp;f\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": " c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e&f"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a b  c e&amp;f</p>\n"
+  },
+  {
+   "example": 16,
+   "line": 314,
+   "section": "After emphasis",
+   "markdown": "*e*@f\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "e"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "@f"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>e</em>@f</p>\n"
+  },
+  {
+   "example": 17,
+   "line": 323,
+   "section": "After emphasis",
+   "markdown": "*a* b*@key\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b*"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "key",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@key"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em>a</em> b*<span class=\"citation\" data-cites=\"key\">@key</span></p>\n"
+  },
+  {
+   "example": 18,
+   "line": 336,
+   "section": "Link destinations",
+   "markdown": "[a](<my file.pdf>) [b](x\\|y&lt;) ![c](<a b.png>) [d]\n\n[d]: <p q{}.pdf>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "my%20file.pdf",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "x%7Cy%3C",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ],
+         [
+          "a%20b.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "p%20q%7B%7D.pdf",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"my%20file.pdf\">a</a> <a href=\"x%7Cy%3C\">b</a> <img src=\"a%20b.png\" alt=\"c\" /> <a href=\"p%20q%7B%7D.pdf\">d</a></p>\n"
+  },
+  {
+   "example": 19,
+   "line": 350,
+   "section": "Deviation: spaces without angle brackets",
+   "markdown": "[a](my file.pdf)\n",
+   "as": "\\[a\\](my file.pdf)\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a](my"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "file.pdf)"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a](my file.pdf)</p>\n"
+  },
+  {
+   "example": 20,
+   "line": 361,
+   "section": "Deviation: spaces without angle brackets",
+   "markdown": "[a](/u \"one\n  two\") and [b]\n\n[b]: /v 'three  \nfour'\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          "one two"
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/v",
+          "three four"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\" title=\"one two\">a</a> and <a href=\"/v\" title=\"three four\">b</a></p>\n"
+  },
+  {
+   "example": 21,
+   "line": 377,
+   "section": "Indentation",
+   "markdown": "a `b\n   c` \\foo{d\n   e} f\n   g\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "b    c"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo{d\n   e}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "f"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "g"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <code>b    c</code>  f\ng</p>\n"
+  },
+  {
+   "example": 22,
+   "line": 391,
+   "section": "Raw HTML",
+   "markdown": "<!-- a comment -->\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!-- a comment -->"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<!-- a comment -->\n<p>text</p>\n"
+  },
+  {
+   "example": 23,
+   "line": 408,
+   "section": "Raw HTML",
+   "markdown": "`<noscript>`{=html}b`</noscript>`{=html} c\n\nx `<P>`{=html}b`</P>`{=html} `<note>`{=html}c`<note/>`{=html} `<video>`{=html}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<noscript>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</noscript>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<P>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "</P>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<note>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<note/>"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<video>"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><noscript>b</noscript> c</p>\n<p>x <P>b</P> <note>c<note/> <video></p>\n"
+  },
+  {
+   "example": 24,
+   "line": 427,
+   "section": "Interrupting a paragraph",
+   "markdown": "text\n- not a list\n***\n::: not a div\n> not a quote\n```\ncode\n```\n\n- a\n  - a sublist\n- and an item\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "-"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "***"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ":::"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "div"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ">"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "quote"
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "code"
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "a"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "sublist"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "an"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "item"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n- not a list\n***\n::: not a div\n&gt; not a quote</p>\n<pre><code>code</code></pre>\n<ul>\n<li>a\n<ul>\n<li>a sublist</li>\n</ul></li>\n<li>and an item</li>\n</ul>\n"
+  },
+  {
+   "example": 25,
+   "line": 461,
+   "section": "Interrupting a paragraph",
+   "markdown": "[a]: /u\n- list\n\n[b]: /v\n***\n\n- item\n| not a line block\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "list"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "HorizontalRule"
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "item"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "|"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "not"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "line"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "block"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>list</li>\n</ul>\n<hr />\n<ul>\n<li>item\n| not a line block</li>\n</ul>\n"
+  },
+  {
+   "example": 26,
+   "line": 484,
+   "section": "Interrupting a paragraph",
+   "markdown": "1.  a\n\n    > q\nlazy\n1.  b\n\n- c\n\n  ::: d\n  x\n  - y\n  :::\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         },
+         {
+          "t": "BlockQuote",
+          "c": [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "q"
+             },
+             {
+              "t": "SoftBreak"
+             },
+             {
+              "t": "Str",
+              "c": "lazy"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "d"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "x"
+             }
+            ]
+           },
+           {
+            "t": "BulletList",
+            "c": [
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "y"
+                }
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li><p>a</p>\n<blockquote>\n<p>q\nlazy</p>\n</blockquote></li>\n<li><p>b</p></li>\n</ol>\n<ul>\n<li><p>c</p>\n<div class=\"d\">\nx\n<ul>\n<li>y</li>\n</ul>\n</div></li>\n</ul>\n"
+  },
+  {
+   "example": 27,
+   "line": 522,
+   "section": "Interrupting a paragraph",
+   "markdown": "text\n[^1]: is a reference.\n\n[^1]: one\n[^2]: two\n\nand[^2]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ":"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "reference."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>: is a reference.</p>\n<p>and<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>two<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 28,
+   "line": 546,
+   "section": "Interrupting a paragraph",
+   "markdown": "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "In:"
+           }
+          ]
+         },
+         {
+          "t": "OrderedList",
+          "c": [
+           [
+            1,
+            {
+             "t": "LowerAlpha"
+            },
+            {
+             "t": "Period"
+            }
+           ],
+           [
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "each"
+               }
+              ]
+             }
+            ],
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "for"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "The"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li>In:\n<ol type=\"a\">\n<li>each</li>\n<li>for</li>\n</ol></li>\n<li>The</li>\n</ol>\n"
+  },
+  {
+   "example": 29,
+   "line": 572,
+   "section": "A div's closing fence in code",
+   "markdown": "::: note\n```markdown\n::: {.panel}\ntext\n:::\n```\n:::\n\nafter\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "CodeBlock",
+         "c": [
+          [
+           "",
+           [
+            "markdown"
+           ],
+           []
+          ],
+          "::: {.panel}\ntext\n:::"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "after"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"note\">\n<pre class=\"markdown\"><code>::: {.panel}\ntext\n:::</code></pre>\n</div>\n<p>after</p>\n"
+  },
+  {
+   "example": 30,
+   "line": 591,
+   "section": "A div's closing fence in code",
+   "markdown": "::: a\n<!--\n:::\n-->\n$$\n:::\n$$\n:::\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "a"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "RawBlock",
+         "c": [
+          "html",
+          "<!--\n:::\n-->"
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "DisplayMath"
+            },
+            ":::"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"a\">\n<!--\n:::\n-->\n<p><span class=\"math display\">\\[:::\\]</span></p>\n</div>\n"
+  },
+  {
+   "example": 31,
+   "line": 613,
+   "section": "A div's closing fence in code",
+   "markdown": "::: a\n```\n:::\n\nafter\n",
+   "as": "::: a\n```\n```\n:::\n\nafter\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "a"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "CodeBlock",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          ""
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "after"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"a\">\n<pre><code></code></pre>\n</div>\n<p>after</p>\n"
+  },
+  {
+   "example": 32,
+   "line": 643,
+   "section": "Plain and Para; tight and loose lists",
+   "markdown": "- a\n    - b\n\n- c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul></li>\n<li>c</li>\n</ul>\n"
+  },
+  {
+   "example": 33,
+   "line": 658,
+   "section": "Plain and Para; tight and loose lists",
+   "markdown": "- a\n- b\n\n- c\n\ntext\n<div>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Plain",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n<li><p>c</p></li>\n</ul>\ntext\n<div>\n\n</div>\n"
+  },
+  {
+   "example": 34,
+   "line": 683,
+   "section": "Plain and Para; tight and loose lists",
+   "markdown": "T\n\n: d1,\n:   d2\n\nx\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "T"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "d1,"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "d2"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>T</dt>\n<dd>\nd1,\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n"
+  },
+  {
+   "example": 35,
+   "line": 707,
+   "section": "Plain and Para; tight and loose lists",
+   "markdown": "- a  \n- b\\\n- c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "LineBreak"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "LineBreak"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>a<br />\n</li>\n<li>b<br />\n</li>\n<li>c</li>\n</ul>\n"
+  },
+  {
+   "example": 36,
+   "line": 730,
+   "section": "Metadata values",
+   "markdown": "---\na: 1. Unpacking the blowup\nb: \"- x\"\nc: \"# h\"\nd: \"% t\"\ne: \"> q\"\nf: \"1. x\\n2. y\"\ng: |\n  1. z\n---\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "a": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "1."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Unpacking"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "blowup"
+       }
+      ]
+     },
+     "b": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "-"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     },
+     "c": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "h"
+       }
+      ]
+     },
+     "d": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "%"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "t"
+       }
+      ]
+     },
+     "e": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "q"
+       }
+      ]
+     },
+     "f": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "2."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       }
+      ]
+     },
+     "g": {
+      "t": "MetaBlocks",
+      "c": [
+       {
+        "t": "OrderedList",
+        "c": [
+         [
+          1,
+          {
+           "t": "Decimal"
+          },
+          {
+           "t": "Period"
+          }
+         ],
+         [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "z"
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "example": 37,
+   "line": 753,
+   "section": "Metadata values",
+   "markdown": "---\na: [yes, no, on, off, y, n, Yes, true, False, TRUE]\nb: [.5, -.5e-1, 5., +.inf, -.Inf, .nan, 0o17, 0x1F, 017, 1_000, 0b1]\nc: [!!bool 'true', !!int '07', !!float 1, !!null '', !local true, ! 1]\nyes: 1\n1.0: 2\n~: 3\n0x1F: 4\n'null': 5\n---\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "0x1F": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "4"
+       }
+      ]
+     },
+     "1.0": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2"
+       }
+      ]
+     },
+     "a": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "yes"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "no"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "on"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "off"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "y"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "n"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Yes"
+         }
+        ]
+       },
+       {
+        "t": "MetaBool",
+        "c": true
+       },
+       {
+        "t": "MetaBool",
+        "c": false
+       },
+       {
+        "t": "MetaBool",
+        "c": true
+       }
+      ]
+     },
+     "b": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "0.5"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "-5.0e-2"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "5"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "+inf"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "-inf"
+         }
+        ]
+       },
+       {
+        "t": "MetaString",
+        "c": ""
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "15"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "31"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "17"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1_000"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "0b1"
+         }
+        ]
+       }
+      ]
+     },
+     "c": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaBool",
+        "c": true
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "7"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "MetaString",
+        "c": ""
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "true"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       }
+      ]
+     },
+     "null": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "5"
+       }
+      ]
+     },
+     "yes": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "1"
+       }
+      ]
+     },
+     "~": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "3"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "example": 38,
+   "line": 778,
+   "section": "Identifiers made unique",
+   "markdown": "# A\n\n# A\n\n# A {#a-1}\n\n# A\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-2\">A</h1>\n"
+  },
+  {
+   "example": 39,
+   "line": 793,
+   "section": "Identifiers made unique",
+   "markdown": "# x {#x-1}\n\n# x\n\n# x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"x-1\">x</h1>\n<h1 id=\"x\">x</h1>\n<h1 id=\"x-2\">x</h1>\n"
+  },
+  {
+   "example": 40,
+   "line": 805,
+   "section": "Identifiers made unique",
+   "markdown": "# 1. Intro\n\n# !!!\n\n## !!!\n\n# section\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "intro",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Intro"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "!!!"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "section-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "!!!"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "section"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"intro\">1. Intro</h1>\n<h1 id=\"section\">!!!</h1>\n<h2 id=\"section-1\">!!!</h2>\n<h1 id=\"section-2\">section</h1>\n"
+  },
+  {
+   "example": 41,
+   "line": 827,
+   "section": "Metadata strings",
+   "markdown": "---\na: \"one line\"\nb: |\n  two\n\n  paras\nc:\n  - \"- item\"\n  - \"# h\"\nd: \"*e*\\n\\nf\"\n---\n\nt\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "a": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "one"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "line"
+       }
+      ]
+     },
+     "b": {
+      "t": "MetaBlocks",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "two"
+         }
+        ]
+       },
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "paras"
+         }
+        ]
+       }
+      ]
+     },
+     "c": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "-"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "item"
+         }
+        ]
+       },
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "#"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "h"
+         }
+        ]
+       }
+      ]
+     },
+     "d": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "e"
+         }
+        ]
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "f"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "t"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>t</p>\n"
+  },
+  {
+   "example": 42,
+   "line": 849,
+   "section": "Note numbers and metadata",
+   "markdown": "---\ntitle: x [@k2] ^[m]\n---\n\na[^1] [@k]\n\n[^1]: n\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "k2",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@k2]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "m"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "k",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@k]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> <span class=\"citation\" data-cites=\"k\">[@k]</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "example": 43,
+   "line": 869,
+   "section": "Link destinations, percent-encoded",
+   "markdown": "[a](<b c>) [d](e\"f) [g](h|i) [j](é{k})\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "b%20c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "e%22f",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "g"
+          }
+         ],
+         [
+          "h%7Ci",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "j"
+          }
+         ],
+         [
+          "é%7Bk%7D",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"b%20c\">a</a> <a href=\"e%22f\">d</a> <a href=\"h%7Ci\">g</a> <a href=\"é%7Bk%7D\">j</a></p>\n"
+  },
+  {
+   "example": 44,
+   "line": 877,
+   "section": "Attribute values",
+   "markdown": "# H {#id .c k=\"v a\" k2='x y' k3=bare -}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id",
+        [
+         "c",
+         "unnumbered"
+        ],
+        [
+         [
+          "k",
+          "v a"
+         ],
+         [
+          "k2",
+          "x y"
+         ],
+         [
+          "k3",
+          "bare"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "H"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"c unnumbered\" data-k=\"v a\" data-k2=\"x y\" data-k3=\"bare\" id=\"id\">H</h1>\n"
+  },
+  {
+   "example": 45,
+   "line": 883,
+   "section": "Attribute values",
+   "markdown": "[t]{k=\"a\\\"b &amp; c\" .1x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{k="
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "a\"b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "&"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".1x}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{k=“a\"b &amp; c” .1x}</p>\n"
+  },
+  {
+   "example": 46,
+   "line": 889,
+   "section": "Attribute values",
+   "markdown": "[t]{1k=v}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{1k=v}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{1k=v}</p>\n"
+  },
+  {
+   "example": 47,
+   "line": 895,
+   "section": "Attribute values",
+   "markdown": "[t]{k=\"a\nb\"}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "a b"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span data-k=\"a b\">t</span></p>\n"
+  },
+  {
+   "example": 48,
+   "line": 902,
+   "section": "Attribute values",
+   "markdown": "[t]{k=}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            ""
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span data-k=\"\">t</span></p>\n"
+  },
+  {
+   "example": 49,
+   "line": 908,
+   "section": "Attribute values",
+   "markdown": "[t]{k=a\\ b}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "a b"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span data-k=\"a b\">t</span></p>\n"
+  }
+ ]
+}

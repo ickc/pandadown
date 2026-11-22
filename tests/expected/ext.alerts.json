@@ -1,0 +1,1024 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 5,
+   "section": "Alerts",
+   "markdown": "> [!NOTE]\n> Highlights information that users should take into account, even when skimming.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Note"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Highlights"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "that"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "users"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "should"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "take"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "into"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "account,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "even"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "when"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "skimming."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"note\">\n<div class=\"title\">\n<p>Note</p>\n</div>\n<p>Highlights information that users should take into account, even when skimming.</p>\n</div>\n"
+  },
+  {
+   "example": 2,
+   "line": 22,
+   "section": "Alerts",
+   "markdown": "> [!NOTE]  \n> Highlights information that users should take into account, even when skimming.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Note"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Highlights"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "that"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "users"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "should"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "take"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "into"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "account,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "even"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "when"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "skimming."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"note\">\n<div class=\"title\">\n<p>Note</p>\n</div>\n<p>Highlights information that users should take into account, even when skimming.</p>\n</div>\n"
+  },
+  {
+   "example": 3,
+   "line": 38,
+   "section": "Alerts",
+   "markdown": "> [!note]\n> Highlights information that users should take into account, even when skimming.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Note"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Highlights"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "that"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "users"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "should"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "take"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "into"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "account,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "even"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "when"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "skimming."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"note\">\n<div class=\"title\">\n<p>Note</p>\n</div>\n<p>Highlights information that users should take into account, even when skimming.</p>\n</div>\n"
+  },
+  {
+   "example": 4,
+   "line": 55,
+   "section": "Alerts",
+   "markdown": "> [!NOTE]\n> Highlights information that users should take into account, even when skimming.\n>\n> Paragraph two.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "note"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Note"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Highlights"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "that"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "users"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "should"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "take"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "into"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "account,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "even"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "when"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "skimming."
+          }
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Paragraph"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "two."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"note\">\n<div class=\"title\">\n<p>Note</p>\n</div>\n<p>Highlights information that users should take into account, even when skimming.</p>\n<p>Paragraph two.</p>\n</div>\n"
+  },
+  {
+   "example": 5,
+   "line": 74,
+   "section": "Alerts",
+   "markdown": "> [!TIP]\n> Optional information to help a user be more successful.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "tip"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Tip"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Optional"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "to"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "help"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "user"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "be"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "more"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "successful."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"tip\">\n<div class=\"title\">\n<p>Tip</p>\n</div>\n<p>Optional information to help a user be more successful.</p>\n</div>\n"
+  },
+  {
+   "example": 6,
+   "line": 88,
+   "section": "Alerts",
+   "markdown": "> [!IMPORTANT]\n> Crucial information necessary for users to succeed.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "important"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Important"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Crucial"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "information"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "necessary"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "for"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "users"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "to"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "succeed."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"important\">\n<div class=\"title\">\n<p>Important</p>\n</div>\n<p>Crucial information necessary for users to succeed.</p>\n</div>\n"
+  },
+  {
+   "example": 7,
+   "line": 102,
+   "section": "Alerts",
+   "markdown": "> [!WARNING]\n> Critical content demanding immediate user attention due to potential risks.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "warning"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Warning"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Critical"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "content"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "demanding"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "immediate"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "user"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "attention"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "due"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "to"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "potential"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "risks."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"warning\">\n<div class=\"title\">\n<p>Warning</p>\n</div>\n<p>Critical content demanding immediate user attention due to potential risks.</p>\n</div>\n"
+  },
+  {
+   "example": 8,
+   "line": 116,
+   "section": "Alerts",
+   "markdown": "> [!CAUTION]\n> Negative potential consequences of an action.\n",
+   "format": "commonmark+alerts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "caution"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "title"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Caution"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Negative"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "potential"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "consequences"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "of"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "an"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "action."
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"caution\">\n<div class=\"title\">\n<p>Caution</p>\n</div>\n<p>Negative potential consequences of an action.</p>\n</div>\n"
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+# The HTML writer on any AST (tests/html_writer.rs; DESIGN.md, "The HTML
+# writer on any AST"): small documents of the shapes filters and other
+# readers make. Each case is a line `== name` and pandoc's native blocks,
+# or `== name markdown` and markdown (read by `pandoc -f markdown`).
+# scripts/gen_html_writer.py writes pandoc's AST and HTML for each to
+# tests/html_writer.json; tests/html_writer_known.txt lists the cases
+# pandadown writes otherwise on purpose.
+
+== caption-para
+[ Table ("",[],[]) (Caption Nothing [Para [Str "cap"]]) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "x"]]]]] (TableFoot ("",[],[]) [])
+, Figure ("",[],[]) (Caption Nothing [Para [Str "fig"]]) [Plain [Image ("",[],[]) [] ("a.png","")]]
+]
+
+== caption-empty
+[ Table ("",[],[]) (Caption Nothing [Para [Str ""]]) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [] (TableFoot ("",[],[]) [])
+, Table ("",[],[]) (Caption Nothing [Plain []]) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [] (TableFoot ("",[],[]) [])
+, Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [] (TableFoot ("",[],[]) [])
+, Figure ("",[],[]) (Caption Nothing [Plain [],Plain []]) [Para [Str "f"]]
+]
+
+== cell-attributes
+[ Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault),(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("i",["c"],[("k","v")]) AlignRight (RowSpan 2) (ColSpan 2) []], Row ("",[],[]) []]] (TableFoot ("",[],[]) [])
+]
+
+== cell-style
+[ Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[("style","color:red;font-weight: bold;")]) AlignCenter (RowSpan 1) (ColSpan 1) [Plain [Str "a"]]], Row ("",[],[]) [Cell ("",[],[("style","text-align:left")]) AlignRight (RowSpan 1) (ColSpan 1) [Plain [Str "b"]]], Row ("",[],[]) [Cell ("",[],[("style","color:red")]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "c"]]], Row ("",[],[]) [Cell ("",[],[("style","color:red;;")]) AlignLeft (RowSpan 1) (ColSpan 1) [Plain [Str "d"]]]]] (TableFoot ("",[],[]) [])
+]
+
+== attributes-once
+[ Div ("",["a","","b","a"],[("k","1"),("j","2"),("k","3"),("","x")]) [Para [Span ("",["c","c"],[("k","1"),("k","2")]) [Str "s"], Code ("",["d","d"],[]) "c"]]
+]
+
+== image-dimensions
+[ Para [Image ("",[],[("width","1cm"),("height","50%")]) [] ("a.png",""), Image ("",[],[("width","100"),("height","20px")]) [] ("a.png",""), Image ("",[],[("width","1.5inch"),("height","2.50em")]) [] ("a.png",""), Image ("",[],[("width","99.9"),("height","0.01%")]) [] ("a.png",""), Image ("",[],[("width","bad"),("height","3ex")]) [] ("a.png","")]
+, Para [Image ("i",["c"],[("k","v"),("width","1cm"),("height","3"),("style","color:red")]) [Str "alt"] ("a.png","t"), Image ("",[],[("height","2cm"),("width","1cm")]) [] ("a.png","")]
+]
+
+== image-dimensions markdown
+![a](x.png){width=1cm} ![b](x.png){width=50% height=100} ![c](x.png){width=12.345678pt}
+
+== image-alt
+[ Para [Image ("",[],[]) [] ("a.png",""), Image ("",[],[]) [Str ""] ("a.png",""), Image ("",[],[]) [LineBreak] ("a.png","")]
+]
+
+== image-media
+[ Para [Image ("",[],[("width","320")]) [Str "clip"] ("v.mp4","t"), Image ("",[],[]) [] ("s.MP3",""), Image ("",[],[]) [Str "fig"] ("f.pdf",""), Image ("",[],[]) [] ("v.webm?x=1#t",""), Image ("",[],[]) [] ("data:audio/ogg;base64,AA",""), Image ("",[],[]) [] ("data:image/png;base64,AA",""), Image ("",[],[]) [] ("https://example.org",""), Image ("",[],[]) [] ("dir.mp4/x","")]
+]
+
+== image-media markdown
+![A clip](clip.mp4)
+
+![](figure.pdf){width=50%}
+
+== section-div
+[ Div ("",["a"],[]) [Header 2 ("h",["c"],[("k","v")]) [Str "x"], Para [Str "p"]]
+, Div ("d",["section","b"],[("k","w"),("j","u")]) [Header 2 ("h",["c"],[("k","v")]) [Str "x"], Para []]
+, Div ("",[],[]) [Header 2 ("h",["c"],[("k","v")]) [Str "x"]]
+, Div ("d",[],[]) [Header 2 ("",["c"],[]) [Str "x"]]
+, Div ("d",[],[]) [Header 2 ("d",[],[]) [Str "x"]]
+]
+
+== section-div markdown
+::: note
+# Heading
+
+Text.
+:::
+
+::: {.cell}
+# In a cell
+:::
+
+== section-div-extent
+[ Div ("d",[],[]) [Header 2 ("a",[],[]) [Str "x"], Para [Str "p"], Header 1 ("b",[],[]) [Str "y"]]
+, Div ("d",[],[]) [Header 2 ("a",[],[]) [Str "x"], Div ("",[],[]) [Header 2 ("b",[],[]) [Str "y"]]]
+, Div ("d",[],[]) [Header 2 ("a",[],[]) [Str "x"], Header 3 ("b",[],[]) [Str "y"]]
+, Div ("",["column"],[]) [Header 2 ("c",[],[]) [Str "z"]]
+, BlockQuote [Div ("d",[],[]) [Header 2 ("e",["c"],[]) [Str "q"]]]
+]
+
+== section-class
+[ Div ("s",["section","b"],[("k","v")]) [Para [Str "p"]]
+, BlockQuote [Div ("",["section"],[]) []]
+]
+
+== heading-levels
+[ Header 0 ("a",["c"],[("k","v")]) [Str "zero"]
+, Header 7 ("b",["c","heading"],[]) [Str "seven"]
+, BlockQuote [Header 9 ("c",[],[]) [Str "nine"], Header 2 ("d",["c"],[("k","v")]) [Str "two"]]
+]
+
+== heading-section-lines
+[ Header 1 ("",[],[]) [Str "a"], RawBlock (Format "tex") "\\clearpage", Header 1 ("",[],[]) [Str "b"], Para [Str "p"]
+, Header 2 ("",[],[]) [Str "c"], Plain [RawInline (Format "tex") "\\x"], Header 3 ("",[],[]) [Str "d"], RawBlock (Format "latex") "\\x"
+, Header 2 ("",[],[]) [Str "e"]
+, Div ("",["d"],[]) [Para [Str "p"], Header 2 ("",[],[]) [Str "f"], Para []]
+, BlockQuote [Header 2 ("",[],[]) [Str "g"], Para []]
+]
+
+== heading-section-lines markdown
+# A
+
+\clearpage
+
+# B
+
+text
+
+== empty-blocks
+[ Para [Str "a"], Para [Str ""], Plain [Str ""], RawBlock (Format "html") "", Para [RawInline (Format "tex") "\\x", Str ""], Para [RawInline (Format "tex") "\\x"], Para [Str "b"]
+]
+
+== link-in-link
+[ Para [Link ("i",["c"],[]) [Str "a ", Link ("j",["d"],[("k","v")]) [Str "b"] ("v","t"), Emph [Link ("",[],[]) [Str "c"] ("w","")]] ("u","t")]
+]
+
+== note-in-link
+[ Para [Link ("",[],[]) [Str "a", Note [Para [Link ("",[],[]) [Str "n"] ("n","")]]] ("u","")]
+]
+
+== citeproc
+[ Para [Cite [] [Link ("",[],[]) [Str "A"] ("#ref-a",""), Link ("",[],[("role","r")]) [Str "B"] ("#ref-b",""), Link ("",[],[]) [Str "C"] ("#c","")], Link ("",[],[]) [Str "D"] ("#ref-a","")]
+, Div ("refs",["references","csl-bib-body"],[]) [Div ("ref-a",["csl-entry"],[]) [Para [Str "A,", Span ("",["csl-no-emph"],[]) [Str "B"]], BlockQuote [Para [Str "q"]]]]
+, Div ("refs",[],[]) []
+]
+
+== empty-list
+[ BulletList [] ]
+
+== definition-without-definitions
+[ DefinitionList [([Str "a"],[]),([Str "b"],[[Plain [Str "d"]]])] ]
+
+== note-of-raw-tex
+[ Para [Str "a", Note [RawBlock (Format "tex") "\\x"], Note [RawBlock (Format "tex") "\\x", Para [Str "n"]]] ]
+
+== code-elements
+[ Para [Code ("i",["variable","x"],[("k","v")]) "O<", Code ("",["sample"],[]) "s", Code ("",[],[]) "a\8596b\8617c"] ]
+
+== code-elements markdown
+`x`{.variable} and `a ↔ b`
+
+== span-elements
+[ Para [Span ("i",["kbd"],[("k","v")]) [Str "k"], Span ("",["dfn","x"],[]) [Str "d"], Span ("",["abbr"],[]) [Str "a"], Span ("",["mark","underline"],[]) [Str "m"], Span ("s",["smallcaps"],[("k","v")]) [Str "c"], Span ("",["csl-no-emph","csl-no-strong","csl-no-smallcaps","y"],[]) [Str "n"]] ]
+
+== span-elements markdown
+Press [Ctrl]{.kbd} for [HTML]{.abbr title="HyperText Markup Language"}.
+
+== span-classes-before
+[ Para [Span ("",["x","dfn"],[]) [Str "d"], Span ("",["smallcaps","x"],[]) [Str "s"]] ]
+
+== slides
+[ Div ("",["columns"],[]) [Div ("",["column"],[("width","40%"),("k","v")]) [Para [Str "a"]], Div ("",["column"],[("width","60%"),("style","color:red")]) [Para [Str "b"]]]
+, Div ("",["incremental"],[]) [BulletList [[Plain [Str "a"]]], OrderedList (3,LowerRoman,DefaultDelim) [[Plain [Str "b"], DefinitionList [([Str "t"],[[Plain [Str "d"]]])]]], Div ("",["nonincremental"],[]) [BulletList [[Plain [Str "c"]]]]]
+]
+
+== slides-duplicate-class
+[ Div ("",["incremental"],[]) [OrderedList (1,Example,DefaultDelim) [[Plain [Str "a"]]], BulletList [[Plain [Str "\9744", Space, Str "t"]]]] ]

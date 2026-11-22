@@ -1,0 +1,2611 @@
+# Design
+
+(pandadown was named panmark until 2026-11-22; the name is Kolen's. Nothing
+but the name changed.)
+
+pandadown reads markdown into pandoc's AST, and writes that AST as HTML, in
+safe Rust. This file is the reasons and the decisions, by date; how the
+code is organized and how data flows through it is
+[ARCHITECTURE.md](ARCHITECTURE.md). The goal (Kolen, 2026-10-01): pandoc-compatible markdown → AST →
+HTML. In order of priority: **safety** (no `unsafe`), **correctness**
+(pandoc's AST), **performance** (linear time and modest memory first, raw
+speed after), **understanding**.
+
+Issue and pull request numbers (`#14`) and commit hashes here and in
+`cleanroom/` refer to the project's development history, which is kept
+privately. "The private corpus" is about 1,100 real documents of Kolen's,
+in pandoc's markdown, never committed and read in place by the scripts;
+only counts from it are recorded ("A real-documents corpus" below).
+
+## Scope (decided 2026-10-01)
+
+**Dialect: pandoc's CommonMark readers.** pandoc has two markdown
+families. `-f markdown` is pandoc's own dialect: no spec, and
+list indentation, HTML blocks, emphasis and laziness all differ from
+CommonMark. `-f commonmark`, `commonmark_x` and `gfm` are one reader
+(commonmark-hs) with 30 switchable extensions. Kolen asked for "CommonMark
+plus extensions"; this is it, and pandoc is the oracle. So:
+
+1. **CommonMark** (`commonmark`): done. All 652 spec examples and commonmark-hs's 37
+   regressions give pandoc's AST exactly.
+2. **commonmark_x and gfm**: done. All of their extensions, and any
+   `+ext`/`-ext` combination: alerts, attributes, autolink_bare_uris,
+   bracketed_spans, definition_lists, emoji, fancy_lists, fenced_divs,
+   footnotes, gfm_auto_identifiers (and ascii_identifiers),
+   hard_line_breaks, implicit_figures, implicit_header_references,
+   pipe_tables, raw_attribute, raw_html, smart, strikeout, subscript,
+   superscript, task_lists, tex_math_dollars, tex_math_gfm, wikilinks (both),
+   yaml_metadata_block. Also east_asian_line_breaks (doclayout's widths)
+   and rebase_relative_paths (`Options::sources`; `join_files` joins files
+   as the pandoc command does). **Not supported: pandoc's sourcepos** (see
+   "Source positions" below).
+3. **Syntax only pandoc markdown has** (grid tables,
+   line blocks, example lists, citations, `^[inline notes]`...): parsed by
+   CommonMark's rules, checked against `-f markdown` where the two agree.
+   See "Phase 3: pfm" below. Not started.
+
+**Which tests to target.** pandoc's own suite has little for these readers
+(about 40 cases in `test/command/` read `commonmark`/`gfm`). The real tests
+are commonmark-hs's, which pandoc's reader is built on:
+
+| suite | from | cases | formats |
+|---|---|---|---|
+| spec | CommonMark spec 0.31.2 (`spec.txt`) | 652 | commonmark, commonmark_x, gfm |
+| regression | commonmark-hs `test/regression.md` | 37 | commonmark, commonmark_x, gfm |
+| ext | commonmark-extensions 0.2.8 `test/*.md` | 23 files | that extension, and commonmark_x |
+| pandoc | pandoc 3.14 `test/command/*.md`, the cases that read commonmark or gfm | 43 | as written |
+
+That makes 2568 cases. For each one, `scripts/gen_expected.py` stores
+pandoc 3.14's AST (JSON) and HTML in `tests/expected/`, so `cargo test`
+needs no pandoc. The expected outputs are pandoc's, never the test files'
+own HTML. There is also differential testing against pandoc (below).
+
+**The HTML target** is `pandoc -t html5 --math-method=mathjax
+--syntax-highlighting=none --wrap=preserve`, without `--standalone`. Those
+options pick the target that's simplest to meet:
+
+- **MathJax**: the TeX is left as is.
+- **No highlighting**: skylighting's tokenizers aren't reimplemented.
+- **`--wrap=preserve`**: soft breaks stay line breaks, so the output isn't
+  re-flowed at 72 columns.
+
+Other math methods and highlighting are out of scope for now, and so is
+wrapping HTML (the markdown writers wrap: "Wrapping" below).
+
+**Markdown writer: done (2026-10-01).** `to_markdown(doc, ext)` (and
+`pandadown -t commonmark_x` etc.). Round-trip idempotency was the goal, so the
+writer is judged by `parse(write(parse(x))) == parse(x)`, not by matching
+pandoc's commonmark writer byte for byte. See "The markdown writer" below.
+
+## The AST: panir's types
+
+The AST is [panir](https://github.com/ickc/panir)'s Rust crate. Its types
+are generated from pandoc-types and encode as pandoc's JSON through serde.
+Kolen chose this over pandadown-owned types, for two reasons:
+
+- One source of truth: the AST cannot drift from pandoc's.
+- JSON comes free, which is how every test compares against pandoc.
+
+panir's Rust types box their struct variants (`Inline::Link(Box<Link>)`,
+decided with Kolen 2026-10-01). That makes an `Inline` or `Block` 32 bytes,
+not 152 and 360, and the JSON is the same.
+
+## How it works
+
+```
+input ─ tabs to spaces (as the pandoc command: tab stop 4)
+      ─ NFC, NUL → U+FFFD (as commonmark-hs)
+      ─ YAML front matter split off (yaml_metadata_block)
+      │
+blocks: one pass over lines (src/block.rs)
+      ─ a tree of blocks in an arena (Vec<Node>, indices; no Rc, no unsafe)
+      ─ leaves keep their raw text; link references and footnotes collected
+      │
+convert (src/convert.rs): heading ids, heading references, then block by block:
+      ─ inlines (src/inline.rs): one pass to a flat list of tokens, with the
+        spec's delimiter and bracket stacks; then one pass with a stack to
+        build the tree
+      ─ pandoc's Builder rules (src/builder.rs): Str+Str melds, Space+SoftBreak
+        → SoftBreak, Emph+Emph → one Emph, …, so the AST is pandoc's exactly
+      │
+pandoc's AST (panir::Pandoc)  ──  HTML writer (src/html.rs)
+```
+
+- **Blocks.** The CommonMark appendix's algorithm, as commonmark.js has it.
+  Each line is matched against the open blocks, then new blocks start, and
+  the rest of the line goes to the tip. Extension blocks follow commonmark-hs
+  where it differs, because pandoc is commonmark-hs:
+  - block start order (extensions before the defaults, pipe tables last);
+  - a setext candidate made only of reference definitions leaves the
+    paragraph open;
+  - the blank line after an empty task item is swallowed;
+  - pandoc's quirks in fenced divs, definition lists, tables and attributes.
+- **Inlines.** commonmark-hs generalizes emphasis to a spec per delimiter
+  character:
+  - `*`, `_`;
+  - `~`: strikeout (double) and subscript (single);
+  - `^`: superscript;
+  - `'` and `"`: smart quotes;
+  - one fallback character for each that stays unmatched.
+
+  Matches are recorded on the two delimiter tokens instead of splicing a
+  tree (as commonmark.js does). A second pass builds the tree, so both
+  passes are linear.
+- **Attributes** (`{#id .class k=v}`) attach to the token just before them
+  (a word, a symbol, an element). Anything that isn't a link, image, span or
+  code gets wrapped in a `Span` with `wrapper="1"`, as commonmark-pandoc
+  does; blocks likewise in a `Div`.
+- **The pandoc command's input handling**:
+  - Tabs: `--tab-stop 4`, or `--preserve-tabs` (`Options::tab_stop = 0`).
+  - A final line ending: commonmark-hs sees an empty last line after it,
+    which unclosed code and HTML blocks keep. The pandoc command gives
+    its input one if it has none, and so does pandadown, in the library too
+    (Kolen, 2026-11-12, issue #18): `parse(x)` is `parse(x + "\n")`, as
+    in commonmark.js, whatever is left open at the end (`<!--` is
+    `RawBlock "<!--\n\n"` either way), and metadata's closing `---` on
+    the input's last line closes it. A metadata value is still read as
+    it is (`parse_unterminated`).
+  - Line endings: `\r\n` and a lone `\r` are made `\n` before anything
+    reads the text, so the title blocks and YAML's see what the blocks do
+    (deviation 5: the pandoc command drops every `\r`).
+
+## The markdown writer
+
+`to_markdown` writes CommonMark with the given extensions. Its contract:
+read back with the same extensions, it gives the same AST.
+
+- **Text is escaped only where it would mean something** (2026-10-16,
+  for a formatter): a character gets a backslash by its context, for pfm
+  and pandoc's markdown both (`needs_escape`): `` ` `` always; `[` unless
+  its `]` is in the same text with plain text between (no `@`, `^`, task
+  box, a heading's text) and nothing that continues a link after it;
+  `]` in brackets; `*` and `_` unless between spaces (`_` in a word neither);
+  `#`, `-`, `+`, `>`, `|`, `:`, `=` at a line's start (`:` there before a
+  space or `:`); `.` and `)` after a list number, `(` before a marker;
+  `{` where attributes could start; `&` before an entity; `<` before a
+  tag; `@` before a key not after a word; quotes, `--` and `...` with
+  smart; `$`; `^` and `~` with their extensions, where the block has
+  another (a note's reference counts as a `^`); an abbreviation's `.` where
+  pandoc would add a no-break space (and that no-break space is written
+  as a space). Each block's text is read back (`block_inlines`, which
+  already tried emphasis strategies); if it does not give the same
+  inlines, it is written again **generously**: every ASCII punctuation
+  character except `, ; ? % /`, which always reads back as the same
+  `Str`. (Read back as a block's text, not a document: no title block,
+  metadata or implicit figure.) Attempts are bounded: the eight emphasis
+  strategies with minimal escaping, then with generous escaping those and
+  each emphasis's delimiter on its own (at most 64), so a block that
+  nothing writes exactly is read back at most 80 times; a note's body is
+  written once for all the attempts of its block (found by fuzzing: it was
+  written again in each, its own attempts inside theirs). The fallback is a safety net, not a
+  part of the style: a block that takes it is written unlike the rules
+  would write it, so an edit elsewhere in it can change its escaping
+  throughout, which a formatter's diff would show. Each fallback is a
+  rule to fix; on the private corpus, 1 block of about 25,000 takes it
+  (36 more are raw TeX alone, written the same either way). Metadata strings are written generously. On the private corpus,
+  29,122 backslashes where the generous writer wrote 141,729 (the sources
+  have 24,764), and 66% of the lines written are lines of the source
+  (48%); none reads back differently. What is left is mostly TeX's own
+  backslashes, `[` where it could mean something, and `~` or `^` before a
+  word where a block has more than one (they pair across spaces, `~70 and
+  ~60`; one alone is written as it is).
+- **Emphasis**: which delimiters (`*` or `_`, and where to alternate) is
+  decided per block. Up to eight strategies are tried, and the first whose
+  text reads back to the same inlines wins. Strategy one, `*` everywhere, is
+  usually what the source had. Then, when a block has at most six
+  emphases, every choice of `*` or `_` for each (at most 64 more tries,
+  so time stays linear).
+- **The rest is the reader's rules, run in reverse**:
+  - spaces at a block's edge as `&#32;`, non-ASCII spaces as entities (they
+    don't stop flanking);
+  - raw HTML that would start an HTML block at a line start becomes
+    `` `…`{=html} ``, or is indented, or gets a reference definition before
+    it that nothing uses (and is indented, so that a comment's line, which
+    may interrupt a paragraph, starts no HTML block);
+  - after an HTML block, a blank line even in a tight item (an HTML block
+    goes on to one); text after a list or quote gets a blank line only
+    when the list ends in a paragraph it would run into;
+  - a loose list's only item, with one block, gets an unused reference
+    definition after a blank line (else it would be tight);
+  - a paragraph that is empty or starts with a line ending (what a
+    reference definition and attributes leave) is written as one:
+    `[_]: #` then `{.empty}`;
+  - an item whose first block starts with spaces (raw HTML) has its
+    marker alone on the first line;
+  - two lists that would be read as one get different bullets, or a
+    reference definition between them;
+  - `___` for thematic breaks, which collides with no bullet;
+  - a task item swallows the blank line after it;
+  - fancy lists' uppercase markers take two spaces;
+  - an HTML block left open at the end keeps its empty last line.
+- **Checked**:
+  - all 2568 test inputs round-trip, and writing again gives the same
+    text (`tests/roundtrip.rs`);
+  - so do 2000 random documents, compared with adjacent `Str`s merged
+    (pandoc's readers leave some apart; the text is the same).
+    `PANDADOWN_RANDOM=1000000`: 3 fail (2026-11-13, after "The review";
+    200 did), which CommonMark cannot write: emphasis inside emphasis
+    that opens mid-word (`o*b***b*o*`: the rule of three leaves no closer
+    to match, and `_` cannot open mid-word; so spec example 417's
+    `foo******bar*********baz`, which the test leaves out), a paragraph
+    that is one soft break (`&#10;`), and a setext heading that begins
+    with a line ending. `PANDADOWN_RANDOM_DIR=dir` saves the failures;
+  - so do pandoc's MANUAL, changelog and docs in all three formats. There
+    the written text is a fixed point, and **pandoc itself** reads it back
+    to the same AST.
+- **Not representable**: some ASTs the reader can't produce (a `Str`
+  holding a space, `Underline`, `LineBlock`, captions on tables) are
+  written as near as the format allows.
+
+### Wrapping (2026-10-17)
+
+`to_markdown_with(doc, ext, &WriteOptions { wrap, columns })`, and the
+command's `--wrap auto|none|preserve` and `--columns N`, as pandoc's, with
+pandoc's defaults (`auto`, 72: the command's default). `to_markdown` is
+`preserve`, the exact round trip. Kolen (2026-10-17): simple over
+pandoc's exact line breaks, a formatter's, not costly.
+
+- `preserve`: soft breaks are line endings (what the writer always did).
+  `none` and `auto`: soft breaks are spaces, and a paragraph (`Para`,
+  `Plain`, outside tables) is one line (`none`) or filled up to the
+  columns less its indentation (`auto`: block quotes, items, definitions,
+  notes; a note's first line 3 columns less, for `[^12]: `). Reading the
+  text back gives the same AST but for spaces and soft breaks, which take
+  each other's place, as with pandoc's own `--wrap`.
+- Filling is greedy, at spaces only (the AST's, not a code span's or a
+  raw inline's), and only before a word that could not start a block:
+  a word (not a list marker, `1.`, `a)`, `iv.`, `(1)`, of any number of
+  digits, as pandoc's markdown reads them), or text that only opens
+  inlines (`*a`, `[a`, `` `a ``, `"a`, `\*`...); never after a word
+  ending in `\` (a hard break). Words between those places stay on one
+  line, which may then be longer than the columns (a long URL, math,
+  an image with attributes; not broken, as in pandoc).
+- The paragraph's text is read back as every block's is
+  (`block_inlines`): filled, and only if that does not read back,
+  unfilled. Headings, table cells, captions, terms and line blocks are
+  not filled.
+- Before writing, adjacent `Str`s are merged (as are soft breaks made
+  spaces): the writer escapes by the text around a character, so text
+  read back, which splits `Str`s otherwise, wrote differently, and
+  writing the written text again was no fixed point (found by the random
+  documents). This copies the AST: wrapped, the writer takes about 20%
+  more time and 30% more memory than `preserve`, which copies nothing.
+- A soft break that a space can't replace stays one: after raw TeX, a
+  space would be the command's (`\foo` then a line ending); there the
+  writer writes `` `\foo`{=tex} `` when a space follows, as pandoc does.
+- Checked: every test input that round-trips, wrapped at 20 and 72
+  columns, reads back the same and writes the same again
+  (`tests/roundtrip.rs`); so do the random documents (`random_documents`,
+  `random_pfm_documents`: 20,000 of each, none failing only wrapped);
+  `scripts/check_writer.py --wrap auto` (also a fixed point every way):
+  the private corpus, 841 of 890 files read back the same by pfm and pandoc at 72
+  and at 40 columns (837 preserved: four MultiMarkdown headers written
+  over several lines, which a filled heading isn't).
+
+## Extensions
+
+`Extensions` is a 128-bit set (81 names) and a dialect flag (pfm or
+CommonMark); `Extensions::from_format("commonmark_x-smart")` (or
+`"commonmark_x-smart".parse()`) parses pandoc's syntax, and sets can be
+constants (`Extensions::GFM.with(Extension::Smart)` is a `const fn`). Each extension is a branch at the point it acts (a
+block start, a delimiter, a post-pass), so turning extensions off costs
+nothing. One code path serves every combination. Kolen's worry was that
+switchable extensions might cost too much; they don't.
+
+## Validation
+
+- `tests/conformance.rs`: every case in `tests/expected/`, three ways:
+  - pandadown's AST equals pandoc's;
+  - HTML written from pandoc's AST equals pandoc's (the writer alone);
+  - HTML from pandadown's AST equals pandoc's (end to end).
+
+  `tests/known_failures.txt` lists the cases that may fail, each with a
+  reason (`deviation` or `todo`). Anything else failing fails the test, and
+  so does a listed case that passes, so the list only shrinks.
+- `scripts/difftest.py`: random documents, spliced from every test input and
+  from characters markdown cares about, run through pandoc and pandadown, AST
+  against AST; with `--real DIR`, real files. Results on 2026-10-01:
+  - Random: 4000 documents × 3 seeds, 0–2 differences per run, all known
+    (below).
+  - Real: pandoc's MANUAL.txt, changelog.md, README, doc/*.md, in all three
+    formats: 0 of 63 differ.
+  - Against pandoc 3.13 (2026-11-06): random, 4000 documents × seeds 1–3,
+    3, 1 and 2 differ: a metadata value's last line (Upstream issues 5)
+    and a list marker `é)` (3); pfm `--neutral`, 3000 × seeds 1–2, 99 and
+    76 differ (smart quotes, CommonMark's dashes and the other recorded
+    differences, STATUS.md). Real: pandoc's docs as above (24 files) and
+    the 216 READMEs and changelogs in the cargo registry, in all three
+    formats: 0 of 72 and 0 of 648 differ; as pfm against pandoc's
+    markdown, 6 of 24 and 51 of 216 (CommonMark's syntax and HTML blocks).
+    The same documents differ, and pandadown's output on them is the same,
+    before and after the review's changes.
+- Big documents: the 12 MB changelog (pandoc's ×10) and the MANUAL give
+  byte-identical HTML to pandoc's in all three formats.
+- `scripts/check_html.py` and `tests/html_writer.rs`: the HTML writer on
+  any AST, not only on what pandadown's reader makes (random ASTs, filters'
+  outputs, other readers' documents): "The HTML writer on any AST".
+- `tests/robustness.rs`: deep nesting of every kind (100,000 `>`, 50,000
+  brackets, 2000-deep lists and divs...), NUL, CR, BOM, combining marks. No
+  panic, and no stack overflow in a thread with 1 MiB of stack, as on
+  wasm32 (2 MiB without optimizations).
+- `tests/pathological.rs`: cmark's pathological inputs and more for the
+  extensions (118 in all), at n and 8n. Run with
+  `cargo test --release --test pathological -- --ignored --test-threads=1`
+  (one test at a time: they time themselves); time must grow linearly.
+  Four were found superlinear and fixed at first (nine more on
+  2026-11-06: "Linear time, again"):
+  - nested lists and nested divs rescanned leading spaces and colons;
+  - pipe tables counted a paragraph's lines on every line;
+  - too-deep inlines copied their content per level;
+  - backslash math (pandoc 3.12.1's grammar) didn't charge a failed scan
+    (a `%` with no newline after it, an unclosed `{`) to its budget.
+
+## Deliberate deviations from pandoc
+
+The reader matches pandoc's AST except where pandoc (commonmark-hs) contradicts
+the CommonMark spec or its own documentation. Kolen said not to be
+bug-for-bug compatible, so pandadown follows the spec there:
+
+1. ~~**A thematic break is not a list item**~~ (fancy_lists, so
+   commonmark_x): pandoc's too since 3.14 (commonmark 0.3.2, below).
+2. **A list item ending in an indented code block, then a blank line, makes
+   the list loose.** commonmark-hs gives the blank line to the code block
+   (and strips it), so the items don't look separated and the list comes out
+   tight. The spec says items separated by a blank line make the list loose
+   (no spec example covers it; cmark and commonmark.js agree with pandadown).
+3. **Nesting is capped**: 128 levels of blocks, 128 of inlines. Deeper
+   container markers are text, and deeper emphasis and links are flat. The
+   AST is a tree of `Vec`s, and walking, writing, serializing or dropping it
+   recurses. Without a cap, a 100,000-deep input crashes any consumer. No
+   real document comes near the cap.
+
+4. **A link label of only a non-breaking space is a label** (`[ ]: /u`,
+   found 2026-10-16). The spec asks for one character that is not a
+   space, tab or line ending; commonmark-hs refuses any Unicode
+   whitespace. No test covers it.
+5. **A lone carriage return ends a line** (found 2026-11-06). The pandoc
+   command drops every `\r` before its reader sees the text (`T.filter
+   (/='\r')` on each input), so for it `# a\r# b` is one heading, `a# b`;
+   CommonMark's spec, commonmark-hs and pandadown end a line there (two
+   headings). `\r\n` reads the same either way. Tabs are expanded from
+   the start of each line as pandadown ends lines, lone `\r`s included.
+   A byte order mark, which the command also drops from each file, is
+   dropped by pandadown too (it was read as text: `\ufeff# Hi` was a
+   paragraph).
+
+6. **An HTML block that begins with any other tag (the spec's seventh
+   kind) does not interrupt a paragraph, a lazy one neither** (found
+   2026-11-12, against commonmark.js). `- o` then `<a href="">` on the
+   next line: the tag is the item's paragraph's lazy continuation (cmark
+   and commonmark.js: "maybe lazy"); commonmark-hs starts an HTML block
+   after the list. So for a block quote's paragraph.
+7. **A declaration needs no whitespace after its name** (`<!b>`, issue
+   #14): spec 0.31.2 has "the string `<!`, an ASCII letter, zero or more
+   characters not including the character `>`, and the character `>`";
+   commonmark-hs wants whitespace after the name (the older spec's rule)
+   and reads `<!b>` and `<!a~$>` as text.
+8. **Spaces, tabs and up to one line ending may come before an inline
+   link's `)`** (`[a](b )`, `[](a` then `)` on the next line; issue #15).
+   The spec lets the link's parts be "separated by spaces, tabs, and up
+   to one line ending"; commonmark-hs takes that whitespace only where a
+   title follows it, so `[a](b )` is text for pandoc.
+9. **The rule of three, and what a failed closer leaves, go by the
+   delimiter runs' lengths.** The spec's algorithm keeps, for each kind
+   of closer (its character, whether it also opens, its run's length
+   modulo 3), how far down no opener is worth trying. commonmark-hs keeps
+   that by what is *left* of the run, and gives a matched element its
+   opener's place, so a closer partly used stops at another closer's
+   mark: `a****r***a` is `a**<strong>r</strong>*a` for pandoc 3.14
+   (3.10.2 read it as the spec: a regression), and
+   `a*<em><strong>r</strong></em>a` for pandadown and commonmark.js;
+   `q**y a* b **c***` likewise. Smart quotes are matched by the same
+   algorithm: `""~"-""/` nests two quotations.
+10. **Flanking goes by CommonMark's character classes**: Unicode
+   whitespace is Zs, tab, line feed, form feed and carriage return;
+   Unicode punctuation is the general categories P and S; any other
+   character is neither. commonmark-hs takes every character that is no
+   letter, digit, mark or space for punctuation, so a zero-width joiner
+   or non-joiner (inside words in Persian and the Indic scripts), a soft
+   hyphen or a private-use character beside a `*` stops emphasis:
+   `a*` ZWJ `b*` is `a<em>` ZWJ `b</em>`. (A vertical tab is no
+   whitespace in the spec's list; commonmark.js, whose whitespace is
+   JavaScript's `\s`, takes it for one: there pandadown follows the
+   spec's words, not the reference implementation.)
+11. **An HTML block ends on its first line if its end is there**:
+   `<!-->`, `<!--->` and `<?>` hold `-->` and `?>` (the spec: "the line
+   contains the string"); commonmark-hs reads the lines after them into
+   the block too.
+12. **A fenced div's closing fence closes the innermost open div that
+   the line reaches**, through the containers it goes on in (a block
+   quote's `>`, an item's indentation), as every CommonMark container
+   ends. commonmark-hs holds the fence for any open div inside the one
+   it could close, one in a block quote that the line has left too, and
+   then closes nothing: after `::: a`, `> ::: b`, the line `:::` is
+   text in `a`. And a `:::` that would close a div it does not reach is
+   no lazy continuation of a paragraph in that div (with the container's
+   marker it would not be paragraph text): it is a paragraph after the
+   container.
+13. **An empty definition does not end the list item it is in** (issue
+   #16): after `- d`, a blank line and `  :`, the line `  b` goes on in
+   the item, as it does in a block quote or a fenced div (in pandoc
+   too). commonmark-hs ends the whole list there. Nor does the blank
+   line between a term and its definition make the list around them
+   loose (`- r`, `- o`, a blank line, `  : d`: the item holds one block,
+   the definition list; tight for pandoc's markdown too, loose for
+   commonmark-hs).
+14. **A link label holds no brackets, whatever was defined** (issue #17):
+   implicit_heading_references makes a heading's text a label as it is
+   written, so `# [Foo]` defines `[foo]`, brackets and all, which
+   commonmark-hs then finds for `![[foo]]` (its shortcut reference's
+   label is the text between the brackets, unchecked). The spec: no
+   unescaped brackets in a label.
+15. **A heading in a footnote is a heading**: it gets its automatic
+   identifier and is an implicit reference (as in pandoc's markdown).
+   commonmark-hs keeps footnotes' blocks apart from the document's, so
+   its identifiers pass them by.
+
+16. **What references copy into a document is bounded** (Kolen,
+   2026-11-13). pandoc's AST has no reference: a footnote's blocks, and a
+   reference definition's destination, title and attributes, are copied
+   to each place that refers to them, and the AST is pandoc's (panir).
+   What references add is at most **16 times the document's size, and
+   100 KB always** (`inline::Expansion`); past that a reference is not
+   one, and stays text (`[^a]`, `[a]`), as in cmark, whose bound is the
+   document's size or 100 KB. No option sets it (as
+   the nesting cap: a constant until someone needs another value): in
+   1,700 real documents (the private corpus's 1131, pandoc's manual, changelog and
+   docs, the 583 READMEs and changelogs of the crates in cargo's
+   registry; 17 MB) references add 0.5% to 4.5% overall and at most
+   0.56 times a document (a changelog whose every issue number is a
+   reference link); a reference used once copies what the document
+   already holds, so only a text made of little but repeated references
+   to long definitions comes near, and at 16 times it needs labels a
+   sixteenth of their destinations' length. None of those documents
+   reads differently.
+17. **pfm with fancy_lists off**: `#.` is no list marker (pandoc's manual
+   gives `#` to fancy_lists; pandoc reads `#.` with it off all the same:
+   Upstream issues 18), and `1)` is one (CommonMark's; pandoc's markdown
+   then reads only `1.`). What pandoc does there on purpose pfm does:
+   the list's numbering is the writer's (`DefaultStyle`, `DefaultDelim`:
+   the marker's shape is not kept), and with startnum off it starts at 1.
+
+(Task lists in commonmark_x were a deviation too, until pandoc 3.12.1
+made them work.)
+
+Most deviations above have a case in `tests/deviations.rs`
+(`spec_over_pandoc`).
+
+Two known differences aren't deliberate, but aren't worth fixing:
+
+- When raw HTML straddles the end of a link destination, commonmark-hs
+  re-chunks the text after it, and smart quotes then pair differently
+  (regression.md 34). It's an artifact of its architecture.
+- Invalid YAML front matter: pandoc fails; pandadown reads the block as
+  markdown. Since pandoc 3.13 that includes duplicate keys and a core
+  tag's value that doesn't fit it (`!!bool yes`): "pandoc 3.13" below.
+
+## Safety
+
+- `#![forbid(unsafe_code)]` in pandadown.
+- Dependencies:
+  - panir: serde and serde_json;
+  - unicode-normalization (NFC);
+  - optionally saphyr-parser (YAML): no `unsafe` of its own, but its ring
+    buffer, arraydeque, has some. It's the `yaml` feature (on by
+    default), so `--no-default-features` gives a dependency tree whose own
+    code has no `unsafe` beyond serde_json and std.
+- No panics on any input (the robustness tests).
+- No unbounded recursion: the nesting caps above. The YAML reader has its
+  own cap (64).
+- No output out of proportion to the input: what references copy is
+  bounded (deviation 16), a pipe table's short rows are filled with at
+  most 200,000 cells, and YAML's aliases add at most 100,000 nodes and
+  characters to a metadata block (pandoc's own limit since 3.13: ten
+  lines of ten aliases each to the line before are 10^10 nodes from 500
+  bytes, which took all the memory there was; past the limit the block
+  is no metadata, as any YAML that pandoc refuses).
+
+## Performance and memory: realistic expectations
+
+- **Time: linear**, on everything tested (above).
+- **Throughput** on the 12 MB changelog, single thread, HTML out:
+
+  | format | pandadown | pandoc | |
+  |---|---|---|---|
+  | commonmark | 0.21 s | 7.2 s | 34× |
+  | commonmark_x | 0.26 s | 9.5 s | 37× |
+  | gfm | 0.33 s | | |
+  | pfm | 0.31 s | | |
+
+  That's about 50 MB/s (`examples/bench.rs`; 2026-10-17). cmark runs at
+  hundreds of MB/s. The pfm writer, from the AST read (`bench md`, `bench
+  wrap`): 0.56 s preserved, 0.68 s wrapped, half of it reading each
+  block's text back. The tuning so far:
+  - no allocation per token in the tree builder, and melding decided by
+    reference;
+  - NFC line by line (one combining mark used to send all 12 MB through
+    the normalizer);
+  - a table of the bytes that matter;
+  - panir's `Text` (2026-10-01): a string of up to 22 bytes, as nearly
+    every word is, is not on the heap; 8–12% faster, a whole AST 16%
+    smaller. Before it, the allocator was 30% of the time. Its price:
+    reading one checks its UTF-8 again (safe Rust has no other way from
+    bytes to a `&str`), about 5% of the time;
+  - 2026-10-17: pfm's abbreviations looked at every `Str` (now only one
+    ending in `.` before a space: pfm 20% faster); the writer copied
+    each block's inlines to count or compare them, and the document for
+    its headings (now panir's `Visit`, which reads in place: 20% faster,
+    a tenth less memory). End to end, 12 MB of pfm to pfm: 1.17 s to
+    0.86 s preserved, 1.38 s to 1.01 s wrapped. What is left is spread
+    out (building `Str`s, `text_pieces`, the allocator), as before.
+  - 2026-11-06, measured in instructions (callgrind, deterministic where
+    this machine's clocks vary by 10-20%), 1 MB of prose to HTML: gfm
+    372M to 249M (bare autolinks were looked for at every word, each word
+    decoded three times: now a URL only at `w`, `h` or `f`, an email only
+    before the last `@`; tex_math_gfm's walk over every inline only where
+    a code block was made, its inline math made by the parser),
+    commonmark 213M to 183M, commonmark_x 254M to 222M, pfm 304M to
+    275M; the writer 17-19%. A `Str` made from `&str`,
+    not a `String` that `Text` copies inline and frees (most words);
+    lines found with memchr; NFC checked line by line; the special-byte
+    table built from groups; the writer copies a plain word whole, not
+    a character at a time. What is left: the allocator, copying, `Text`'s
+    UTF-8 check on every read (the price of no `unsafe`), escaping.
+
+  As wasm (`js/pandadown.mjs`, Node), the speed is the same: 0.6 MB in 13 ms.
+
+  Against Rust's CommonMark libraries, on the same 12 MB as CommonMark to
+  HTML (their HTML is CommonMark's, not pandoc's):
+
+  | | time | peak memory | what it builds |
+  |---|---|---|---|
+  | pulldown-cmark 0.13 | 0.05 s | 82 MB | no tree: events, borrowed strings |
+  | comrak 0.40 | 0.16 s | 257 MB | an arena tree |
+  | pandadown `markdown_to_html` | 0.20 s | 117 MB | pandoc's AST, a block at a time |
+  | pandadown `parse` + `to_html` | 0.22 s | 276 MB | pandoc's whole AST |
+  | pandoc 3.12 | 7.2 s | 1.5 GB | pandoc's AST |
+
+  `bench/` (2026-11-06) makes this comparison again, reproducibly: on
+  texts in the repository (its docs, the CommonMark spec), with
+  markdown-rs and markdown-it too, CommonMark and GFM, HTML and each
+  one's tree, time and peak memory (bench/README.md). Its findings agree
+  with the table above: pulldown-cmark 3-6× pandadown's speed (at about
+  2.5× the input in memory), comrak 1.3-1.5× (at 8-10×, where pandadown's
+  `markdown_to_html` takes about 4×), markdown-it about 0.7×; and
+  markdown-rs, about 10× slower than pandadown on 1 MB, is superlinear:
+  10 MB take it about 55 s.
+
+  **Realistically:**
+  - pulldown-cmark's speed is out of reach while pandadown's output is
+    pandoc's AST, built of owned strings and `Vec`s.
+  - comrak's speed is within reach: it is about 1.25× faster now.
+  - Linear time and bounded stack hold everywhere. Memory is linear, and
+    small when streaming.
+- **Memory: linear, not constant.** Constant memory isn't possible for
+  markdown. A link can use a reference defined at the end of the document,
+  so the whole document has to be read first, and so do footnotes and
+  heading identifiers. What is possible:
+  - `markdown_to_html` and `markdown_to_json` hold the input, the block
+    tree (its raw text is about the input's size) and the AST of **one
+    top-level block** at a time. For the 12 MB changelog, HTML peaks at
+    117 MB and JSON at 168 MB, where pandoc takes 1.5 GB. The JSON is
+    byte-identical to pandoc's.
+  - `parse` returns the whole AST: about 23× the input, 276 MB for the same
+    file. Before panir boxed its struct variants it was 80× (981 MB), and
+    before its `Text` 29× (345 MB).
+  - Streaming the input itself (two passes: references first, then blocks)
+    would make memory proportional to the largest block. That's possible
+    later if needed.
+
+## Phase 3: pfm, pandoc's markdown on CommonMark (decided 2026-10-02)
+
+**What pandadown is for.** Markdown parsing first; *a* useful HTML is good
+enough. pandadown doesn't compete with pandoc's writers; its special case is
+a text editor. Where pandoc's HTML is unhelpful in that setting,
+pandadown's may differ, documented.
+
+**A format, `pfm`** ("pandoc-flavored markdown", as `gfm` is GitHub's):
+pandoc's `markdown` with the same 74 extension names, the same 47 on by
+default and the same `+ext`/`-ext`, but read by CommonMark's rules plus a
+written spec for each extension. pandoc rejects these extensions for its
+CommonMark reader, so the oracle is `pandoc -f markdown+...`, trusted where
+the two dialects agree; where they don't, the spec decides and the case is
+a recorded deviation (as for CommonMark: spec over pandoc).
+
+**One spec per extension**, `tests/data/pandoc/EXT.md`, in the CommonMark
+spec's format (prose, then examples), run by the existing harness; the
+expected outputs are generated from pandoc, never written by hand, except
+for marked deviations (the output we expect and why). Examples come from
+the MANUAL, pandoc's `test/command/*.md` and `test/*.txt`, then from
+differential testing restricted to the extension's syntax. Every one of
+the 74 extensions gets an entry, of one of three kinds: new syntax (a full
+spec); already in CommonMark or commonmark_x (the equivalence stated); a
+rule of pandoc's own dialect (made on top of CommonMark where it means
+something, e.g. blank_before_header; else accepted and inert, with the
+reason). A table generated from the test run (per extension: kind,
+examples, passing, deviations) is how progress is tracked.
+
+**The 74, by kind** (`tests/data/pandoc/EXTENSIONS.md`, 2026-10-02): 26
+new, 31 that pandadown already reads for commonmark_x (`cmx`: markdown's
+differences recorded), 7 CommonMark already does (`same`), 6 dialect rules
+(4 applied: all_symbols_escapable, blank_before_blockquote,
+blank_before_header, and lists_without_preceding_blankline when off; 2
+inert), 4 out of scope.
+
+**Which reading wins (Kolen, 2026-10-16; replaces the rule of
+2026-10-02, "where markdown reads a `cmx` extension differently, pfm takes
+markdown's"):**
+1. CommonMark, wherever it says how to read something: the CommonMark
+   spec, and the specs of the extensions commonmark-hs already has
+   (`tests/data/ext/`; task lists are GFM's). These are CommonMark's
+   trajectory.
+2. For syntax CommonMark has no spec for, pandoc's syntax, read in
+   CommonMark's way where that applies (blocks before inlines, local
+   rules, no backtracking).
+3. pandoc's markdown exactly, only where the first two leave a question
+   open.
+4. Any of these gives way to linear time.
+
+This is about syntax. Where both read the same syntax, pfm still builds
+markdown's AST (identifiers, `Plain` or `Para`, note numbers, a link
+text's spaces: decided 2026-10-02). Where pandoc's markdown reads a
+`cmx` extension differently and a spec decides, the spec wins and the
+difference is a recorded deviation. Example: smart puts a non-breaking
+space after `Mr.`, `p.` and pandoc's other abbreviations in markdown;
+commonmark-hs's spec says nothing about it, so pfm does (it is in every
+citation locator). Dashes: the spec splits `----` into two en dashes,
+pandoc's markdown reads `—-`; pfm follows the spec. Where CommonMark's
+own implementations disagree with commonmark-hs's spec, commonmark.js
+(the reference implementation) is CommonMark: an unmatched `"` that
+cannot open is a right quote (Upstream issues 4).
+
+**smart_x (pfm's own, on; Kolen, 2026-10-16):** an unmatched quote right
+after a digit is a prime, `"` `″` and `'` `′` (not a `'` before a letter,
+`70's`; not a run of two, `28''`), as WordPress's `wptexturize`. Quotes
+that pair are untouched, so an inch mark that pairs with an earlier quote
+stays a quote, the price of keeping `He said "it costs 33"` right. A
+constant-time look at the character before and after each quote left
+over; off, smart's `”` and `’`. (Found in the private corpus.)
+
+**How far the oracle is from CommonMark (measured 2026-10-02).** On the 652
+spec examples, pandoc 3.12's `markdown` (its new extensions off, the shared
+ones on) and `commonmark` (with commonmark_x's) disagree on 219: HTML
+blocks, setext and ATX headings, lists, emphasis, links, escapes... pfm
+follows CommonMark on all of them. So `-f markdown` is an oracle only for
+an example that is *dialect-neutral*: with the extension off, both read it
+the same (smart off on both sides). `pixi run gen-expected --fill` checks
+every example and writes pandoc's HTML into the spec; an example that is
+not neutral must be read by hand and marked `example checked` (pandoc is
+right by pfm's rules) or `example deviation` (with a third section: input
+that pandoc reads the way pfm reads the first, so even a deviation's
+expected output is pandoc's, never hand-written).
+
+**Citations: spec written (2026-10-02)**, `tests/data/pandoc/citations.md`,
+38 examples from the MANUAL, `test/markdown-citations.txt` and pandoc's
+reader. All neutral but one (checked: citation brackets act as link
+brackets, so emphasis does not cross them, as in pandoc). One deviation: a
+link reference definition whose label is a key (`[@a]: /u`) is a
+definition, as in CommonMark (pandoc reads a citation and text); Kolen
+agreed, 2026-10-02. Two things
+are not syntax but must match pandoc's AST: the `Cite`'s text (its source,
+but `@key` for a bare author-in-text key, braces dropped), and
+`citationNoteNum` (a counter in document order over citations and notes;
+a note's citations take its number; a bracketed citation reads it after its
+suffix), which is a pass over the AST after parsing. pandadown's HTML writer
+already writes all 38 from pandoc's AST. The private corpus's citations
+are all of the forms in the spec.
+
+**Decided per extension (Kolen, 2026-10-02):**
+- **raw_tex: in.** `RawInline`/`RawBlock "tex"` as pandoc; HTML as pandoc's
+  with MathJax: math environments (`align`...) become display math, other
+  raw TeX is dropped. Quirks for the spec: a bare command takes the space
+  after it (`\foo `), one with arguments doesn't; pandoc splits a paragraph
+  at a block-level command (`\section*{x}`, `\begin{x}`) mid-line; an
+  environment may contain blank lines (a block from `\begin{env}` to its
+  `\end{env}`, like CommonMark's `<pre>` blocks).
+- **latex_macros: the AST of `markdown-latex_macros`** (`\newcommand` stays
+  a `RawBlock tex`, math is not expanded). **HTML: the definitions are
+  emitted for MathJax** (pandoc drops them, so MathJax never sees them and
+  `$\R$` breaks): a deviation from pandoc's HTML, on purpose.
+- **native_divs, native_spans: in.** CommonMark already reads `<div ...>`,
+  markdown, `</div>` (with blank lines) as raw blocks around blocks, and
+  `<span ...>`...`</span>` as raw inlines around inlines; these extensions
+  fold matched pairs into `Div`/`Span`. The parse is CommonMark's; only the
+  AST changes. (Unmatched tags, and a span that crosses emphasis, for the
+  spec.)
+- **markdown_in_html_blocks: out of scope.** It replaces CommonMark's rule
+  for HTML blocks (a block-level tag starts raw HTML that ends at a blank
+  line) with pandoc's (markdown between matched tags). With it off, pfm
+  reads HTML blocks as CommonMark does.
+
+**A real-documents corpus**, never committed: about 1,100 of Kolen's own
+documents ("the private corpus"), read in place by `scripts/difftest.py
+--real` (and the other scripts' `--real`), differences under `target/`;
+only counts from it are recorded. It uses most of pfm's syntax: fenced
+divs, citations, footnotes and inline notes, pipe tables, macro
+definitions, raw TeX, raw HTML.
+
+**The `pfm` format (2026-10-02).** `Extensions` knows all 77 names (the
+union of markdown's 74 and commonmark's 30) and the dialect: `pfm` has
+markdown's 47 defaults, and, as pandoc, each format refuses names it lacks
+(`pfm+attributes`, `commonmark+citations`). An extension not read yet is
+accepted and does nothing. Where pandoc's markdown reads a shared extension
+differently, pfm reads it as markdown does:
+- **Attributes** are markdown's four: header_attributes,
+  fenced_code_attributes, inline_code_attributes and link_attributes
+  (attributes after code, a link or an image only); commonmark's
+  `attributes` (attributes on anything, attribute blocks) is not pfm's.
+- **Identifiers**: auto_identifiers is pandoc's recipe (lowercase; keep
+  letters, digits, `_-.`; words joined by `-`; drop what comes before the
+  first letter; `section` if empty), unique against every id so far,
+  explicit or not, by `-1`, `-2`... (as pandoc's markdown, not
+  commonmark-hs's counters); with gfm_auto_identifiers, gfm's recipe.
+- **smart** puts a non-breaking space after an abbreviation (the 80 of
+  pandoc's `abbreviations` data file, which its command uses, not the
+  library's 28) followed by a space, unless a citation or a note follows.
+
+**Citations: implemented (2026-10-02)**, all 39 examples (the 39th, added
+later, is a fix: the bracket scan asked for code spans ahead of the parser
+and spoiled its lookup, which now searches instead of moving a cursor). How (`src/cite.rs`, `src/inline.rs`):
+- At `[` (after footnote references and wikilinks): find the matching `]`
+  (one pass per paragraph, skipping escapes and code spans); unless a link
+  destination, a span's attributes or a reference (`[`, not `[^`) follows,
+  read the contents again as inlines in which a key is a bare citation, and
+  split the top level into items at `;` (in `Str`s; a `;` inside code or
+  emphasis does not split): prefix, key, suffix. A citation if every item
+  has its key. The citation is then a token, so emphasis does not cross
+  its brackets, as a link's.
+- At `@`/`-@` not after a letter, digit or `.`: the key; then brackets on
+  the same or the next line, not followed by `[`, `(` or `{` and not a
+  reference link, are either more citations (`@a [@b]`) or a suffix and
+  more (`@a [p. 3; @b]`).
+- Inside a bracket's contents, keys never take brackets after them and
+  brackets are never citations: one level of re-reading. With a budget
+  (4 bytes re-read per byte of the paragraph, plus 1 KiB), the work stays
+  linear (five pathological inputs).
+- Note numbers: a pass over each top-level block, after parsing (it
+  streams). Rules found by comparing with pandoc, beyond the spec's: a
+  link, image or span forgets what was counted in it, and an implicit
+  figure's image shares its caption's numbers. (2026-11-22, the clean
+  room: in pandoc 3.14 only an inline link forgets;
+  `cleanroom/contracts/note-numbers.md`.)
+
+On the private corpus, leaving out the files that use what pfm does not
+read yet (inline notes, simple, grid and multiline tables, line blocks,
+example lists): of 312 citations, 297 are pandoc's exactly, note numbers
+included. The other 15 are in one file, and all trace to one image whose
+destination has spaces: pandoc's markdown allows that, CommonMark does not,
+so pfm reads no image there (and the image's copy of the caption's
+citation is missing). **Decided (Kolen,
+2026-10-02):** CommonMark's syntax, as open question 8 (write
+`<my file.pdf>`); a deviation in `core.md`. What pfm does take is the
+AST: pandoc's markdown percent-encodes whitespace and `<>|"{}[]^`` ` ``
+in every destination, and so does pfm (`scan::percent_encode_destination`).
+
+**pandadown as pandoc's reader (2026-10-02):** `pandoc/pandadown.lua`, a
+custom reader that pipes the input through `pandadown -f pfm... -t json` and
+hands pandoc the AST (`pandoc.pipe`, `pandoc.read(json, 'json')`). It
+declares markdown's 74 extensions with their defaults, so `-f
+pandadown.lua+mark-smart` works, and passes `--tab-stop`. With `--citeproc`
+the output is pandoc's: this is how pandadown gets citeproc without
+reimplementing it (a CSL processor, bibliography formats and pandoc's
+integration: as large as pandadown, and its output would have to match
+pandoc's quirks). For a live preview, an editor can render `Cite` nodes
+with citeproc-js or hayagriva, as math is left to MathJax. `pixi run
+test-lua` (in CI, Linux, with pixi's pandoc 3.12.1) checks every pfm input
+through pandoc, and `--citeproc`'s HTML against pandoc's own reader.
+Not passed on: `--abbreviations` files, input file names.
+
+**Inline notes (2026-10-02)**, `tests/data/pandoc/inline_notes.md`, 16
+examples. `^[` pushes the `^` (a superscript delimiter, or text) and a
+bracket marked as a possible note. At its `]`, if no `(`, `[` or
+attributes follow (pandoc's condition), it is a note: emphasis inside is
+matched, the `^` is dropped, and the contents become `Note [Para ...]`.
+Otherwise the bracket goes on as any other (link, span, text) and the `^`
+stays what it was. So a note is a bracket as a link is: emphasis and quotes
+do not cross it, code spans and autolinks come first, and it nests (links
+in notes, notes in links, notes in notes) without re-reading anything, in
+linear time. A note comes before a reference link and a footnote reference
+(`^[a]` with `[a]` defined, `^[^1]`), as in pandoc. In a run `^^[`, the
+last `^` is the note's. One deviation: pandoc reads a superscript from its
+first `^`, so in `H^2^[n]` the second `^` closes it and `[n]` is text; pfm
+matches emphasis after brackets, so `^[n]` is a note (pandoc reads
+`H\^2^[n]` as pfm reads it). The HTML writer now numbers a note inside a
+note as pandoc's does (from the outer note's number, the inner text
+dropped) and puts a backlink in an empty note's paragraph.
+
+**Raw TeX (2026-10-02)**, `tests/data/pandoc/raw_tex.md`, 23 examples; the
+oracle for every pfm spec is now `markdown-latex_macros` (pfm expands no
+macro). How far raw TeX goes is pandoc's LaTeX reader's business, so pfm
+takes rules and data from it rather than reimplementing it
+(`src/tex.rs`):
+- A command is `\` and letters, an optional `*`, the spaces after it,
+  options `[...]` (with spaces and a line ending around them), a dimension
+  (`\hspace 3pt`, `\foo1`) and brace groups, which
+  nest, take `\` as an escape and `%` as a comment to the line's end.
+  `\verb|...|`; `\begin{env}` to its `\end{env}` (nesting); `\end` alone
+  and anything unclosed are text.
+- How many groups a known command takes (font sizes none, `\emph` one,
+  the rest all) and whether it is inline: `src/tex_commands.rs`, generated
+  by `scripts/gen_tex_commands.py`, which asks pandoc about each of the
+  1153 names in its LaTeX reader (as `ABBREVIATIONS` comes from pandoc's
+  data file).
+- A raw block: a line, at its container's content with no indentation,
+  of commands none of which is inline (macro definitions always qualify,
+  with their arguments in any order, over as many lines as their groups
+  take); or a non-math environment on its own lines, blank lines
+  included; following lines like it join it. It does not interrupt a
+  paragraph. The document-level scan for a block, like the paragraph-level
+  scans, has a budget (4 bytes per byte, plus 1 KiB) that each scan stops
+  at: six pathological inputs, linear.
+- Deviations, each with pandoc input that reads as pfm does: pandoc splits
+  a paragraph at a block-level environment or command anywhere (pfm: raw
+  inline, block structure first); a group over a blank line.
+- HTML, as pandoc's with MathJax: a math environment is display math,
+  `\ref`/`\eqref` inline math, other raw TeX nothing, and a paragraph
+  that writes nothing is not written.
+
+On the private corpus: 176 of the 185 raw TeX nodes pandoc finds are
+pfm's; the rest are accent commands with an unbraced argument (`\v i`),
+and one definition in a list item. Two dialect rules came
+with it (markdown's, so pfm's): display math over lines (`$$` open in a
+paragraph) is not interrupted by lines that would start a block (`=`
+under it was a setext heading; spec `tex_math_dollars.md`), and a
+paragraph's continuation lines keep their indentation for what keeps text
+as it is (raw TeX, math, code; spec `core.md`), the inline parser dropping
+it elsewhere.
+
+**Native spans and divs (2026-10-02)**, specs `native_spans.md` (8) and
+`native_divs.md` (6).
+- A `<span ...>` tag is a bracket on the inline parser's stack, as a
+  link's `[` is, and `</span>` closes the nearest: emphasis does not cross
+  a span (pandoc reads a span as a unit), and spans nest without reading
+  anything twice. A link's brackets come first: `]` passes over `<span>`s
+  above its `[` (they become raw HTML if the link forms), and a `</span>`
+  does not close while a `[` above its `<span>` has its `]` later (the
+  paragraph's bracket map from citations). Unmatched tags are raw HTML.
+- As pandoc's markdown makes spans (for bracketed spans too, in pfm): the classes
+  `smallcaps`, `ul`, `underline` and a small-caps `style` are `SmallCaps`
+  and `Underline`.
+- `<div>`: CommonMark's HTML blocks; a block that is only `<div ...>` and
+  a later one only `</div>`, among the same blocks, fold into a `Div`. At
+  the top level this is done as blocks stream out (a div's blocks wait for
+  its `</div>`); a `<div>` that does not close closes at the end of its
+  blocks, as in pandoc; divs nest no deeper than `MAX_NESTING` in all.
+- markdown's raw HTML blocks have no final line ending; pfm's neither.
+
+On the private corpus: all 444 spans pandoc finds are pfm's, and no others.
+Divs are another matter: of 265 `<div` tags in it,
+pandoc makes 149 divs and pfm 2, because nearly all have markdown on the
+very next line, which CommonMark's HTML block swallows as raw HTML
+(pandoc reads markdown between div tags even with native_divs and
+markdown_in_html_blocks both off). Open question 7.
+
+**Dialect rules and pipe tables (2026-10-02).** Measured on the private
+corpus as a whole (`blocks` identical to `pandoc -f
+markdown-latex_macros`'s): 569 of 787 files after native divs, then:
+- **Interrupting a paragraph** (specs `blank_before_header.md`,
+  `blank_before_blockquote.md`, `lists_without_preceding_blankline.md`,
+  `core.md`): in pfm a block quote, an ATX heading, a list, a thematic
+  break and a fenced div do not interrupt a paragraph; a list does inside
+  a list item (a sublist, or the next item), as in pandoc; with
+  lists_without_preceding_blankline, anywhere. Fenced code and HTML may.
+- **Pipe tables** (spec `pipe_tables.md`): as markdown, without
+  table_width_attributes (see "Tables"), a table with a row wider than
+  `columns` (72; its cells as written, wide characters two, a column for
+  each `|`) gets relative widths from its dividers' lengths;
+  the HTML writer writes them as pandoc does (`<colgroup>`, whole
+  percents). pandoc's JSON writes these widths as Haskell shows a Double
+  (`3.9e-2`), so panir now does too (its Rust generator marks `f64`
+  fields), and the JSON stays byte-identical.
+
+After these: 609 of 787 files identical. Then:
+- **Plain and Para** (spec `core.md`): a paragraph is `Para` when a blank
+  line, fenced code or the end of the document follows it, else `Plain`
+  (in a list item before a sublist, or before HTML that interrupts it);
+  each list is then made tight or loose as a whole, as pandoc does. This replaces
+  CommonMark's per-list tightness in pfm (the block tree's
+  `last_line_blank` says what follows a paragraph).
+- **HTML comments** (and processing instructions, declarations, CDATA) do
+  not interrupt a paragraph: raw HTML in it, as in markdown.
+- **Task lists** (spec `task_lists.md`): the box is read from an item's
+  inlines after parsing (`[ ]`, `[x]`, `[X]`), in any list; task items do not start a list
+  of their own.
+
+**More of markdown's readings, from the private corpus (2026-10-02)**:
+a `|` in code, `$` math or an HTML tag does not end a pipe table cell, and
+a pipe table's header of empty cells is none; an implicit figure's `alt`
+attribute is the image's description and `latex-placement` the figure's;
+a hard line break at the very end of a list item's text stays (pandoc
+reads an item's text again on its own). The private corpus: 660 of 787
+files identical. What is left is mostly HTML (open question 7) and
+choices of CommonMark's on purpose: emphasis flanking (CJK, `**a **`),
+a bullet of another character starting a new list, an indented ATX
+heading, lazy lines of a list in a block quote.
+
+**The extensions off by default (2026-10-02)**, a spec each: mark
+(`==`, delimiter rules, in twos), short_subsuperscripts (an unmatched
+`^`/`~` before letters and digits), tex_math_single_backslash and
+tex_math_double_backslash (with `\text{}`; since pandoc 3.12.1 groups
+and comments too: see "Backslash math" below),
+old_dashes, ignore_line_breaks, spaced_reference_links,
+mmd_header_identifiers, abbreviations (definition lines dropped),
+mmd_link_attributes, mmd_title_block (after the pandoc title block, as
+pandoc tries them). With them a rule of markdown's for superscript and
+subscript, which are on: no spaces between the delimiters. With this, all
+74 extensions are read, or decided against (markdown_in_html_blocks,
+markdown_attribute, literate_haskell, gutenberg). One deviation: mark
+closes by CommonMark's rules where pandoc's does not (`==a == b==`).
+
+**Title block (2026-10-02)**, spec `pandoc_title_block.md` (`src/title.rs`):
+the `%` lines at the very top, read before YAML front matter (which may
+follow it); its values win over YAML's. A title's inlines are read with
+no references (pandoc's would see the document's: a deviation only for a
+link by reference in a title).
+
+**Grid tables (2026-10-02)**, spec `grid_tables.md`: `src/grid.rs` ports
+the `gridtables` package (0.1.1.0, MIT) that pandoc reads them with:
+cells traced from corners along their borders (row and column spans),
+`=` separators for header and footer, colons for alignments, widths from
+the columns over 72 (without table_width_attributes). A character takes
+doclayout's `charWidth` columns (wide ones two); zero-width ones (combining
+marks, controls) take none and go with the character before them, so a
+border after `ते` still lines up. gridtables puts them with the character
+after, which hides a border right after a mark (a deviation; "Upstream
+issues" 1). The recursion that scans right is a loop, and a step
+budget (64 per grid character) bounds the tracing, which in `gridtables`
+is unbounded on grids of corners that close no cells. A cell's text is
+read as a document of its own by a nested converter whose references,
+notes and examples are the document's (a `parent` link); cells in cells
+nest 8 deep, then a grid table is text. Cells made tight, and the
+header normalized, as in pandoc. The HTML writer now writes a cell of
+one `Para` with its `<p>`, and the foot right after the last body, as
+pandoc's.
+
+**Simple and multiline tables (2026-10-02; dropped the same day, see
+"Tables" below)** were read as pandoc's markdown reads them. Found on the way: pfm's unique identifiers searched
+`-1`, `-2`... from 1 for each heading, which made many alike headings
+quadratic; each base now resumes where it stopped (same identifiers).
+
+**Line blocks and example lists (2026-10-02)**, specs `line_blocks.md`
+and `example_lists.md`.
+- A line block is a leaf block of `| ` lines (and lines that begin with a
+  space, which go on the line before); it does not interrupt a paragraph,
+  and a line whose next line is a pipe table's divider row is a table's
+  header instead.
+- Example lists: `(@label)`, `@label.`, `@label)` markers; the block parser
+  numbers items in document order (a label seen before keeps its number)
+  and keeps each label's number and line for the inline parser. `@label`
+  in text from a block after the label is the number; before it, it is
+  read as a citation and is the number only without brackets after it, as
+  in pandoc, and it still counts for note numbers (pandoc #6836): the
+  note-number pass makes such a citation, marked by a negative hash, the
+  number. The HTML writer marks example lists `class="example"`.
+
+**Table captions (2026-10-02)**, spec `table_captions.md`: a paragraph
+that begins with `:` (not before punctuation) or `Table:`, right before or
+after a table among the same blocks, is its caption; the trailing
+`{...}` its attributes (table_attributes). Found in a pass over the tree
+before converting (left to right: a caption after a table is that
+table's unless it has one before), so the top level still streams.
+
+**latex_macros (2026-10-02)**, spec `latex_macros.md`: the AST is
+`markdown-latex_macros`'s, as decided; the HTML writer gives a raw TeX
+block or inline that is only macro definitions (`src/tex.rs`:
+`only_definitions`) to MathJax as inline math, which shows nothing, with
+no paragraph around it. The writer sees only the AST, so it does this for
+any such raw TeX, from any reader. The spec format gained `example
+deviation html` for it: the AST is pandoc's for the example, the HTML
+pandoc's for the third section (raw HTML there), so the expected output
+is still pandoc's.
+
+Then 640 of 787 files gave pandoc's blocks exactly (81%). What is left,
+by the first difference: block-level HTML (pandoc ends a paragraph at a
+block-level tag mid-line, reads markdown between tags: open question 7),
+raw HTML blocks' text, and smaller ones (spaces in link destinations,
+accents in raw TeX, a few list shapes).
+
+**Markdown's core, where it shows in the AST (2026-10-02).** Comparing the
+notes in the private corpus found differences outside any extension that
+pfm takes from markdown (spec `tests/data/pandoc/core.md`): an autolink has
+the class `uri` or `email`; a link's or image's text is trimmed of
+spaces and line breaks (a span's too, until pandoc 3.12.1). And two that belong to extensions: with
+all_symbols_escapable, `\` escapes any non-alphanumeric character and `\ `
+is a non-breaking space (spec `all_symbols_escapable.md`); with smart, an
+unmatched `"` is `”` unless it could open (CommonMark's is `“`), and
+abbreviations get their non-breaking space inside notes too. Of the 229
+notes in those documents (files with tables, line blocks or example lists
+left out), 225 are pandoc's; the other 4 are in lists that CommonMark ends
+at a fence in column 0, where markdown's lists go on (block structure:
+CommonMark's on purpose). Citations: 622 of 707 with note numbers, the rest
+in four files with that block structure or an image with spaces in its
+path.
+
+**Closer to pandoc where only the AST differs (2026-10-02, later).** The
+pfm writer's checks (below) found more places where pfm read pandoc's
+syntax but built another AST; pfm now builds pandoc's (each with an
+example in `core.md`, or the extension's spec):
+
+- attributes: `{}` is attributes, one group only; a `.class` starts with
+  a letter (then letters, digits, `-_:.`); `class="a b"` is two classes
+  (commonmark_x too); values may be in single quotes; a heading's
+  attributes may be all its text;
+- a link's destination is percent-encoded as pandoc's markdown does
+  (whitespace and ``<>|"{}[]^` ``); spaces without `<...>` stay
+  CommonMark's (decided, as open question 8);
+- code spans: all spaces at the ends dropped, line endings as spaces, raw
+  ones (`{=format}`) too; a fenced raw block's text has no final line
+  ending;
+- a backslash ending a paragraph or a heading is a hard break (not in a
+  line block);
+- an entity's character is part of the word (`a&#32;b` is one `Str`);
+- a fenced code block's language: lowercased, `c++` is `cpp`,
+  `objective-c` `objectivec`, and before the attributes' classes;
+- right after a run that closes open emphasis, no `@key` is a citation
+  (pandoc counts that as after a word; `*a* b*@key` is one: that `*`
+  closes nothing);
+- a TeX command pandoc knows reads no optional argument unless pandoc's
+  does (`\emph[x]` is `\emph[`; `NO_OPTIONS`, generated);
+- a TeX command's optional arguments do not cross a blank line;
+- citations and notes in the metadata take note numbers first.
+
+Not as pandoc, accepted (2026-10-16): pandoc's note counter also counts an
+undefined note's reference (`[^x]` with no definition, which it warns
+about) and gives a note inside an inline note its own number, which
+citations after it in the outer note then take; pfm counts neither. Both
+are rare (the first an authoring error) and would need the reader to
+carry parse-time marks into the AST, which the count is made from.
+
+The private corpus: 673 of 787 files gave pandoc's blocks exactly. Counted
+again with `scripts/difftest.py --formats pfm` over all 854 files (tables
+apart from widths): 704; a command's argument without braces (`\v is`
+is `\v i`) came after, and simple and multiline tables
+went (5 files).
+
+**The pfm writer (2026-10-02; decided by Kolen):** `to_markdown` with
+pfm's extensions (`-t pfm`). Its text must read back to the same AST in
+pfm *and* in pandoc (`-f markdown-latex_macros`); the style is the
+markdown writer's (generous escaping, `-` bullets, ATX headings); tables
+are pipe tables where they can be, else grid tables. What it does beyond
+commonmark_x's writer:
+
+- citations: a `Cite`'s content is its source text, so that, if it reads
+  back as the same citation (`-` added for an author-suppressed one);
+  else built from the citations, as pandoc's writer does (`@{key}` when
+  the key needs braces); `;` escaped in the brackets;
+- raw TeX as is where it reads back (a paragraph's first, or an
+  environment that is not math mid-paragraph: `` `...`{=tex} ``); raw
+  HTML blocks in a `{=html}` fence (pandoc reads markdown in HTML
+  blocks); `<span>`, `<div>`, `<script>`-like tags in code spans; raw
+  HTML lines after a paragraph's first indented; a paragraph's
+  interrupting HTML block or `<div>` right after it;
+- line blocks, example lists (`(@)`), spans as `[...]{}` (as `<span>`
+  with spaces at the ends), divs `::: {}`, autolinks with their classes,
+  attributes per construct (header, code, link, table attributes),
+  `class="..."`/`id="..."` where `.class`/`#id` would not read;
+- notes inline (`^[...]`) in a note, after a superscript, with a space
+  or line ending at an end, or when empty;
+- tables: a pipe table if one holds it and reads back (cells of one line,
+  no spans, no footer); else a grid table, drawn on a canvas
+  (`src/write_table.rs`), spans, header and footer included; then the
+  caption with the table's attributes, and with table_width_attributes
+  the widths and row header columns among them (see "Tables" below);
+- figures (the caption the image's text, its description `alt`, the
+  figure's attributes the image's); a fenced code block's language
+  written as a word only if pandoc's renaming leaves it; a `%` first
+  escaped (a title block); with mmd_title_block, a blank line first
+  when the first line would read as `Key: value` (`- a: b`; escaping the
+  colon would change code, emoji and bare URIs; 2026-10-30); a backslash for a break ending a block;
+  `` ` ` `` for an empty code span; bullet lists apart with a reference
+  definition between (pandoc's markdown reads any bullets as one list);
+  a blank line before headings and block quotes; emphasis with the
+  other character inside first (`***x***` is read differently by the
+  two).
+
+Checked: pfm's spec inputs round-trip (`tests/roundtrip.rs`; 8 of 174
+listed: 7 are pipe and grid tables read with pandoc's widths, which the
+writer no longer reproduces), and `scripts/check_writer.py` reads the text
+back with pfm and pandoc: 165 of 174 spec inputs (the same 7, and 2
+below), and of the private corpus's 854 files all read back in pfm, 811 in both.
+Random pfm documents (`random_pfm_documents`, run with `--ignored`): 24
+of 2000 fail, nearly all for the first two below. What it cannot write,
+as far as found:
+
+- an inline HTML tag split over lines inside a paragraph (`<script
+  type="..."` then `src="...">`): pandoc ends the paragraph at a block
+  tag mid-paragraph and reads the rest as a raw block, and the tag can't
+  be a raw code span (its line ending would become a space). 36 of
+  the private corpus's files, all MultiMarkdown headers (`HTML Header: <script ...>`)
+  that pfm reads as a paragraph because mmd_title_block is off; their
+  source is MultiMarkdown. A `<script>` block over several lines, at a
+  line start, is written and read back (2026-10-16);
+- an example reference: the AST has its number, not its label, so it is
+  written as the number (and the citations' note numbers after it move);
+- with table_width_attributes off, widths (pandoc's come from the
+  drawing; the writer draws tables for their text);
+- a space or line ending inside a superscript or subscript (`^a b^`):
+  pandoc's markdown has only a non-breaking space there, so the writer
+  writes it for pfm, and pandoc reads text (Kolen, 2026-10-16);
+- a quotation in single quotes right after emphasis (`*c*'d'`): pandoc's
+  markdown opens no quote there;
+- math with a `%` before its closer on the line (`$\sim 120%$`): a TeX
+  comment there, so no math, for pandoc (since 3.12.1) and pfm (since
+  pandoc 3.14: "pandoc 3.14" below); the writer then writes it between
+  backslashes if an extension reads them;
+- two code spans side by side (`[Code "a", Code "b"]`): their backticks
+  would meet, and nothing between them reads as nothing (pandoc's writer
+  has it too: it writes `` `a``b` ``, one span);
+- an image alone in a tight list's item that is not a figure: it reads as
+  one (pandoc's markdown too);
+- a heading over several lines (pandoc's setext headings are one line),
+  raw TeX over several lines first in a paragraph, display math `\$`, the
+  HTML that pandoc reads differently (open question 7).
+
+## Tables (decided 2026-10-02)
+
+Tables are where pandoc's markdown writer and reader stumble most: the
+AST's column widths come from how a table is drawn (a pipe table gets
+widths when a row is wider than `--columns`, 72 by default; a grid table
+always, each column's characters over 72 or the table's width), so
+editing a cell or drawing the table again changes the AST, and pandoc's
+writer cannot write most widths back (panblack's findings agree:
+resetting widths was the only stable setting). Kolen's decisions:
+
+- **table_width_attributes** (pfm's own extension, on in pfm): a table's
+  widths are its caption's `widths` attribute, one per column, a fraction
+  (`1/3`), a decimal (`0.25`), a percentage (`25%`) or `*` for a column
+  without one; without the attribute, a table has no widths, however it
+  is drawn. `row-heads` sets the bodies' row header columns (one number
+  for all, or one per body). Both are taken off the attributes when valid
+  (`src/table_attrs.rs`). Each width is read as one division, so the
+  writer's choice (the fraction with the smallest denominator up to 1000
+  that gives the float, if shorter than the float's shortest decimal; so
+  `1/3`, `19/72`, `0.3`) reads back as the same float: widths are exact,
+  not approximated. The writer is a function of the AST and reads back to
+  it, so formatting twice changes nothing. pantable (`width`,
+  `table-width`, `ns-head`, `alignment-cells`, `ms`) was the reference;
+  it may change to match.
+- With it off, pfm reads widths as pandoc does, against the reader's
+  `columns` (`Options::columns`, `--columns`, default 72), and the
+  writer doesn't reproduce them (it was a search over dash counts, plus
+  simple and multiline tables for widths a grid can't give; removed).
+- The writer's check against pandoc is "the same AST apart from tables'
+  widths, row header columns and those two attributes", which pandoc
+  doesn't read (`scripts/check_writer.py`, `scripts/difftest.py`).
+- **Simple and multiline tables are not read** (`+simple_tables` and
+  `+multiline_tables` are refused, `-` accepted). pandoc's own writer is
+  their main source, and `pandoc -t markdown-simple_tables-multiline_tables`
+  rewrites them as pipe or grid tables; dropping them took a look-ahead
+  with a byte budget out of the block parser (a line of dashes is a setext
+  underline or a thematic break, as in CommonMark). The private corpus: 8
+  such tables in 5 files.
+- Character widths are doclayout's `charWidth` (`src/widths.rs`, generated
+  from `unicodeWidth.inc`): East Asian wide characters 2, combining marks
+  and controls 0, the rest 1 ("ambiguous" ones too). That is the `wcwidth`
+  convention, not a rendering standard: GUI editors may draw CJK fallback
+  glyphs narrower than two cells, CJK locales draw ambiguous characters
+  wide, and emoji sequences vary. With widths from attributes, character
+  widths only decide where a grid table's cells are, and an editor that
+  draws tables with the same function shows what the parser counts. (A
+  joiner between emoji counts 0 here; doclayout's `realLength` makes the
+  sequence 2 wide: pipe table widths without table_width_attributes only.)
+- The HTML writer lays each part's rows on the columns as pandoc's HTML
+  shows them (cells under a row span skip its columns, a short
+  row is filled with empty cells, cells past the last column dropped):
+  row header cells are `th`, and a cell's alignment is its first column's.
+
+### The rest of the table AST (decided 2026-10-16)
+
+An exploration came first (2026-10-05, branch `explore/grid-table-ast`,
+draft PR #2: what pandoc does with each candidate syntax, the prior art in
+pandoc #8266, #9856, #6317, #9085, pandoc-ext/list-table and pantable).
+It looked for syntax that pandoc reads harmlessly (empty spans in cells,
+`on=row`). Kolen's decisions changed the bar:
+
+- **Two pfm extensions, both on in pfm, off for pandoc's reading**:
+  `grid_tables_x` (the grid's own syntax) and `table_captions_x` (captions,
+  for pipe tables too). Off, a table reads and is written as pandoc's
+  (lossily, as before); on, the writer's "pandoc reads it the same"
+  contract doesn't hold for what they add.
+- **A good syntax over compatibility**: one pandoc could take as is (in
+  tarleb's `gridtables` and its markdown reader), so that there is one
+  standard. Syntax pandoc has no meaning for may be used: no document
+  pandoc reads now changes.
+- **One rule for attributes**: pandoc's `{...}`, after the thing they are
+  for, as for headings and code blocks:
+  - a full line of `=` between the header and the footer begins a new
+    body (tarleb's idea in #8266);
+  - `{...}` after the top border is the head's (the first body's, without
+    a header), after a `=` line the part's that begins below it (a body,
+    or the foot);
+  - `{...}` after a row's last `|`, on its first line, is the row's;
+  - `{...}` alone on a cell's first line is the cell's; `align=left`,
+    `center` or `right` is its own alignment (#9085: a spanning cell
+    aligned unlike its columns);
+  - anywhere else (a `-` line, the bottom border, a row's later line) it
+    isn't attributes, and the table is read as pandoc reads it.
+- `body-heads=1` (or one number per body) among the caption's attributes,
+  beside `row-heads`, in table_width_attributes: each body's head rows
+  (rare; nothing in the grid reads better).
+- `short-caption="..."` among the caption's attributes, read as inlines
+  (pantable's name), and **captions of several blocks**: blocks after a
+  `:` caption, indented as a definition's (jgm's idea in #6317), in
+  table_captions_x. The table's attributes stay at the end of the
+  caption's first paragraph.
+- Names: `align=left|center|right` (CSS's words; no attribute is the
+  default), `row-heads` kept (list-table's `header-cols`), `body-heads`,
+  `short-caption`.
+
+Dropped from the exploration: empty-span attribute lines (`[]{...}`),
+`on=row|head|body|foot`, `:` before every line of a caption.
+
+How it is read (specs `grid_tables_x.md`, `table_captions_x.md`,
+`table_width_attributes.md`):
+
+- `src/grid.rs`: the table's width is its top border's; a line's `{...}`
+  is what follows that many columns and a space, to the line's end. The
+  attributes are taken off before the cells are traced, and their places
+  checked after; any in the wrong place and the table is traced again
+  from its lines as written (pandoc's reading). A cell's first line is
+  `src/table_x.rs`'s.
+- A caption of several blocks is a container in the block parser
+  (`Kind::Caption`), opened by `:` right after a table and continued as a
+  definition is. Not a table's caption (its table had one before it), it
+  is the paragraph it was and its blocks. A `Table:` caption, or one
+  before its table, stays one paragraph.
+- The writer: a header row of empty cells where bodies, a foot or the
+  head's attributes need one; `{...}` after the lines; a cell's
+  attribute line first; a caption's later blocks indented 2 under `: `
+  (`: {}` if the first block isn't a paragraph).
+
+Limits (the writer can't say them, so they don't read back): a one-paragraph
+caption is `Plain` (a `Para` reads back as `Plain`, as in pandoc's
+markdown); a body without rows; a cell's own attribute named `align` with
+`left`, `center` or `right`, or a table's named `short-caption` or
+`body-heads`, is read as what it names.
+
+Results: every one of the private corpus's 888 files reads and writes identically
+with the extensions on and off (none uses them); pandoc's own test
+tables (209 in 43 files of pandoc 3.12's `test/`, 206 outside other
+blocks; `examples/table_roundtrip`): 163 read back the same with both
+extensions (152 without), the rest markdown's limits (`Para` or `Plain`,
+an empty header row, an ordered list's default style) and two writer bugs
+for the hardening pass (STATUS.md). With the extensions off, pandoc reads
+205 of 206 written tables as pfm does (the one left: alignment colons
+under a spanning header cell, a writer bug).
+
+## pandoc 3.12.1 (2026-10-09)
+
+pandoc 3.12.1 changed four things pandadown copies; all four are now pandoc's:
+
+- **Task lists work in commonmark_x** (commonmark-hs tried fancy_lists'
+  items first). Deviation 2 is gone: 2507 of 2518 cases give pandoc's AST
+  (2499 before).
+- **A bracketed span keeps its spaces** (`[ c ]{.x}`), and pfm its line
+  endings too. pandoc reads a span's text on its own, so a line ending just
+  before its `]` meets the end of that text and is dropped: a quirk, not
+  copied (a deviation, spec `core.md`; upstream issue 2 below). The pfm
+  writer no longer writes a span with spaces at its edges as `<span>`, and
+  writes a final line ending as a line ending and a space, which both read
+  back.
+- **pandoc reads all its math one way**, `$`, `$$`, `\(`, `\[` and their
+  doubled forms: a `{...}` group (balanced, else no math) and a `%`
+  comment (to the end of its line, else no math) may hold the closer, a
+  backslash takes the next character, and the text is trimmed, display
+  math's too. pfm's backslash math reads the same ("Backslash math"
+  below; the digit rule is `$`'s alone now: `\(a\)5` is math). pfm's `$` and `$$` keep
+  commonmark-hs's syntax (open question 8) but take markdown's trimmed
+  text. The old "no closer after this point" cache doesn't hold with groups
+  and comments; the scan has a budget of 4× the text instead, as raw TeX
+  does: every byte read is charged, a failed scan's too (beyond it, no
+  math: pathological input only), and a form whose closer doesn't occur
+  after the opener at all isn't scanned.
+- The writer: `$a$5` is no math, so a digit after inline math is written
+  as an entity (`$a$&#53;`); with tex_math_single_backslash, `(`, `)`,
+  `[`, `]` in text are entities (an escaped `(` would open math); and
+  math that `$` can't hold (`\(j \ \)`, trimmed to end in `\ `) is written
+  between backslashes when an extension reads them.
+
+Against CommonMark (commonmark_x, which pfm builds on): spans are now
+read as commonmark_x reads them (pfm trimmed them before); `$$` math's
+text is trimmed where commonmark_x's isn't (`$$ x $$`: `x`, not ` x `),
+only spaces and line endings at its ends, which TeX ignores; `$` and
+`$$` syntax is commonmark-hs's as before (markdown's new `%` comment rule
+not taken); backslash math is markdown's alone (commonmark_x has none).
+
+The private corpus (971 files now): 805 give pandoc's blocks exactly (790
+with pandoc 3.12; 15 fixed, none worse); the pfm writer's output reads back
+the same by pandoc for 924 (905).
+
+## pandoc 3.13 (2026-10-27)
+
+pandoc 3.13 (released 2026-10-26; the oracle since 2026-10-27, its release
+binary at first; since 2026-10-30 `pixi.toml` takes it from
+[pandoc-forge](https://prefix.dev/pandoc-forge), as conda-forge lags
+pandoc's releases) changed nothing in the 2518 cases' ASTs or HTML: they regenerate
+identically but for the version. Three things pandadown copies changed:
+
+- **YAML is 1.2's core schema** (pandoc now reads it with yamlet, not
+  Haskell's `yaml`; `src/yaml.rs`, rewritten from pandoc 3.13's
+  behaviour, probed on about 250 inputs). `yes`, `no`, `on`, `off`, `y`,
+  `n` (any case) are strings; booleans are `true`/`True`/`TRUE` and the
+  same `false`s. `.5`, `5.`, `.5e1` are numbers (`0.5`, `5`, `5`),
+  `.inf` is `+inf`, `.nan` null. A key is its text as written (`yes`,
+  `1.0`, `0x1F`, `~` stay so); pandadown resolved keys as values before (so
+  `n:` was the key `false`, a bug against 3.12.1 too). Two keys with the
+  same text, or the same value (`1` and `01`, `31` and `0x1F`, `null` and
+  `~`, `1e3` and `1000.0`, two NaNs; not `1` and `1.0`, an int and a
+  float, nor `0.0` and `-0.0`), are an error; so is a core tag
+  (`!!null`, `!!bool`, `!!int`, `!!float`) whose value doesn't fit it
+  (`!!bool yes`, `!!int 1.0`). A core tag applies to a quoted value too
+  (`!!int '07'` is 7); any other tag makes a string (`!local true`).
+  Decided (Kolen, 2026-10-27): pfm follows pandoc, duplicates are an
+  error; pandadown's reader has no errors, so the block is then not
+  metadata and reads as markdown, as with any YAML pandoc rejects (above).
+  The pfm writer double-quotes every string and key, so what it writes
+  reads back under either version.
+- **Grid tables: a separator part spanning columns aligns all of them**
+  (gridtables 0.1.1.1). Before, its alignment went to the first column
+  and the parts after it to the columns after that one; now each column
+  takes the alignment of the part over it (`src/grid.rs`, `table`; spec
+  `grid_tables.md`).
+- pandoc's markdown writer: wide tables as grid tables, notes in notes,
+  code languages. Nothing of pandadown's: its writers answer to pandoc's
+  reader, not its writer.
+
+Also: the spec examples for empty backslash math (added 2026-10-17, their
+expected outputs not generated then) are now checked, which found the
+writer writing empty math as `\(\)`, no math; it writes `\( \)` (the
+text is trimmed). The private corpus (900 files): 737 give pandoc's blocks
+exactly, as with 3.12.1; none newly differ. pandoc 3.13 refuses 10 of
+them, with MultiMarkdown headers that repeat a key (`LaTeX
+Input:`); pfm reads those headers as markdown, a thematic break and a
+heading over several lines, which the pfm writer can't write for pandoc
+(below), so its output reads back the same by both for 838 (847): those
+9, none other. The four upstream issues below still reproduce in 3.13.
+
+## pandoc 3.14 (2026-11-12)
+
+pandoc 3.14 (released 2026-11-12, with commonmark 0.3.2 and
+commonmark-extensions 0.2.8) is the oracle; the expected outputs come from
+its release binary until pandoc-forge publishes it (`pixi.toml` asks for
+3.14 already). The tests take commonmark-extensions 0.2.8's new examples
+(fancy_lists, math, strikethrough: 2568 cases). What changed that pandadown
+copies:
+
+- **A thematic break wins over a fancy_lists item** (jgm/commonmark-hs#180,
+  block specs replaced in place): `* * *` and `- - -` in commonmark_x are
+  thematic breaks, as pandadown read them. Deviation 1 is gone: 2566 of
+  2568 cases give pandoc's AST (the rest: regression 34 and sourcepos).
+- **A delimiter run matches only where the spec has a constructor for its
+  length** (#181, `delimsMatch`): strikethrough has `~~` only, so a single
+  `~` matches nothing and no longer swallows the delimiters between
+  (`~~a ~1 b~~` is struck out; `~4 **~75 GB.**` is strong). pandadown had
+  this for mark's `=` alone; it is now the rule for every spec
+  (`src/inline.rs`, `process_emphasis`). Found in the private corpus: one
+  file, now read as pandoc reads it.
+- **`$` and `$$` math take TeX's `%` comments** (commonmark-extensions
+  0.2.8): a comment runs to just after its line's end, and its braces and
+  dollars don't count; no line end, no math (a lone CR is none: pandoc
+  drops it). pfm takes it too: its `$` syntax is commonmark-hs's (open
+  question 8), which now agrees with pandoc's markdown, so `$\sim 120%$`
+  is no math in either. pfm still refuses inline math whose text ends in a
+  line ending (`$a%` then `$` on the next line), commonmark-hs's rule;
+  pandoc's markdown reads it.
+- **The end of the input ends a line** (#179): Upstream issue 5 is fixed;
+  pandadown read it so already.
+- Footnotes listed twice (`gfm+footnotes`): pandadown never did.
+
+The writer: inline math whose text has a later line that starts a block
+(`***` after a `%` comment) is written with those lines indented four
+spaces, which the reader drops (found by the random round trip; older than
+3.14). `tests/roundtrip.rs` exempts the documented `foo******bar*********baz`
+case (spec example 417, "Checked" above), which the new inputs bring into
+its default 2000 documents. At 100,000: 20 fail (8 with 3.13's inputs, not
+the 2 recorded before), older writer gaps not looked at yet: a quote
+starting `[!NOTE]` that reads back as an alert, list tightness, a heading
+(looked at since: "The review" below, issues #19 to #21).
+
+The private corpus (913 files): as pfm, 761 give pandoc 3.14's blocks
+exactly (760 against 3.13 before the bump): one more, a `%` in `$` math,
+and none fewer; the pfm writer's output reads back the same by both for
+853 (851). Its files written for commonmark_x and gfm, in those formats too:
+the same files differ as before. Added to the corpus (Kolen, 2026-11-12):
+218 more files; as pfm, 169 identical, the writer 212, the same with
+3.13 and 3.14 (their 49 differences not yet looked at). In all: 1131
+files, 930 identical, the writer 1065. Random difftest, 4000 documents × seeds 1–3: 0, 1 and 0
+differ. A run of 30,000 (seed 7) finds 8: 3 are deviation 2, and 5,
+like seed 2's one, are older and not recorded: declarations (`<!a>`:
+commonmark-hs wants whitespace after the name, spec 0.31.2 doesn't, and
+pandadown follows the spec), a definition list before a sublist in a list
+item, `![[foo]]` beside a reference definition, and an emphasis in gfm. The other upstream issues below still reproduce with 3.14.
+
+## The review (2026-11-12)
+
+A review of the whole of pandadown, correctness first, then speed, then
+interfaces (Kolen, 2026-11-12), with the nine issues filed in the 3.14
+bump (#14 to #22). The order of authority is the reading rule's: where
+CommonMark's spec says, it wins over pandoc.
+
+**How.** Two reviewers read the block layer and the inline layer and
+proved each finding with an input. Random documents went through pandadown
+and pandoc (`scripts/difftest.py`, 30,000 at a time), through the writer
+and back (`tests/roundtrip.rs`, up to 1,000,000), and through the random
+search for superlinear inputs (`examples/superlinear.rs`). New: pandadown
+against **commonmark.js**, the reference implementation
+(`scripts/cmjs_check.py`): where the spec decides, pandoc is no oracle,
+and a difference that pandadown shares with pandoc never shows in
+difftest. It found deviation 6 (369 of 200,000 documents). The private
+corpus's 1131 documents were read and written before and after.
+
+**The reader, where the spec decides** (each a deliberate deviation above,
+6 to 15, with a case in `tests/deviations.rs` and an upstream draft
+below, 7 to 16): a seventh-kind HTML block and a lazy paragraph;
+declarations (#14); whitespace before a link's `)` (#15); the rule of
+three by the runs' lengths (pandoc 3.14 regressed here); flanking by
+Unicode's P and S (new tables `unicode::PUNCT` and `CASE_FOLD`,
+`scripts/gen_unicode.py`); an HTML block that ends on its first line; a
+fenced div's closing fence, by containers; an empty definition in a list
+item (#16); brackets in a heading's label (#17); a heading in a footnote.
+Also from the spec: a label's 999 characters are characters, not bytes;
+no form feed in a tag's whitespace.
+
+**The reader, as pandoc** (no spec against it; they were bugs): the end
+of the input ends its last line, in the library too (#18, Kolen: `parse(x)`
+is `parse(x + "\n")`; metadata's closing `---` on the last line was not
+seen); line endings are made `\n` first, so CRLF works in a MultiMarkdown
+title block and lone CRs around YAML's; labels are case folded (full
+folding: a dotless `ı` is no `I`); gfm's email autolinks take any letters
+in the name; a tight list's paragraph with block attributes is `Plain`;
+a note's reference in a note is not converted to be thrown away.
+
+**pfm** (pandoc's markdown the oracle): a footnote's definition does not
+interrupt a paragraph, a sublist may begin `a.` or `i.` under an item's
+paragraph, a definition followed at once by another is `Plain` (the
+three found in the private corpus's newer files, #22); a title over lines is one
+line; a grid table on a list item's or a definition's first line, or
+under `>` with other spacing (the look-ahead goes through the containers
+as the parser does); reference definitions before a tight term; a
+paragraph of reference definitions after one that takes two lines;
+`[a <span>b</span>]` as a reference; a backslash before any Unicode
+space; in a pipe table's row an escaped `$` or backtick opens nothing.
+Decided under the reading rule: a row's backtick run is a code span or
+text whole, as CommonMark's code spans (pandoc's markdown lets the later
+backticks of a run open a shorter span; spec `pipe_tables.md`, a
+deviation).
+
+**Linear time**: 17 more inputs, now cases in
+`tests/common/pathological_cases.rs` (113 in all). One was exponential:
+
+| input | where | before | the cause |
+|---|---|---|---|
+| notes that each name the next twice | cmx, gfm | 24 notes, 370 bytes: 2.9 s (2^n) | a note's reference in a note converted the note named, to drop it |
+| reference definitions, then a line that could start a block, again and again | pfm | 400 KB: 30 s | "is the paragraph only definitions so far?" parsed them all at each line |
+| a grid table's short lines, then one long | pfm | 112 KB: 1 GB | every line padded to the widest |
+| `Mr. x` again and again | pfm | 960 KB: 23 s | each abbreviation took its space out of the middle of the list |
+| `@k`, a line ending, `[;`, nested | pfm | 240 KB: 7 s | brackets after a citation were looked up as a label before the budget was charged |
+| a pipe table row of backticks | pfm | 640 KB: 80 s | an unmatched run was read to the row's end from each of its backticks |
+| `{a=b` again and again in an info string | pfm | 160 KB: 2 s | attributes were tried at every `{`, each reading to the end |
+| thousands of classes, or attribute lines | cmx | 40,000: 3.9 s | each class looked for among those before it, and put first |
+| east_asian_line_breaks | | 160,000 lines: 5.8 s | each soft break taken out of the middle |
+| `$%` again and again; `$$` whose later `$$` are in `%` comments | cmx | 80 KB: 0.4 s; 160 KB: 4 s | a comment looked for its line's end from every `$`; a `$$` read to the end each time (now a budget for scans that find no closer). pandoc takes 44 s for the first: Upstream issues 17 |
+
+**The writer** (#19, #20, #21, and what the random round trip showed
+after them): a quote that begins like an alert; raw HTML and titles over
+lines, a later line of which would start a block (written again with
+those lines indented four spaces, as inline math is); a setext heading
+whose last line with its attributes starts a block; `~` at a line's
+start; bullets across a list's attributes; an HTML block that ended
+needs no blank line, one left open takes none after its list, and at the
+document's end goes after the notes; two definition lists in a row; an
+empty heading's attributes. The read-back now compares text however it
+is split into `Str`s: a block the reader had left in several `Str`s
+failed every attempt and was written the first way tried. Random
+documents: 3 of 1,000,000 fail (200 did); random pfm documents, 130 of
+20,000 (157; most are example lists' references, `@a` right after a
+word).
+
+**Interfaces** (Kolen: may break freely): the command takes `-o FILE`
+(pandoc's); `join_files` takes any strings; the library's documentation
+says how the text is read. Looked at and kept: `Options` and
+`WriteOptions` as plain structs with pandoc's defaults (`to_markdown` is
+the exact round trip, `WriteOptions::default()` pandoc's `--wrap=auto`),
+the three ways in (`parse`, `parse_format`, `parse_with`), the streaming
+pair, `Extensions` as a `const` set that parses pandoc's format strings.
+
+**Speed** (callgrind, 1 MB to HTML, before and after): commonmark, gfm
+and commonmark_x 0.4 to 0.8% more instructions, pfm 0.2 to 1.0%, the
+writer 0.8 to 1.6% (the line endings' pass and the new checks); nothing
+else moved. The input is no longer copied where it needs no change
+(tabs, NFC, a final line ending).
+
+**The private corpus** (1131): as pfm, 920 give pandoc's blocks exactly
+(915 before), none reads worse; the writer's output reads back the same
+by pfm and pandoc for 1066 (1065). The 218 added on 2026-11-12 (#22): 49
+differed, of which 3 were the pfm bugs above; of the 46 left, 38 are HTML
+blocks with markdown in them (open question 7), 5 `^` across words (the
+spec's superscript, decided 2026-10-16), 2 primes (smart_x) and 1
+`***x***` (CommonMark's nesting, question 8). Its files written for
+commonmark_x and gfm, in those formats: 568 of 568 that pandoc reads are
+identical (567).
+
+**Against pandoc 3.14 after it**: difftest, 30,000 documents × 3 seeds,
+with the deviations a pattern can find left out: 2, 3 and 1 differ, five
+of them deviation 9 (the rule of three, which no pattern finds) and one
+deviation 2; pfm `--neutral`, 3000: 85 (the recorded differences, as
+before); commonmark.js, 100,000 documents: 1 differs, commonmark.js's
+own (of two definitions of a label, the later wins when a setext
+underline follows it). The fuzzers' corpus (66,957 inputs) reads and
+writes without a panic.
+
+**Decided after it (Kolen, 2026-11-13): pfm follows pandoc's markdown in
+two places the review had left open.**
+
+- **A div's closing fence in code.** In commonmark_x a line of `:::`
+  closes a fenced div wherever it comes, inside a fenced code block in
+  the div too (pandoc's commonmark_x the same: containers come first, as
+  a block quote's code block ends where the `>` stop). pandoc's markdown
+  reads the code block first, which a document that shows div syntax
+  inside a callout wants. pfm now does: a `:::` that reaches a block
+  which keeps its lines as they are until its own end (fenced code and
+  raw blocks, an HTML block of CommonMark's first five kinds, raw TeX,
+  `$$` math) is that block's text, **if the block's end comes** on a
+  later line before its containers end; if it never comes, the fence
+  closes the div, as before (pandoc's too; it then reads no code block,
+  where CommonMark, and pfm, end the block with its container). The
+  look-ahead (`ends_ahead`, `src/block.rs`) is asked once for a block
+  and charged to a budget, so it stays linear. Spec: `core.md`, "A div's
+  closing fence in code". commonmark_x and gfm are unchanged.
+- **`#` list markers** (issue #23): `#.`, `#)` and `(#)`, pandoc's
+  markdown's item numbered by the writer (fancy_lists, on by default). A
+  list that begins with one is `DefaultStyle` from 1 (`#.`:
+  `DefaultDelim`) and goes on with `#` or a number; a `#` item goes on
+  any ordered list of its delimiter, example lists too (after `A.`, with
+  two spaces). Read off pandoc's output, 46 inputs. The pfm writer
+  writes `#` markers for a list numbered from 1 in no style of its own
+  (what they read as: the exact round trip, by pfm and pandoc; pandoc's
+  own writer writes `1.`, which reads back as a decimal list). Spec:
+  `fancy_lists.md`. The private corpus: one file had them; none reads
+  worse.
+
+- **What references copy is bounded** (deviation 16), after
+  `examples/superlinear` flagged an output that grew faster than its
+  input. It was no slow code: the output itself was that large, and the
+  "linear time on any input" of this file had no such input in its
+  tests. Kolen: a cap, as the others; no option. Looking for what
+  else copies found YAML's aliases, which had no bound at all (now
+  pandoc's: "Safety"), and that the headings' identifiers converted
+  every note in a heading to leave it out (no longer).
+- **pfm with fancy_lists or startnum off** does what pandoc's markdown
+  does on purpose (deviation 17 for the two places where it does not):
+  both were read as if on.
+
+**Left as it is:**
+
+- pfm's link destinations hold 32 levels of parentheses, as
+  commonmark-hs's (the spec allows a limit); pandoc's markdown has none.
+
+## Backslash math
+
+**Rewritten 2026-10-17 from pandoc's behaviour, without its source**
+(Kolen: pandadown must hold no GPL code; the first version, of 2026-10-09,
+was written from pandoc 3.12.1's source). The rules, as pandoc's output shows them, for
+`\(...\)` and `\[...\]` (tex_math_single_backslash) and the doubled
+forms (tex_math_double_backslash), are stated in
+`cleanroom/contracts/backslash-math.md`; the code, `src/tex_math.rs`, is
+written again in the clean room of 2026-11 (below). The first version got
+one rule wrong: the closer right after the opener is no math (`\(\)`,
+`\\[\\]`); with anything between, a space even, it is.
+
+Checked by a differential fuzzer (random inputs made of `\`, `(`, `)`,
+`[`, `]`, `{`, `}`, `%`, letters, spaces and line endings, pfm against `pandoc -f
+markdown-latex_macros`, math nodes compared), 12,000 inputs per
+extension: the first version disagreed on 7.5% of them, the rewrite on 18
+of 24,000, all one older difference that is not the scanner's: a `]`
+inside `[...]` closes the bracket before the math in pandoc (`a [\(b] c\)
+d` is no math; also the `[` left by a `\\[` that is not math, closed by a
+later `\\]`), while pfm reads the math first, as CommonMark does code
+spans. Left as is (the reading rule, "Which reading wins"). Without bare
+brackets in the inputs: no difference with tex_math_single_backslash, and
+10 of 12,000 with tex_math_double_backslash, all that `\\[` case.
+
+## Linear time, again (2026-11-06)
+
+A random search for superlinear inputs found nine; the fuzzers' check on
+their corpus had found none (their inputs are short). The search: two to
+four atoms (markdown's special characters, block starts, a few
+constructs) repeated n and 8n times, 20 KB and 160 KB, in each format,
+through the reader and through the writer; a case is flagged at a time
+ratio over 24 and kept if 16n confirms it. Three are in gfm's defaults.
+Each is now a case in `tests/common/pathological_cases.rs`:
+
+| input | where | before | the cause |
+|---|---|---|---|
+| a paragraph, then fenced code or HTML, ×n | pfm | 2 MB: 10 s | `md_plain` found the paragraph among its siblings from the first |
+| definition lists among headings | all | 2.7 MB: 10 s | a term was taken off its parent by `retain` over all its siblings |
+| `:` lines after footnote definitions | cmx, gfm | 320 KB: 0.14 s (16× the input, 150× the time) | a term was looked for back past every footnote definition |
+| `<span>`×n, then `]`×n | pfm | 280 KB: 8 s | the innermost `[` was searched for past every open `<span>`, and a failed `[` taken out from under them |
+| `<span>`, `[a`×n, `</span>`×n | pfm | 180 KB: 12 s | each `</span>` checked every open bracket above it |
+| `www_`×n | gfm | 160 KB: 13 s | a failed domain was read again from each start inside it |
+| `a.`×n, `@` | gfm | 80 KB: 21 s | an email name that reached an `@` with no domain was read again from each start before it |
+| `[-[`×n | wikilinks | 320 KB: 4.8 s | each `[[` searched to the end for a `]` |
+| `=[@a1`×n, `w:~`×n | short_subsuperscripts | 320 KB: 2.4 s | the no-space-inside test scanned the text for every opener tried, of any character |
+
+The fixes are the techniques of ARCHITECTURE.md, "Linear time": each
+node's next sibling and last block kept as the tree is built; the bracket
+stack as two stacks (open brackets, open spans) ordered by bracket
+number, with each bracket's reach kept as it is pushed and the link
+barrier a bracket number; failed domains, email names and `]` searches
+remembered; the space test asked last, from a table. The output is the
+same on 200,000 random documents (JSON, HTML and the markdown writer's,
+byte for byte).
+
+## The HTML writer on any AST (2026-11-21)
+
+The HTML writer is also meant to follow filters (pandadown's reader, then
+filters, then this writer, as for a live preview), so it meets ASTs no
+markdown test input holds. Until now it was
+compared with pandoc's HTML only on the ASTs of the 2,568 test inputs.
+`scripts/check_html.py` compares the two writers on any AST, as pandoc
+wrote it (pandoc reads each document first), from three sources:
+
+```
+cargo build --release
+pixi run python scripts/check_html.py --random 5000 --seed 1     # panir's fuzzer (--panir ../panir)
+pixi run python scripts/check_html.py --filters ../panir-filters # the filter collection's recorded outputs
+pixi run python scripts/check_html.py --real DIR... --json FILE...  # pandoc -f markdown; ASTs as they are
+```
+
+A difference is grouped by its kind (where the two outputs part: the
+tag, its attributes' names, the token before), and each kind's smallest
+document is shrunk (elements taken out, nodes replaced by their children,
+strings shortened, while the kind stays) and shown; `--pandadown` runs
+another build. The recorded differences below are taken out of both
+outputs first (`KNOWN`, `KNOWN_AST`), so one hides no other; the exit
+status is 1 if anything else differs. `tests/html_writer.rs` holds a small
+hand-made AST (pandoc's native format, `tests/data/html_writer.txt`) or a
+markdown input for each kind, pandoc's HTML generated once
+(`scripts/gen_html_writer.py`); `tests/html_writer_known.txt` lists the
+deliberate ones, which must differ, and the test pins what pandadown writes
+for them.
+
+| documents | before | after |
+|---|---|---|
+| random, 5000, seed 1 | 2347 the same, 432 known, 2221 differ (642 kinds) | 3335 the same, 1665 known, 0 differ |
+| random, 20,000 each, seeds 5, 6, 7 | | 0 differ |
+| the filter collection's ([panir-filters](https://github.com/ickc/panir-filters)) 941 outputs | 856 the same, 1 known, 84 differ | 940 the same, 1 known |
+| pandoc's manual, MANUAL.txt, changelog | 3 the same | 3 the same |
+| 28 documents of other formats (LaTeX, HTML, org...), their ASTs cached locally | 10 the same, 18 differ | 27 the same, 1 known |
+| the private corpus's 1111 files (15 pandoc refuses) | 857 the same, 239 differ | 1071 the same, 25 known |
+
+("Known": only recorded differences; before, the same list was applied
+to the old writer.)
+
+**Matched** (pandoc's intended output; each a case of
+`tests/data/html_writer.txt`):
+
+- **Attributes**: an empty class is left out, a class written once, a
+  key's first value only (pandoc warns of the rest), a key that is empty
+  left out.
+- **Captions**: a table's or figure's caption is its blocks as blocks (a
+  `Para` keeps its `<p>`: pantable's captions); a caption is written if
+  it has any block (`Plain []` too), not when it has none.
+- **What takes a line**: a block counts as nothing only if it is raw
+  text not written (or a paragraph of only that, `Para []` too); any
+  other takes its line even if it writes no character (`Para [Str ""]` is
+  `<p></p>`, `Plain [Str ""]` an empty line). It was what was written.
+- **Sections.** pandoc makes sections of the top level's blocks and of a
+  div's (not a block quote's, an item's...), and writes them without
+  `--section-divs`:
+  - a heading there is written `class`, keys, `id`; elsewhere `id` first;
+  - its section, the blocks after it up to a heading (or a section div)
+    of its level or higher, is written as the heading, a line ending and
+    the blocks, so blocks that write nothing (raw TeX: `# A`, `\clearpage`,
+    `# B`) leave a blank line;
+  - a div that begins with a heading, with no heading of that level or
+    higher after it (nor a div that begins with one) and none of the
+    classes `cell`, `column`, `columns`, `fragment`, is a `<section>`: the
+    div's identifier (else the heading's, which the heading then loses),
+    the heading's classes then the div's (`section` dropped), the
+    heading's keys over the div's. If the div adds no class (as a list,
+    duplicates dropped, equal to the heading's) and no key, and the two
+    have no two identifiers, it is the heading alone, with the
+    identifier: `Div ("",[],[]) [Header ...]`. `::: note` then `# H` in
+    plain markdown is `<section id="h" class="note">`;
+  - a div of class `section` (no heading) is a `<section>`.
+- **Headings** of a level below 1 or above 6 are paragraphs; above 6 with
+  the class `heading`.
+- **Links**: a link in a link is a `span` (HTML has no `a` in `a`).
+- **citeproc's output**: a link to `#ref-...` in a citation has the role
+  `doc-biblioref` (before its keys); a div `refs` or of class
+  `csl-bib-body` the role `list`, of class `csl-entry` `listitem` (after
+  its keys); an entry's paragraphs are written bare; a span's classes
+  `csl-no-emph`, `csl-no-strong`, `csl-no-smallcaps` are a style.
+- **Images**: `width` and `height` as pandoc's manual says
+  ("Extension: link_attributes"): a number (digits, an optional
+  fraction), optional spaces, a unit (`px`, `cm`, `mm`, `in`, `inch`,
+  `pt`, `pc`, `em`, `%`, or none); in pixels an attribute, a whole number
+  (truncated); in another unit a CSS length in `style` (`%` as Haskell
+  shows a double: `50.0`, `1.0e-2`; others to five decimals: `1.5cm`);
+  anything else left out. The style is the image's own (if any), `;`,
+  the lengths; it comes before the other keys, the pixels after them. The
+  alt text is written if the image has any inline (an empty one too). By
+  the source's extension (after `?` and `#`, not a host's) or a `data:`
+  URI's type, an image is a `<video>` or `<audio>` (`controls`, a link to
+  it inside, its text the alt or `Video`, `Audio`) or an `<embed>` (a PDF,
+  any type but an image): pandoc asked once for each extension of
+  `/etc/mime.types` (`scripts/gen_media.py`, `src/media_table.rs`).
+  `![](x.png){width=50%}` and `![](clip.mp4)` are plain markdown.
+- **Table cells**: `colspan`, `rowspan`, the identifier and classes, the
+  alignment's style, the keys. A cell's own `style` with an alignment is
+  written after it, its declarations again (`color: red;`), `text-align`
+  dropped, all dropped if one is not a declaration. A footer of empty
+  cells is none by their spans as laid out.
+- **Smaller**: a definition list's term with no definition leaves a blank
+  line; a note whose blocks write nothing has no line before its back
+  link; ↩ and ↔ in inline code get U+FE0E as in text; code of class
+  `variable` or `sample` is a `var` or `samp`; a span's classes
+  `underline`, `mark`, `dfn`, `kbd`, `abbr`, `smallcaps` are elements, one
+  in another in their order, the first with the span's attributes.
+- **Slides' conventions, which pandoc applies in any HTML**: a `column`
+  div's `width` is `style="width:...;"` (as written); a `columns` div's
+  blocks are joined with no line ending; inside an `incremental` div
+  (until a `nonincremental` one) every list has the class `incremental`.
+
+**Deliberate differences** (pandoc's own bugs, not copied; Upstream issues
+20 to 23, with a reproduction each): an empty bullet list is no task list
+(20); a note's links stay links when its reference is in a link (21); a
+span's classes before an element class are kept, and a small-caps span's
+other classes are in its one `class` (22); an incremental list's
+`example` or `task-list` class shares its one `class` (23). And, from
+before, raw TeX that is only definitions given to MathJax ("Phase 3",
+latex_macros).
+
+**Known, not engineered for** (only the fuzzer's shapes):
+
+- a column width beyond what 64 bits hold, or not finite: pandoc writes
+  all its digits (`99999999999999991611392%`), pandadown a saturated one;
+- a section's div with a key twice: pandoc keeps the last value and
+  moves it after the others, pandadown the first, in place;
+- a figure of one image whose caption is not one paragraph: pandoc
+  compares the image's alt text with the caption's text for
+  `aria-hidden`, pandadown only with a paragraph's;
+- an extension pandoc knows that `/etc/mime.types` does not list is an
+  `<img>`; a cell's style that is no list of declarations (`a:b:c`) is
+  read more loosely than pandoc reads it;
+- the classes that keep a div from being a section are those found by
+  asking (`cell`, `column`, `columns`, `fragment`);
+- a heading whose text is one NUL character: pandoc writes no heading at
+  all (an empty line), pandadown an empty one (`<h2></h2>`; two NULs, or a
+  NUL in a paragraph, are the same in both). Found in review by a seed
+  the first runs had not used (11).
+
+Both writers write invalid HTML in two places, left as pandoc's: a note
+reference in a link is an `a` in the `a` (`[a^[n]](/u)`), and a key `id`
+or `class` is a second attribute of that name.
+
+Speed (callgrind, 1.2 MB of the manual repeated, to HTML): gfm 294.5M
+instructions before, 293.4M after; pfm 418.7M, 421.7M. A `Str`'s text
+was scanned twice, for ↩ and ↔ and then to escape it; one pass now.
+
+## Upstream issues (found, not reported yet)
+
+Bugs found in pandoc or its libraries while matching them, with a
+reproduction each, to report (Kolen decides when).
+
+1. **gridtables: a combining mark against a border hides the border**
+   (tarleb/gridtables 0.1.1.0 and `main` as of 2026-09-27; pandoc 3.12;
+   still in gridtables 0.1.1.1, pandoc 3.13 and 3.14).
+   `toCharGrid` (`Text/GridTable/Trace.hs`) puts zero-width characters
+   with the character *after* them (`CZ marks c`), so in `o̞|` the `|` is
+   a `CZ`, not a border. Unicode's combining marks follow their base; they
+   belong with the character before. Reproduction (`o` then U+031E):
+
+   ```
+   $ printf '+---+---+\n| o\xcc\x9e| b |\n+===+===+\n| x | y |\n+---+---+\n' | pandoc -t native
+   ```
+
+   The header is one cell over both columns, `o̞| b |`, where it should be
+   two, `o̞` and `b`. Introduced by the fix for gridtables #10 (combining
+   characters made cells span rows), which gave them no column; #4 (open:
+   zero-width joiners) is related. Fix: attach zero-width characters to
+   the preceding character (`C c` followed by its marks), as pfm does
+   (`src/grid.rs`, `to_grid`; spec `grid_tables.md`, a deviation).
+
+2. **pandoc's markdown reader drops a line ending just before a span's
+   `]`** (pandoc 3.12.1, 3.13, 3.14). Since 3.12.1 (435570250, "don't trim spaces in
+   inline span", for insertions and deletions, #11904) a span's spaces
+   stay, but its text is parsed on its own (`inBalancedBrackets inlines`),
+   so a final line ending meets `eof` in `endline` and gives nothing:
+
+   ```
+   $ printf '[a\n]{.x} [b \n]{.x} [\nc]{.x}\n' | pandoc -t native
+   ```
+
+   gives `Span [Str "a"]`, `Span [Str "b", Space]` and
+   `Span [SoftBreak, Str "c"]`: the first should end in `SoftBreak`, as the
+   third begins with one, and the second in `SoftBreak` as elsewhere (a
+   line ending after spaces). Fix: in `endline`, `eof` gives a soft break
+   too inside such a sub-parse, or the span's text is parsed in place.
+   pfm keeps the line ending (spec `core.md`, a deviation).
+
+3. **commonmark-hs's fancy_lists takes any lowercase letter as a list
+   marker** (pandoc 3.12.1, 3.13, 3.14; found 2026-10-16). `é)` and `ß.` start ordered
+   lists numbered 137 and 127 (the letter's code point minus `a`'s, plus
+   one); pandoc's markdown takes only `a`–`z`, as its manual says:
+
+   ```
+   $ printf 'é) x\n' | pandoc -f commonmark_x -t native
+   ```
+
+   gives `OrderedList (137, LowerAlpha, OneParen) [[Plain [Str "x"]]]`.
+   Fix: `isAsciiLower` (and `isAsciiUpper`) for the marker. pandadown takes
+   `a`–`z` only (a random difference in `scripts/difftest.py`).
+
+4. **commonmark-hs's smart spec: an unmatched `"` is an opening quote**
+   (`test/smart.md`, pandoc 3.12.1, 3.13, 3.14; found 2026-10-16). Its prose says
+   any unmatched double quote is a left one, so `a 33" TV` gives `33“`;
+   its one example is a `"` that could open (dialogue continued over
+   paragraphs). commonmark.js 0.31.2 (CommonMark's reference
+   implementation, with `smart`) and pandoc's markdown read a `"` that
+   cannot open as a right quote:
+
+   ```
+   $ printf 'a 33" TV\n' | pandoc -f commonmark+smart -t native
+   ```
+
+   gives `Str "33\8220"`; commonmark.js gives `33”`. Fix: the prose, and
+   the implementation, as commonmark.js: only a `"` that can open is a
+   left quote. pfm follows commonmark.js (Kolen, 2026-10-16; spec
+   `smart.md`).
+
+5. ~~**commonmark-hs reads the end of its input as no line ending**~~
+   **Fixed in commonmark 0.3.2 (pandoc 3.14)**: its token stream always
+   ends with a line ending (jgm/commonmark-hs#179, reported by someone
+   else); 348 generated metadata values now read as pandadown reads them.
+   (commonmark 0.3.1; pandoc 3.1.3, 3.13; found 2026-10-16 for headings,
+   the rest 2026-11-06). CommonMark's spec ends a line "by a line ending or
+   by the end of file"; commonmark-hs's block parsers look for a `LineEnd`
+   token (`lookAhead lineEnd`), so on a last line without one `***` is no
+   thematic break, a pipe table's divider or row no row, `<span>`, `<div`
+   and `<script` no HTML block, and `-`, `1.`, `:` and `- [ ]` no marker;
+   and a paragraph starts wherever nothing is left of that line after a
+   container's start, an ATX heading, attributes or a block closed on it
+   (`paraSpec` asks only `notFollowedBy lineEnd`): `# h` is
+   `[Header, Para []]` (`pandoc.read("# h", "commonmark")` in pandoc's
+   Lua). pandoc's command gives its input a final line ending, so a
+   document never shows it; a metadata string without one is parsed as
+   it is:
+
+   ```
+   $ printf -- '---\na: "# h"\nb: "-"\nc: "***"\n---\n' | pandoc -f commonmark_x -s -t native
+   ```
+
+   gives `a` `[Str "h", LineBreak]` (the empty paragraph's separator),
+   `b` `[Str "-"]` and `c` `[Str "***"]`; pandadown reads them as the spec
+   does: `[Str "h"]`, `[]` (an empty item) and `[]` (a thematic break).
+   Only an HTML block's text ends without a line ending, as
+   commonmark-hs's (there is none). Of 9,030 generated values (block
+   starts on one to four lines), 1,418 differ, all but 12 (deviation 1)
+   for this. Fix: `void lineEnd <|> eof` wherever a line ending is looked
+   for (the fences and setext underlines have it), and no paragraph start
+   at the end of the input.
+
+6. **commonmark-hs's block attributes: a line indented by one to three
+   spaces after them fails the whole parse** (commonmark 0.3.1 and
+   0.3.2, pandoc 3.13 and 3.14; found 2026-11-06).
+
+   ```
+   $ printf '{#id}\n x\n' | pandoc -f commonmark_x -t native
+   ```
+
+   exits with `Error at (line 2, column 2): unexpected x`, and so do
+   `{#id}` before `   # h` or indented code; in a metadata value, the
+   whole metadata block is refused. `attributeSpec`'s `blockContinue`
+   (`Blocks.hs`) has no `try`: `nonindentSpaces` takes the spaces, the
+   attribute parser then fails having consumed input, and `checkContinue`'s
+   `<|>` does not backtrack. pandadown gives the attributes to the block
+   that follows, as without the spaces (` x`: `Div ("id", [],
+   [("wrapper", "1")]) [Para [Str "x"]]`; indented code: `CodeBlock ("id",
+   [], []) "code"`). Fix: `try` the continuation.
+
+7. **commonmark-hs: a declaration needs whitespace after its name**
+   (commonmark 0.3.2, pandoc 3.14; issue #14; deviation 7).
+
+   ```
+   $ printf 'x <!b>\n' | pandoc -f commonmark -t native
+   ```
+
+   gives `Str "<!b>"`; commonmark.js 0.31.2 and cmark give raw HTML.
+   Spec 0.31.2: "the string `<!`, an ASCII letter, zero or more
+   characters not including the character `>`, and the character `>`".
+   `htmlDeclaration` (`Tag.hs`) reads a name of ASCII letters, then
+   `whitespace`, which is the older spec's rule ("a name consisting of
+   one or more uppercase ASCII letters, whitespace..."). Fix: after
+   `<!`, a token that begins with an ASCII letter, then anything but
+   `>`.
+
+8. **commonmark-hs: whitespace before an inline link's `)` only where a
+   title follows** (commonmark 0.3.2, pandoc 3.14 and 3.10.2; issue #15;
+   deviation 8).
+
+   ```
+   $ printf '[a](b )\n[c](d\n)\n' | pandoc -f commonmark -t native
+   ```
+
+   gives text for both; commonmark.js gives two links. `pInlineLink`
+   (`Inlines.hs`): `title <- option "" $ unEntity <$> (whitespace *>
+   pLinkTitle)` consumes the whitespace and then fails on the missing
+   title without backtracking, so the `optional whitespace` after it is
+   never reached. Fix: `try (whitespace *> pLinkTitle)`.
+
+9. **commonmark-hs: a closer partly used stops at another closer's
+   bottom** (commonmark 0.3.2, pandoc 3.14; pandoc 3.10.2 reads it as the
+   spec; deviation 9).
+
+   ```
+   $ printf 'a****r***a\n' | pandoc -f commonmark -t html
+   ```
+
+   gives `a**<strong>r</strong>*a`; commonmark.js and cmark give
+   `a*<em><strong>r</strong></em>a`. `processEm` (`Inlines.hs`) keys
+   `stackBottoms` by `length ts mod 3`, what is left of the closer's run
+   (the spec's `openers_bottom` goes by the run's own length), and the
+   new element takes its opener's position (`chunkPos chunk`): after
+   `****` and `***` make the strong, the last `*` (one left of three)
+   has the key that `****` left when it found no opener (four, so 1),
+   the cursor stands on the strong at that very position, and the search
+   stops before the `**` to its left. So for `q**y a* b **c***`, and for
+   smart quotes (`""~"-""/`). Fix: key by `delimLength`, and give the
+   element a position after its opener's.
+
+10. **commonmark-hs: an HTML block of the seventh kind interrupts a lazy
+   paragraph** (commonmark 0.3.2, pandoc 3.14; deviation 6).
+
+   ```
+   $ printf -- '- o\n<a href="">\n' | pandoc -f commonmark -t native
+   ```
+
+   gives the list, then `RawBlock "<a href=\"\">\n"`; commonmark.js and
+   cmark keep the tag in the item's paragraph, as a lazy continuation.
+   `interruptsParagraph` (`Blocks.hs`) looks at the node stack's top,
+   but `processLine` has closed the unmatched paragraph before block
+   starts are tried. Fix: refuse a block that cannot interrupt a
+   paragraph also where `maybeLazy` holds.
+
+11. **commonmark-hs: every character that is no letter, digit, mark or
+   space is punctuation for flanking** (commonmark 0.3.2; deviation 10).
+   `a*` U+200D `b*` is no emphasis for pandoc, and none either with a
+   soft hyphen, a zero-width non-joiner or a private-use character
+   there; spec 0.31.2 defines Unicode punctuation as the general
+   categories P and S (commonmark.js: emphasis). `pDelimChunk` asks
+   `next /= WordChars`. Fix: punctuation by `isPunctuation c || isSymbol
+   c`; whitespace by Zs and tab, line feed, form feed, carriage return.
+
+12. **commonmark-hs: an HTML block whose end is on its first line goes
+   on** (commonmark 0.3.2, pandoc 3.14; deviation 11).
+
+   ```
+   $ printf '<!-->\n*a*\n' | pandoc -f commonmark -t native
+   ```
+
+   gives one `RawBlock "<!-->\n*a*\n\n"`; commonmark.js gives the HTML
+   block `<!-->` and a paragraph with emphasis (also `<!--->`, `<?>`).
+   The end is looked for after the start (`<!--`, `<?`), but the spec's
+   end condition is "the line contains the string `-->`", which begins
+   inside the start here. Fix: look for the end in the whole line.
+
+13. **commonmark-extensions' fenced divs: a closing fence is held for an
+   open div that the line does not reach** (0.2.8; deviation 12).
+
+   ```
+   $ printf '::: a\n> ::: b\n:::\nx\n' | pandoc -f commonmark_x -t native
+   ```
+
+   gives `Div a [BlockQuote [Div b []], Para [":::", SoftBreak, "x"]]`:
+   the `:::` closes nothing and is text (pandoc's markdown closes `a`).
+   The div's continuation refuses to close when any open div is inside
+   it, though the block quote that holds `b` ends on this very line.
+   Fix: only a div in containers that the line continues may take the
+   fence.
+
+14. **commonmark-extensions' definition lists: an empty definition in a
+   list item ends the list** (0.2.8; issue #16; deviation 13).
+
+   ```
+   $ printf -- '- d\n\n  :\n  b\n' | pandoc -f commonmark_x -t native
+   ```
+
+   gives `BulletList [[DefinitionList [([Str "d"], [[]])]]]`, then `Para
+   [Str "b"]` outside the list, though `b` is indented into the item; in
+   a block quote or a fenced div the same lines keep `b` inside, and so
+   does `  : x`.
+
+15. **commonmark-extensions' implicit heading references: a label with
+   brackets** (0.2.8; issue #17; deviation 14).
+
+   ```
+   $ printf '![[foo]]\n# [Foo]\n[foo]:l\n' | pandoc -f commonmark_x -t native
+   ```
+
+   gives an `Image` to `#foo`: `addHeadingRef` inserts the heading's
+   source text `[Foo]` as a label, and a shortcut reference's label is
+   the source between its brackets, never checked against the spec's
+   "unescaped square bracket characters are not allowed". Fix: check
+   the label where it is looked up (or where the heading's is made).
+
+16. **commonmark-hs with footnotes: a heading in a footnote gets no
+   automatic identifier and is no implicit reference** (pandoc 3.14;
+   deviation 15).
+
+   ```
+   $ printf '[^1]\n\n[^1]:\n    # o\n' | pandoc -f gfm -t native
+   ```
+
+   gives `Header 1 ("", [], [])` in the note; pandoc's markdown gives it
+   `"o"`. The identifiers' and references' final passes walk the
+   document's blocks; a footnote's are kept elsewhere.
+
+17. **commonmark-extensions' math: `$%` again and again is quadratic**
+   (0.2.8, pandoc 3.14; found 2026-11-12 by `examples/superlinear`).
+
+   ```
+   $ python3 -c "print('\$%'*40000)" | pandoc -f commonmark_x -t json
+   ```
+
+   takes 44 s (80 KB; 8 s for 40 KB): since 0.2.8 a `%` in `$` math is a
+   comment to the line's end, and with no line ending every `$` reads to
+   the end of the text and fails. pandadown remembers the failed search
+   (`no_line_end_from`).
+
+18. **pandoc's markdown reads `#.` with fancy_lists off** (pandoc 3.14;
+   found 2026-11-13; deviation 17). MANUAL.txt: "The `fancy_lists`
+   extension also allows '`#`' to be used as an ordered list marker in
+   place of a numeral".
+
+   ```
+   $ printf '#. a\n' | pandoc -f markdown-fancy_lists -t native
+   ```
+
+   gives `OrderedList (1, DefaultStyle, DefaultDelim)`, where `#) a`,
+   `(#) a` and `a. x` are paragraphs, as the manual says of all four.
+   (`markdown_strict` reads it as a heading.) Fix: `#` only with
+   fancy_lists, or the manual.
+
+19. **pandoc: n references to one footnote or definition copy it n
+   times** (pandoc 3.14, every reader that has them; found 2026-11-13;
+   deviation 16).
+
+   ```
+   $ python3 -c "n=1333; print('\n---\n[^a]'*n + '::: a'*n)" | pandoc -f commonmark_x -t json | wc -c
+   ```
+
+   gives 65,823,742 bytes from 18,662, in 12 seconds and 400 MB; twice
+   the input, four times the output. So for `[a]` n times and `[a]: /`
+   with n characters. It follows from the AST (a `Note` holds its
+   blocks, a `Link` its target), so only a bound helps: cmark has one
+   (`references.c`: what reference links add is at most the document's
+   size, or 100 KB; then a reference is not resolved), and pandoc has
+   one for YAML's aliases since 3.13 (100,000 nodes and characters).
+   Suggested: the same for references and notes.
+
+20. **pandoc's HTML writer: an empty bullet list is a task list** (pandoc
+   3.14; found 2026-11-21). A list is a task list if all its items are
+   tasks, and a list of no items passes:
+
+   ```
+   $ printf '[BulletList []]\n' | pandoc -f native -t html5
+   ```
+
+   gives `<ul class="task-list">`. Filters make empty lists (in the
+   collection: deflists). Fix: a task list has an item. pandadown writes
+   `<ul>`.
+
+21. **pandoc's HTML writer: a note's links are spans when its reference
+   is in a link** (pandoc 3.14; found 2026-11-21). The writer turns a
+   link in a link into a span, and the note's body, written at the end of
+   the document, is still "in" the link:
+
+   ```
+   $ printf '[Para [Link ("",[],[]) [Str "a", Note [Para [Link ("",[],[]) [Str "b"] ("/n","")]]] ("/u","")]]\n' | pandoc -f native -t html5
+   ```
+
+   gives `<li id="fn1"><p><span>b</span>...`: the note's link is lost.
+   Fix: write a note's body outside the link. pandadown keeps the link.
+
+22. **pandoc's HTML writer: a span's classes before an element class are
+   dropped; with `smallcaps`, the others are a second `class`** (pandoc
+   3.14; found 2026-11-21).
+
+   ```
+   $ printf '[d]{.x .dfn}\n' | pandoc -t html5
+   $ printf '[Plain [Span ("",["smallcaps","x"],[]) [Str "s"]]]\n' | pandoc -f native -t html5
+   ```
+
+   give `<dfn>d</dfn>` (no `x`; `[d]{.dfn .x}` keeps it) and
+   `<span class="smallcaps" class="x">s</span>` (two `class` attributes;
+   a browser reads the first). Fix: the other classes on the element, in
+   one `class`. pandadown writes `<dfn class="x">` and
+   `<span class="smallcaps x">`.
+
+23. **pandoc's HTML writer: an incremental list's other class is a second
+   `class`** (pandoc 3.14; found 2026-11-21).
+
+   ```
+   $ printf '::: incremental\n(@) a\n\n- [ ] b\n:::\n' | pandoc -t html5
+   ```
+
+   gives `<ol class="incremental" class="example" type="1">` and
+   `<ul class="incremental" class="task-list">`. Fix: one `class`.
+   pandadown writes `class="incremental example"` and
+   `class="incremental task-list"`.
+
+
+## Math: MathJax now, an editor later (2026-10-02)
+
+pandadown writes math as pandoc does for MathJax: the TeX untouched, in
+`<span class="math inline">\(...\)</span>` and `display` with `\[...\]`.
+That form is the renderer's input, not a choice of renderer: MathJax,
+KaTeX's auto-render or a host's own converter all read it. MathJax is the
+reference renderer (the most complete TeX: environments, `\newcommand`,
+`\tag`, extensions); KaTeX is faster with less TeX; native MathML (all
+major browsers render MathML Core) makes a rendered equation a plain,
+cacheable string, but converting TeX to MathML is pandoc's texmath, a large
+job, so if wanted it comes from a library (MathJax's TeX-to-MathML, or a
+Rust crate), not from pandadown. Caveat to check before relying on native
+MathML: MathML Core leaves out `mlabeledtr`, which is how MathJax writes
+`\tag`.
+
+**What an editor needs, and what that fixes in pandadown's design now:**
+1. **Each equation renders on its own**: its output is a function of its
+   TeX, inline or display, and the macros in force, nothing else. A host
+   can then cache rendered math by that key and re-render only equations
+   whose key changed, whatever renderer it uses.
+2. **So macros are explicit data**, not hidden state: pandadown emits each
+   definition as its own element, in document order (effective from where
+   it is), and an API can list the definitions in force at any equation
+   (for cache keys, or KaTeX's `macros`).
+3. **No numbering by the renderer** (MathJax's automatic `tags: "ams"`, or
+   `\label`/`\eqref` resolved by it): those make every equation depend on
+   the ones before it. Explicit `\tag{...}` is per equation and fine;
+   automatic numbers and cross-references, if wanted, are computed by
+   pandadown from the AST (e.g. Quarto-style `{#eq-x}`), as text.
+4. **Source ranges per math node**: part of the native source map, still
+   deferred ("Source positions").
+
+## Source positions (decided 2026-10-01)
+
+**pandoc's sourcepos extension is not supported, on purpose.** It wraps
+every word and space in a `Span` (or every block in a `Div`) with
+`data-pos="line:col-line:col"`, with the quirks of commonmark-hs's tokens.
+That changes the AST's shape for every filter and writer, and copying its
+quirks is work for a niche feature. If a pandoc-compatible consumer ever
+needs it, it can come later as an opt-in.
+
+For editors, a **pandadown-native source map** is the plan: the AST
+exactly pandoc's, and beside it, source ranges per block and inline. It is
+deferred until an editor needs it, because its design depends on that
+editor. The questions to answer then:
+- offsets in bytes, UTF-16 code units (JavaScript) or line and column;
+- blocks only, or inlines too;
+- how a node is identified (path in the tree, or document order);
+- in the AST's JSON, in a separate structure, or as `data-pos` in HTML;
+- whether incremental re-parsing is wanted (that changes more than the
+  map).
+
+## JavaScript and wasm
+
+pandadown has no `unsafe`, and wasm exports from Rust (`no_mangle`, reading
+pointers) would need it. So JS gets the **command**, built for
+`wasm32-wasip1` (1.2 MB optimized for size, 0.5 MB compressed; 1.1 MB
+without YAML; measured 2026-11-22 with `opt-level = "z"`, LTO and one
+codegen unit, where 2026-10-01 had 775 KB and 560 KB).
+`js/pandadown.mjs` runs it with a WASI of its own: 14 functions, standard
+input and output in memory, no files, no dependencies. It works in Node,
+Deno, Bun and browsers. Each `convert` is a fresh instance of a module
+compiled once. CI checks that it gives exactly what the native command
+gives. Compare libpandoc.wasm: 56 MB and seconds to load.
+
+For a browser, strip the module's debug sections. The release profile keeps
+them (`debug = 1`: 15 MB, of which 2.0 MB is code and data), and Chromium
+refuses to instantiate a module over 8 MB synchronously on the main thread,
+which is what `convert` does (`RangeError: WebAssembly.Instance is
+disallowed on the main thread, if the buffer size is larger than 8MB`;
+found 2026-11-22, Chromium 159). Stripped, the
+same module runs in Chromium, Firefox and WebKit.
+
+## Prior art, and what was taken from where
+
+- **commonmark.js** (BSD-2) and the **CommonMark spec's appendix**: the
+  block and inline algorithms.
+- **commonmark-hs and commonmark-extensions** (BSD-3, John MacFarlane): the
+  behavior pandoc has, ported. Also the entity table (`src/entities.rs`)
+  and the ASCII map for identifiers (`src/ascii_map.rs`), generated.
+- **emojis** (BSD-3, John MacFarlane): the emoji aliases
+  (`src/emoji_table.rs`, generated).
+- **pandoc-types** (BSD-3): the Builder's melding rules.
+- **doclayout** (BSD-3, John MacFarlane): character widths
+  (`src/widths_table.rs`, generated). **gridtables** (MIT, Posit): grid
+  tables (`src/grid.rs`, a port). The Unicode Character Database (Unicode
+  License v3): `src/unicode.rs`, generated.
+- The notices of all of these, which must go with every copy:
+  `THIRD-PARTY-NOTICES.md` (2026-10-17).
+- **pandoc** (GPL-2.0-or-later): only run, as the oracle. Its behavior was
+  read off its output; no code is copied. Backslash math was rewritten
+  that way on 2026-10-17 ("Backslash math"), as the first version had been
+  written from pandoc's source. The four lists of names that came from
+  pandoc (its abbreviations, the HTML attributes and block tags its
+  readers and writers know, the LaTeX commands its reader knows) are made
+  again, since 2026-11-22, by scripts that take candidates from public
+  documents and ask pandoc about each ("The lists and the test data, made
+  clean", below). pandoc's own tests are fetched when the tests run,
+  never committed; its manual is read, and no example of it is in the
+  tests any more.
+- `tests/data/spec.txt` is the CommonMark spec (CC-BY-SA 4.0), with its
+  notice in `THIRD-PARTY-NOTICES.md`.
+- The public documents the generated lists' candidates come from
+  (WHATWG's and the W3C's specifications, LaTeX's documentation, the
+  Unicode CLDR, and others): named in each table's header and, with their
+  licences, in `THIRD-PARTY-NOTICES.md`.
+- cmark's pathological tests (BSD-2): their inputs, rewritten.
+
+**pandadown's own licence is the AGPL-3.0-or-later since 2026-11-22**
+(Kolen's decision: strong copyleft, and no hiding behind a service;
+BSD-3-Clause before, never published). Everything listed above is
+permissive and goes into it with its notices. It does not make others' GPL
+code welcome: every line is to be Kolen's own (his decision of
+2026-10-17).
+
+**An audit on 2026-11-22 found that the pandoc item above says less than
+the repository does** (a read-only audit of the repository and its whole
+history, kept with that history; pandoc's source was not opened for it, so
+it reports what this repository says of itself):
+
+- pandoc's source was read in pfm's first days, before the decision of
+  2026-10-17. 23 comments, all written on 2026-10-01, 10-02 or 10-16, name
+  the pandoc function a piece of code follows (the names are in
+  `cleanroom/SITES.md`, which is kept out of the clean room), in
+  `src/cite.rs`, `convert.rs`, `block.rs`, `tex.rs`, `title.rs`, `yaml.rs`,
+  `inline.rs`, `markdown.rs`, `html.rs`, `grid.rs`, `attrs.rs`, `lib.rs`).
+  Whether that code is a port or only informed by the reading is not known.
+- Backslash math from pandoc's source began on 2026-10-02, not 10-09; the
+  nine lines of its text trimming were from that version still.
+- Two more lists came from pandoc's source, on 2026-10-16: `HTML_ATTRS` and
+  the event handlers (`src/html.rs`), and `PANDOC_BLOCK_TAGS` and
+  `PANDOC_EITHER_TAGS` (`src/markdown.rs`).
+- More test data is pandoc's than the item says: the inputs in
+  `tests/rebase.rs`, and 34 lines of its manual in `tests/data/pandoc/`.
+
+Kolen's decision (2026-11-22): make it clean. The code those comments and
+commits point at has been written again in a clean room ("The clean room
+of 2026-11", below); the lists are made again from public candidates asked
+of pandoc, and pandoc's test data is fetched instead of committed, in a
+second step ("The lists and the test data, made clean", below: done the
+same day). Read "only run, as the oracle" above as true of the work since
+2026-10-17 and of everything the clean room rewrote; of the rest of the
+first days' code it is not known (the clean room's limits, below).
+
+## The clean room of 2026-11
+
+**Why.** The audit of 2026-11-22 (above) found that pandoc's source was
+read in pfm's first days and that comments name the pandoc function a
+piece of code follows. Whether that code is a port cannot be told
+without reading pandoc's source next to it, which the rule of 2026-10-17
+forbids. Every line is to be Kolen's own, so the code those comments and
+commits point at is written again by
+someone who has seen neither pandoc's source nor that code.
+
+**The roles.**
+
+- The *preparer* (2026-11-22, branch `clean-room`) may read this
+  repository and its whole history, run pandoc, and read pandoc's
+  `MANUAL.txt`; never pandoc's source or any GPL relative's (texmath,
+  skylighting...), nor documentation generated from it. The preparer
+  found the sites (`cleanroom/SITES.md`), pinned their behaviour with
+  tests whose expected outputs are pandoc 3.14's, wrote a contract for
+  each (`cleanroom/contracts/`), removed the code, and built the room.
+- The *implementer* works in the room only: a copy of the branch's tree
+  without `.git`, without `cleanroom/SITES.md` (which names pandoc's
+  functions as evidence) and without `scripts/gen_tex_commands.py`
+  (which reads pandoc's source), with `ROOM.md` at its top. They may use
+  the room, the pandoc binary as an oracle and its manual; never pandoc's
+  or any GPL source, this repository, its history, GitHub, or any other
+  copy of the project. They write the stubs' bodies from the contracts
+  and from experiments on pandoc, and hand back the changed files with a
+  note per site of how its behaviour was established.
+- The *integrator* brings the files back onto the branch (they may see
+  both), checks that the work stayed inside the sites, runs every check
+  (`scripts/ci-local`, `scripts/difftest.py --formats pfm`,
+  `scripts/check_writer.py`, `scripts/check_html.py`, the fuzz targets),
+  takes the "clean room" allowances out, removes the known failures the
+  work fixed, and merges. The integrator does not show the implementer
+  old code, nor diffs against it.
+
+**The sites** (27; `cleanroom/SITES.md` has what named each, the commits,
+the sizes and the tests): tab expansion, the plain text of inlines,
+metadata strings, citations, note numbers, grid table widths, tight table
+cells, implicit figures, unique identifiers, the code block's language,
+line blocks, tight and loose lists, task boxes, pfm's identifiers, pipe
+table cells and widths, native divs, raw TeX, example list markers, the
+title block, MathJax's environments, table layout in HTML,
+percent-encoded destinations, span classes, pfm's attribute values,
+backslash math and math's text, abbreviations, inline notes. About 2,080
+lines of code. Lists taken from pandoc's source (`HTML_ATTRS`, the block
+tag lists, `src/tex_commands.rs`, `ABBREVIATIONS`) and pandoc's test data
+are another rewrite's (the next section).
+
+**What the preparation changed besides.** Seams made neutral where they
+only fitted one algorithm (backslash math in `src/tex_math.rs`, pfm's
+attribute in `pfm_attribute`, `UniqueIds`, `language_class`, one inline
+note opener); names that were pandoc's function names in Rust's spelling
+renamed; 40 spec examples added, which found seven readings where the
+old code and pandoc 3.14 differ (six are in `tests/known_failures.txt`,
+"todo (clean room ...)"; the seventh, a task box in a definition, needed
+only a call site); two call sites added so that pandoc's reading is
+within reach (a task box in a definition, figures in a note's
+definition).
+
+**The limits, stated plainly.**
+
+- Only the identified sites are written again. Other code from
+  2026-10-01 to 10-17 may have been informed by the same reading without
+  saying so (the block parser's markdown readings, the writers, the
+  example numbering, `mmd_title_block`, native spans: `SITES.md`,
+  "Considered, not included"); a site was included when anything pointed
+  at it, not when nothing did.
+- The contracts and tests were written by someone who had read the old
+  code: they state behaviour as pandoc shows it, with examples run on
+  pandoc, but their choice of what to test was informed by that code.
+- Everything written since 2026-10-17 was written from pandoc's
+  behaviour; the history says so and nothing in it says otherwise, but
+  that is the repository's word.
+- Kept: code ported from BSD- and MIT-licensed libraries (commonmark-hs,
+  commonmark-extensions, commonmark-pandoc, pandoc-types, doclayout,
+  gridtables), with their notices.
+- The implementer was an AI model, as the preparer and the integrator were.
+  Its training may have included pandoc's public source: "has seen neither"
+  is true of what it was given and allowed to open, not of what a model may
+  have learnt.
+- The contracts keep the callers' seams, so a module's split into functions
+  is as it was (citations: a key, what may precede it, a list in brackets),
+  though each body is new.
+
+**The outcome (2026-11-22).** The implementer wrote all 27 sites in the
+room, building offline, with a note for each of the experiments on pandoc
+that decided its rules (`cleanroom/notes/`). One seam changed
+(`tighten_items` is told whether figures are on, since a paragraph that
+becomes a figure does not make a list loose). Outside the sites they
+changed two fields of the parser's bracket record, added a shared
+`scan::is_alnum`, and made a YAML block's values win over a title block's
+(`src/lib.rs`: pandoc's reading, found by the pinning). They report keeping
+to the separation, and that outside their folder they looked only into the
+cargo cache for one function's name in `unicode-normalization`.
+
+The integrator's checks, each run on the branch against `main` as it was:
+
+- **The private corpus, 1,108 documents** (read in place; counts only): the tree, the
+  HTML and the pfm written are byte for byte the same in 1,106. The two
+  that differ are tables, and in both the new reading is pandoc's where the
+  old was not (a pipe table whose header holds two `$`, read as a paragraph
+  before; a table whose cells were split otherwise than pandoc's, 33 of 72
+  cells right before, 72 after).
+- **Random documents against pandoc** (`scripts/difftest.py --formats pfm
+  -n 2000`): 824 and 818 differ (seeds 1 and 2) where `main` had 877 and
+  848; with `--neutral`, 53 as before.
+- **The writers:** `scripts/check_html.py` on 5,000 random documents and on
+  the filter collection's outputs: no unrecorded difference.
+  `scripts/check_writer.py`: 263 of 284 read back the same (229 of 244
+  before the 40 new examples); one new example (a note in the title, in
+  metadata) shows that the pfm writer's text for it is not a fixed point,
+  on `main` as well: the writer's, not the clean room's, to fix.
+- **Speed** (callgrind, 1.2 MB to HTML): gfm 0.1% more instructions, pfm
+  2.7% fewer.
+- `scripts/ci-local` (tests, the Lua reader against pandoc, lint, the
+  minimum Rust, wasm) passes. Fuzzing: the `read` target, four minutes on six workers (about 217,000 runs each), found no panic and no hang; the `roundtrip` target found six inputs the writer cannot express, each failing on `main` in the same way.
+
+Not matched, each in its site's note: an escaped or entity `;` still
+separates authors and citations; a braced citation key is read for at most
+1 KB; a line block's continuation after an empty line; some rarer raw TeX
+commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font declarations).
+Random command soups differ from pandoc in 52 of 600 inline and 87 of 500
+block cases; common commands agree, and on the private corpus nothing
+changed.
+
+## The lists and the test data, made clean (2026-11-22)
+
+**The rule.** A list of names is clean when a committed script makes it
+from candidates taken from public sources that are not pandoc's source,
+each classified by running pandoc and looking at its output: the script
+is the provenance. The old list is never a source of candidates; after
+generating, only the numbers of its entries that the new list reproduces,
+misses and adds were counted, and a missed name was not added back. The
+generators share `scripts/sources.py`, which caches what they fetch in
+`target/sources/` (ignored: nothing fetched is committed, since several
+licences would need their notices or their share-alike terms carried
+with an extract; a fresh run fetches again). Each generated file's
+header names its sources (address, licence, the day fetched) and the
+pandoc that was asked. At a new pandoc release each script is run again
+and its diff read.
+
+- **Abbreviations** (`scripts/gen_abbreviations.py`,
+  `src/abbreviations_table.rs`). What the list decides: after which words
+  pandoc's markdown (smart) puts a no-break space (`Mr. x` is
+  `Str "Mr.\160x"`); the pfm reader does the same, and the pfm writer
+  uses it to know where a period needs care. Candidates: the Unicode
+  CLDR's English sentence-break suppressions, pragmatic_segmenter's
+  English abbreviations (MIT), Wikipedia's list of Latin abbreviations
+  (CC BY-SA 4.0), the Citation Style Language's English terms (CC BY-SA
+  3.0), chapter 9 of the U.S. GPO Style Manual (public domain; read with
+  `pdftotext`), the repository's test inputs, and words met in real
+  documents (`scripts/candidates/abbreviations.txt`: one so far); each
+  also lower-case and capitalised. 2,862 candidates, each written as
+  `w CANDIDATE x` and kept if pandoc joins it to `x`: 76 words. Of the old
+  list's 80, it reproduces 76, misses 4 and adds none.
+- **HTML attributes** (`scripts/gen_html_attrs.py`,
+  `src/html_attrs_table.rs`). What it decides: pandoc's HTML writer
+  writes an attribute it knows as it is and any other with `data-`
+  before it (`{foo=1}` is `data-foo="1"`); names with `data-` or `aria-`
+  first, or with a `:`, are written as they are by a rule, which the
+  script checks. Candidates: the WHATWG HTML standard's indexes of
+  attributes and event handlers and its obsolete features (CC BY 4.0),
+  the W3C's HTML 5.3 draft index, HTML 4.01's index, WAI-ARIA 1.2, RDFa
+  Core 1.1, SVG 2's and MathML Core's attributes (W3C Document License),
+  the test inputs. 908 candidates, written on spans: 216 names. Of the
+  old list's 219 (with the event handlers), it reproduces 216, misses 3
+  and adds none.
+- **Block tags** (`scripts/gen_block_tags.py`,
+  `src/block_tags_table.rs`). What they decide: the pfm writer writes a
+  raw HTML inline as a raw code span (`` `<p>`{=html} ``) when pandoc's
+  markdown would not read it back as that raw inline: `BLOCK_TAGS` within
+  a paragraph (it ends the paragraph, or is text), `EITHER_TAGS` first in
+  one (it starts a raw block). The script asks exactly that, of a tag's
+  start and end. Candidates: the WHATWG standard's elements and obsolete
+  ones, HTML 4.01's, SVG 2's, MathML Core's, DocBook 5.2's schema,
+  XML 1.0's declarations, the test inputs (EPUB 3.0's three `epub:`
+  elements were candidates at first and were dropped at integration, its
+  specification being "all rights reserved": one block tag, `case`, went
+  with them). 930 candidates: 103 block tags and 18 either. Of the old block
+  list's 102, it reproduces 99, misses 3 (`case` among them, above) and
+  adds 4; of the old either
+  list's 16, it reproduces 16 and adds 2. Two of the missed are the 2 added to
+  the either list (pandoc keeps them inline within a paragraph); the 4
+  added are XML's declarations (`<!ELEMENT x>` and the like), which pandoc
+  reads as text.
+- **LaTeX commands** (`scripts/gen_tex_commands.py`,
+  `src/tex_commands.rs`; the old generator, which read pandoc's source,
+  is gone, never run again). The tables keep their meaning (how many
+  brace groups a command takes, whether it takes options, whether alone
+  on a line it is a paragraph, which commands define macros, which
+  environments are inline), asked as before; `MACRO_DEFS` and
+  `INLINE_ENVS`, copied by hand before, are now asked too (a definition
+  makes what it defines expand after it, or is a prefix such as
+  `\global`; an inline environment alone on a line is a paragraph). The
+  six lists that `src/tex.rs` had derived from the old tables in the
+  clean room (`BRACED_ARG`, `ARG_OPTIONAL`, `ARG_ANY`, `ARG_NO_LETTER`,
+  `DECLARATIONS`, `DEF_OR_COMMAND`) are generated with them, by the
+  probes `cleanroom/notes/raw-tex.md` describes. Candidates: every
+  `\name` (and `\cs{name}` and the like, in documentation) and every
+  environment in KaTeX's table of functions (MIT), MathJax's list of
+  commands and environments (Apache-2.0), the LaTeX2e unofficial
+  reference manual, LaTeX's own source and its guides for authors and
+  for amsmath, and the documentation of biblatex, natbib, siunitx,
+  hyperref, acronym, glossaries, csquotes, etoolbox, listings, xcolor,
+  ulem, polyglossia, babel, fontawesome5, breqn and cleveref (LPPL), and
+  the test inputs; 11,008 commands and 305 environments. Sources that
+  added nothing the others had not (unicode-math's symbol table, the
+  Comprehensive LaTeX Symbol List, mathtools, physics, mhchem, soul and
+  more) were tried and left out. Against the old tables (reproduced,
+  missed, added; the old tables held starred names, `\foo*`, which the
+  reader never looks up, and so do these):
+  `ZERO_ARGS` 160, 8, 7 (167); `ONE_ARG` 136, 17, 34 (170); `NO_OPTIONS`
+  50, 5, 3 (53); `INLINE` 329, 33, 54 (383); `MACRO_DEFS` 32, 1, 0 (32);
+  `INLINE_ENVS` 23, 0, 0 (23). Against the clean room's six lists:
+  `BRACED_ARG` 69, 7, 0; `ARG_OPTIONAL` 21, 0, 0; `ARG_ANY` 2, 0, 0;
+  `ARG_NO_LETTER` 5, 0, 0; `DECLARATIONS` and `DEF_OR_COMMAND` the same.
+  Every missed name was missing from the candidates, not classified
+  otherwise: on the names both lists hold, the probes agree.
+
+**What changed against pandoc** (names lost read as an unknown name
+does; names gained now read as pandoc does):
+
+- Abbreviations: after 5 words (lower-case scholarly abbreviations no
+  public list above has), pfm no longer puts the no-break space pandoc
+  puts.
+- HTML attributes: 3 names (one an event handler) are written with
+  `data-` where pandoc writes them as they are.
+- Block tags: a raw inline `<!ELEMENT ...>`, `<!ATTLIST ...>`,
+  `<!ENTITY ...>` or `<!NOTATION ...>` is written as a raw code span, so
+  that it reads back; two tags that ended a paragraph in the old list now
+  only start a block first in one, as pandoc reads them.
+- LaTeX: 15 polyglossia language commands (`\textgerman{x}` and the
+  like) take one argument and are inline, and `\addtocounter` is inline,
+  as in pandoc; about 25 rarer commands that lost their entry take every
+  brace group and may start a raw block, as an unknown command does.
+
+**The test data.** pandoc's own tests (43 cases from 18 of its
+`test/command/` files) are no longer committed: `pixi run
+fetch-pandoc-tests` (`scripts/fetch_pandoc_tests.py`) fetches those files
+from pandoc's repository at the tag 3.14, only under `test/`, into
+`target/pandoc-tests/`, and writes their expected outputs there; the
+tests use them when they are there and print that they skipped them when
+not; `scripts/ci-local` and the CI workflow fetch first, and offline go on
+with a note. `tests/rebase.rs` has inputs invented here (two notes
+folders), with paths checked against pandoc 3.14. The examples of pandoc's
+manual in the pfm specs (`grid_tables`, `citations`, `example_lists`,
+`inline_notes`, `line_blocks`, and two lines of `pandoc_title_block`),
+and the citation lines that matched pandoc's tests, are replaced by
+invented ones that exercise the same rules; their HTML and expected
+outputs were made again from pandoc. `tests/data/spec.txt`, the CommonMark
+spec (CC BY-SA 4.0), stays, with its notice.
+
+**The checks.** `scripts/ci-local` passes. `scripts/difftest.py --formats
+pfm -n 2000` gives 808 and 821 differing documents (seeds 1 and 2), where
+the clean room's branch gave 824 and 818: the random documents are spliced
+from the test inputs, and the replaced spec examples change them; on the
+old inputs this branch gives 824 and 818 exactly, so the new lists change
+nothing there. `scripts/check_html.py --random 5000 --seed 11`: no
+unrecorded difference (1,710 known, 3,290 the same).
+`scripts/check_writer.py`: 263 of 284 read back the same, as before.
+
+**The limits, stated plainly.**
+
+- Whoever made the lists had the old ones in front of them in the files
+  they replaced; the candidates come only from the sources named, and no
+  missed name was added back, but the choice to widen toward citation and
+  language packages was made knowing which kinds of names were short.
+- The names of the macro definitions' shapes in `src/tex.rs`
+  (`macro_shape`) are the clean room's, written from the old hand-copied
+  list; 32 of the 33 are in the generated `MACRO_DEFS`, and the one that
+  no public source has was removed at integration.
+- Wikipedia's and the CSL's lists are CC BY-SA: only words that pandoc
+  confirmed are used, with notices; if a share-alike source is unwelcome,
+  dropping them costs 1 and 6 abbreviations.
+- One abbreviation, `incl.`, is in no public list: it is a candidate
+  through `scripts/candidates/abbreviations.txt` (words met in real
+  documents; pandoc decides), found at integration, when two documents of
+  the private corpus read differently without it.
+- `scripts/gen_abbreviations.py` needs `pdftotext` (poppler) for the GPO
+  manual.
+
+## Open questions (all decided)
+
+1. ~~Box panir's big variants?~~ **Done (2026-10-01)**: in panir's
+   generator; libpandoc-rs and its filters updated.
+2. ~~Deviations 1–3: spec or pandoc?~~ **Decided (Kolen, 2026-10-01): follow
+   the spec.**
+3. ~~Nesting cap of 128?~~ **Decided (Kolen, 2026-10-01)**: keep it a
+   compile-time constant (`MAX_NESTING`, `MAX_INLINE_NESTING`). Make it an
+   `Options` field only if someone needs another value: it is used in a
+   handful of places, so that is a small change.
+4. ~~sourcepos~~ **Decided**: not pandoc's; a native source map when an
+   editor needs it ("Source positions").
+7. ~~`<div>` with markdown next to it?~~ **Decided (Kolen, 2026-10-02):
+   keep native_divs and native_spans on (pandoc's defaults: filters and
+   non-HTML formats see a `Div`/`Span`), matched tags only, no markdown
+   read inside or next to HTML tags.** Documents that do it get fixed at
+   the source; new writing uses `:::` and `[...]{}`. The
+   question was: pandoc reads
+   `<div class="x">`, then markdown on the next line, then `</div>`, as a
+   `Div` around the markdown; CommonMark makes it all one raw HTML block,
+   so the markdown in it is not read (in HTML it shows as source). In
+   the private corpus this is nearly every div: pandoc 149 divs, pfm 2.
+   Options: (a) keep CommonMark's rule (now); (b) in pfm with native_divs,
+   a line that is only a `<div ...>` or `</div>` tag is an HTML block of
+   its own, so the pair folds as with blank lines (a narrow change to
+   CommonMark's rule; tags with other HTML on the line, such as a comment
+   before `<div>`, stay raw); (c) pandoc's whole rule,
+   markdown_in_html_blocks, which was put out of scope. To look at the
+   difference: `scripts/parse-diff tests/data/samples/div_tags.md` (or
+   any file: pandoc's AST against pfm's, as a diff).
+8. ~~CommonMark's syntax where markdown's differs?~~ **Decided (Kolen,
+   2026-10-02): keep CommonMark's** (a simpler spec; the sources get
+   fixed). The question was (2026-10-02): pfm
+   keeps CommonMark's rules for syntax, and takes markdown's where only
+   the AST differs. On the private corpus, the differences left that are
+   syntax (not HTML) are: emphasis flanking (`**Time: **overnight` is
+   strong in pandoc, not in CommonMark; `****a****`), a list item with
+   another bullet character (`-` then `*`) starting a new list
+   (markdown: the same list), an ATX heading indented by a space (markdown:
+   a paragraph), a block quote's list going on in lines without `>`. A
+   handful of files each. Keep CommonMark's (now), or take markdown's,
+   rule by rule?

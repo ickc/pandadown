@@ -1,0 +1,47 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "ignore_line_breaks",
+   "markdown": "a\nb  \nc\n中\n文\n",
+   "format": "pfm+ignore_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "ab"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "c中文"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>ab<br />\nc中文</p>\n"
+  }
+ ]
+}

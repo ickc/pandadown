@@ -1,0 +1,327 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 6,
+   "section": "tex_math_single_backslash",
+   "markdown": "a \\(x\\) b \\[y\\] c \\\\(z\\\\) \\(a\\)5 \\(\\text{\\)}\\)\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "y"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\(z\\)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "\\text{\\)}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span class=\"math inline\">\\(x\\)</span> b <span class=\"math display\">\\[y\\]</span> c \\(z\\) <span class=\"math inline\">\\(a\\)</span>5 <span class=\"math inline\">\\(\\text{\\)}\\)</span></p>\n"
+  },
+  {
+   "example": 2,
+   "line": 12,
+   "section": "tex_math_single_backslash",
+   "markdown": "a \\(x % \\)\ny\\) b \\(c { \\) } \\) d \\(e { \\) f \\[g \\\\] h\\] i \\( j \\ \\)\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x % \\)\ny"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "c { \\) }"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(e"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "{"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ")"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "f"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "g \\\\] h"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "i"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "j \\ "
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <span class=\"math inline\">\\(x % \\)\ny\\)</span> b <span class=\"math inline\">\\(c { \\) }\\)</span> d (e { ) f <span class=\"math display\">\\[g \\\\] h\\]</span> i <span class=\"math inline\">\\(j \\ \\)</span></p>\n"
+  },
+  {
+   "example": 3,
+   "line": 22,
+   "section": "tex_math_single_backslash",
+   "markdown": "a \\(\\) b \\[\\] c \\( \\) d \\(\\)\\) e\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "()"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         ""
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "())"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a () b [] c <span class=\"math inline\">\\(\\)</span> d ()) e</p>\n"
+  }
+ ]
+}

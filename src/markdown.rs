@@ -1,0 +1,3502 @@
+//! A markdown writer: pandoc's AST as CommonMark with the given extensions,
+//! such that reading it back (with the same extensions) gives the same AST.
+//!
+//! Text is escaped where it would mean something but text (`needs_escape`),
+//! and each block's text is read back: if it does not give the same
+//! inlines, it is escaped generously (every ASCII punctuation character
+//! that could mean something anywhere). Constructs that
+//! the extensions cannot express are written as near as possible.
+
+use panir::{
+    Alignment, Attr, Block, Inline, ListNumberDelim, ListNumberStyle, MathType, Meta, MetaValue,
+    Pandoc, QuoteType,
+};
+
+use crate::ext::{Extension, Extensions};
+
+/// How the writer lays text out in lines (pandoc's `--wrap`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Wrap {
+    /// lines filled up to the columns (pandoc's default)
+    #[default]
+    Auto,
+    /// a paragraph on one line
+    None,
+    /// the line endings of the text (its soft breaks) kept
+    Preserve,
+}
+
+/// The writer's layout: pandoc's `--wrap` and `--columns`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WriteOptions {
+    pub wrap: Wrap,
+    pub columns: usize,
+}
+
+impl Default for WriteOptions {
+    /// pandoc's: `--wrap=auto --columns=72`.
+    fn default() -> Self {
+        WriteOptions {
+            wrap: Wrap::Auto,
+            columns: 72,
+        }
+    }
+}
+
+/// Write a document as markdown (CommonMark with these extensions), its
+/// soft breaks as line endings (`Wrap::Preserve`): reading it back gives
+/// the same AST.
+pub fn to_markdown(doc: &Pandoc, ext: Extensions) -> String {
+    let opts = WriteOptions {
+        wrap: Wrap::Preserve,
+        ..WriteOptions::default()
+    };
+    to_markdown_with(doc, ext, &opts)
+}
+
+/// Write a document as markdown, laid out as `opts` says. With
+/// `Wrap::Auto` and `Wrap::None`, reading it back gives the same AST but
+/// for spaces and soft breaks, which take each other's place.
+pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> String {
+    // wrapped, soft breaks are spaces, where a line may end or not; and
+    // adjacent `Str`s one, so that the text is the same however the AST
+    // splits them (writing it again is a fixed point, as a formatter's)
+    let wrapped;
+    let doc = if opts.wrap == Wrap::Preserve {
+        doc
+    } else {
+        wrapped = normalized(doc);
+        &wrapped
+    };
+    let mut w = Writer {
+        ext,
+        wrap: opts.wrap,
+        columns: opts.columns,
+        margin: 0,
+        fill: false,
+        fill_next: false,
+        hang: 0,
+        hang_now: 0,
+        notes: Vec::new(),
+        strategy: Strategy::Star,
+        notes_written: 0,
+        list_pad: 0,
+        lone_loose: false,
+        emph_seen: 0,
+        in_cite: false,
+        note_depth: 0,
+        tex_start_code: false,
+        at_block_start: false,
+        item_depth: 0,
+        generous: false,
+        inline_depth: 0,
+        bracket_depth: 0,
+        in_table: 0,
+        before_attrs: false,
+        indent_lines: false,
+        force_generous: false,
+        headings: heading_labels(doc),
+        tildes: 0,
+        carets: 0,
+        note_cache: std::collections::HashMap::new(),
+    };
+    let mut out = String::new();
+    if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
+        out.push_str("---\n");
+        w.yaml_map(&doc.meta, 0, &mut out);
+        out.push_str("---\n\n");
+    }
+    let mut body = w.blocks(&doc.blocks, false);
+    // An HTML block left open at the document's end (a comment with no
+    // `-->`) would take the notes' definitions written after it: it is
+    // written after them (a note's definition may stand anywhere).
+    let mut last = None;
+    if let (false, Some((b @ Block::RawBlock(r), rest))) =
+        (w.notes.is_empty(), doc.blocks.split_last())
+    {
+        // (not one that a blank line ends; nor after a `Plain`, which is
+        // one only with the HTML right after it)
+        if r.format == "html"
+            && html_block_state(&r.text) == HtmlEnd::Unclosed
+            && !matches!(rest.last(), None | Some(Block::Plain(_)))
+        {
+            w.notes.clear();
+            body = w.blocks(rest, false);
+            last = Some(b);
+        }
+    }
+    // pfm: a `%` first would begin a title block
+    if out.is_empty() && body.starts_with('%') && ext.has(Extension::PandocTitleBlock) {
+        out.push('\\');
+    }
+    // pfm with mmd_title_block: a first line such as a list item `- a: b`
+    // would begin a MultiMarkdown title block (as in pandoc), and escaping
+    // its colon is no way out everywhere (code, emoji, bare URIs); a blank
+    // line first is
+    if out.is_empty()
+        && ext.is_pfm()
+        && ext.has(Extension::MmdTitleBlock)
+        && crate::title::mmd_title_block(&body).is_some()
+    {
+        out.push('\n');
+    }
+    out.push_str(&body);
+    w.notes_written = w.notes.len();
+    let mut open_at_end =
+        (w.notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
+    if !w.notes.is_empty() {
+        let notes = std::mem::take(&mut w.notes);
+        if last.is_none() {
+            open_at_end = notes.last().is_some_and(|n| n.ends_with('\n'));
+        }
+        for (i, n) in notes.iter().enumerate() {
+            if !out.is_empty() {
+                out.push_str("\n\n");
+            }
+            // (an HTML block keeps the space after the colon: on the
+            // next line, as a fence)
+            let fenced = n.starts_with("```")
+                || n.starts_with("~~~")
+                || n.starts_with(":::")
+                || crate::scan::html_block_start(n.trim_start_matches(' ').as_bytes(), false)
+                    .is_some();
+            if fenced {
+                out.push_str(&format!("[^{}]:\n", i + 1));
+                out.push_str(&indent(n, "    ", true));
+            } else {
+                out.push_str(&format!("[^{}]: ", i + 1));
+                out.push_str(&indent(n, "    ", false));
+            }
+        }
+    }
+    if let Some(b) = last {
+        out.push_str("\n\n");
+        out.push_str(&w.block(b, false));
+    }
+    // an HTML block left open at the end keeps the empty last line that a
+    // final line ending makes: then that line ending is the block's own
+    // (in the last note too, whose text then ends with it)
+    if !out.is_empty() && !open_at_end {
+        out.push('\n');
+    }
+    out
+}
+
+/// Is the last block, at the bottom of the last containers that go on over
+/// blank lines, raw HTML ending in an empty line?
+fn ends_with_open_html(bs: &[Block]) -> bool {
+    match bs.last() {
+        Some(Block::RawBlock(r)) => r.format == "html" && r.text.ends_with("\n\n"),
+        Some(Block::BulletList(items)) => items.last().is_some_and(|i| ends_with_open_html(i)),
+        Some(Block::OrderedList(l)) => l.content.last().is_some_and(|i| ends_with_open_html(i)),
+        Some(Block::Div(d))
+            if d.attr
+                .attributes
+                .iter()
+                .any(|(k, v)| k == "wrapper" && v == "1") =>
+        {
+            ends_with_open_html(&d.content)
+        }
+        _ => false,
+    }
+}
+
+/// How an HTML block's text ends.
+#[derive(PartialEq, Eq)]
+enum HtmlEnd {
+    /// with its end condition (`-->`, `</script>`...): the next line is
+    /// another block's
+    Closed,
+    /// one of those that end so, but it has not (its container ended):
+    /// it would go on over blank lines
+    Unclosed,
+    /// at a blank line (the other kinds), or it is no HTML block's text
+    Blank,
+}
+
+fn html_block_state(text: &str) -> HtmlEnd {
+    // (the block's text keeps the spaces before it)
+    let text = text.trim_start_matches(' ');
+    match crate::scan::html_block_start(text.as_bytes(), false) {
+        Some(kind @ 1..=5) => {
+            let last = text
+                .trim_end_matches('\n')
+                .rsplit('\n')
+                .next()
+                .unwrap_or("");
+            if crate::scan::html_block_end(kind, last.as_bytes()) {
+                HtmlEnd::Closed
+            } else {
+                HtmlEnd::Unclosed
+            }
+        }
+        _ => HtmlEnd::Blank,
+    }
+}
+
+/// Is the last block, at the bottom of the last containers, raw HTML of
+/// a kind that ends only with its own end, and has not?
+fn ends_in_unclosed_html(b: &Block) -> bool {
+    let last = |bs: &[Block]| bs.last().is_some_and(ends_in_unclosed_html);
+    match b {
+        Block::RawBlock(r) => r.format == "html" && html_block_state(&r.text) == HtmlEnd::Unclosed,
+        Block::BulletList(items) => items.last().is_some_and(|i| last(i)),
+        Block::OrderedList(l) => l.content.last().is_some_and(|i| last(i)),
+        Block::BlockQuote(bs) => last(bs),
+        _ => false,
+    }
+}
+
+/// Where a space or a soft break may become a line ending (`Wrap::Auto`),
+/// in a paragraph's text until it is filled (`fill_lines`). A line
+/// ending of the text itself (NEL, which needs no escape) read back is no
+/// NEL: the paragraph is then written again without it.
+const BREAK: char = '\u{85}';
+
+struct Writer {
+    ext: Extensions,
+    wrap: Wrap,
+    columns: usize,
+    /// the columns the text is indented by (block quotes, items, notes)
+    margin: usize,
+    /// the text being written is a paragraph's to fill: its spaces as
+    /// `BREAK`
+    fill: bool,
+    /// the next `block_inlines` is a paragraph's to fill
+    fill_next: bool,
+    /// the columns the first line of the next paragraph filled starts
+    /// further right (a note's `[^12]: ` over its indentation), and of
+    /// this one's
+    hang: usize,
+    hang_now: usize,
+    /// footnote bodies, written
+    notes: Vec<String>,
+    /// how to choose emphasis delimiters (see `block_inlines`)
+    strategy: Strategy,
+    /// footnotes written at the end
+    notes_written: usize,
+    /// the least room for a list item's marker (see `blocks`)
+    list_pad: usize,
+    /// the item is a loose list's only item, with one block: nothing in it
+    /// would show it loose (see `item_with`)
+    lone_loose: bool,
+    /// emphases written so far in this attempt (`Strategy::Mask`)
+    emph_seen: usize,
+    /// in a citation's brackets, where `;` separates citations
+    in_cite: bool,
+    /// how many notes the text is in
+    note_depth: usize,
+    /// raw TeX first in a paragraph in a code span (see `line_seq`)
+    tex_start_code: bool,
+    /// how many list items the text is in (pfm: there a list ends a
+    /// `Plain` with no blank line)
+    item_depth: usize,
+    /// the inline being written is first in its block (see `line_seq`)
+    at_block_start: bool,
+    /// escape every ASCII punctuation character that could mean something
+    /// (the fallback); else only where it would mean something here (see
+    /// `text`), which `block_inlines` checks by reading the text back
+    generous: bool,
+    /// inlines being written, around the text (1: the text's own `Str`),
+    /// and those of them in brackets (links, images, spans, citations)
+    inline_depth: usize,
+    bracket_depth: usize,
+    /// in a table, where `|` may end a cell
+    in_table: usize,
+    /// in a heading with attributes after its text
+    before_attrs: bool,
+    /// the later lines of raw HTML and of titles are indented four
+    /// spaces: where one would start a block (the reader drops a
+    /// paragraph line's indentation). Tried when nothing else reads back.
+    indent_lines: bool,
+    /// escape generously from the first attempt (a heading whose text
+    /// with its attributes did not read back)
+    force_generous: bool,
+    /// the document's headings' texts, as reference labels (a `[...]` of
+    /// one is a link, with implicit_header_references)
+    headings: std::collections::HashSet<String>,
+    /// how many `~` and `^` the block's text has (one alone pairs with
+    /// nothing)
+    tildes: usize,
+    carets: usize,
+    /// notes written, by the note and the number of notes before it: the
+    /// notes inside it and its body
+    note_cache: std::collections::HashMap<(usize, usize), (Vec<String>, String)>,
+}
+
+/// How pandoc's markdown reads an HTML tag, as its output shows.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PandocTag {
+    /// not a raw inline anywhere in a paragraph (it ends the paragraph,
+    /// or is text)
+    Block,
+    /// not a raw inline first in a paragraph (it starts a block there)
+    Either,
+}
+
+// The tags pandoc's markdown does not read back as the raw inline they
+// were written as (within a paragraph; first in one): generated by
+// `scripts/gen_block_tags.py` from public vocabularies, each asked of pandoc.
+use crate::block_tags_table::{BLOCK_TAGS, EITHER_TAGS};
+
+/// The kind of tag `text` is, to pandoc's markdown (its name, any case,
+/// after `<` or `</`).
+fn pandoc_tag(text: &str) -> Option<PandocTag> {
+    let rest = text.strip_prefix('<')?;
+    let rest = rest.strip_prefix('/').unwrap_or(rest);
+    let end = rest
+        .char_indices()
+        .find(|&(i, c)| !(c.is_ascii_alphanumeric() || (i == 0 && matches!(c, '?' | '!'))))
+        .map_or(rest.len(), |(i, _)| i);
+    let name = rest[..end].to_ascii_lowercase();
+    if BLOCK_TAGS.binary_search(&name.as_str()).is_ok() {
+        Some(PandocTag::Block)
+    } else if EITHER_TAGS.binary_search(&name.as_str()).is_ok() {
+        Some(PandocTag::Either)
+    } else {
+        None
+    }
+}
+
+/// How many emphases a paragraph may have for `Strategy::Mask` to try
+/// every choice of delimiters.
+const MASK_EMPHASES: usize = 6;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Strategy {
+    /// `*` everywhere, no exceptions (as the source most likely had it)
+    PureStar,
+    /// `_` everywhere, no exceptions
+    PureUnderscore,
+    /// `*` everywhere (but emphasis right inside the same kind)
+    Star,
+    /// `_` everywhere (but the same)
+    Underscore,
+    /// `*` outside, the other character inside or next to emphasis
+    StarAlternating,
+    /// `_` outside, the other inside or next
+    UnderscoreAlternating,
+    /// `_` outside, `*` everywhere inside
+    UnderscoreThenStar,
+    /// `*` outside, `_` everywhere inside
+    StarThenUnderscore,
+    /// each emphasis its own: bit `i` of the mask for the `i`th (in
+    /// document order), `_` when set
+    Mask(u8),
+}
+
+/// Prefix every line but (unless `first`) the first; blank lines stay empty.
+fn indent(s: &str, prefix: &str, first: bool) -> String {
+    let mut out = String::with_capacity(s.len() + prefix.len() * 4);
+    for (i, line) in s.split('\n').enumerate() {
+        if i > 0 {
+            out.push('\n');
+        }
+        if (i > 0 || first) && !line.is_empty() {
+            out.push_str(prefix);
+        }
+        out.push_str(line);
+    }
+    out
+}
+
+/// Prefix every line, blank ones too (block quotes).
+fn quote(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 8);
+    for (i, line) in s.split('\n').enumerate() {
+        if i > 0 {
+            out.push('\n');
+        }
+        if line.is_empty() {
+            out.push('>');
+        } else {
+            out.push_str("> ");
+            out.push_str(line);
+        }
+    }
+    out
+}
+
+/// How the writer reads its own text back: as it is (no tabs to expand),
+/// with the reader's default columns.
+fn reread_options(extensions: Extensions) -> crate::Options {
+    crate::Options {
+        tab_stop: 0,
+        ..crate::Options::new(extensions)
+    }
+}
+
+/// Do the blocks end in a definition whose last block is a `Para`?
+fn ends_in_definition_para(bs: &[Block]) -> bool {
+    match bs.last() {
+        Some(Block::DefinitionList(items)) => items
+            .last()
+            .and_then(|(_, defs)| defs.last())
+            .is_some_and(|d| matches!(d.last(), Some(Block::Para(_)))),
+        _ => false,
+    }
+}
+
+/// Is the block a bullet list as written: one, or (`wraps`: with the
+/// attributes extension) one in the div of its attributes?
+fn bullets(b: &Block, wraps: bool) -> bool {
+    match b {
+        Block::BulletList(_) => true,
+        Block::Div(d) if wraps && is_wrapper(&d.attr) && d.content.len() == 1 => {
+            bullets(&d.content[0], wraps)
+        }
+        _ => false,
+    }
+}
+
+fn is_wrapper(a: &Attr) -> bool {
+    a.attributes.iter().any(|(k, v)| k == "wrapper" && v == "1")
+}
+
+fn without_wrapper(a: &Attr) -> Attr {
+    let mut a = a.clone();
+    a.attributes.retain(|(k, v)| !(k == "wrapper" && v == "1"));
+    a
+}
+
+fn attr_is_empty(a: &Attr) -> bool {
+    a.identifier.is_empty() && a.classes.is_empty() && a.attributes.is_empty()
+}
+
+/// `{#id .class key="value"}`
+fn attr_text(a: &Attr) -> String {
+    let mut parts = Vec::new();
+    // (a backslash would escape what follows, a line ending would be a
+    // space, a tab spaces (pandoc's markdown expands tabs), a backtick
+    // would end a code fence's info, and pandoc's markdown reads no value
+    // that starts with whitespace)
+    let esc = |v: &str| {
+        let mut out = v
+            .replace('&', "&amp;")
+            .replace('"', "&quot;")
+            .replace('|', "&#124;")
+            .replace('\\', "&#92;")
+            .replace('`', "&#96;")
+            .replace('\t', "&#9;")
+            .replace('\n', "&#10;")
+            .replace('\r', "&#13;");
+        if out.starts_with([' ', '\t']) {
+            let c = out.remove(0);
+            out.insert_str(0, &format!("&#{};", c as u32));
+        }
+        out
+    };
+    // as `#id` and `.class` where pandoc's markdown reads them so (a
+    // class starts with a letter), else as `id="..."` and `class="..."`
+    let plain_id = a
+        .identifier
+        .chars()
+        .all(|c| c.is_alphanumeric() || "-_:.".contains(c));
+    if !a.identifier.is_empty() {
+        if plain_id {
+            parts.push(format!("#{}", a.identifier));
+        } else {
+            parts.push(format!("id=\"{}\"", esc(&a.identifier)));
+        }
+    }
+    let plain_class = |c: &str| {
+        c.starts_with(char::is_alphabetic)
+            && c.chars().all(|x| x.is_alphanumeric() || "-_:.".contains(x))
+    };
+    if a.classes.iter().all(|c| plain_class(c)) {
+        for c in &a.classes {
+            parts.push(format!(".{c}"));
+        }
+    } else {
+        parts.push(format!("class=\"{}\"", esc(&a.classes.join(" "))));
+    }
+    for (k, v) in &a.attributes {
+        // (`|` too: in a pipe table's cell, it would end the cell)
+        parts.push(format!("{k}=\"{}\"", esc(v)));
+    }
+    format!("{{{}}}", parts.join(" "))
+}
+
+/// Attributes as an HTML tag's (` id="a" class="b c" k="v"`).
+fn html_attrs(a: &Attr) -> String {
+    let esc = |v: &str| v.replace('&', "&amp;").replace('"', "&quot;");
+    let mut out = String::new();
+    if !a.identifier.is_empty() {
+        out.push_str(&format!(" id=\"{}\"", esc(&a.identifier)));
+    }
+    if !a.classes.is_empty() {
+        out.push_str(&format!(" class=\"{}\"", esc(&a.classes.join(" "))));
+    }
+    for (k, v) in &a.attributes {
+        out.push_str(&format!(" {k}=\"{}\"", esc(v)));
+    }
+    out
+}
+
+/// The longest run of `c` in `s`.
+fn longest_run(s: &str, c: char) -> usize {
+    let mut best = 0;
+    let mut cur = 0;
+    for x in s.chars() {
+        if x == c {
+            cur += 1;
+            best = best.max(cur);
+        } else {
+            cur = 0;
+        }
+    }
+    best
+}
+
+impl Writer {
+    // ---------------------------------------------------------- blocks
+
+    /// May this construct have attributes: commonmark_x's `attributes`,
+    /// or pandoc's markdown's extension for it?
+    fn attrs_ok(&self, e: Extension) -> bool {
+        self.ext.has(Extension::Attributes) || self.ext.has(e)
+    }
+
+    /// Is the raw block written as it is (not in a raw attribute's fence)?
+    fn raw_bare(&self, r: &panir::RawBlock) -> bool {
+        let reads_back = || {
+            let text = r.text.strip_suffix('\n').unwrap_or(&r.text);
+            let doc = crate::parse_with(&format!("{text}\n"), &reread_options(self.ext));
+            matches!(doc.blocks.as_slice(), [Block::RawBlock(x)] if **x == *r)
+        };
+        if matches!(r.format.as_str(), "tex" | "latex") && self.ext.has(Extension::RawTex) {
+            return reads_back();
+        }
+        // pfm: HTML blocks in a fence, as pandoc's markdown reads markdown
+        // in them
+        r.format == "html"
+            && self.ext.has(Extension::RawHtml)
+            && !self.ext.is_pfm()
+            && (!self.ext.has(Extension::RawAttribute) || reads_back())
+    }
+
+    /// Does raw TeX, in a paragraph, read back as itself (and a space
+    /// after it as a space: a command's name takes the spaces after it)?
+    fn raw_tex_inline_reads_back(&self, text: &str, space: bool) -> bool {
+        let doc = crate::parse_with(
+            &format!("x{text}{}!", if space { " " } else { "" }),
+            &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+        );
+        matches!(doc.blocks.as_slice(), [Block::Para(xs)]
+        if match xs.as_slice() {
+            [Inline::Str(_), Inline::RawInline(r), Inline::Str(_)] => !space && r.text == text,
+            [Inline::Str(_), Inline::RawInline(r), Inline::Space, Inline::Str(_)] => {
+                space && r.text == text
+            }
+            _ => false,
+        })
+    }
+
+    /// Math between dollars; else, where that is no math (`$x $`), between
+    /// backslashes if an extension reads them.
+    fn math(&self, m: &panir::Math) -> String {
+        let display = m.math_type == MathType::DisplayMath;
+        let d = if display { "$$" } else { "$" };
+        let dollars = format!("{d}{}{d}", m.text);
+        let backslashes = if self.ext.has(Extension::TexMathSingleBackslash) {
+            Some(if display {
+                ("\\[", "\\]")
+            } else {
+                ("\\(", "\\)")
+            })
+        } else if self.ext.has(Extension::TexMathDoubleBackslash) {
+            Some(if display {
+                ("\\\\[", "\\\\]")
+            } else {
+                ("\\\\(", "\\\\)")
+            })
+        } else {
+            None
+        };
+        // a line of the text could start a block (`***`, after a `%`
+        // comment): the reader drops a paragraph line's indentation, and
+        // four spaces start none
+        if m.text.contains('\n') && !self.math_reads_back(&dollars, m) {
+            let indented = format!("{d}{}{d}", m.text.replace('\n', "\n    "));
+            if self.math_reads_back(&indented, m) {
+                return indented;
+            }
+        }
+        match backslashes {
+            // empty math: `\(\)` is none, but its text is trimmed, so `\( \)`
+            Some((o, c)) if !self.math_reads_back(&dollars, m) => {
+                let text = if m.text.is_empty() { " " } else { &m.text };
+                format!("{o}{text}{c}")
+            }
+            _ => dollars,
+        }
+    }
+
+    fn math_reads_back(&self, text: &str, m: &panir::Math) -> bool {
+        let doc = crate::parse_with(
+            &format!("x{text}!"),
+            &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+        );
+        matches!(doc.blocks.as_slice(), [Block::Para(xs)]
+            if matches!(xs.as_slice(), [Inline::Str(_), Inline::Math(x), Inline::Str(_)]
+                if **x == *m))
+    }
+
+    /// Blocks, separated by blank lines (or, `tight`, by line endings).
+    fn blocks(&mut self, bs: &[Block], tight: bool) -> String {
+        let mut out = String::new();
+        let mut prev: Option<&Block> = None;
+        let mut bullet_alt = false;
+        for (i, b) in bs.iter().enumerate() {
+            // two bullet lists in a row: different bullets keep them apart
+            // (a list with attributes, in the div that holds them, is
+            // written as a list after a line of attributes)
+            let wraps = self.ext.has(Extension::Attributes);
+            if bullets(b, wraps) && prev.is_some_and(|p| bullets(p, wraps)) {
+                bullet_alt = !bullet_alt;
+            } else if bullets(b, wraps) {
+                bullet_alt = false;
+            }
+            // raw HTML indented after a list: the list's items indented more
+            let saved = self.list_pad;
+            if matches!(b, Block::BulletList(_) | Block::OrderedList(_))
+                && let Some(Block::RawBlock(r)) = bs.get(i + 1)
+            {
+                let lead = r.text.len() - r.text.trim_start_matches(' ').len();
+                if lead > 0 && self.raw_bare(r) {
+                    self.list_pad = lead + 1;
+                }
+            }
+            // pfm: raw HTML that ended the paragraph before (a `Plain`)
+            // goes right after it, as is
+            let html_after_plain = match (prev, b) {
+                (Some(Block::Plain(_)), Block::RawBlock(r)) => {
+                    self.ext.is_pfm()
+                        && r.format == "html"
+                        && matches!(
+                            crate::scan::html_block_start(r.text.as_bytes(), true),
+                            Some(1 | 6)
+                        )
+                }
+                _ => false,
+            };
+            // pfm: so does a div (its tags, the first alone on its line)
+            let div_after_plain = self.ext.is_pfm()
+                && self.ext.has(Extension::NativeDivs)
+                && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(_)));
+            let text = match b {
+                Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
+                Block::Div(d) if div_after_plain => {
+                    let inner = self.blocks(&d.content, false);
+                    let open = format!("<div{}>", html_attrs(&d.attr));
+                    if inner.is_empty() {
+                        format!("{open}\n\n</div>")
+                    } else {
+                        format!("{open}\n\n{inner}\n\n</div>")
+                    }
+                }
+                _ => self.block(b, bullet_alt),
+            };
+            self.list_pad = saved;
+            if text.is_empty() && !matches!(b, Block::Para(_) | Block::Plain(_)) {
+                prev = Some(b);
+                continue;
+            }
+            if prev.is_some() {
+                // in a tight item, text after a block that ends in a
+                // paragraph would run into that paragraph
+                // (so would raw HTML of a tag that interrupts no paragraph)
+                let text_next = matches!(b, Block::Para(_) | Block::Plain(_))
+                    || (matches!(b, Block::Header(_)) && text.contains('\n'))
+                    || matches!(b, Block::RawBlock(r) if r.format == "html"
+                        && crate::scan::html_block_start(
+                            r.text.trim_start_matches(' ').as_bytes(), true).is_none());
+                let open_before = prev.is_some_and(ends_in_paragraph);
+                // two block quotes in a row would be one
+                let quotes =
+                    matches!(b, Block::BlockQuote(_)) && matches!(prev, Some(Block::BlockQuote(_)));
+                // an HTML block goes on to a blank line (one that ended
+                // with its own end, a comment's `-->`, does not)
+                let html_before = matches!(prev, Some(Block::RawBlock(r))
+                    if r.format == "html" && html_block_state(&r.text) != HtmlEnd::Closed);
+                // a list or quote that ends in an HTML block left open (a
+                // comment with no `-->`): a blank line after it would be
+                // the block's
+                let open_html_before = prev
+                    .is_some_and(|p| !matches!(p, Block::RawBlock(_)) && ends_in_unclosed_html(p));
+                // (pfm: a heading or a block quote needs a blank line before)
+                let blank_before = self.ext.is_pfm()
+                    && ((matches!(b, Block::Header(_))
+                        && self.ext.has(Extension::BlankBeforeHeader))
+                        || (matches!(b, Block::BlockQuote(_))
+                            && self.ext.has(Extension::BlankBeforeBlockquote)));
+                // (pfm: in a list, a `Plain` then a list, with no blank
+                // line, as pandoc's markdown reads it)
+                let plain_list = self.ext.is_pfm()
+                    && self.item_depth > 0
+                    && matches!(prev, Some(Block::Plain(_)))
+                    && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
+                let needs_blank =
+                    (!tight || quotes || html_before || blank_before || (text_next && open_before))
+                        && !html_after_plain
+                        && !div_after_plain
+                        && !plain_list
+                        && !open_html_before;
+                out.push_str(if needs_blank { "\n\n" } else { "\n" });
+                // two ordered lists in a row would be one: a reference
+                // definition (which leaves nothing) between them
+                // (pfm: so do two bullet lists, whatever their bullets, in
+                // pandoc's markdown)
+                let merge = match (b, prev) {
+                    (Block::OrderedList(l2), Some(Block::OrderedList(l1))) => lists_would_merge(
+                        &l1.list_attributes,
+                        &l2.list_attributes,
+                        self.hash_list(&l2.list_attributes),
+                    ),
+                    (Block::BulletList(_), Some(Block::BulletList(_))) => self.ext.is_pfm(),
+                    (Block::DefinitionList(_), Some(Block::DefinitionList(_))) => true,
+                    _ => false,
+                };
+                if merge {
+                    if !needs_blank {
+                        out.push('\n');
+                    }
+                    out.push_str("[_]: #\n\n");
+                }
+            }
+            out.push_str(&text);
+            prev = Some(b);
+        }
+        out
+    }
+
+    fn block(&mut self, b: &Block, bullet_alt: bool) -> String {
+        match b {
+            // a paragraph empty or starting with a line ending: what is
+            // left of one after a reference definition and attributes
+            // (which a paragraph cannot keep)
+            Block::Para(xs)
+                if matches!(xs.first(), None | Some(Inline::SoftBreak))
+                    && self.ext.has(Extension::Attributes) =>
+            {
+                let rest = xs.get(1..).unwrap_or_default();
+                let mut out = String::from("[_]: #\n{.empty}");
+                if !xs.is_empty() {
+                    out.push('\n');
+                    out.push_str(&self.block_inlines(rest));
+                }
+                out
+            }
+            Block::Plain(xs) | Block::Para(xs) => {
+                self.fill_next = self.wrap == Wrap::Auto && self.in_table == 0;
+                self.block_inlines(xs)
+            }
+            Block::LineBlock(lines) if self.ext.has(Extension::LineBlocks) => lines
+                .iter()
+                .map(|l| {
+                    let t = self.inline_seq(l);
+                    if t.is_empty() {
+                        "|".to_owned()
+                    } else {
+                        format!("| {t}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Block::LineBlock(lines) => lines
+                .iter()
+                .map(|l| self.inlines(l))
+                .collect::<Vec<_>>()
+                .join("\\\n"),
+            Block::CodeBlock(c) => self.code_block(&c.attr, &c.text),
+            Block::RawBlock(r) => {
+                let text = r.text.strip_suffix('\n').unwrap_or(&r.text);
+                if self.raw_bare(r) {
+                    text.to_owned()
+                } else {
+                    let fence = "`".repeat(3.max(longest_run(&r.text, '`') + 1));
+                    let mut body = r.text.to_string();
+                    // (pfm reads the last line ending as none)
+                    if !body.is_empty() && (!body.ends_with('\n') || self.ext.is_pfm()) {
+                        body.push('\n');
+                    }
+                    format!("{fence}{{={}}}\n{body}{fence}", r.format)
+                }
+            }
+            Block::BlockQuote(bs) => {
+                self.margin += 2;
+                let inner = self.blocks(bs, false);
+                self.margin -= 2;
+                if inner.is_empty() {
+                    ">".into()
+                } else if self.ext.has(Extension::Alerts) && alert_like(&inner) {
+                    // (a quote whose text begins `[!NOTE]` is no alert:
+                    // its first line was empty, or a reference definition)
+                    quote(&format!("\\{inner}"))
+                } else {
+                    quote(&inner)
+                }
+            }
+            Block::OrderedList(l) => {
+                let a = &l.list_attributes;
+                let tight = is_tight(&l.content);
+                self.lone_loose = !tight && matches!(l.content.as_slice(), [i] if i.len() == 1);
+                let pad = self.list_pad;
+                let mut out = String::new();
+                for (i, item) in l.content.iter().enumerate() {
+                    self.list_pad = pad;
+                    let n = a.start + i as i64;
+                    let marker = if a.style == ListNumberStyle::Example
+                        && self.ext.has(Extension::ExampleLists)
+                    {
+                        match a.delimiter {
+                            ListNumberDelim::Period => "@.".to_owned(),
+                            ListNumberDelim::OneParen => "@)".to_owned(),
+                            _ => "(@)".to_owned(),
+                        }
+                    } else if self.hash_list(a) {
+                        // (pfm: numbered by the reader, `#.`)
+                        match a.delimiter {
+                            ListNumberDelim::OneParen => "#)".to_owned(),
+                            ListNumberDelim::TwoParens => "(#)".to_owned(),
+                            _ => "#.".to_owned(),
+                        }
+                    } else {
+                        ordered_marker(n, &a.style, &a.delimiter)
+                    };
+                    if i > 0 {
+                        out.push_str(if tight { "\n" } else { "\n\n" });
+                    }
+                    // after `A.` (and `I.`) an item needs two spaces
+                    let two = matches!(
+                        a.style,
+                        ListNumberStyle::UpperAlpha | ListNumberStyle::UpperRoman
+                    ) && matches!(
+                        a.delimiter,
+                        ListNumberDelim::Period | ListNumberDelim::DefaultDelim
+                    );
+                    let width = marker.chars().count() + if two { 2 } else { 1 };
+                    out.push_str(&self.item_with(&marker, width, item, tight));
+                }
+                out
+            }
+            Block::BulletList(items) => {
+                let tight = is_tight(items);
+                self.lone_loose = !tight && matches!(items.as_slice(), [i] if i.len() == 1);
+                let bullet = if bullet_alt { "*" } else { "-" };
+                let pad = self.list_pad;
+                let mut out = String::new();
+                for (i, item) in items.iter().enumerate() {
+                    self.list_pad = pad;
+                    if i > 0 {
+                        out.push_str(if tight { "\n" } else { "\n\n" });
+                        // the blank line after an empty task item is
+                        // swallowed (as commonmark-hs does): one more
+                        let empty_task = self.ext.has(Extension::TaskLists)
+                            && task_item(&items[i - 1]).is_some_and(|(_, rest)| rest.is_empty())
+                            && items[i - 1].len() == 1;
+                        if empty_task && !tight {
+                            out.push('\n');
+                        }
+                    }
+                    out.push_str(&self.bullet_item(bullet, item, tight));
+                }
+                out
+            }
+            Block::DefinitionList(items) => {
+                let mut out = String::new();
+                for (i, (term, defs)) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str("\n\n");
+                    }
+                    let tight = defs
+                        .iter()
+                        .all(|d| !d.iter().any(|b| matches!(b, Block::Para(_))));
+                    out.push_str(&self.block_inlines(term));
+                    for (k, d) in defs.iter().enumerate() {
+                        // (pfm: a definition that ends in a `Plain` has
+                        // the next right after it: pandoc's markdown
+                        // decides each by what follows it)
+                        let close = k > 0
+                            && self.ext.is_pfm()
+                            && matches!(defs[k - 1].last(), Some(Block::Plain(_)));
+                        out.push_str(if tight || close { "\n" } else { "\n\n" });
+                        // (tight or not, a definition's blocks are apart)
+                        self.margin += 4;
+                        let body = self.blocks(d, false);
+                        self.margin -= 4;
+                        out.push_str(":   ");
+                        out.push_str(&indent(&body, "    ", false));
+                    }
+                }
+                out
+            }
+            Block::Header(h) => self.header(h),
+            // `___`: no bullet makes it a list item's marker
+            Block::HorizontalRule => "___".into(),
+            Block::Table(t) => {
+                self.in_table += 1;
+                let s = self.table(t);
+                self.in_table -= 1;
+                s
+            }
+            Block::Figure(f) => {
+                // implicit_figures: an image alone in a paragraph
+                let img = match f.content.as_slice() {
+                    [Block::Plain(xs)] | [Block::Para(xs)] => match xs.as_slice() {
+                        [Inline::Image(i)] => Some(i),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                match img {
+                    // pfm: the caption is the image's text, its description
+                    // an `alt`, and the figure's attributes the image's
+                    Some(i) if self.ext.is_pfm() => {
+                        let mut i = i.clone();
+                        i.attr.identifier = f.attr.identifier.clone();
+                        if let [Block::Plain(xs)] | [Block::Para(xs)] = f.caption.content.as_slice()
+                        {
+                            if i.content != *xs {
+                                let alt = crate::html::inline_text(&i.content);
+                                i.attr.attributes.push(("alt".into(), alt.into()));
+                            }
+                            i.content = xs.clone();
+                        }
+                        i.attr.attributes.extend(f.attr.attributes.iter().cloned());
+                        self.inline_seq(&[Inline::Image(i)])
+                    }
+                    Some(i) => {
+                        let mut i = i.clone();
+                        i.attr.identifier = f.attr.identifier.clone();
+                        self.inline_seq(&[Inline::Image(i)])
+                    }
+                    None => self.blocks(&f.content, false),
+                }
+            }
+            Block::Div(d) => self.div(d, bullet_alt),
+        }
+    }
+
+    /// Is the list one that pfm writes with `#` markers: numbered from 1
+    /// in no style of its own (what `#.` reads as, with fancy_lists)?
+    fn hash_list(&self, a: &panir::ListAttributes) -> bool {
+        self.ext.is_pfm()
+            && self.ext.has(Extension::FancyLists)
+            && a.style == ListNumberStyle::DefaultStyle
+            && a.start == 1
+    }
+
+    fn header(&mut self, h: &panir::Header) -> String {
+        let mut attrs = if self.attrs_ok(Extension::HeaderAttributes) && !attr_is_empty(&h.attr) {
+            format!(" {}", attr_text(&h.attr))
+        } else {
+            String::new()
+        };
+        // (attributes after the text: an abbreviation's `.` there keeps
+        // its backslash, see `needs_escape`)
+        self.before_attrs = !attrs.is_empty();
+        let text = self.block_inlines(&h.content);
+        self.before_attrs = false;
+        // pfm: after a break's backslash, ` {` would be a no-break space:
+        // no attributes, if they are the identifier the reader makes
+        if self.ext.is_pfm() && matches!(h.content.last(), Some(Inline::LineBreak)) {
+            let alone = crate::parse_with(
+                &format!("{} {text}", "#".repeat(h.level.clamp(1, 6) as usize)),
+                &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+            );
+            if matches!(alone.blocks.as_slice(), [Block::Header(x)] if x.attr == h.attr) {
+                attrs.clear();
+            }
+        }
+        if text.contains('\n') && h.level <= 2 {
+            // more than one line: a setext heading
+            let underline = if h.level == 1 { "===" } else { "---" };
+            let written = format!("{text}{attrs}\n{underline}");
+            // the attributes are on the text's last line, which with them
+            // may start a block (`*` alone, then ` {#id}`): if the heading
+            // does not read back, its text escaped generously
+            if !attrs.is_empty() && !self.force_generous && !self.heading_reads_back(&written, h) {
+                self.force_generous = true;
+                self.before_attrs = true;
+                let text = self.block_inlines(&h.content);
+                self.before_attrs = false;
+                self.force_generous = false;
+                return format!("{text}{attrs}\n{underline}");
+            }
+            return written;
+        }
+        let hashes = "#".repeat(h.level.clamp(1, 6) as usize);
+        if text.is_empty() && !attrs.is_empty() && !self.ext.is_pfm() {
+            // (attributes after no text are none, in commonmark_x: on a
+            // line of their own before the heading)
+            format!("{}\n{hashes}", attrs.trim_start())
+        } else if text.is_empty() {
+            format!("{hashes}{attrs}")
+        } else {
+            format!("{hashes} {text}{attrs}")
+        }
+    }
+
+    /// Does a heading's text, as written, read back as a heading with
+    /// its content (notes and identifiers aside: the document decides
+    /// those)?
+    fn heading_reads_back(&self, text: &str, h: &panir::Header) -> bool {
+        let ext = self
+            .ext
+            .without(Extension::YamlMetadataBlock)
+            .without(Extension::PandocTitleBlock)
+            .without(Extension::MmdTitleBlock);
+        let doc = crate::parse_with(text, &reread_options(ext));
+        matches!(doc.blocks.as_slice(), [Block::Header(x)]
+            if x.level == h.level && same_but_notes(x.content.clone(), &h.content))
+    }
+
+    fn code_block(&mut self, attr: &Attr, text: &str) -> String {
+        if self.ext.is_pfm() {
+            return self.pfm_code_block(attr, text);
+        }
+        let fence = "`".repeat(3.max(longest_run(text, '`') + 1));
+        // the last class is the language; the rest are attributes
+        let mut info = String::new();
+        let mut rest = attr.clone();
+        if let Some(lang) = rest.classes.pop() {
+            info.push_str(&lang);
+            if lang.contains('{')
+                && rest.identifier.is_empty()
+                && rest.classes.is_empty()
+                && rest.attributes.is_empty()
+            {
+                // not to be read as attributes: something after it
+                info.push_str(" _");
+            }
+        }
+        if !attr_is_empty(&rest) {
+            if self.attrs_ok(Extension::FencedCodeAttributes) {
+                if !info.is_empty() {
+                    info.push(' ');
+                }
+                info.push_str(&attr_text(&rest));
+            } else {
+                info = attr
+                    .classes
+                    .first()
+                    .map(|c| c.to_string())
+                    .unwrap_or_default();
+            }
+        }
+        let mut body = text.to_owned();
+        if !body.is_empty() {
+            body.push('\n');
+        }
+        format!("{fence}{info}\n{body}{fence}")
+    }
+
+    /// pfm: the first class is the language, written as a word if
+    /// pandoc's markdown reads it back the same (it lowercases, and
+    /// renames `c++` and `objective-c`); the rest in attributes.
+    fn pfm_code_block(&mut self, attr: &Attr, text: &str) -> String {
+        let fence = "`".repeat(3.max(longest_run(text, '`') + 1));
+        let mut rest = attr.clone();
+        let mut info = String::new();
+        if let Some(lang) = attr.classes.first() {
+            let word = !lang.is_empty()
+                && !lang.contains(|c: char| c.is_whitespace() || "`{}".contains(c))
+                && lang.to_lowercase() == **lang
+                && !matches!(lang.as_str(), "c++" | "objective-c");
+            if word {
+                info.push_str(lang);
+                rest.classes.remove(0);
+            }
+        }
+        if !attr_is_empty(&rest) && self.attrs_ok(Extension::FencedCodeAttributes) {
+            if !info.is_empty() {
+                info.push(' ');
+            }
+            info.push_str(&attr_text(&rest));
+        }
+        let mut body = text.to_owned();
+        if !body.is_empty() {
+            body.push('\n');
+        }
+        format!("{fence}{info}\n{body}{fence}")
+    }
+
+    fn div(&mut self, d: &panir::Div, bullet_alt: bool) -> String {
+        // an alert
+        if let Some(t) = alert_type(d)
+            && self.ext.has(Extension::Alerts)
+        {
+            let body = self.blocks(&d.content[1..], false);
+            let mut out = format!("> [!{}]", t.to_uppercase());
+            if !body.is_empty() {
+                out.push('\n');
+                out.push_str(&quote(&body));
+            }
+            return out;
+        }
+        // attributes on a block: an attribute line before it
+        if is_wrapper(&d.attr) && d.content.len() == 1 && self.ext.has(Extension::Attributes) {
+            let inner = self.block(&d.content[0], bullet_alt);
+            return format!("{}\n{inner}", attr_text(&without_wrapper(&d.attr)));
+        }
+        let body = self.blocks(&d.content, false);
+        let fence = ":".repeat(3 + longest_fence_colons(&body));
+        let open = if attr_is_empty(&d.attr) && self.ext.is_pfm() {
+            format!("{fence} {{}}")
+        } else if attr_is_empty(&d.attr) {
+            format!("{fence} {{.div}}")
+        } else {
+            format!("{fence} {}", attr_text(&d.attr))
+        };
+        if body.is_empty() {
+            format!("{open}\n{fence}")
+        } else if self.ext.is_pfm() && ends_in_definition_para(&d.content) {
+            // (pfm: a definition's paragraph right before the fence would
+            // be `Plain`; a blank line keeps it `Para`)
+            format!("{open}\n{body}\n\n{fence}")
+        } else {
+            format!("{open}\n{body}\n{fence}")
+        }
+    }
+
+    fn bullet_item(&mut self, bullet: &str, item: &[Block], tight: bool) -> String {
+        // task lists: a box first
+        if self.ext.has(Extension::TaskLists)
+            && let Some((checked, rest_first)) = task_item(item)
+        {
+            let mut item = item.to_vec();
+            match &mut item[0] {
+                Block::Plain(xs) | Block::Para(xs) => *xs = rest_first.to_vec(),
+                _ => {}
+            }
+            let marker = format!("{bullet} [{}]", if checked { "x" } else { " " });
+            if matches!(&item[0], Block::Plain(xs) | Block::Para(xs) if xs.is_empty()) {
+                item.remove(0);
+                if !item.is_empty() {
+                    self.lone_loose = false;
+                    // the rest of the box's line would be a paragraph
+                    // (in pfm, the box's own: a blank line)
+                    let body = self.blocks(&item, tight);
+                    let gap = if self.ext.is_pfm() { "\n\n" } else { "\n" };
+                    return format!("{marker}{gap}{}", indent(&body, "  ", true));
+                }
+            }
+            return self.item_with(&marker, 2, &item, tight);
+        }
+        self.item(bullet, item, tight)
+    }
+
+    /// A list item: the marker, a space, the blocks indented under it.
+    fn item(&mut self, marker: &str, item: &[Block], tight: bool) -> String {
+        self.item_with(marker, marker.chars().count() + 1, item, tight)
+    }
+
+    fn item_with(&mut self, marker: &str, width: usize, item: &[Block], tight: bool) -> String {
+        // (at most 4 spaces after the marker, or the item starts with code)
+        let list_marker = marker.split(' ').next().unwrap_or(marker);
+        let width = width.max(self.list_pad.min(list_marker.chars().count() + 4));
+        self.list_pad = 0;
+        let lone_loose = std::mem::take(&mut self.lone_loose);
+        self.item_depth += 1;
+        self.margin += width;
+        let mut body = self.blocks(item, tight);
+        self.margin -= width;
+        self.item_depth -= 1;
+        if lone_loose && !body.is_empty() {
+            // a reference definition after a blank line makes it loose
+            // (it leaves nothing; nothing refers to it)
+            body.push_str("\n\n[_]: #");
+        }
+        if body.is_empty() {
+            return marker.to_owned();
+        }
+        let pad = " ".repeat(width);
+        // spaces at the start (raw HTML's) would count as the item's
+        // indentation: the marker alone on its line
+        if body.starts_with(' ') {
+            return format!("{marker}\n{}", indent(&body, &pad, true));
+        }
+        // (a task item's box is not part of the indentation)
+        let gap = " ".repeat(width.saturating_sub(marker.chars().count()).max(1));
+        format!("{marker}{gap}{}", indent(&body, &pad, false))
+    }
+
+    fn table(&mut self, t: &panir::Table) -> String {
+        if self.ext.is_pfm() {
+            return self.pfm_table(t);
+        }
+        let row = |w: &mut Writer, cells: &[panir::Cell]| -> String {
+            let texts: Vec<String> = cells
+                .iter()
+                .map(|c| {
+                    let s = match c.content.as_slice() {
+                        [] => String::new(),
+                        [Block::Plain(xs)] | [Block::Para(xs)] => w.block_inlines(xs),
+                        bs => w.blocks(bs, true).replace('\n', " "),
+                    };
+                    s.replace('|', "\\|")
+                })
+                .collect();
+            format!("| {} |", texts.join(" | "))
+        };
+        let mut out = String::new();
+        let ncols = t.col_specs.len();
+        let empty: Vec<panir::Cell> = Vec::new();
+        let head = t.head.rows.first().map(|r| &r.cells).unwrap_or(&empty);
+        out.push_str(&row(self, head));
+        out.push('\n');
+        let aligns: Vec<&str> = t
+            .col_specs
+            .iter()
+            .map(|c| match c.alignment {
+                Alignment::AlignLeft => ":--",
+                Alignment::AlignRight => "--:",
+                Alignment::AlignCenter => ":-:",
+                Alignment::AlignDefault => "---",
+            })
+            .collect();
+        out.push_str(&format!("|{}|", aligns.join("|")));
+        let _ = ncols;
+        for body in &t.bodies {
+            for r in body.head.iter().chain(&body.body) {
+                out.push('\n');
+                out.push_str(&row(self, &r.cells));
+            }
+        }
+        for r in &t.foot.rows {
+            out.push('\n');
+            out.push_str(&row(self, &r.cells));
+        }
+        if !attr_is_empty(&t.attr) && self.attrs_ok(Extension::TableAttributes) {
+            out = format!("{}\n{out}", attr_text(&t.attr));
+        }
+        out
+    }
+
+    /// pfm: a pipe table, if it reads back as the table; else a grid
+    /// table. Then the caption, with the table's attributes; with
+    /// table_width_attributes, its widths and row header columns are among
+    /// them, and the table is drawn without.
+    fn pfm_table(&mut self, t: &panir::Table) -> String {
+        let notes = self.notes.len();
+        let drawn = if self.ext.has(Extension::TableWidthAttributes) {
+            let mut d = t.clone();
+            for c in &mut d.col_specs {
+                c.width = panir::ColWidth::ColWidthDefault;
+            }
+            for b in &mut d.bodies {
+                b.row_head_columns = 0;
+                let mut rows = std::mem::take(&mut b.head);
+                rows.append(&mut b.body);
+                b.body = rows;
+            }
+            std::borrow::Cow::Owned(d)
+        } else {
+            std::borrow::Cow::Borrowed(t)
+        };
+        if let Some(pipe) = self.pfm_pipe(&drawn) {
+            let text = format!("{pipe}{}", self.table_caption(t));
+            if self.table_reads_back(&text, t, notes) {
+                return text;
+            }
+            self.notes.truncate(notes);
+        }
+        let grid = self.pfm_grid(&drawn);
+        format!("{grid}{}", self.table_caption(t))
+    }
+
+    /// `: caption {attributes}`, after a blank line (or nothing). With
+    /// table_captions_x, a caption's later blocks follow, indented, and the
+    /// short caption is an attribute.
+    fn table_caption(&mut self, t: &panir::Table) -> String {
+        if !self.ext.has(Extension::TableCaptions) {
+            return String::new();
+        }
+        let x = self.ext.has(Extension::TableCaptionsX);
+        let (text, rest) = match t.caption.content.as_slice() {
+            [] => (String::new(), String::new()),
+            [Block::Plain(xs)] | [Block::Para(xs)] => (self.block_inlines(xs), String::new()),
+            [Block::Plain(xs) | Block::Para(xs), bs @ ..] if x => {
+                (self.block_inlines(xs), self.blocks(bs, false))
+            }
+            bs if x => (String::new(), self.blocks(bs, false)),
+            bs => (self.blocks(bs, true).replace('\n', " "), String::new()),
+        };
+        let mut attr = t.attr.clone();
+        if self.ext.has(Extension::TableWidthAttributes) {
+            use crate::table_attrs::{
+                BODY_HEADS, ROW_HEADS, WIDTHS, format_body_heads, format_row_heads, format_widths,
+            };
+            if let Some(w) = format_widths(t) {
+                attr.attributes.push((WIDTHS.into(), w.into()));
+            }
+            if let Some(r) = format_row_heads(t) {
+                attr.attributes.push((ROW_HEADS.into(), r.into()));
+            }
+            if let Some(r) = format_body_heads(t) {
+                attr.attributes.push((BODY_HEADS.into(), r.into()));
+            }
+        }
+        if let (true, Some(short)) = (x, &t.caption.short) {
+            let s = self.block_inlines(short).replace('\n', " ");
+            attr.attributes
+                .push((crate::table_x::SHORT_CAPTION.into(), s.into()));
+        }
+        let mut attrs = if !attr_is_empty(&attr) && self.ext.has(Extension::TableAttributes) {
+            attr_text(&attr)
+        } else {
+            String::new()
+        };
+        if text.is_empty() && attrs.is_empty() {
+            if rest.is_empty() {
+                return String::new();
+            }
+            // an empty first paragraph, so that the blocks go on
+            attrs = "{}".into();
+        }
+        let sep = if text.is_empty() || attrs.is_empty() {
+            ""
+        } else {
+            " "
+        };
+        // one space after the `:`, so that the blocks' indentation is
+        // the caption's
+        let mut out = format!("\n\n: {text}{sep}{attrs}");
+        if !rest.is_empty() {
+            out.push_str("\n\n");
+            out.push_str(&indent(&rest, "  ", true));
+        }
+        out
+    }
+
+    /// A pipe table, if the table is one: a header row (or none), one
+    /// body, cells of one line of inlines, widths the dividers can give.
+    fn pfm_pipe(&mut self, t: &panir::Table) -> Option<String> {
+        let [body] = t.bodies.as_slice() else {
+            return None;
+        };
+        if !t.foot.rows.is_empty()
+            || !body.head.is_empty()
+            || body.row_head_columns != 0
+            || t.head.rows.len() > 1
+            || (t.head.rows.is_empty() && body.body.is_empty())
+        {
+            return None;
+        }
+        let n = t.col_specs.len();
+        let plain = |c: &panir::Cell| {
+            c.row_span == 1
+                && c.col_span == 1
+                && c.alignment == Alignment::AlignDefault
+                && attr_is_empty(&c.attr)
+        };
+        let rows: Vec<&panir::Row> = t.head.rows.iter().chain(&body.body).collect();
+        if rows
+            .iter()
+            .any(|r| r.cells.len() != n || !attr_is_empty(&r.attr) || !r.cells.iter().all(plain))
+        {
+            return None;
+        }
+        let line = |w: &mut Self, cells: &[panir::Cell]| -> Option<String> {
+            let mut out = String::from("|");
+            for c in cells {
+                let text = match c.content.as_slice() {
+                    [] => String::new(),
+                    [Block::Plain(xs)] | [Block::Para(xs)] => w.block_inlines(xs),
+                    _ => return None,
+                };
+                if text.contains('\n') {
+                    return None;
+                }
+                out.push_str(&format!(" {text} |"));
+            }
+            Some(out)
+        };
+        let head = match t.head.rows.first() {
+            Some(r) => line(self, &r.cells)?,
+            None => format!("|{}", "  |".repeat(n)),
+        };
+        // the dividers: alignments (a pipe table has no widths of its own)
+        if t.col_specs
+            .iter()
+            .any(|c| matches!(c.width, panir::ColWidth::ColWidth(_)))
+        {
+            return None;
+        }
+        let colons = |a: &Alignment| match a {
+            Alignment::AlignLeft => (true, false),
+            Alignment::AlignRight => (false, true),
+            Alignment::AlignCenter => (true, true),
+            Alignment::AlignDefault => (false, false),
+        };
+        let lens = vec![3; n];
+        let mut div = String::from("|");
+        for (c, len) in t.col_specs.iter().zip(lens) {
+            let (l, r) = colons(&c.alignment);
+            let dashes = len - l as usize - r as usize;
+            div.push_str(&format!(
+                "{}{}{}|",
+                if l { ":" } else { "" },
+                "-".repeat(dashes),
+                if r { ":" } else { "" }
+            ));
+        }
+        let mut out = format!("{head}\n{div}");
+        for r in &body.body {
+            out.push('\n');
+            out.push_str(&line(self, &r.cells)?);
+        }
+        Some(out)
+    }
+
+    /// A grid table: any cells, spans, a header and a footer; with
+    /// grid_tables_x, bodies and the attributes of the parts, rows and
+    /// cells, and cells' own alignments.
+    fn pfm_grid(&mut self, t: &panir::Table) -> String {
+        use crate::write_table::{Extras, GridCell, draw_grid, need, text_width};
+        let x = self.ext.has(Extension::GridTablesX);
+        let n = t.col_specs.len().max(1);
+        let empty_row = panir::Row {
+            attr: Attr::default(),
+            cells: Vec::new(),
+        };
+        let mut extras = Extras::default();
+        let mut rows: Vec<&panir::Row> = t.head.rows.iter().collect();
+        // grid_tables_x: a header of empty cells (which reads as none)
+        // where a line of `=` or the head's attributes need one
+        let has_rows = |b: &&panir::TableBody| !b.head.is_empty() || !b.body.is_empty();
+        let bodies: Vec<&panir::TableBody> = t.bodies.iter().filter(has_rows).collect();
+        if x && rows.is_empty()
+            && (bodies.len() > 1 || !t.foot.rows.is_empty() || !attr_is_empty(&t.head.attr))
+        {
+            rows.push(&empty_row);
+        }
+        let head = rows.len();
+        if x && !attr_is_empty(&t.head.attr) {
+            extras.top = Some(attr_text(&t.head.attr));
+        }
+        for (i, b) in bodies.iter().enumerate() {
+            if x && !attr_is_empty(&b.attr) {
+                match rows.len() {
+                    0 => extras.top = Some(attr_text(&b.attr)),
+                    r => extras.seps.push((r, attr_text(&b.attr))),
+                }
+            }
+            if x && i > 0 {
+                extras.breaks.push(rows.len());
+            }
+            rows.extend(&b.head);
+            rows.extend(&b.body);
+        }
+        let foot = t.foot.rows.len();
+        if x && foot > 0 && !attr_is_empty(&t.foot.attr) {
+            extras.seps.push((rows.len(), attr_text(&t.foot.attr)));
+        }
+        rows.extend(&t.foot.rows);
+        if x {
+            for (r, row) in rows.iter().enumerate() {
+                if !attr_is_empty(&row.attr) {
+                    extras.rows.push((r, attr_text(&row.attr)));
+                }
+            }
+        }
+        // the cells' places: the first column free in their row
+        let mut taken = vec![vec![false; n]; rows.len()];
+        let mut cells = Vec::new();
+        for (r, row) in rows.iter().enumerate() {
+            let mut c = 0;
+            for cell in &row.cells {
+                while c < n && taken[r][c] {
+                    c += 1;
+                }
+                if c >= n {
+                    break;
+                }
+                let rs = (cell.row_span.max(1) as usize).min(rows.len() - r);
+                let cs = (cell.col_span.max(1) as usize).min(n - c);
+                for row_taken in taken.iter_mut().skip(r).take(rs) {
+                    for x in row_taken.iter_mut().skip(c).take(cs) {
+                        *x = true;
+                    }
+                }
+                let mut text = self.blocks(&cell.content, false);
+                let mut lines = Vec::new();
+                if x {
+                    let mut a = cell.attr.clone();
+                    if let Some(v) = crate::table_x::align_name(cell.alignment) {
+                        a.attributes.push((crate::table_x::ALIGN.into(), v.into()));
+                    }
+                    if !attr_is_empty(&a) {
+                        lines.push(attr_text(&a));
+                    } else if crate::table_x::cell_attrs(&text).is_some() {
+                        // text that would read as attributes
+                        let i = text.len() - text.trim_start_matches(' ').len();
+                        text.insert(i, '\\');
+                    }
+                }
+                if !text.is_empty() {
+                    lines.extend(text.split('\n').map(str::to_owned));
+                }
+                cells.push(GridCell {
+                    row: r,
+                    col: c,
+                    row_span: rs,
+                    col_span: cs,
+                    lines,
+                });
+                c += cs;
+            }
+        }
+        // empty places get empty cells (a row of fewer cells)
+        for (r, row_taken) in taken.iter().enumerate() {
+            for (c, &x) in row_taken.iter().enumerate() {
+                if !x {
+                    cells.push(GridCell {
+                        row: r,
+                        col: c,
+                        row_span: 1,
+                        col_span: 1,
+                        lines: Vec::new(),
+                    });
+                }
+            }
+        }
+        let mut needs = vec![1; n];
+        for c in cells.iter().filter(|c| c.col_span == 1) {
+            needs[c.col] = needs[c.col].max(text_width(&c.lines));
+        }
+        let mut cols: Vec<usize> = needs.iter().map(|&m| (m + 2).max(3)).collect();
+        for c in cells.iter().filter(|c| c.col_span > 1) {
+            let have: usize =
+                cols[c.col..c.col + c.col_span].iter().sum::<usize>() + c.col_span - 1;
+            let want = need(&c.lines);
+            if have < want {
+                cols[c.col + c.col_span - 1] += want - have;
+            }
+        }
+        let aligns: Vec<Alignment> = t.col_specs.iter().map(|c| c.alignment).collect();
+        if rows.is_empty() {
+            // no rows: a header of empty cells (which reads as none)
+            let cells: Vec<GridCell> = (0..n)
+                .map(|c| GridCell {
+                    row: 0,
+                    col: c,
+                    row_span: 1,
+                    col_span: 1,
+                    lines: Vec::new(),
+                })
+                .collect();
+            return draw_grid(&cols, &aligns, 1, &cells, 1, 0, &extras);
+        }
+        draw_grid(&cols, &aligns, rows.len(), &cells, head, foot, &extras)
+    }
+
+    /// Does `text` read back as the table (notes' contents and citations'
+    /// note numbers aside)?
+    fn table_reads_back(&self, text: &str, t: &panir::Table, notes: usize) -> bool {
+        let mut text = text.to_owned();
+        for k in notes + 1..=self.notes.len() {
+            text.push_str(&format!("\n\n[^{k}]: x"));
+        }
+        let doc = crate::parse_with(
+            &text,
+            &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+        );
+        match doc.blocks.as_slice() {
+            [Block::Table(u)] => {
+                let mut a = Block::Table(Box::new(t.clone()));
+                let mut b = Block::Table(u.clone());
+                normalize_notes(&mut a);
+                normalize_notes(&mut b);
+                a == b
+            }
+            _ => false,
+        }
+    }
+
+    // --------------------------------------------------------- inlines
+
+    fn inlines(&mut self, xs: &[Inline]) -> String {
+        self.inline_seq(xs)
+    }
+
+    /// The inlines of a block: spaces at its edges as `&#32;` (else they
+    /// would be trimmed), and emphasis delimiters chosen so that reading
+    /// the text back gives the same inlines: the first strategy that does.
+    fn block_inlines(&mut self, xs: &[Inline]) -> String {
+        // a block's text (a note's, inside a link) starts afresh
+        let depths = (
+            std::mem::take(&mut self.inline_depth),
+            std::mem::take(&mut self.bracket_depth),
+        );
+        let counts = (self.tildes, self.carets);
+        (self.tildes, self.carets) = count_in_text(xs);
+        // (and its own attempts: a note's body inside a block's attempt
+        // starts afresh, and leaves the block's as it was)
+        let attempt = (
+            std::mem::replace(&mut self.generous, false),
+            self.strategy,
+            self.emph_seen,
+            std::mem::replace(&mut self.fill, std::mem::take(&mut self.fill_next)),
+            std::mem::replace(&mut self.hang_now, std::mem::take(&mut self.hang)),
+        );
+        let text = self.block_inlines_at(xs);
+        (
+            self.generous,
+            self.strategy,
+            self.emph_seen,
+            self.fill,
+            self.hang_now,
+        ) = attempt;
+        (self.inline_depth, self.bracket_depth) = depths;
+        (self.tildes, self.carets) = counts;
+        text
+    }
+
+    fn block_inlines_at(&mut self, xs: &[Inline]) -> String {
+        let tex_first = matches!(xs.first(), Some(Inline::RawInline(r))
+            if matches!(r.format.as_str(), "tex" | "latex"));
+        if tex_first {
+            let notes = self.notes.len();
+            let text = self.block_inlines_with(xs);
+            if self.reads_back(&text, xs, notes) {
+                return text;
+            }
+            self.notes.truncate(notes);
+            self.tex_start_code = true;
+            let text = self.block_inlines_with(xs);
+            self.tex_start_code = false;
+            return text;
+        }
+        self.block_inlines_with(xs)
+    }
+
+    fn block_inlines_with(&mut self, xs: &[Inline]) -> String {
+        let has_emph = xs.iter().any(has_emphasis);
+        // (pfm: `***x***` is Strong [Emph x] in pandoc's markdown, Emph
+        // [Strong x] in CommonMark: other characters inside first)
+        let strategies: &[Strategy] = if has_emph && self.ext.is_pfm() {
+            &[
+                Strategy::StarAlternating,
+                Strategy::UnderscoreAlternating,
+                Strategy::PureStar,
+                Strategy::PureUnderscore,
+                Strategy::Star,
+                Strategy::Underscore,
+                Strategy::UnderscoreThenStar,
+                Strategy::StarThenUnderscore,
+            ]
+        } else if has_emph {
+            &[
+                Strategy::PureStar,
+                Strategy::PureUnderscore,
+                Strategy::Star,
+                Strategy::Underscore,
+                Strategy::StarAlternating,
+                Strategy::UnderscoreAlternating,
+                Strategy::UnderscoreThenStar,
+                Strategy::StarThenUnderscore,
+            ]
+        } else {
+            &[Strategy::Star]
+        };
+        // the last resort: each emphasis's delimiter on its own, when they
+        // are few (2^n tries)
+        let n = if has_emph { emph_count(xs) } else { 0 };
+        let masks = (n <= MASK_EMPHASES)
+            .then(|| (0..1u8 << n).map(Strategy::Mask))
+            .into_iter()
+            .flatten();
+        let mut first = None;
+        // escaping only where needed first, read back to check; then
+        // escaping generously; and then, where raw HTML or a title goes
+        // over lines, all again with its later lines indented (one of
+        // them may start a block)
+        let saved = (self.generous, self.indent_lines);
+        // (asked only once the first attempt has failed: nearly every
+        // block reads back at once)
+        let mut over_lines_known = None;
+        let mut over_lines =
+            || *over_lines_known.get_or_insert_with(|| !saved.1 && lines_in_raw_or_title(xs));
+        for indent_lines in [saved.1, true] {
+            if indent_lines != saved.1 && !over_lines() {
+                break;
+            }
+            self.indent_lines = indent_lines;
+            for generous in [saved.0 || self.force_generous, true] {
+                self.generous = generous;
+                // (each emphasis's delimiter on its own only when escaping
+                // generously: the worst case, a block nothing writes
+                // exactly, stays near what it was)
+                let masks = masks.clone().filter(|_| generous);
+                // (the last attempt of all is taken unread, if the text
+                // has no emphasis to choose for)
+                let unread = generous && strategies.len() == 1 && (indent_lines || !over_lines());
+                for st in strategies.iter().copied().chain(masks) {
+                    self.strategy = st;
+                    if let Some(text) = self.attempt(xs, !unread) {
+                        self.strategy = Strategy::Star;
+                        (self.generous, self.indent_lines) = saved;
+                        return text;
+                    }
+                    first.get_or_insert(st);
+                }
+            }
+        }
+        // nothing reads back: the first strategy, escaped generously (and
+        // lines indented), unfilled
+        self.generous = true;
+        self.indent_lines = saved.1 || over_lines();
+        self.strategy = first.unwrap_or(Strategy::Star);
+        self.emph_seen = 0;
+        let fill = std::mem::take(&mut self.fill);
+        let text = self.edge_spaces(xs);
+        self.fill = fill;
+        self.strategy = Strategy::Star;
+        (self.generous, self.indent_lines) = saved;
+        text
+    }
+
+    /// The text in this attempt's way (`strategy`, `generous`), if it
+    /// reads back (or `check` is off), a paragraph's filled: if that does
+    /// not read back, unfilled.
+    fn attempt(&mut self, xs: &[Inline], check: bool) -> Option<String> {
+        self.emph_seen = 0;
+        let notes = self.notes.len();
+        let text = self.edge_spaces(xs);
+        if self.fill {
+            let width = self.columns.saturating_sub(self.margin).max(1);
+            let first = width.saturating_sub(self.hang_now).max(1);
+            let (filled, broke) = fill_lines(&text, width, first);
+            if self.reads_back(&filled, xs, notes) {
+                return Some(filled);
+            }
+            self.notes.truncate(notes);
+            if !broke {
+                // (the same as unfilled, but for a NEL of the text's own)
+                return None;
+            }
+            self.fill = false;
+            let text = self.attempt(xs, check);
+            self.fill = true;
+            return text;
+        }
+        if !check || self.reads_back(&text, xs, notes) {
+            return Some(text);
+        }
+        self.notes.truncate(notes);
+        None
+    }
+
+    fn edge_spaces(&mut self, xs: &[Inline]) -> String {
+        let (lead, rest) = match xs.split_first() {
+            Some((Inline::Space, rest)) => (true, rest),
+            _ => (false, xs),
+        };
+        let (rest, trail) = match rest.split_last() {
+            Some((Inline::Space, init)) => (init, true),
+            _ => (rest, false),
+        };
+        let mut out = String::new();
+        if lead {
+            out.push_str("&#32;");
+        }
+        out.push_str(&self.line_seq(rest, !lead));
+        if trail {
+            out.push_str("&#32;");
+        }
+        out
+    }
+
+    /// The inlines of a block, minding the starts of lines: raw HTML there
+    /// could start an HTML block instead.
+    fn line_seq(&mut self, xs: &[Inline], mut at_block_start: bool) -> String {
+        let mut out = String::new();
+        let mut line_start = at_block_start;
+        for (i, x) in xs.iter().enumerate() {
+            let prev = if i > 0 { xs.get(i - 1) } else { None };
+            let next = xs.get(i + 1);
+            // raw TeX first in a paragraph could be a raw TeX block: as is
+            // if the paragraph reads back (`block_inlines` tries), else in
+            // a code span
+            if let (true, true, Inline::RawInline(r)) = (at_block_start, self.tex_start_code, x)
+                && matches!(r.format.as_str(), "tex" | "latex")
+            {
+                out.push_str(&code_span(&r.text));
+                out.push_str(&format!("{{={}}}", r.format));
+                line_start = false;
+                at_block_start = false;
+                continue;
+            }
+            if let (true, Inline::RawInline(r)) = (line_start, x) {
+                let alone = next.is_none_or(begins_with_break);
+                if r.format == "html" && self.ext.has(Extension::RawHtml) {
+                    // (a block starts by its first line alone: a tag that
+                    // goes on over a line ending starts none)
+                    let first_line = r.text.split('\n').next().unwrap_or("");
+                    let starts_block =
+                        match crate::scan::html_block_start(first_line.as_bytes(), !at_block_start)
+                        {
+                            Some(7) => alone,
+                            Some(_) => true,
+                            None => false,
+                        };
+                    // (pfm: indented, a line after the first keeps its line
+                    // endings, which a code span would make spaces)
+                    let indent = self.ext.is_pfm() && !at_block_start;
+                    if starts_block {
+                        // (a code span of three backticks or more would
+                        // be a fence here)
+                        let fence = longest_run(&r.text, '`') >= 2;
+                        if self.ext.has(Extension::RawAttribute) && !indent && !fence {
+                            out.push_str(&code_span(&r.text));
+                            out.push_str("{=html}");
+                            line_start = false;
+                            at_block_start = false;
+                            continue;
+                        } else if !at_block_start {
+                            // an indented line goes on the paragraph
+                            out.push_str("    ");
+                        } else {
+                            // a reference definition first keeps the
+                            // paragraph open (nothing refers to it: text's
+                            // brackets are escaped, links are inline), and
+                            // indented, the line starts no HTML block
+                            out.push_str("[_]: #\n    ");
+                        }
+                    }
+                }
+            }
+            // pfm: a break at a block's end is a backslash there
+            if matches!(x, Inline::LineBreak) && next.is_none() && self.ext.is_pfm() {
+                out.push('\\');
+                continue;
+            }
+            self.at_block_start = at_block_start;
+            self.inline(x, prev, next, &mut out);
+            self.at_block_start = false;
+            line_start = matches!(x, Inline::SoftBreak | Inline::LineBreak);
+            at_block_start = false;
+        }
+        out
+    }
+
+    /// Does `text` read back as `xs` (notes' contents and citations' note
+    /// numbers aside)? Its notes (from number `notes` on)
+    /// get stand-in definitions; their contents are not compared.
+    fn reads_back(&self, text: &str, xs: &[Inline], notes: usize) -> bool {
+        // (a block's text, not a document: no title block or metadata at
+        // its start, and an image alone is no figure; the blocks around
+        // it decide those)
+        let ext = self
+            .ext
+            .without(Extension::YamlMetadataBlock)
+            .without(Extension::PandocTitleBlock)
+            .without(Extension::MmdTitleBlock)
+            .without(Extension::ImplicitFigures);
+        let mut text = text.to_owned();
+        for k in notes + 1..=self.notes.len() {
+            text.push_str(&format!("\n\n[^{k}]: x"));
+        }
+        let doc = crate::parse_with(&text, &reread_options(ext));
+        let mut blocks = doc.blocks;
+        let mut got = match blocks.pop() {
+            Some(Block::Para(ys)) if blocks.is_empty() => ys,
+            None => Vec::new(),
+            _ => return false,
+        };
+        // (wrapped, a line ending reads as a soft break, written for a space)
+        if self.wrap != Wrap::Preserve {
+            for x in &mut got {
+                panir::VisitMut::visit_inline(&mut Spaces, x);
+            }
+        }
+        same_but_notes(got, xs)
+    }
+
+    fn inline_seq(&mut self, xs: &[Inline]) -> String {
+        let mut out = String::new();
+        for (i, x) in xs.iter().enumerate() {
+            let prev = if i > 0 { xs.get(i - 1) } else { None };
+            let next = xs.get(i + 1);
+            self.inline(x, prev, next, &mut out);
+        }
+        out
+    }
+
+    /// The delimiter for emphasis (not inside other emphasis).
+    fn emph_char(&mut self, prev: Option<&Inline>, next: Option<&Inline>) -> char {
+        if let Some(c) = self.mask_char() {
+            return c;
+        }
+        let is_emph = |x: Option<&Inline>| matches!(x, Some(Inline::Emph(_) | Inline::Strong(_)));
+        let next_to = is_emph(prev) || is_emph(next);
+        match self.strategy {
+            Strategy::Star
+            | Strategy::PureStar
+            | Strategy::StarThenUnderscore
+            | Strategy::Mask(_) => '*',
+            Strategy::Underscore | Strategy::PureUnderscore | Strategy::UnderscoreThenStar => '_',
+            Strategy::StarAlternating => {
+                if next_to {
+                    '_'
+                } else {
+                    '*'
+                }
+            }
+            Strategy::UnderscoreAlternating => {
+                if next_to {
+                    '*'
+                } else {
+                    '_'
+                }
+            }
+        }
+    }
+
+    /// The delimiter for emphasis inside emphasis written with `outer`.
+    /// With `Strategy::Mask`, the next emphasis's delimiter.
+    fn mask_char(&mut self) -> Option<char> {
+        let Strategy::Mask(m) = self.strategy else {
+            return None;
+        };
+        let i = self.emph_seen;
+        self.emph_seen += 1;
+        Some(if i < 8 && m & (1 << i) != 0 { '_' } else { '*' })
+    }
+
+    fn inner_char(
+        &mut self,
+        outer: char,
+        outer_is_strong: bool,
+        inner_is_strong: bool,
+        at_edge: bool,
+    ) -> char {
+        if let Some(c) = self.mask_char() {
+            return c;
+        }
+        let other = if outer == '*' { '_' } else { '*' };
+        match self.strategy {
+            Strategy::PureStar | Strategy::PureUnderscore | Strategy::Mask(_) => outer,
+            Strategy::UnderscoreThenStar => '*',
+            Strategy::StarThenUnderscore => '_',
+            // `***x***` is Emph [Strong x]: only the same kind inside needs
+            // the other character (and Strong [Emph x])
+            Strategy::Star | Strategy::Underscore => {
+                if at_edge
+                    && (outer_is_strong == inner_is_strong || (outer_is_strong && !inner_is_strong))
+                {
+                    other
+                } else {
+                    outer
+                }
+            }
+            Strategy::StarAlternating | Strategy::UnderscoreAlternating => {
+                if at_edge {
+                    other
+                } else {
+                    outer
+                }
+            }
+        }
+    }
+
+    fn inline(
+        &mut self,
+        x: &Inline,
+        prev: Option<&Inline>,
+        next: Option<&Inline>,
+        out: &mut String,
+    ) {
+        // inside an inline, text does not start a line; inside brackets, a
+        // `]` would close them (see `needs_escape`)
+        let bracket = matches!(
+            x,
+            Inline::Link(_) | Inline::Image(_) | Inline::Span(_) | Inline::Cite(_)
+        );
+        let nested = !matches!(x, Inline::Note(_));
+        self.inline_depth += usize::from(nested);
+        self.bracket_depth += usize::from(bracket);
+        self.inline_inner(x, prev, next, out);
+        self.inline_depth -= usize::from(nested);
+        self.bracket_depth -= usize::from(bracket);
+    }
+
+    fn inline_inner(
+        &mut self,
+        x: &Inline,
+        prev: Option<&Inline>,
+        next: Option<&Inline>,
+        out: &mut String,
+    ) {
+        match x {
+            Inline::Str(s) => self.text(s, prev, next, out),
+            Inline::Space => out.push(if self.fill { BREAK } else { ' ' }),
+            Inline::SoftBreak => out.push('\n'),
+            Inline::LineBreak => out.push_str("\\\n"),
+            Inline::Emph(xs) => {
+                let c = self.emph_char(prev, next);
+                let inner = self.emph_inner(xs, c, false);
+                out.push(c);
+                out.push_str(&inner);
+                out.push(c);
+            }
+            Inline::Strong(xs) => {
+                let c = self.emph_char(prev, next);
+                let inner = self.emph_inner(xs, c, true);
+                out.push(c);
+                out.push(c);
+                out.push_str(&inner);
+                out.push(c);
+                out.push(c);
+            }
+            Inline::Underline(xs) | Inline::SmallCaps(xs) => {
+                let class = if matches!(x, Inline::Underline(_)) {
+                    "underline"
+                } else {
+                    "smallcaps"
+                };
+                out.push('[');
+                out.push_str(&self.inline_seq(xs));
+                out.push_str(&format!("]{{.{class}}}"));
+            }
+            Inline::Strikeout(xs) => {
+                out.push_str("~~");
+                out.push_str(&self.inline_seq(xs));
+                out.push_str("~~");
+            }
+            Inline::Superscript(xs) => {
+                out.push('^');
+                out.push_str(&self.inline_seq(xs));
+                out.push('^');
+            }
+            Inline::Subscript(xs) => {
+                out.push('~');
+                out.push_str(&self.inline_seq(xs));
+                out.push('~');
+            }
+            Inline::Quoted(q) => {
+                let c = if q.quote_type == QuoteType::SingleQuote {
+                    '\''
+                } else {
+                    '"'
+                };
+                out.push(c);
+                out.push_str(&self.inline_seq(&q.content));
+                out.push(c);
+            }
+            Inline::Cite(c) if self.ext.has(Extension::Citations) => self.cite(c, out),
+            Inline::Cite(c) => out.push_str(&self.inline_seq(&c.content)),
+            Inline::Code(c) => {
+                // (pfm trims a code span's spaces: one space is none)
+                if c.text.is_empty() && self.ext.is_pfm() {
+                    out.push_str("` `");
+                } else {
+                    out.push_str(&code_span(&c.text));
+                }
+                if !attr_is_empty(&c.attr) && self.attrs_ok(Extension::InlineCodeAttributes) {
+                    out.push_str(&attr_text(&c.attr));
+                }
+            }
+            Inline::Math(m) => out.push_str(&self.math(m)),
+            Inline::RawInline(r) => {
+                // raw HTML as is, if it reads back as one piece of raw HTML
+                let one_tag = || {
+                    let b = r.text.as_bytes();
+                    b.first() == Some(&b'<')
+                        && crate::scan::scan_inline_html(b, 0, &mut Default::default())
+                            == Some(b.len())
+                };
+                // (in pfm, a span's tag would be a native span)
+                let span_tag = || {
+                    let t = r.text.to_ascii_lowercase();
+                    ["<span", "</span", "<div", "</div"].iter().any(|p| {
+                        t.strip_prefix(p).is_some_and(|rest| {
+                            rest.starts_with(|c: char| c == '>' || c == '/' || c.is_whitespace())
+                        })
+                    })
+                };
+                // (raw TeX as is, where it reads back the same: the
+                // paragraph is checked as a whole)
+                // (an environment would end pandoc's paragraph)
+                let tex = matches!(r.format.as_str(), "tex" | "latex")
+                    && self.ext.has(Extension::RawTex)
+                    && (!r.text.starts_with("\\begin")
+                        || crate::html::mathjax_environment(&r.text))
+                    && self.raw_tex_inline_reads_back(&r.text, matches!(next, Some(Inline::Space)));
+                // (pfm: pandoc's markdown reads from `<script>` to its end
+                // tag as one piece of raw HTML; in a code span, the tag
+                // alone)
+                let raw_text_tag = || {
+                    let t = r.text.to_ascii_lowercase();
+                    let name = t.trim_start_matches('<').trim_start_matches('/');
+                    ["script", "style", "pre", "textarea"].iter().any(|n| {
+                        name.strip_prefix(n).is_some_and(|rest| {
+                            rest.starts_with(|c: char| c == '>' || c == '/' || c.is_whitespace())
+                        })
+                    }) && !r.text.contains('\n')
+                };
+                // (pfm: pandoc's markdown ends a paragraph at a block tag,
+                // anywhere in it, or reads it as text, and starts a block
+                // at one that may be either first in a paragraph)
+                let block_tag = || {
+                    !r.text.contains('\n')
+                        && match pandoc_tag(&r.text) {
+                            Some(PandocTag::Block) => true,
+                            Some(PandocTag::Either) => self.at_block_start,
+                            None => false,
+                        }
+                };
+                let html = r.format == "html"
+                    && self.ext.has(Extension::RawHtml)
+                    && (!self.ext.has(Extension::RawAttribute) || one_tag())
+                    && !(self.ext.is_pfm() && (span_tag() || raw_text_tag() || block_tag()));
+                if html && self.indent_lines {
+                    // (and at a line's start, inside emphasis or the like)
+                    if out.ends_with('\n') {
+                        out.push_str("    ");
+                    }
+                    out.push_str(&r.text.replace('\n', "\n    "));
+                } else if tex || html {
+                    out.push_str(&r.text);
+                } else {
+                    out.push_str(&code_span(&r.text));
+                    out.push_str(&format!("{{={}}}", r.format));
+                }
+            }
+            Inline::Link(l) => self.link(l, out),
+            Inline::Image(i) => {
+                out.push_str("![");
+                out.push_str(&self.inline_seq(&i.content));
+                out.push_str("](");
+                out.push_str(&destination(&i.target.url));
+                if !i.target.title.is_empty() {
+                    out.push(' ');
+                    out.push_str(&self.title(&i.target.title));
+                }
+                out.push(')');
+                if !attr_is_empty(&i.attr) && self.attrs_ok(Extension::LinkAttributes) {
+                    out.push_str(&attr_text(&i.attr));
+                }
+            }
+            Inline::Note(bs)
+                if self.ext.has(Extension::InlineNotes)
+                    && matches!(bs.as_slice(), [Block::Para(xs)] if xs.is_empty()) =>
+            {
+                out.push_str("^[]");
+            }
+            // a note in a note: inline (a reference would not be read
+            // there), and so the note it is in
+            // (after a superscript, too: its `^` and a reference's `[^`
+            // would open an inline note; and in pfm with a space at an end,
+            // which an entity would make part of a word)
+            Inline::Note(bs)
+                if self.ext.has(Extension::InlineNotes)
+                    && matches!(bs.as_slice(), [Block::Para(xs)]
+                        if self.note_depth > 0
+                            || xs.iter().any(has_note)
+                            || matches!(prev, Some(Inline::Superscript(_)))
+                            || (self.ext.is_pfm() && edge_space(xs))) =>
+            {
+                let [Block::Para(xs)] = bs.as_slice() else {
+                    unreachable!()
+                };
+                out.push_str("^[");
+                out.push_str(&self.inline_seq(xs));
+                out.push(']');
+            }
+            Inline::Note(bs) => {
+                // a note's body (and the notes in it) is the same in every
+                // attempt at the block around it (`block_inlines`): written
+                // once (else attempts nest, each note's within the block's)
+                let key = (bs.as_ptr() as usize, self.notes.len());
+                if let Some((inner, body)) = self.note_cache.get(&key).cloned() {
+                    self.notes.extend(inner);
+                    self.notes.push(body);
+                } else {
+                    let base = self.notes.len();
+                    self.note_depth += 1;
+                    let margin = std::mem::replace(&mut self.margin, 4);
+                    let hang = std::mem::replace(&mut self.hang, 3);
+                    let body = self.blocks(bs, false);
+                    (self.margin, self.hang) = (margin, hang);
+                    self.note_depth -= 1;
+                    let inner = self.notes[base..].to_vec();
+                    self.note_cache.insert(key, (inner, body.clone()));
+                    self.notes.push(body);
+                }
+                out.push_str(&format!("[^{}]", self.notes.len()));
+            }
+            Inline::Span(s) => self.span(s, prev, out),
+        }
+    }
+
+    /// A link's title, in quotes (its later lines indented, with
+    /// `indent_lines`).
+    fn title(&self, t: &str) -> String {
+        let quoted = title(t);
+        if self.indent_lines {
+            quoted.replace('\n', "\n    ")
+        } else {
+            quoted
+        }
+    }
+
+    /// The contents of emphasis written with `c`: an emphasis inside, at
+    /// either end, uses the other character.
+    fn emph_inner(&mut self, xs: &[Inline], c: char, strong: bool) -> String {
+        let mut out = String::new();
+        for (i, x) in xs.iter().enumerate() {
+            let prev = if i > 0 { xs.get(i - 1) } else { None };
+            let next = xs.get(i + 1);
+            let at_edge = i == 0 || i + 1 == xs.len();
+            match x {
+                Inline::Emph(ys) | Inline::Strong(ys) => {
+                    let inner_strong = matches!(x, Inline::Strong(_));
+                    let d = self.inner_char(c, strong, inner_strong, at_edge);
+                    let n = if inner_strong { 2 } else { 1 };
+                    let inner = self.emph_inner(ys, d, inner_strong);
+                    let delim: String = std::iter::repeat_n(d, n).collect();
+                    out.push_str(&delim);
+                    out.push_str(&inner);
+                    out.push_str(&delim);
+                }
+                _ => self.inline(x, prev, next, &mut out),
+            }
+        }
+        out
+    }
+
+    fn link(&mut self, l: &panir::Link, out: &mut String) {
+        // the text is the URL (`<http://x>`, `<mailto:a@b>`), or the email
+        // address (`<a@b>`)
+        let text = match l.content.as_slice() {
+            [Inline::Str(s)]
+                if *s == l.target.url
+                    || l.target.url.strip_prefix("mailto:") == Some(s.as_str()) =>
+            {
+                Some(s.as_str())
+            }
+            _ => None,
+        };
+        // (pfm's autolinks have a class: `uri`, or `email` for `<a@b>`)
+        let autolink_attr = |text: &str| {
+            if !self.ext.is_pfm() {
+                return attr_is_empty(&l.attr);
+            }
+            let class = if l.target.url.strip_prefix("mailto:") == Some(text) {
+                "email"
+            } else {
+                "uri"
+            };
+            l.attr.identifier.is_empty()
+                && l.attr.attributes.is_empty()
+                && l.attr.classes == [class]
+        };
+        if let Some(text) = text.filter(|t| {
+            autolink_attr(t) && l.target.title.is_empty() && is_autolink_url(&l.target.url)
+        }) {
+            out.push('<');
+            out.push_str(text);
+            out.push('>');
+            return;
+        }
+        if l.attr.classes == ["wikilink"]
+            && l.attr.identifier.is_empty()
+            && l.attr.attributes.is_empty()
+            && l.target.title.is_empty()
+            && (self.ext.has(Extension::WikilinksTitleAfterPipe)
+                || self.ext.has(Extension::WikilinksTitleBeforePipe))
+        {
+            let title = crate::html::inline_text(&l.content);
+            let plain = matches!(l.content.as_slice(), [Inline::Str(_)])
+                || l.content
+                    .iter()
+                    .all(|x| matches!(x, Inline::Str(_) | Inline::Space));
+            if plain
+                && !title.contains([']', '|'])
+                && !l.target.url.contains([']', '|'])
+                && title.trim() == title
+                && l.target.url.trim() == l.target.url
+            {
+                let esc = |s: &str| s.replace('&', "&amp;");
+                let inner = if title == l.target.url {
+                    esc(&title)
+                } else if self.ext.has(Extension::WikilinksTitleBeforePipe) {
+                    format!("{}|{}", esc(&title), esc(&l.target.url))
+                } else {
+                    format!("{}|{}", esc(&l.target.url), esc(&title))
+                };
+                out.push_str(&format!("[[{inner}]]"));
+                return;
+            }
+        }
+        out.push('[');
+        out.push_str(&self.inline_seq(&l.content));
+        out.push_str("](");
+        out.push_str(&destination(&l.target.url));
+        if !l.target.title.is_empty() {
+            out.push(' ');
+            out.push_str(&self.title(&l.target.title));
+        }
+        out.push(')');
+        if !attr_is_empty(&l.attr) && self.attrs_ok(Extension::LinkAttributes) {
+            out.push_str(&attr_text(&l.attr));
+        }
+    }
+
+    fn span(&mut self, s: &panir::Span, prev: Option<&Inline>, out: &mut String) {
+        // emoji
+        if self.ext.has(Extension::Emoji)
+            && s.attr.classes == ["emoji"]
+            && s.attr.identifier.is_empty()
+            && s.attr.attributes.len() == 1
+            && s.attr.attributes[0].0 == "data-emoji"
+        {
+            let alias = &s.attr.attributes[0].1;
+            if crate::emoji::lookup(alias).is_some() {
+                out.push(':');
+                out.push_str(alias);
+                out.push(':');
+                return;
+            }
+        }
+        // attributes on one inline (not a space at the start: the
+        // attributes would be alone, and could be a block's)
+        if is_wrapper(&s.attr)
+            && matches!(s.content.as_slice(), [x] if prev.is_some()
+                || !matches!(x, Inline::Space | Inline::SoftBreak | Inline::LineBreak))
+            && self.ext.has(Extension::Attributes)
+        {
+            self.inline(&s.content[0], prev, None, out);
+            out.push_str(&attr_text(&without_wrapper(&s.attr)));
+            return;
+        }
+        if self.ext.has(Extension::BracketedSpans) && (!attr_is_empty(&s.attr) || self.ext.is_pfm())
+        {
+            out.push('[');
+            out.push_str(&self.inline_seq(&s.content));
+            // pandoc drops a line ending just before `]`, not one before
+            // a space (DESIGN.md, "Upstream issues")
+            if matches!(s.content.last(), Some(Inline::SoftBreak)) {
+                out.push(' ');
+            }
+            out.push(']');
+            out.push_str(&if attr_is_empty(&s.attr) {
+                "{}".to_owned()
+            } else {
+                attr_text(&s.attr)
+            });
+            return;
+        }
+        out.push_str(&self.inline_seq(&s.content));
+    }
+
+    /// Text, escaped: ASCII punctuation that could mean something gets a
+    /// backslash (generously, or only where it would mean something:
+    /// `needs_escape`).
+    fn text(&mut self, s: &str, before: Option<&Inline>, after: Option<&Inline>, out: &mut String) {
+        // what comes after the text: a character, or unknown (`None`); a
+        // block's end is as a line's
+        let end_of_block = after.is_none() && self.inline_depth <= 1;
+        let after = match after {
+            None if end_of_block => Some('\n'),
+            Some(Inline::Space) => Some(' '),
+            Some(Inline::SoftBreak | Inline::LineBreak) => Some('\n'),
+            Some(Inline::Str(t)) => t.chars().next(),
+            Some(Inline::Link(_) | Inline::Span(_) | Inline::Note(_)) => Some('['),
+            Some(Inline::Image(_)) => Some('!'),
+            Some(Inline::Code(_)) => Some('`'),
+            Some(Inline::Quoted(q)) if q.quote_type == QuoteType::SingleQuote => Some('\''),
+            Some(Inline::Quoted(_)) => Some('"'),
+            _ => None,
+        };
+        let after_math =
+            matches!(before, Some(Inline::Math(m)) if m.math_type == MathType::InlineMath);
+        // (nearly every word: letters, digits and other characters that no
+        // rule below escapes or writes otherwise, as it is)
+        if !(after_math && s.starts_with(|c: char| c.is_ascii_digit()))
+            && s.bytes().all(|b| b.is_ascii_alphanumeric() || b >= 0x80)
+            && (s.is_ascii() || !s.chars().any(crate::scan::is_unicode_space))
+        {
+            out.push_str(s);
+            return;
+        }
+        let chars: Vec<char> = s.chars().collect();
+        let mut prev: Option<char> = None;
+        let backslash_math = self.ext.has(Extension::TexMathSingleBackslash)
+            || self.ext.has(Extension::TexMathDoubleBackslash);
+        let single_backslash_math = self.ext.has(Extension::TexMathSingleBackslash);
+        for (i, &c) in chars.iter().enumerate() {
+            let next = chars.get(i + 1).copied().or(after);
+            // `$x$5` is no math: the digit as an entity
+            if after_math && prev.is_none() && c.is_ascii_digit() {
+                prev = Some(c);
+                out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            let after_backslash = prev.replace(c) == Some('\\');
+            // `\(` would open math (its backslash escaped or not), and so
+            // would an escaped `(`: an entity
+            if (backslash_math && after_backslash || single_backslash_math)
+                && matches!(c, '(' | ')' | '[' | ']')
+            {
+                out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            // pfm: a space or line ending in a word (an entity's) as an
+            // entity again
+            if self.ext.is_pfm() && matches!(c, ' ' | '\t' | '\n' | '\r') {
+                out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            // smart: after an abbreviation (`Mr.`), a no-break space is a
+            // space, which reads back as one
+            if c == '\u{a0}'
+                && !self.generous
+                && self.ext.has(Extension::Smart)
+                && next.is_some_and(|n| !n.is_whitespace())
+                && ends_with_abbreviation(out)
+            {
+                out.push(' ');
+                continue;
+            }
+            // a no-break (or other Unicode) space as an entity: it reads back
+            // the same, and does not stop emphasis or quotes from flanking
+            if !c.is_ascii() && crate::scan::is_unicode_space(c) {
+                out.push_str(&format!("&#x{:X};", c as u32));
+                continue;
+            }
+            let escape = if self.generous {
+                c.is_ascii_punctuation()
+                    && (!matches!(c, ',' | ';' | '?' | '%' | '/') || (c == ';' && self.in_cite))
+            } else {
+                c.is_ascii_punctuation() && self.needs_escape(c, out, next, &chars[i + 1..], after)
+            };
+            if escape {
+                out.push('\\');
+            }
+            out.push(c);
+        }
+    }
+
+    /// Could a `[` before `rest` (then `after`) begin something but text: a
+    /// link, an image, a span, a citation, a note, a task's box, a
+    /// reference definition, a heading's reference? Not if its `]` is in
+    /// the text, with plain text inside and nothing that continues a link
+    /// after it.
+    fn bracket_may_mean(&self, rest: &[char], after: Option<char>) -> bool {
+        let Some(k) = rest.iter().position(|&x| x == ']' || x == '[') else {
+            return true;
+        };
+        if rest[k] == '[' {
+            return true;
+        }
+        let inside: String = rest[..k].iter().collect();
+        let follow = rest
+            .get(k + 1)
+            .copied()
+            .or(if k + 1 == rest.len() { after } else { None });
+        inside.is_empty()
+            || inside.starts_with(['^', '-', ' ', '_'])
+            || inside.contains(['@', '`', '\\', '<', '$'])
+            || matches!(inside.as_str(), "x" | "X")
+            || follow.is_none_or(|f| matches!(f, '(' | '[' | '{' | ':'))
+            || self.ext.has(Extension::ImplicitHeaderReferences)
+                && self
+                    .headings
+                    .contains(&crate::scan::normalize_label(&inside))
+    }
+
+    /// Would `c`, written after `out` and before `next` (`None`: not
+    /// known; `rest` is the rest of its text, `after` what comes after
+    /// that), mean something but text? For both pfm and pandoc's
+    /// markdown, with the writer's extensions. What it misses,
+    /// `block_inlines` catches (the text does not read back: it is written
+    /// again, escaped generously).
+    fn needs_escape(
+        &self,
+        c: char,
+        out: &str,
+        next: Option<char>,
+        rest: &[char],
+        after: Option<char>,
+    ) -> bool {
+        let has = |e| self.ext.has(e);
+        let prev = out.chars().next_back();
+        let ws = |x: Option<char>| x.is_some_and(char::is_whitespace);
+        let alnum = |x: Option<char>| x.is_some_and(char::is_alphanumeric);
+        // the line so far (an empty `out` may be a line's start)
+        let mut from = out.len().saturating_sub(16);
+        while !out.is_char_boundary(from) {
+            from -= 1;
+        }
+        let tail = &out[from..];
+        let line = match tail.rfind('\n') {
+            Some(k) => Some(&tail[k + 1..]),
+            None if from == 0 => Some(tail),
+            None => None,
+        };
+        let line_start = line.is_some_and(|l| l.trim_start().is_empty())
+            && (!out.is_empty() || self.inline_depth <= 1);
+        // a list marker's number or letter so far (`1`, `a`, `iv`, `#`)
+        let marker = line.is_some_and(|l| {
+            let l = l.trim_start().trim_start_matches('(');
+            // (pandoc's markdown reads any number of digits)
+            !l.is_empty()
+                && (l.chars().all(|c| c.is_ascii_digit())
+                    || l == "#"
+                    || l.chars().count() == 1 && l.chars().all(|c| c.is_ascii_alphabetic())
+                    || l.chars().all(|c| "ivxlcdmIVXLCDM".contains(c)))
+        });
+        // pandoc's markdown opens no quote right after a word (its `str`)
+        // ends: punctuation there stays escaped
+        if rest.is_empty() && matches!(after, Some('"' | '\'')) && has(Extension::Smart) {
+            return true;
+        }
+        // a list marker ends in a space or the line's end
+        let marker = marker && next.is_none_or(char::is_whitespace);
+        // between spaces, a delimiter can neither open nor close
+        let spaced = ws(prev) && ws(next);
+        match c {
+            '\\' => !next.is_some_and(|n| {
+                n.is_whitespace() || n.is_alphanumeric() && !has(Extension::RawTex)
+            }),
+            '`' => true,
+            '[' => self.bracket_depth > 0 || self.bracket_may_mean(rest, after),
+            ']' => self.bracket_depth > 0,
+            '|' => line_start || self.in_table > 0,
+            // attributes: after code, a link, an image, a span or other
+            // attributes, at a heading's end, or a line's start
+            '{' => prev.is_none_or(|p| p.is_whitespace() || "`])}".contains(p)),
+            '*' => !spaced,
+            '_' => !spaced && !(alnum(prev) && alnum(next)),
+            '~' => {
+                // (a definition's marker, as `:`)
+                line_start
+                    && has(Extension::DefinitionLists)
+                    && next.is_some_and(char::is_whitespace)
+                    || self.tildes > 1
+                        && (line_start
+                            || (has(Extension::Strikeout) || has(Extension::Subscript)) && !spaced)
+            }
+            '^' => {
+                has(Extension::InlineNotes) && next == Some('[')
+                    || self.carets > 1 && has(Extension::Superscript) && !spaced
+            }
+            '$' => has(Extension::TexMathDollars),
+            '<' => !next.is_some_and(|n| n.is_whitespace() || n.is_ascii_digit() || n == '='),
+            // an entity: `&`, a name or `#` and digits, `;`
+            '&' => {
+                let k = rest
+                    .iter()
+                    .position(|&x| !(x.is_ascii_alphanumeric() || x == '#'));
+                match k {
+                    Some(0) => false,
+                    Some(k) => rest[k] == ';',
+                    None => after.is_none_or(|a| a == ';' || a.is_ascii_alphanumeric()),
+                }
+            }
+            '\'' | '"' => has(Extension::Smart),
+            '.' => {
+                marker
+                    // an ellipsis: three dots or more
+                    || has(Extension::Smart) && {
+                        let before = out.chars().rev().take_while(|&x| x == '.').count();
+                        let after = rest.iter().take_while(|&&x| x == '.').count();
+                        before + 1 + after >= 3
+                    }
+                    || has(Extension::Smart)
+                        && (next.is_some_and(|n| n.is_ascii_whitespace())
+                            || next.is_none() && self.before_attrs)
+                        && {
+                            // an abbreviation (`al.`), which pandoc's markdown
+                            // follows with a no-break space, where pfm may not
+                            let word = tail.rsplit(char::is_whitespace).next().unwrap_or("");
+                            let word = format!("{word}.");
+                            crate::inline::ABBREVIATIONS.contains(&word.as_str())
+                        }
+            }
+            ')' => marker,
+            // `(@)`, `(a)`: a list marker
+            '(' => {
+                line_start && {
+                    let k = rest.iter().position(|&x| x == ')');
+                    k.is_some_and(|k| {
+                        rest[..k]
+                            .iter()
+                            .all(|x| x.is_alphanumeric() || matches!(*x, '@' | '#'))
+                            && rest.get(k + 1).is_none_or(|x| x.is_whitespace())
+                    })
+                }
+            }
+            '-' => {
+                line_start
+                    || has(Extension::Smart) && (prev == Some('-') || next == Some('-'))
+                    || has(Extension::Citations) && next == Some('@')
+            }
+            '=' => line_start || has(Extension::Mark) && (prev == Some('=') || next == Some('=')),
+            '+' | '>' => line_start,
+            // a definition, a caption, a fenced div; an emoji
+            ':' => line_start && !next.is_some_and(char::is_alphanumeric) || has(Extension::Emoji),
+            '#' => line_start || ws(prev) && next.is_none_or(|n| n.is_whitespace() || n == '#'),
+            '@' => {
+                (has(Extension::Citations) || has(Extension::ExampleLists))
+                    && !alnum(prev)
+                    && next.is_none_or(|n| n.is_alphanumeric() || matches!(n, '_' | '{'))
+            }
+            // an image's `![` (a `[` in the text is escaped itself)
+            '!' => rest.is_empty() && next.is_none_or(|n| n == '['),
+            _ => false,
+        }
+    }
+
+    // ------------------------------------------------------- citations
+
+    /// A citation: its text as it was (a `Cite`'s content is its source
+    /// text), if that reads back as the same; else made from the
+    /// citations, as pandoc's writer does.
+    fn cite(&mut self, c: &panir::Cite, out: &mut String) {
+        if let Some(v) = plain_text(&c.content) {
+            if self.cite_reads_back(&v, c) {
+                out.push_str(&v);
+                return;
+            }
+            // `-@key`'s text is `@key`
+            let v = format!("-{v}");
+            if self.cite_reads_back(&v, c) {
+                out.push_str(&v);
+                return;
+            }
+        }
+        let saved = std::mem::replace(&mut self.in_cite, true);
+        let item = |w: &mut Self, x: &panir::Citation| {
+            let mut s = w.inline_seq(&x.prefix);
+            if !s.is_empty() {
+                s.push(' ');
+            }
+            if x.mode == panir::CitationMode::SuppressAuthor {
+                s.push('-');
+            }
+            s.push_str(&cite_key(&x.id));
+            s.push_str(&w.inline_seq(&x.suffix));
+            s
+        };
+        let text = match c.citations.split_first() {
+            Some((first, rest)) if first.mode == panir::CitationMode::AuthorInText => {
+                let mut s = cite_key(&first.id);
+                let suffix = self.inline_seq(&first.suffix);
+                let rest: Vec<String> = rest.iter().map(|x| item(self, x)).collect();
+                if !suffix.is_empty() || !rest.is_empty() {
+                    s.push_str(" [");
+                    s.push_str(suffix.trim_start());
+                    for (i, r) in rest.iter().enumerate() {
+                        if i > 0 || !suffix.is_empty() {
+                            s.push_str("; ");
+                        }
+                        s.push_str(r);
+                    }
+                    s.push(']');
+                }
+                s
+            }
+            _ => {
+                let items: Vec<String> = c.citations.iter().map(|x| item(self, x)).collect();
+                format!("[{}]", items.join("; "))
+            }
+        };
+        self.in_cite = saved;
+        out.push_str(&text);
+    }
+
+    /// Does `text`, alone, read as this citation (note numbers aside)?
+    fn cite_reads_back(&self, text: &str, c: &panir::Cite) -> bool {
+        let doc = crate::parse_with(
+            text,
+            &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+        );
+        let [Block::Para(xs)] = doc.blocks.as_slice() else {
+            return false;
+        };
+        let [Inline::Cite(d)] = xs.as_slice() else {
+            return false;
+        };
+        let strip = |c: &panir::Cite| {
+            let mut c = c.clone();
+            for x in &mut c.citations {
+                x.note_num = 0;
+            }
+            c
+        };
+        strip(d) == strip(c)
+    }
+
+    // ------------------------------------------------------------ YAML
+
+    fn yaml_map(&mut self, m: &Meta, level: usize, out: &mut String) {
+        let pad = "  ".repeat(level);
+        for (k, v) in m {
+            out.push_str(&pad);
+            out.push_str(&yaml_string(k));
+            out.push(':');
+            self.yaml_value(v, level, out);
+        }
+    }
+
+    /// After `key:` or `-`: the value, and its line ending.
+    fn yaml_value(&mut self, v: &MetaValue, level: usize, out: &mut String) {
+        let pad = "  ".repeat(level + 1);
+        match v {
+            MetaValue::MetaString(s) if s.is_empty() => out.push_str(" null\n"),
+            MetaValue::MetaString(s) => {
+                // a string is read as markdown: escape it as text
+                let mut t = String::new();
+                let saved = std::mem::replace(&mut self.generous, true);
+                self.text(s, None, None, &mut t);
+                self.generous = saved;
+                out.push(' ');
+                out.push_str(&yaml_string(&t));
+                out.push('\n');
+            }
+            MetaValue::MetaBool(b) => out.push_str(if *b { " true\n" } else { " false\n" }),
+            MetaValue::MetaInlines(xs) => {
+                let t = self.inlines(xs);
+                out.push(' ');
+                out.push_str(&yaml_string(&t));
+                out.push('\n');
+            }
+            MetaValue::MetaBlocks(bs) => {
+                let t = self.blocks(bs, false);
+                out.push_str(" |\n");
+                for line in t.split('\n') {
+                    if !line.is_empty() {
+                        out.push_str(&pad);
+                        out.push_str(line);
+                    }
+                    out.push('\n');
+                }
+            }
+            MetaValue::MetaList(xs) => {
+                if xs.is_empty() {
+                    out.push_str(" []\n");
+                    return;
+                }
+                out.push('\n');
+                for x in xs {
+                    out.push_str(&pad);
+                    out.push('-');
+                    self.yaml_value(x, level + 1, out);
+                }
+            }
+            MetaValue::MetaMap(m) => {
+                if m.is_empty() {
+                    out.push_str(" {}\n");
+                    return;
+                }
+                out.push('\n');
+                self.yaml_map(m, level + 1, out);
+            }
+        }
+    }
+}
+
+/// Would a list of `b` right after a list of `a` be read as the same list?
+/// (`hash`: the second is written with `#` markers, which go on any
+/// ordered list of their delimiter.)
+fn lists_would_merge(a: &panir::ListAttributes, b: &panir::ListAttributes, hash: bool) -> bool {
+    use ListNumberStyle::*;
+    let delim = |d: &ListNumberDelim| match d {
+        ListNumberDelim::DefaultDelim | ListNumberDelim::Period => 0,
+        ListNumberDelim::OneParen => 1,
+        ListNumberDelim::TwoParens => 2,
+    };
+    let style = |s: &ListNumberStyle| match s {
+        DefaultStyle | Example | Decimal => 0,
+        LowerAlpha => 1,
+        UpperAlpha => 2,
+        LowerRoman => 3,
+        UpperRoman => 4,
+    };
+    let single_roman = matches!(b.start, 1 | 5 | 10 | 50 | 100 | 500 | 1000);
+    delim(&a.delimiter) == delim(&b.delimiter)
+        && (hash
+            || style(&a.style) == style(&b.style)
+            || (single_roman
+                && matches!(
+                    (style(&a.style), style(&b.style)),
+                    (1, 3) | (3, 1) | (2, 4) | (4, 2)
+                )))
+}
+
+/// Does it start or end with a space or a line ending (which `^[...]`
+/// keeps)?
+fn edge_space(xs: &[Inline]) -> bool {
+    let sp = |x: Option<&Inline>| matches!(x, Some(Inline::Space | Inline::SoftBreak));
+    sp(xs.first()) || sp(xs.last())
+}
+
+/// Is there a note in it (at any depth)?
+fn has_note(x: &Inline) -> bool {
+    struct V(bool);
+    impl panir::Visit for V {
+        fn visit_inline(&mut self, x: &Inline) {
+            if matches!(x, Inline::Note(_)) {
+                self.0 = true;
+            } else if !self.0 {
+                panir::walk_inline_ref(self, x);
+            }
+        }
+    }
+    let mut v = V(false);
+    panir::Visit::visit_inline(&mut v, x);
+    v.0
+}
+
+/// How many `Emph` and `Strong` there are, at any depth.
+fn emph_count(xs: &[Inline]) -> usize {
+    xs.iter()
+        .map(|x| match x {
+            Inline::Emph(c) | Inline::Strong(c) => 1 + emph_count(c),
+            Inline::Link(l) => emph_count(&l.content),
+            Inline::Image(i) => emph_count(&i.content),
+            Inline::Span(s) => emph_count(&s.content),
+            Inline::Quoted(q) => emph_count(&q.content),
+            Inline::Strikeout(c) | Inline::Superscript(c) | Inline::Subscript(c) => emph_count(c),
+            _ => 0,
+        })
+        .sum()
+}
+
+fn has_emphasis(x: &Inline) -> bool {
+    match x {
+        Inline::Emph(_) | Inline::Strong(_) => true,
+        Inline::Link(l) => l.content.iter().any(has_emphasis),
+        Inline::Image(i) => i.content.iter().any(has_emphasis),
+        Inline::Span(s) => s.content.iter().any(has_emphasis),
+        Inline::Quoted(q) => q.content.iter().any(has_emphasis),
+        Inline::Strikeout(c) | Inline::Superscript(c) | Inline::Subscript(c) => {
+            c.iter().any(has_emphasis)
+        }
+        _ => false,
+    }
+}
+
+/// How many `~` and `^` the text of these inlines has (in `Str`s, at any
+/// depth, and a note's reference).
+fn count_in_text(xs: &[Inline]) -> (usize, usize) {
+    struct V(usize, usize);
+    impl panir::Visit for V {
+        fn visit_inline(&mut self, x: &Inline) {
+            match x {
+                Inline::Str(s) => {
+                    for b in s.bytes() {
+                        match b {
+                            b'~' => self.0 += 1,
+                            b'^' => self.1 += 1,
+                            _ => {}
+                        }
+                    }
+                }
+                // written `[^1]` or `^[...]`
+                Inline::Note(_) => self.1 += 1,
+                _ => {}
+            }
+            panir::walk_inline_ref(self, x);
+        }
+    }
+    let mut v = V(0, 0);
+    panir::Visit::visit_inlines(&mut v, xs);
+    (v.0, v.1)
+}
+
+/// The texts of a document's headings, as reference labels.
+fn heading_labels(doc: &Pandoc) -> std::collections::HashSet<String> {
+    struct V(std::collections::HashSet<String>);
+    impl panir::Visit for V {
+        fn visit_block(&mut self, b: &Block) {
+            if let Block::Header(h) = b {
+                self.0
+                    .insert(crate::scan::normalize_label(&crate::html::inline_text(
+                        &h.content,
+                    )));
+            }
+            panir::walk_block_ref(self, b);
+        }
+        // (no headings in inlines but notes')
+        fn visit_inline(&mut self, x: &Inline) {
+            if let Inline::Note(bs) = x {
+                panir::Visit::visit_blocks(self, bs);
+            }
+        }
+    }
+    let mut v = V(std::collections::HashSet::new());
+    panir::Visit::visit_blocks(&mut v, &doc.blocks);
+    v.0
+}
+
+/// Does `out` end with one of pandoc's abbreviations (`Mr.`), a word?
+fn ends_with_abbreviation(out: &str) -> bool {
+    let mut from = out.len().saturating_sub(12);
+    while !out.is_char_boundary(from) {
+        from -= 1;
+    }
+    let word = out[from..].rsplit(char::is_whitespace).next().unwrap_or("");
+    // (a word after a bracket or a parenthesis: `[p. 3]`)
+    let word = word.trim_start_matches(['[', '(', '"', '\'', '\u{201c}', '\u{2018}']);
+    crate::inline::ABBREVIATIONS.contains(&word)
+}
+
+/// Soft breaks as spaces, adjacent `Str`s as one.
+struct Normalize;
+
+impl panir::VisitMut for Normalize {
+    fn visit_inlines(&mut self, xs: &mut Vec<Inline>) {
+        panir::walk_inlines(self, xs);
+        for x in xs.iter_mut() {
+            if matches!(x, Inline::SoftBreak) {
+                *x = Inline::Space;
+            }
+        }
+        if xs
+            .windows(2)
+            .any(|w| matches!(w, [Inline::Str(_), Inline::Str(_)]))
+        {
+            let mut out: Vec<Inline> = Vec::with_capacity(xs.len());
+            for x in xs.drain(..) {
+                match (out.last_mut(), x) {
+                    (Some(Inline::Str(a)), Inline::Str(b)) => {
+                        let mut t = a.to_string();
+                        t.push_str(&b);
+                        *a = t.into();
+                    }
+                    (_, x) => out.push(x),
+                }
+            }
+            *xs = out;
+        }
+    }
+}
+
+fn normalized(doc: &Pandoc) -> Pandoc {
+    let mut doc = doc.clone();
+    panir::VisitMut::visit_pandoc(&mut Normalize, &mut doc);
+    doc
+}
+
+/// Soft breaks as spaces.
+struct Spaces;
+
+impl panir::VisitMut for Spaces {
+    fn visit_inline(&mut self, x: &mut Inline) {
+        if matches!(x, Inline::SoftBreak) {
+            *x = Inline::Space;
+        }
+        panir::walk_inline(self, x);
+    }
+}
+
+/// Could a line start with this word and still be the paragraph's
+/// text, in pfm and pandoc's markdown (in CommonMark too)? Not a block's
+/// marker (`-`, `>`, `#`, `|`, `:`, a list's `1.`, a fence, a tag...),
+/// nor raw TeX; a word, or text that only opens inlines.
+fn starts_nothing(w: &str) -> bool {
+    // (a word's own spaces: after an abbreviation, a no-break space's)
+    let w = w.split(' ').next().unwrap_or(w);
+    let b = w.as_bytes();
+    let Some(&c) = b.first() else {
+        return false;
+    };
+    let next = b.get(1).copied();
+    let alnum = |x: Option<u8>| x.is_some_and(|x| x.is_ascii_alphanumeric());
+    // a list's marker: `1.`, `a)`, `iv.`, `(a)` (pandoc's markdown reads any
+    // number of digits)
+    let marker = |m: &[u8]| {
+        let Some((&d, n)) = m.split_last() else {
+            return false;
+        };
+        matches!(d, b'.' | b')')
+            && !n.is_empty()
+            && (n.iter().all(u8::is_ascii_digit)
+                || n.len() == 1 && n[0].is_ascii_alphabetic()
+                || n.iter().all(|x| b"ivxlcdmIVXLCDM".contains(x)))
+    };
+    match c {
+        _ if !c.is_ascii() => !w.starts_with(char::is_whitespace),
+        b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z' => !marker(b),
+        // emphasis, a quotation, an image, a superscript or subscript
+        b'*' | b'_' => {
+            alnum(b.iter().copied().find(|&x| x != c))
+                && b.iter().take_while(|&&x| x == c).count() <= 2
+        }
+        b'"' | b'\'' | b'!' | b'^' => next.is_some(),
+        b'~' => next.is_some() && !w.starts_with("~~~"),
+        b'`' => next.is_some() && !w.starts_with("```"),
+        b'$' => next.is_some() && !w.starts_with("$$"),
+        // a link's text, a span, a note's reference (`[x]:` is escaped)
+        b'[' => next.is_some() && !w.contains("]:"),
+        b'(' => !b
+            .iter()
+            .position(|&x| x == b')')
+            .is_some_and(|k| marker(&b[1..=k]) || matches!(b[1], b'@' | b'#')),
+        // an escaped character (not raw TeX's `\begin`), an entity
+        b'\\' => next.is_some_and(|x| x.is_ascii_punctuation()),
+        b'&' => next.is_some(),
+        b'-' | b'+' => alnum(next),
+        b'.' | b',' | b';' | b'?' | b'/' | b')' => true,
+        _ => false,
+    }
+}
+
+/// Fill lines up to `width` columns (the first `first`) at their
+/// `BREAK`s, the others spaces; and whether a line was ended. A line ends
+/// only before a word that `starts_nothing`, after a word that ends no
+/// hard break: words between such places go on one line together.
+fn fill_lines(text: &str, width: usize, first: usize) -> (String, bool) {
+    let mut out = String::with_capacity(text.len());
+    let mut broke = false;
+    let mut room = first;
+    let mut words: Vec<(&str, usize, bool)> = Vec::new();
+    for (k, line) in text.split('\n').enumerate() {
+        if k > 0 {
+            out.push('\n');
+            room = width;
+        }
+        // the words, their columns, and whether a line may end before
+        // each; a group is a word and the words joined to it
+        words.clear();
+        let mut prev = "";
+        for (i, w) in line.split(BREAK).enumerate() {
+            let free = i > 0 && !prev.is_empty() && !prev.ends_with('\\') && starts_nothing(w);
+            words.push((w, crate::widths::columns(w), free));
+            prev = w;
+        }
+        let mut col = 0;
+        let mut i = 0;
+        while i < words.len() {
+            let end = i + 1 + words[i + 1..].iter().take_while(|w| !w.2).count();
+            let n = words[i..end].iter().map(|w| w.1).sum::<usize>() + (end - i - 1);
+            if i > 0 {
+                if col + 1 + n > room {
+                    out.push('\n');
+                    room = width;
+                    col = 0;
+                    broke = true;
+                } else {
+                    out.push(' ');
+                    col += 1;
+                }
+            }
+            for (k, w) in words[i..end].iter().enumerate() {
+                if k > 0 {
+                    out.push(' ');
+                }
+                out.push_str(w.0);
+            }
+            col += n;
+            i = end;
+        }
+    }
+    (out, broke)
+}
+
+/// Equal (`got` read back, `xs` written), but a note matches any note
+/// (its text is written elsewhere).
+fn same_but_notes(mut got: Vec<Inline>, xs: &[Inline]) -> bool {
+    struct Strip;
+    impl panir::VisitMut for Strip {
+        fn visit_inline(&mut self, x: &mut Inline) {
+            match x {
+                Inline::Note(bs) => bs.clear(),
+                // a citation's note number counts from the document's start
+                Inline::Cite(c) => {
+                    for k in &mut c.citations {
+                        k.note_num = 0;
+                    }
+                    panir::walk_inline(self, x);
+                }
+                _ => panir::walk_inline(self, x),
+            }
+        }
+    }
+    // (`xs` copied only if it has notes or citations to strip)
+    struct Has(bool);
+    impl panir::Visit for Has {
+        fn visit_inline(&mut self, x: &Inline) {
+            if matches!(x, Inline::Note(_) | Inline::Cite(_)) {
+                self.0 = true;
+            } else if !self.0 {
+                panir::walk_inline_ref(self, x);
+            }
+        }
+    }
+    for x in &mut got {
+        panir::VisitMut::visit_inline(&mut Strip, x);
+    }
+    let mut has = Has(false);
+    panir::Visit::visit_inlines(&mut has, xs);
+    if !has.0 && got == xs {
+        return true;
+    }
+    let mut v = xs.to_vec();
+    if has.0 {
+        for x in &mut v {
+            panir::VisitMut::visit_inline(&mut Strip, x);
+        }
+        if got == v {
+            return true;
+        }
+    }
+    // the same text may be split into `Str`s otherwise (the reader leaves
+    // some apart: two emphases made one): compared with them joined
+    panir::VisitMut::visit_inlines(&mut JoinStrs, &mut got);
+    panir::VisitMut::visit_inlines(&mut JoinStrs, &mut v);
+    got == v
+}
+
+/// Does the inline begin with a line ending (its own, or the first of
+/// what it holds)?
+fn begins_with_break(x: &Inline) -> bool {
+    match x {
+        Inline::SoftBreak | Inline::LineBreak => true,
+        Inline::Emph(xs)
+        | Inline::Strong(xs)
+        | Inline::Strikeout(xs)
+        | Inline::Superscript(xs)
+        | Inline::Subscript(xs)
+        | Inline::Underline(xs)
+        | Inline::SmallCaps(xs) => xs.first().is_some_and(begins_with_break),
+        Inline::Span(sp) => sp.content.first().is_some_and(begins_with_break),
+        _ => false,
+    }
+}
+
+/// Does the text have raw HTML, or a link's or image's title that goes
+/// over lines? (Raw HTML's later lines, and raw HTML after a line ending
+/// inside emphasis or the like, may start a block.)
+fn lines_in_raw_or_title(xs: &[Inline]) -> bool {
+    struct Lines(bool);
+    impl panir::Visit for Lines {
+        fn visit_inline(&mut self, x: &Inline) {
+            self.0 |= match x {
+                Inline::RawInline(r) => r.format == "html",
+                Inline::Link(l) => l.target.title.contains('\n'),
+                Inline::Image(i) => i.target.title.contains('\n'),
+                _ => false,
+            };
+            if !self.0 {
+                panir::walk_inline_ref(self, x);
+            }
+        }
+    }
+    let mut lines = Lines(false);
+    panir::Visit::visit_inlines(&mut lines, xs);
+    lines.0
+}
+
+/// Adjacent `Str`s as one.
+struct JoinStrs;
+
+impl panir::VisitMut for JoinStrs {
+    fn visit_inlines(&mut self, xs: &mut Vec<Inline>) {
+        panir::walk_inlines(self, xs);
+        if xs
+            .windows(2)
+            .any(|w| matches!(w, [Inline::Str(_), Inline::Str(_)]))
+        {
+            let mut out: Vec<Inline> = Vec::with_capacity(xs.len());
+            for x in xs.drain(..) {
+                match (out.last_mut(), x) {
+                    (Some(Inline::Str(a)), Inline::Str(b)) => {
+                        let mut t = a.to_string();
+                        t.push_str(&b);
+                        *a = t.into();
+                    }
+                    (_, x) => out.push(x),
+                }
+            }
+            *xs = out;
+        }
+    }
+}
+
+/// A YAML double-quoted string.
+fn yaml_string(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            // (YAML's printable characters exclude DEL and C1 controls but
+            // NEL)
+            c if (c as u32) < 0x20 || (0x7f..=0x9f).contains(&(c as u32)) && c != '\u{85}' => {
+                out.push_str(&format!("\\x{:02x}", c as u32))
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The longest run of colons that starts a line of `s` (so a fenced div
+/// around it is longer).
+/// Notes without their contents, citations without note numbers (for
+/// comparing a piece read on its own).
+fn normalize_notes(b: &mut Block) {
+    struct V;
+    impl panir::VisitMut for V {
+        fn visit_inline(&mut self, x: &mut Inline) {
+            match x {
+                Inline::Note(bs) => bs.clear(),
+                Inline::Cite(c) => {
+                    for x in &mut c.citations {
+                        x.note_num = 0;
+                    }
+                    panir::walk_inline(self, x);
+                }
+                _ => panir::walk_inline(self, x),
+            }
+        }
+    }
+    panir::VisitMut::visit_block(&mut V, b);
+}
+
+/// The text of inlines that are only text (`Str`, `Space`, `SoftBreak`).
+fn plain_text(xs: &[Inline]) -> Option<String> {
+    let mut s = String::new();
+    for x in xs {
+        match x {
+            Inline::Str(t) => s.push_str(t),
+            Inline::Space => s.push(' '),
+            Inline::SoftBreak => s.push('\n'),
+            _ => return None,
+        }
+    }
+    Some(s)
+}
+
+/// `@key`, or `@{key}` when the key is not one by itself.
+fn cite_key(k: &str) -> String {
+    let plain = format!("@{k}");
+    match crate::cite::key(&plain, 0) {
+        Some((false, key, end)) if key == k && end == plain.len() => plain,
+        _ => format!("@{{{k}}}"),
+    }
+}
+
+fn longest_fence_colons(s: &str) -> usize {
+    s.lines()
+        .map(|l| l.trim_start().chars().take_while(|&c| c == ':').count())
+        .filter(|&n| n >= 3)
+        .max()
+        .map(|n| n - 2)
+        .unwrap_or(0)
+}
+
+/// Does the block end in a paragraph, which a line after it would go on
+/// (lazily, after a list or a block quote)?
+fn ends_in_paragraph(b: &Block) -> bool {
+    let last = |bs: &[Block]| bs.last().is_some_and(ends_in_paragraph);
+    match b {
+        Block::Para(_) | Block::Plain(_) | Block::DefinitionList(_) => true,
+        Block::BulletList(items) => items.last().is_some_and(|i| last(i)),
+        Block::OrderedList(l) => l.content.last().is_some_and(|i| last(i)),
+        Block::BlockQuote(bs) => last(bs),
+        _ => false,
+    }
+}
+
+fn is_tight(items: &[Vec<Block>]) -> bool {
+    !items
+        .iter()
+        .any(|item| item.iter().any(|b| matches!(b, Block::Para(_))))
+}
+
+fn ordered_marker(n: i64, style: &ListNumberStyle, delim: &ListNumberDelim) -> String {
+    let num = match style {
+        ListNumberStyle::LowerAlpha => alpha(n, false),
+        ListNumberStyle::UpperAlpha => alpha(n, true),
+        ListNumberStyle::LowerRoman => roman(n).to_lowercase(),
+        ListNumberStyle::UpperRoman => roman(n),
+        _ => n.to_string(),
+    };
+    match delim {
+        ListNumberDelim::OneParen => format!("{num})"),
+        ListNumberDelim::TwoParens => format!("({num})"),
+        _ => format!("{num}."),
+    }
+}
+
+fn alpha(n: i64, upper: bool) -> String {
+    let base = if upper { b'A' } else { b'a' };
+    let i = ((n - 1).rem_euclid(26)) as u8;
+    ((base + i) as char).to_string()
+}
+
+fn roman(mut n: i64) -> String {
+    let table = [
+        (1000, "M"),
+        (900, "CM"),
+        (500, "D"),
+        (400, "CD"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
+    ];
+    let mut out = String::new();
+    for (v, s) in table {
+        while n >= v {
+            out.push_str(s);
+            n -= v;
+        }
+    }
+    out
+}
+
+/// A task item: checked, and its first block's inlines after the box.
+fn task_item(item: &[Block]) -> Option<(bool, &[Inline])> {
+    let xs = match item.first()? {
+        Block::Plain(xs) | Block::Para(xs) => xs,
+        _ => return None,
+    };
+    let checked = match xs.first()? {
+        Inline::Str(s) if s == "\u{2610}" => false,
+        Inline::Str(s) if s == "\u{2612}" => true,
+        _ => return None,
+    };
+    match xs.get(1) {
+        None => Some((checked, &xs[1..])),
+        Some(Inline::Space) => Some((checked, &xs[2..])),
+        _ => None,
+    }
+}
+
+/// Does a block quote's text begin as an alert's does: `[!NOTE]` (any of
+/// the five, in any case) alone on its first line?
+fn alert_like(inner: &str) -> bool {
+    let line = inner.split('\n').next().unwrap_or("");
+    line.strip_prefix("[!")
+        .and_then(|l| l.trim_end_matches([' ', '\t']).strip_suffix(']'))
+        .is_some_and(|t| {
+            ["note", "tip", "important", "warning", "caution"]
+                .iter()
+                .any(|a| t.eq_ignore_ascii_case(a))
+        })
+}
+
+/// An alert div's type: `Div ("",[type],[]) [Div ("",["title"],[]) [Para [Str Name]], ...]`.
+fn alert_type(d: &panir::Div) -> Option<&'static str> {
+    if !d.attr.identifier.is_empty() || !d.attr.attributes.is_empty() || d.attr.classes.len() != 1 {
+        return None;
+    }
+    let t = match d.attr.classes[0].as_str() {
+        "note" => "Note",
+        "tip" => "Tip",
+        "important" => "Important",
+        "warning" => "Warning",
+        "caution" => "Caution",
+        _ => return None,
+    };
+    match d.content.first()? {
+        Block::Div(title)
+            if title.attr.classes == ["title"]
+                && title.attr.identifier.is_empty()
+                && title.attr.attributes.is_empty()
+                && matches!(title.content.as_slice(), [Block::Para(xs)] if matches!(xs.as_slice(), [Inline::Str(s)] if s == t)) =>
+        {
+            Some(t)
+        }
+        _ => None,
+    }
+}
+
+/// A code span: backticks longer than any run inside, and spaces if the
+/// code starts or ends with a backtick or a space.
+fn code_span(text: &str) -> String {
+    let ticks = "`".repeat(longest_run(text, '`') + 1);
+    let pad = text.starts_with('`')
+        || text.ends_with('`')
+        || (text.starts_with(' ') && text.ends_with(' ') && text.bytes().any(|c| c != b' '));
+    if pad {
+        format!("{ticks} {text} {ticks}")
+    } else {
+        format!("{ticks}{text}{ticks}")
+    }
+}
+
+fn is_autolink_url(url: &str) -> bool {
+    let (scheme, rest) = match url.split_once(':') {
+        Some(x) => x,
+        None => return false,
+    };
+    if scheme == "mailto" {
+        return rest.contains('@') && !rest.contains(['<', '>', ' ', '\\']);
+    }
+    (2..=32).contains(&scheme.len())
+        && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'))
+        && !url
+            .chars()
+            .any(|c| c.is_ascii_control() || c == ' ' || c == '<' || c == '>')
+        && !url.contains('\\')
+        && !url.contains('&')
+}
+
+/// A link destination: `<...>` if it has spaces or parentheses, escaped.
+fn destination(url: &str) -> String {
+    if url.is_empty() {
+        return "<>".into();
+    }
+    let mut out = String::new();
+    let angle = url
+        .chars()
+        .any(|c| c == ' ' || c.is_ascii_control() || c == '(' || c == ')');
+    if angle {
+        out.push('<');
+    }
+    for (i, c) in url.char_indices() {
+        // (`*`, `_` and backticks mean nothing in a destination; parentheses
+        // nothing between `<>`; `&` only before an entity's name and `;`)
+        let entity = || {
+            let rest = &url.as_bytes()[i + 1..];
+            let k = rest
+                .iter()
+                .take_while(|b| b.is_ascii_alphanumeric() || **b == b'#')
+                .count();
+            k > 0 && rest.get(k) == Some(&b';')
+        };
+        if matches!(c, '\\' | '<' | '>') || !angle && matches!(c, '(' | ')') || c == '&' && entity()
+        {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    if angle {
+        out.push('>');
+    }
+    out
+}
+
+fn title(t: &str) -> String {
+    let mut out = String::from("\"");
+    for c in t.chars() {
+        if matches!(c, '"' | '\\' | '&') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('"');
+    out
+}

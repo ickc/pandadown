@@ -1,0 +1,537 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 10,
+   "section": "Task lists (extension)",
+   "markdown": "- [ ] a\n- [x] b\n- c\n\n1. [X] d\n2. [ ]\n3. [ ]e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "☒"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "☐"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "["
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "]e"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li>c</li>\n</ul>\n<ol type=\"1\">\n<li><label><input type=\"checkbox\" checked=\"\" />d</label></li>\n<li><label><input type=\"checkbox\" /></label></li>\n<li>[ ]e</li>\n</ol>\n"
+  },
+  {
+   "example": 2,
+   "line": 35,
+   "section": "Task lists (extension)",
+   "markdown": "- \\[ ] a\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "["
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "]"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>[ ] a</li>\n</ul>\n"
+  },
+  {
+   "example": 3,
+   "line": 47,
+   "section": "Boxes in any list",
+   "markdown": "- [ ] a\n- [x] b\n- [X] c\n- [y] d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "[y]"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />c</label></li>\n<li>[y] d</li>\n</ul>\n"
+  },
+  {
+   "example": 4,
+   "line": 61,
+   "section": "Boxes in any list",
+   "markdown": "1. [ ] a\n2. [x]b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "☐"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "[x]b"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol type=\"1\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li>[x]b</li>\n</ol>\n"
+  },
+  {
+   "example": 5,
+   "line": 71,
+   "section": "Boxes in any list",
+   "markdown": "- [ ]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" /></label></li>\n</ul>\n"
+  },
+  {
+   "example": 6,
+   "line": 79,
+   "section": "Boxes in any list",
+   "markdown": "- [ ] a\n\n- [x] b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul class=\"task-list\">\n<li><p><label><input type=\"checkbox\" />a</label></p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" />b</label></p></li>\n</ul>\n"
+  },
+  {
+   "example": 7,
+   "line": 94,
+   "section": "In a definition",
+   "markdown": "term\n:   [x] d\n\nterm 2\n\n:   [ ] e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "term"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "☒"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "d"
+            }
+           ]
+          }
+         ]
+        ]
+       ],
+       [
+        [
+         {
+          "t": "Str",
+          "c": "term"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "☐"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "e"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>term</dt>\n<dd>\n☒ d\n</dd>\n<dt>term 2</dt>\n<dd>\n<p>☐ e</p>\n</dd>\n</dl>\n"
+  }
+ ]
+}

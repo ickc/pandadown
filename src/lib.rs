@@ -1,0 +1,680 @@
+//! pandadown: a pandoc-compatible CommonMark (+ pandoc's extensions) reader
+//! and HTML writer, in safe Rust.
+//!
+//! ```
+//! use pandadown::Extensions;
+//!
+//! let doc = pandadown::parse("Hello *world*", Extensions::COMMONMARK);
+//! assert_eq!(pandadown::to_html(&doc), "<p>Hello <em>world</em></p>\n");
+//! ```
+//!
+//! The AST is [`panir`]'s: pandoc's own types, which encode as pandoc's JSON.
+//!
+//! - **Reading**: [`parse`] (a set of [`Extensions`]), [`parse_format`] (a
+//!   pandoc format string, `"gfm+smart"`), [`parse_with`] ([`Options`]:
+//!   tab stops, columns, where the files came from: each a [`Source`],
+//!   which [`join_files`] makes as it joins them).
+//! - **Writing an AST**: [`to_html`] (pandoc's HTML), [`to_markdown`] and
+//!   [`to_markdown_with`] (markdown that reads back to the same AST;
+//!   [`WriteOptions`]: pandoc's `--wrap` and `--columns`), and
+//!   `panir::to_string` (pandoc's JSON).
+//! - **Straight through**, a top-level block at a time, the whole AST never
+//!   in memory: [`markdown_to_html`], [`markdown_to_json`].
+//!
+//! ```
+//! use pandadown::{Extension, Extensions, Options};
+//!
+//! // a format as pandoc names it, or a set built as a constant
+//! let gfm: Extensions = "gfm-emoji".parse().unwrap();
+//! const SMART_GFM: Extensions = Extensions::GFM.with(Extension::Smart);
+//! assert!(SMART_GFM.has(Extension::Smart) && !gfm.has(Extension::Emoji));
+//!
+//! let html = pandadown::markdown_to_html("~~gone~~ \"quoted\"", &Options::new(SMART_GFM));
+//! assert_eq!(html, "<p><del>gone</del> “quoted”</p>\n");
+//!
+//! // pandoc's JSON, written as each block is read
+//! let mut json = Vec::new();
+//! pandadown::markdown_to_json("# Hi", &Options::new(gfm), &mut json).unwrap();
+//! assert!(json.starts_with(br#"{"pandoc-api-version""#));
+//!
+//! // and back to markdown
+//! let doc = pandadown::parse("*a* and __b__", Extensions::COMMONMARK);
+//! assert_eq!(pandadown::to_markdown(&doc, Extensions::COMMONMARK), "*a* and **b**\n");
+//! ```
+//!
+//! The text is read as the `pandoc` command reads a file: a byte order
+//! mark at its start is dropped, tabs are expanded ([`Options::tab_stop`]),
+//! a line ends at `\n`, `\r\n` or a lone `\r`, and the end of the text
+//! ends its last line (`parse(x)` is `parse(x + "\n")`). Reading never
+//! fails and never panics: any text is a document. It takes time linear
+//! in the text's length.
+//!
+//! How it works: `ARCHITECTURE.md`; why, and what was decided: `DESIGN.md`.
+
+#![forbid(unsafe_code)]
+
+mod abbreviations_table;
+mod ascii_map;
+mod attrs;
+mod block;
+mod block_tags_table;
+mod builder;
+mod cite;
+mod convert;
+mod emoji;
+mod emoji_table;
+mod entities;
+mod ext;
+mod grid;
+mod html;
+mod html_attrs_table;
+mod inline;
+mod markdown;
+mod media_table;
+mod scan;
+mod schemes;
+mod table_attrs;
+mod table_x;
+mod tex;
+mod tex_commands;
+mod tex_math;
+mod title;
+mod unicode;
+mod widths;
+mod write_table;
+#[cfg(feature = "yaml")]
+mod yaml;
+
+pub use ext::{Extension, Extensions, FormatError};
+pub use html::to_html;
+pub use markdown::{Wrap, WriteOptions, to_markdown, to_markdown_with};
+pub use panir;
+
+use panir::Pandoc;
+
+/// How to read a document.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Options {
+    pub extensions: Extensions,
+    /// Expand tabs to spaces, with tab stops this far apart, before parsing,
+    /// as the `pandoc` command does (`--tab-stop`, default 4); 0 keeps them
+    /// (`--preserve-tabs`), and CommonMark's own tab rules apply.
+    pub tab_stop: usize,
+    /// The line length pandoc's markdown reader measures tables against
+    /// (`--columns`, default 72): a pipe table with a longer row, and every
+    /// grid table, get relative widths from it. pfm only, and only without
+    /// table_width_attributes (pfm's default), where widths come from a
+    /// `widths` attribute instead.
+    pub columns: usize,
+    /// Where the text came from: the files in it, in order. Only
+    /// rebase_relative_paths uses them. ([`join_files`] makes the text and
+    /// these from several files.)
+    pub sources: Vec<Source>,
+}
+
+/// A file that the text, or a part of it from a line on, came from
+/// ([`Options::sources`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Source {
+    /// The text's line (counting from 1) where the file begins.
+    pub first_line: usize,
+    /// The file's path, as given: links in the file are rebased on its
+    /// directory (rebase_relative_paths).
+    pub path: String,
+}
+
+impl Options {
+    pub fn new(extensions: Extensions) -> Self {
+        Options {
+            extensions,
+            tab_stop: 4,
+            columns: 72,
+            sources: Vec::new(),
+        }
+    }
+
+    /// For a metadata value's text, read as markdown.
+    #[cfg(feature = "yaml")]
+    fn inner(&self) -> Options {
+        Options {
+            // (a value is no document: no metadata or title block in it)
+            extensions: self
+                .extensions
+                .without(Extension::YamlMetadataBlock)
+                .without(Extension::PandocTitleBlock)
+                .without(Extension::MmdTitleBlock),
+            tab_stop: 0,
+            columns: self.columns,
+            sources: Vec::new(),
+        }
+    }
+}
+
+/// Files, each a path and its contents, as the `pandoc` command joins
+/// them: each without a byte order mark, ending with a line ending, and a
+/// blank line between them. Returns the text and the sources for
+/// [`Options::sources`].
+pub fn join_files<P: AsRef<str>, T: AsRef<str>>(files: &[(P, T)]) -> (String, Vec<Source>) {
+    let mut text = String::new();
+    let mut sources = Vec::new();
+    // the line endings in `text` so far
+    let mut lines = 0;
+    for (i, (path, content)) in files.iter().enumerate() {
+        let (path, content) = (path.as_ref(), content.as_ref());
+        let content = content.strip_prefix('\u{feff}').unwrap_or(content);
+        if i > 0 {
+            if !text.ends_with(['\n', '\r']) {
+                text.push('\n');
+                lines += 1;
+            }
+            text.push('\n');
+            lines += 1;
+        }
+        sources.push(Source {
+            first_line: lines + 1,
+            path: path.to_owned(),
+        });
+        text.push_str(content);
+        lines += line_endings(content);
+    }
+    (text, sources)
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Options::new(Extensions::COMMONMARK)
+    }
+}
+
+/// Read a document (CommonMark with the given extensions) into pandoc's AST,
+/// as `pandoc -f commonmark+...` does.
+pub fn parse(input: &str, ext: Extensions) -> Pandoc {
+    parse_with(input, &Options::new(ext))
+}
+
+/// Read a document in a pandoc format such as `commonmark_x+smart`.
+pub fn parse_format(input: &str, format: &str) -> Result<Pandoc, FormatError> {
+    Ok(parse(input, Extensions::from_format(format)?))
+}
+
+/// The input made ready: tabs expanded, normalized, the metadata block (if
+/// any) read and split off.
+struct Prepared<'a> {
+    /// the input itself where nothing had to change
+    text: std::borrow::Cow<'a, str>,
+    /// where the body starts, and how many lines come before it
+    body: usize,
+    lines: usize,
+    meta: panir::Meta,
+    /// citations' note numbers so far (pandoc's markdown counts the
+    /// metadata's first)
+    notes: cite::NoteNumbers,
+}
+
+/// With `unterminated`, the text is a metadata value, read as it is; a
+/// document's last line is ended if the input does not end it.
+fn prepare<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepared<'a> {
+    let mut p = prepare_meta(input, opts, unterminated);
+    if opts.extensions.is_pfm() && opts.extensions.has(Extension::Citations) {
+        p.notes.meta(&mut p.meta);
+    }
+    p
+}
+
+fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepared<'a> {
+    use std::borrow::Cow;
+    // a byte order mark is not text (the pandoc command drops it, as cmark
+    // does)
+    let input = input.strip_prefix('\u{feff}').unwrap_or(input);
+    // each step copies the text only if it changes it
+    let owned = |c: Cow<'_, str>| match c {
+        Cow::Owned(s) => Some(s),
+        Cow::Borrowed(_) => None,
+    };
+    let mut text = unix_line_endings(input);
+    if let Some(expanded) = owned(expand_tabs(&text, opts.tab_stop)) {
+        text = Cow::Owned(expanded);
+    }
+    if let Some(nfc) = owned(normalize(&text)) {
+        text = Cow::Owned(nfc);
+    }
+    // The end of the input ends its last line (CommonMark: "a line ending
+    // or the end of file"): a document reads as if a line ending followed
+    // it, so the same with one and without (the pandoc command adds one
+    // too). What would differ: a block left open at the end keeps the
+    // empty line after it, and metadata's closing `---` wants its line
+    // ended.
+    if !unterminated && !text.is_empty() && !text.ends_with(['\n', '\r']) {
+        let mut ended = String::with_capacity(text.len() + 1);
+        ended.push_str(&text);
+        ended.push('\n');
+        text = Cow::Owned(ended);
+    }
+    let ext = opts.extensions;
+    // pfm: a title block first; YAML's values, after it, win over its
+    let pandoc_title = (ext.is_pfm() && ext.has(Extension::PandocTitleBlock))
+        .then(|| title::title_block(&text, ext))
+        .flatten();
+    let mmd_title = || {
+        (ext.is_pfm() && ext.has(Extension::MmdTitleBlock))
+            .then(|| title::mmd_title_block(&text))
+            .flatten()
+    };
+    // (mutated only with YAML)
+    #[cfg_attr(not(feature = "yaml"), allow(unused_mut))]
+    let (mut meta, mut body) = pandoc_title.or_else(mmd_title).unwrap_or_default();
+    #[cfg(feature = "yaml")]
+    if ext.has(Extension::YamlMetadataBlock)
+        && let Some((yaml_text, end)) = yaml::front_matter(&text[body..])
+    {
+        let inner = opts.inner();
+        // (a value without a final line ending is parsed without one,
+        // by pandoc's markdown and by commonmark-hs alike:
+        // `block::parse_unterminated`)
+        let parse = |s: &str, unterminated: bool| read(s, &inner, unterminated).blocks;
+        if let Some(yaml_meta) = yaml::metadata(yaml_text, &parse) {
+            body += end;
+            // (as pandoc: a YAML block's value replaces the title block's)
+            for (k, v) in yaml_meta {
+                meta.insert(k, v);
+            }
+        }
+    }
+    let lines = text[..body].matches('\n').count();
+    Prepared {
+        text,
+        body,
+        lines,
+        meta,
+        notes: cite::NoteNumbers::default(),
+    }
+}
+
+/// Parse a prepared input; each top-level block, converted, goes to `f`.
+/// With `unterminated`, the text is read as having no final line ending,
+/// as pandoc reads a metadata value (see `block::parse_unterminated`).
+fn convert_each(
+    p: &Prepared,
+    opts: &Options,
+    unterminated: bool,
+    mut f: impl FnMut(Vec<panir::Block>),
+) {
+    let ext = opts.extensions.without(Extension::YamlMetadataBlock);
+    let text = &p.text[p.body..];
+    let tree = if unterminated {
+        block::parse_unterminated(text, ext)
+    } else {
+        block::parse_blocks(text, ext)
+    };
+    let mut notes = ext.has(Extension::Citations).then(|| p.notes.clone());
+    convert::convert_each(
+        &tree,
+        ext,
+        opts.columns,
+        &convert::Sources::new(&opts.sources, p.lines),
+        |mut bs| {
+            if let Some(n) = &mut notes {
+                n.blocks(&mut bs);
+            }
+            f(bs)
+        },
+    );
+}
+
+/// The whole document, its blocks and metadata (`unterminated`: see
+/// `convert_each`).
+fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
+    let p = prepare(input, opts, unterminated);
+    let mut blocks = Vec::new();
+    convert_each(&p, opts, unterminated, |bs| blocks.extend(bs));
+    let mut doc = Pandoc::new(blocks);
+    doc.meta = p.meta;
+    doc
+}
+
+/// Read a document with the given options.
+pub fn parse_with(input: &str, opts: &Options) -> Pandoc {
+    read(input, opts, false)
+}
+
+/// Markdown straight to HTML (as [`parse_with`] then [`to_html`]), one
+/// top-level block at a time: the whole AST is never in memory at once.
+pub fn markdown_to_html(input: &str, opts: &Options) -> String {
+    let p = prepare(input, opts, false);
+    let mut w = html::Writer::new();
+    convert_each(&p, opts, false, |bs| w.top_blocks(&bs));
+    w.finish()
+}
+
+/// Markdown straight to pandoc's JSON (as [`parse_with`] then
+/// `panir::to_string`), one top-level block at a time.
+pub fn markdown_to_json<W: std::io::Write>(
+    input: &str,
+    opts: &Options,
+    mut out: W,
+) -> std::io::Result<()> {
+    let mut p = prepare(input, opts, false);
+    let mut head = Pandoc::new(Vec::new());
+    head.meta = std::mem::take(&mut p.meta);
+    let envelope = panir::to_string(&head);
+    // `...,"blocks":[]}`: the blocks go between the brackets
+    let open = envelope
+        .strip_suffix("]}")
+        .expect("pandoc's JSON ends with its blocks");
+    out.write_all(open.as_bytes())?;
+    let mut first = true;
+    let mut err = Ok(());
+    convert_each(&p, opts, false, |bs| {
+        for b in bs {
+            if err.is_err() {
+                return;
+            }
+            if !first {
+                err = out.write_all(b",");
+            }
+            first = false;
+            if err.is_ok() {
+                err = serde_json::to_writer(&mut out, &b).map_err(std::io::Error::from);
+            }
+        }
+    });
+    err?;
+    out.write_all(b"]}")
+}
+
+/// Line endings as `\n`: CommonMark's three (`\n`, `\r\n`, a lone `\r`)
+/// read the same in all that follows (the title block, YAML's block, the
+/// blocks), which then looks for `\n` alone.
+fn unix_line_endings(input: &str) -> std::borrow::Cow<'_, str> {
+    if !input.contains('\r') {
+        return input.into();
+    }
+    let mut out = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(k) = rest.find('\r') {
+        out.push_str(&rest[..k]);
+        out.push('\n');
+        rest = &rest[k + 1..];
+        rest = rest.strip_prefix('\n').unwrap_or(rest);
+    }
+    out.push_str(rest);
+    out.into()
+}
+
+/// How many line endings `s` has (`\n`, `\r\n` or a lone `\r` each one).
+fn line_endings(s: &str) -> usize {
+    let b = s.as_bytes();
+    (0..b.len())
+        .filter(|&i| b[i] == b'\n' || b[i] == b'\r' && b.get(i + 1) != Some(&b'\n'))
+        .count()
+}
+
+/// Each tab becomes spaces up to the next tab stop (every `tab_stop`
+/// characters from the start of its line); `tab_stop` 0 keeps tabs.
+///
+/// The clean room's site `tab-expansion`: cleanroom/contracts/tab-expansion.md.
+fn expand_tabs(input: &str, tab_stop: usize) -> std::borrow::Cow<'_, str> {
+    // the common case (no tab, or tabs kept) is the input itself, uncopied
+    let Some(first) = input.find('\t').filter(|_| tab_stop > 0) else {
+        return std::borrow::Cow::Borrowed(input);
+    };
+    let mut out = String::with_capacity(input.len() + 8);
+    // the text before the first tab is copied as it is; the column count
+    // starts at the start of the first tab's line
+    let line_start = input[..first].rfind(['\n', '\r']).map_or(0, |k| k + 1);
+    out.push_str(&input[..line_start]);
+    // a column is a character (a scalar value), whatever its display width;
+    // `\n`, `\r\n` and a lone `\r` all end a line, and none of them is a
+    // column of the next one
+    let mut col = 0usize;
+    for c in input[line_start..].chars() {
+        match c {
+            '\t' => {
+                let n = tab_stop - col % tab_stop;
+                out.extend(std::iter::repeat_n(' ', n));
+                col += n;
+            }
+            '\n' | '\r' => {
+                out.push(c);
+                col = 0;
+            }
+            _ => {
+                out.push(c);
+                col += 1;
+            }
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
+/// NFC, and U+0000 replaced, as commonmark-hs does before parsing.
+fn normalize(input: &str) -> std::borrow::Cow<'_, str> {
+    use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
+    let mut s = std::borrow::Cow::Borrowed(input);
+    if input.contains('\0') {
+        s = std::borrow::Cow::Owned(input.replace('\0', "\u{FFFD}"));
+    }
+    // line by line (nothing composes across a line ending): below U+0300
+    // nothing composes (and U+0300 is the first character whose UTF-8 begins
+    // with 0xCC: a line of lesser bytes is NFC, unread), and most other
+    // lines are NFC too (a quick check, which reads characters)
+    let nfc = |line: &str| {
+        line.bytes().all(|b| b < 0xCC) || is_nfc_quick(line.chars()) == IsNormalized::Yes
+    };
+    let mut lines = s.split_inclusive('\n');
+    let mut at = 0;
+    for line in lines.by_ref() {
+        if !nfc(line) {
+            // copied from the first line that is not
+            let mut out = String::with_capacity(s.len());
+            out.push_str(&s[..at]);
+            out.extend(line.nfc());
+            for line in lines {
+                if nfc(line) {
+                    out.push_str(line);
+                } else {
+                    out.extend(line.nfc());
+                }
+            }
+            return std::borrow::Cow::Owned(out);
+        }
+        at += line.len();
+    }
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_expand_to_stops_from_each_line_start() {
+        // characters, not bytes, count; every line ending restarts the count
+        assert_eq!(expand_tabs("é\tx", 4), "é   x");
+        for nl in ["\n", "\r\n", "\r"] {
+            assert_eq!(
+                expand_tabs(&format!("ab{nl}\tc\td"), 4),
+                format!("ab{nl}    c   d")
+            );
+        }
+        assert_eq!(expand_tabs("a\tb", 0), "a\tb");
+        // a tab-indented code block after lone carriage returns (was a
+        // paragraph: the tab was counted from the line before)
+        let html = markdown_to_html("x\r\r\tcode\n", &Options::default());
+        assert_eq!(html, "<p>x</p>\n<pre><code>code</code></pre>\n");
+    }
+
+    /// tex_math_gfm's math blocks are found after the blocks are made, as
+    /// pandoc does: in a tight list, still a `Para` (not made `Plain`);
+    /// inline math loses its backticks, in a note too.
+    #[test]
+    fn gfm_math() {
+        let doc = parse(
+            "- a\n- ```math\n  x\n  ```\n\n$`y`$[^1]\n\n[^1]: $`z`$\n",
+            Extensions::GFM,
+        );
+        assert_eq!(
+            to_html(&doc),
+            "<ul>\n<li>a</li>\n<li><p><span class=\"math display\">\\[x\\]</span></p></li>\n</ul>\n\
+             <p><span class=\"math inline\">\\(y\\)</span><a href=\"#fn1\" class=\"footnote-ref\" \
+             id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n\
+             <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n\
+             <hr />\n<ol>\n<li id=\"fn1\"><p><span class=\"math inline\">\\(z\\)</span><a href=\"#fnref1\" \
+             class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+        );
+    }
+
+    /// A metadata value without a final line ending: an HTML block's text
+    /// has none either (as commonmark-hs's), but the value's end ends its
+    /// last line, as CommonMark's spec says: `***` is a thematic break
+    /// (commonmark-hs's is text: DESIGN.md, "Upstream issues" 5).
+    #[cfg(feature = "yaml")]
+    #[test]
+    fn metadata_value_without_a_line_ending() {
+        let doc = parse(
+            "---\na: \"<div>\\nx\"\nb: \"x\\n\\n***\"\n---\n",
+            Extensions::COMMONMARK_X,
+        );
+        let json = panir::to_string(&doc);
+        assert!(
+            json.contains(
+                r#""a":{"t":"MetaInlines","c":[{"t":"RawInline","c":["html","<div>\nx"]}]}"#
+            ),
+            "{json}"
+        );
+        assert!(
+            json.contains(r#""b":{"t":"MetaInlines","c":[{"t":"Str","c":"x"},{"t":"LineBreak"}]}"#),
+            "{json}"
+        );
+    }
+
+    /// The end of the input ends its last line (issue #18): a block left
+    /// open there reads as with a final line ending (as the pandoc
+    /// command's input always has), and so does metadata's closing line.
+    #[test]
+    fn input_without_a_final_line_ending() {
+        let ext = Extensions::COMMONMARK_X;
+        for text in [
+            "<!--",
+            "a\n<!--",
+            "```\na",
+            "- a\n\n  ~~~\n  b",
+            "> <div>",
+            "a\r",
+        ] {
+            assert_eq!(
+                parse(text, ext),
+                parse(&format!("{text}\n"), ext),
+                "{text:?}"
+            );
+            let opts = Options::new(ext);
+            assert_eq!(
+                markdown_to_html(text, &opts),
+                markdown_to_html(&format!("{text}\n"), &opts),
+                "{text:?}"
+            );
+        }
+        let json = panir::to_string(&parse("<!--", ext));
+        assert!(json.contains(r#"["html","<!--\n\n"]"#), "{json}");
+        let json = panir::to_string(&parse("```\na", ext));
+        assert!(json.contains(r#""a\n"]"#), "{json}");
+        #[cfg(feature = "yaml")]
+        {
+            let doc = parse("---\ntitle: x\n---", ext);
+            assert!(doc.blocks.is_empty() && doc.meta.contains_key("title"));
+        }
+    }
+
+    #[test]
+    fn byte_order_mark_dropped() {
+        let doc = parse("\u{feff}# Hi", Extensions::COMMONMARK);
+        assert_eq!(to_html(&doc), "<h1>Hi</h1>\n");
+        let files = [
+            ("a".to_owned(), "a\n".to_owned()),
+            ("b".to_owned(), "\u{feff}# b".to_owned()),
+        ];
+        assert_eq!(join_files(&files).0, "a\n\n# b");
+    }
+
+    #[test]
+    fn files_join_with_their_first_lines() {
+        let files = [
+            ("a.md".to_owned(), "1\n2".to_owned()),
+            ("b.md".to_owned(), "3\n".to_owned()),
+            ("c.md".to_owned(), "4".to_owned()),
+        ];
+        let (text, sources) = join_files(&files);
+        assert_eq!(text, "1\n2\n\n3\n\n4");
+        let firsts: Vec<usize> = sources.iter().map(|s| s.first_line).collect();
+        assert_eq!(firsts, [1, 4, 6]);
+        for s in &sources {
+            let line = text.split('\n').nth(s.first_line - 1).unwrap();
+            assert_eq!(&files.iter().find(|f| f.0 == s.path).unwrap().1[..1], line);
+        }
+    }
+
+    /// Each table that is binary-searched is strictly sorted (and a range
+    /// table's ranges are in order, apart): generated tables are only
+    /// right as long as their generators sort.
+    #[test]
+    fn tables_are_sorted() {
+        fn sorted<K: Ord + std::fmt::Debug>(name: &str, keys: impl Iterator<Item = K>) {
+            let keys: Vec<K> = keys.collect();
+            if let Some(w) = keys.windows(2).find(|w| w[0] >= w[1]) {
+                panic!("{name}: {:?} before {:?}", w[0], w[1]);
+            }
+        }
+        fn ranges(name: &str, t: &[(u32, u32)]) {
+            if let Some((lo, hi)) = t.iter().find(|(lo, hi)| lo > hi) {
+                panic!("{name}: the range {lo:#x}..={hi:#x} is empty");
+            }
+            if let Some(w) = t.windows(2).find(|w| w[0].1 >= w[1].0) {
+                panic!("{name}: {:x?} overlaps or follows {:x?}", w[0], w[1]);
+            }
+        }
+        sorted("ASCII_MAP", ascii_map::ASCII_MAP.iter().map(|x| x.0));
+        sorted("ALIAS", emoji_table::ALIAS.iter().map(|x| x.0.as_bytes()));
+        sorted("EMOJI", emoji_table::EMOJI.iter().map(|x| x.0.as_bytes()));
+        sorted("VIDEO", media_table::VIDEO.iter().map(|x| x.as_bytes()));
+        sorted("AUDIO", media_table::AUDIO.iter().map(|x| x.as_bytes()));
+        sorted("EMBED", media_table::EMBED.iter().map(|x| x.as_bytes()));
+        sorted(
+            "ENTITIES",
+            entities::ENTITIES.iter().map(|x| x.0.as_bytes()),
+        );
+        sorted("SCHEMES", schemes::SCHEMES.iter());
+        sorted("ABBREVIATIONS", abbreviations_table::ABBREVIATIONS.iter());
+        sorted("BLOCK_TAGS", block_tags_table::BLOCK_TAGS.iter());
+        sorted("EITHER_TAGS", block_tags_table::EITHER_TAGS.iter());
+        use tex_commands::*;
+        for (name, t) in [
+            ("ZERO_ARGS", ZERO_ARGS),
+            ("ONE_ARG", ONE_ARG),
+            ("NO_OPTIONS", NO_OPTIONS),
+            ("INLINE", INLINE),
+            ("MACRO_DEFS", MACRO_DEFS),
+            ("INLINE_ENVS", INLINE_ENVS),
+            ("DECLARATIONS", DECLARATIONS),
+            ("DEF_OR_COMMAND", DEF_OR_COMMAND),
+            ("BRACED_ARG", BRACED_ARG),
+            ("ARG_OPTIONAL", ARG_OPTIONAL),
+            ("ARG_ANY", ARG_ANY),
+            ("ARG_NO_LETTER", ARG_NO_LETTER),
+        ] {
+            sorted(name, t.iter());
+        }
+        ranges("unicode::WORD", unicode::WORD);
+        ranges("unicode::SPACE", unicode::SPACE);
+        ranges("widths::WIDE", widths::WIDE);
+        ranges("widths::ZERO", widths::ZERO);
+    }
+
+    #[test]
+    fn normalized_to_nfc() {
+        assert_eq!(normalize("e\u{301}\0"), "\u{e9}\u{fffd}");
+        assert!(matches!(
+            normalize("plain ascii"),
+            std::borrow::Cow::Borrowed(_)
+        ));
+    }
+}

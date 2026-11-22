@@ -1,0 +1,19 @@
+[package]
+name = "pandadown-bench"
+version = "0.0.0"
+publish = false
+edition = "2024"
+description = "pandadown against other markdown parsers: time and peak memory"
+
+[dependencies]
+pandadown = { path = ".." }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+comrak = { version = "0.59", default-features = false }
+markdown = "1"
+markdown-it = "0.6"
+
+[profile.release]
+debug = 1
+
+# not part of pandadown's workspace
+[workspace]

@@ -1,0 +1,17 @@
+[workspace]
+name = "pandadown"
+channels = ["conda-forge", "https://prefix.dev/pandoc-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+# the oracle: expected outputs are generated with this pandoc. conda-forge
+# lags pandoc's releases; pandoc-forge has them (DESIGN, "pandoc 3.13")
+pandoc = { version = "3.14.*", channel = "https://prefix.dev/pandoc-forge" }
+python = "3.14.*"
+
+[tasks]
+gen-expected = "python scripts/gen_expected.py"
+# pandoc's own tests (GPL: fetched into target/, never committed)
+fetch-pandoc-tests = "python scripts/fetch_pandoc_tests.py"
+# pandadown as pandoc's reader (pandoc/pandadown.lua); needs `cargo build --release`
+test-lua = "python scripts/test_lua_reader.py"

@@ -175,6 +175,11 @@ pub(crate) struct Node {
     /// paragraph, heading, code and HTML text; a term
     pub content: String,
     pub start_line: usize,
+    /// where its first line begins in the text
+    offset: usize,
+    /// a top-level block's last line that is not blank, for the source map
+    /// (`markdown_to_html_blocks`); 0 below the top level
+    pub end_line: usize,
     /// attributes from an attribute block before it, or a heading's own
     pub attrs: Attributes,
     /// how many blocks contain it
@@ -199,6 +204,8 @@ impl Node {
             last_line_checked: false,
             content: String::new(),
             start_line,
+            offset: 0,
+            end_line: 0,
             attrs: Vec::new(),
             depth,
             lines: 0,
@@ -386,6 +393,38 @@ pub(crate) fn parse_unterminated(input: &str, ext: Extensions) -> BlockTree {
     parse_blocks_with(input, ext, true)
 }
 
+/// Each top-level block's last line that is not blank (`Node::end_line`),
+/// for the source map. A line that is not blank belongs to the top-level
+/// block that is last when it is read (the one it goes on in, or the one
+/// it begins), so a block's lines run up to the next one's first line, and
+/// its last is found from there backwards, past blank lines. (After the
+/// parse, so that reading a line costs nothing more.) `lines`: how many
+/// the text has.
+fn end_lines(nodes: &mut [Node], text: &str, lines: usize) {
+    let b = text.as_bytes();
+    // the line after the block, and where it begins (one past the text's
+    // end for a last line that has no line ending)
+    let mut next = (lines + 1, b.len() + usize::from(!text.ends_with('\n')));
+    for j in (0..nodes[0].children.len()).rev() {
+        let k = nodes[0].children[j];
+        let (mut line, mut end) = (next.0 - 1, next.1.saturating_sub(1));
+        while line > nodes[k].start_line {
+            // back over the line's spaces and tabs: at a line ending, it
+            // was blank (not reading the rest of a line that is not)
+            let mut i = end;
+            while i > 0 && matches!(b[i - 1], b' ' | b'\t') {
+                i -= 1;
+            }
+            if i == 0 || b[i - 1] != b'\n' {
+                break;
+            }
+            (line, end) = (line - 1, i - 1);
+        }
+        nodes[k].end_line = line.max(nodes[k].start_line);
+        next = (nodes[k].start_line, nodes[k].offset);
+    }
+}
+
 fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool) -> BlockTree {
     let mut p = Parser {
         ext,
@@ -468,6 +507,10 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool) -> BlockT
         p.finalize(p.tip);
     }
     p.finalize(0);
+    // (a final line ending's empty line, which `line_number` counts, is
+    // no line of the text)
+    let lines = p.line_number - usize::from(input.ends_with('\n'));
+    end_lines(&mut p.nodes, input, lines);
     let mut next_sibling = vec![usize::MAX; p.nodes.len()];
     for node in &p.nodes {
         for w in node.children.windows(2) {
@@ -675,6 +718,7 @@ impl<'a> Parser<'a> {
             self.nodes[tip].last_block = id;
         }
         let mut node = Node::new(kind, tip, self.nodes[tip].depth + 1, self.line_number);
+        node.offset = self.line_start;
         node.attrs = std::mem::take(&mut self.next_attrs);
         self.nodes.push(node);
         self.nodes[tip].children.push(id);
@@ -1871,7 +1915,10 @@ impl<'a> Parser<'a> {
                         self.tip = l;
                     }
                     None => {
-                        self.add_child(Kind::DefList);
+                        // (beginning with its term, for the source map)
+                        let list = self.add_child(Kind::DefList);
+                        self.nodes[list].start_line = self.nodes[p].start_line;
+                        self.nodes[list].offset = self.nodes[p].offset;
                     }
                 }
                 let item = self.add_child(Kind::DefItem { tight });
@@ -2300,6 +2347,7 @@ impl<'a> Parser<'a> {
             self.nodes[n].depth,
             self.nodes[n].start_line,
         );
+        node.offset = self.nodes[n].offset;
         node.open = false;
         self.nodes.push(node);
         let siblings = &mut self.nodes[parent].children;

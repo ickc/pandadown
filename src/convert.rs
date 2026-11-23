@@ -105,13 +105,18 @@ fn is_uri(s: &str) -> bool {
 }
 
 /// Convert the document one top-level block at a time (so that a writer
-/// need not hold the whole AST).
+/// need not hold the whole AST). Each call of `f` has the blocks and the
+/// lines of the text they came from, first and last (DESIGN.md, "Source
+/// positions"): a top-level node's, from its first line to its last that
+/// is not blank; with the attribute block just before it, and a table
+/// with its caption (pfm), before or after it; with native_divs, a `<div>`
+/// and what it holds up to its `</div>`.
 pub(crate) fn convert_each(
     tree: &BlockTree,
     ext: Extensions,
     columns: usize,
     sources: &Sources,
-    mut f: impl FnMut(Vec<Block>),
+    mut f: impl FnMut(Vec<Block>, (usize, usize)),
 ) {
     let mut c = Converter {
         tree,
@@ -143,10 +148,37 @@ pub(crate) fn convert_each(
         c.add_heading_references();
     }
     let mut divs = ext.has(Extension::NativeDivs).then(|| Divs::new(0));
+    // the lines: where an attribute block just before begins, where the
+    // blocks not given to `f` yet begin (a `<div>` held open), and where
+    // the last block given ends
+    let mut attr_start = None;
+    let mut first = None;
+    let mut last = 0;
     for &n in tree.children(0) {
+        let node = &tree.nodes[n];
+        let mut lines = (node.start_line, node.end_line.max(node.start_line));
+        if let Kind::AttrBlock(_) = node.kind {
+            attr_start = attr_start.or(Some(lines.0));
+            continue;
+        }
+        if let Some(s) = attr_start.take() {
+            lines.0 = s;
+        }
+        if let Kind::Table(_) | Kind::GridTable { .. } = node.kind
+            && let Some(&cap) = c.captions.get(&n)
+        {
+            let cap = &tree.nodes[cap];
+            lines.0 = lines.0.min(cap.start_line);
+            lines.1 = lines.1.max(cap.end_line);
+        }
         let mut blocks = Vec::new();
         c.made_code.set(false);
         c.block(n, &mut blocks);
+        if blocks.is_empty() {
+            continue;
+        }
+        first = first.or(Some(lines.0));
+        last = lines.1;
         // (only where a code block was made: the walk is over every inline)
         if ext.has(Extension::TexMathGfm) && c.made_code.get() {
             gfm_math(&mut blocks);
@@ -165,14 +197,14 @@ pub(crate) fn convert_each(
             blocks = out;
         }
         if !blocks.is_empty() {
-            f(blocks);
+            f(blocks, (first.take().unwrap_or(lines.0), last));
         }
     }
     if let Some(d) = &mut divs {
         let mut out = Vec::new();
         d.finish(&mut out);
         if !out.is_empty() {
-            f(out);
+            f(out, (first.unwrap_or(last), last));
         }
     }
 }

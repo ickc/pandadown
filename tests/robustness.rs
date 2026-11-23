@@ -25,6 +25,10 @@ fn exercise(input: String, format: &'static str) {
         assert!(!html.is_empty() || input.trim().is_empty());
         assert!(!json.is_empty());
         drop(doc);
+        // and the source map's way
+        let opts = pandadown::Options::new(pandadown::Extensions::from_format(format).unwrap());
+        let blocks = pandadown::markdown_to_html_blocks(&input, &opts);
+        assert!(!blocks.is_empty());
     });
 }
 

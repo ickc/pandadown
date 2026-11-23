@@ -2170,10 +2170,11 @@ MathML: MathML Core leaves out `mlabeledtr`, which is how MathJax writes
    the ones before it. Explicit `\tag{...}` is per equation and fine;
    automatic numbers and cross-references, if wanted, are computed by
    pandadown from the AST (e.g. Quarto-style `{#eq-x}`), as text.
-4. **Source ranges per math node**: part of the native source map, still
-   deferred ("Source positions").
+4. **Source ranges per math node**: part of the native source map; its
+   first slice, the lines of top-level blocks, exists ("Source
+   positions"), ranges inside blocks do not yet.
 
-## Source positions (decided 2026-10-01)
+## Source positions (decided 2026-10-01; the top level's lines, 2026-11-22)
 
 **pandoc's sourcepos extension is not supported, on purpose.** It wraps
 every word and space in a `Span` (or every block in a `Div`) with
@@ -2183,15 +2184,129 @@ quirks is work for a niche feature. If a pandoc-compatible consumer ever
 needs it, it can come later as an opt-in.
 
 For editors, a **pandadown-native source map** is the plan: the AST
-exactly pandoc's, and beside it, source ranges per block and inline. It is
-deferred until an editor needs it, because its design depends on that
-editor. The questions to answer then:
-- offsets in bytes, UTF-16 code units (JavaScript) or line and column;
-- blocks only, or inlines too;
-- how a node is identified (path in the tree, or document order);
-- in the AST's JSON, in a separate structure, or as `data-pos` in HTML;
-- whether incremental re-parsing is wanted (that changes more than the
-  map).
+exactly pandoc's, and beside it, source ranges. Its first slice exists:
+**the lines of each top-level block.**
+
+**`markdown_to_html_blocks`** gives `markdown_to_html`'s HTML in pieces:
+one for each top-level block, in order, each with the lines of the input
+it came from (its first and last, counted from 1, as the reader counts
+lines: `\n`, `\r\n` and a lone `\r` each end one), and one for the end,
+where the writer puts the footnotes and the final line ending, which has
+no lines. The pieces joined are `markdown_to_html`'s HTML byte for byte
+(`tests/source_map.rs`, on every test input and on random documents). That
+is what an editor needs to keep a source pane and a preview pane together:
+which part of the preview a line made, and which lines a part of the
+preview came from. The questions of 2026-10-01, answered for this slice:
+
+- **Lines, not offsets.** The reader changes the text before it parses
+  it: tabs become spaces, `\r\n` and `\r` become `\n`, the text is made
+  NFC, a byte order mark is dropped, NUL becomes U+FFFD. Each of these
+  moves offsets; none changes the number of lines or which line a
+  character is on. A map in lines needs no bookkeeping of the
+  changes; a map in offsets would.
+- **The top level only**, identified by order: a piece is the next
+  top-level block. Blocks inside blocks, and inlines, are a later slice.
+- **Beside the HTML, not in it**: no `data-pos` attributes, so the HTML
+  stays pandoc's.
+- **No incremental re-parsing**: the whole text is read each time (it is
+  fast: about 40 MB/s).
+
+**How.** The block parser records where each block's first line is (it
+did already). Its last line comes after the parse (`end_lines` in
+`block.rs`), from one fact: a line that is not blank belongs to the
+top-level block that is last when it is read, the one it goes on in or
+the one it begins. So a top-level block's lines run up to the next one's
+first line, and its last is found from there backwards, past blank lines:
+reading a line costs nothing more. The converter gives each top-level
+block's AST its lines, and the HTML writer's output is cut where each
+block's HTML ends. `markdown_to_html` itself does the same work as
+before, within noise (1 MB of this repository's documents, instructions
+counted by callgrind: gfm 228.3M before, 228.5M after; pfm 247.0M, 247.0M;
+runs of the same build differ by up to 0.15M); `markdown_to_html_blocks`
+costs about 1% more than `markdown_to_html` (gfm 231.2M, pfm 249.8M).
+
+**The rules.**
+
+- A block runs from its first line to its last line that is not blank.
+  Blank lines after a block are no block's, even where they are text of
+  a code block that the end of the input closes.
+- A block that the next one interrupts (no blank line between) ends on
+  the line before.
+- A paragraph's leading link reference definitions are the paragraph's
+  (as in pandoc's sourcepos). A setext heading begins with its text, a
+  pipe table with its header row.
+- An attribute block (`{#id .class}` on lines of its own,
+  commonmark_x's `attributes`) belongs to the block it is for, which
+  comes right after it, and the blank lines between are that block's
+  too.
+- pfm, for which pandoc has no sourcepos: a fenced div runs to its
+  closing fence; a table and its caption, before or after it, are one
+  piece; a definition list begins with its first term; a line block, a
+  raw TeX block (an environment to its `\end`) and `$$` display math
+  (its paragraph's) are pieces as any block; with native_divs, a
+  `<div>`, what it holds and its `</div>` are one piece, as the writer
+  makes them one `Div`.
+- What makes no block of its own is in no piece: a metadata (YAML) block,
+  a title block (pfm), footnotes' definitions (their text is in the end
+  piece), link reference definitions on their own, abbreviations'
+  definitions (pfm), an attribute block for nothing (at the end, or
+  before a footnote's definition).
+- A block that writes nothing in HTML (raw TeX, which pandoc's HTML
+  writer leaves out) has a piece all the same, an empty one, with its
+  lines.
+- A piece's HTML begins with the line ending that separates it from the
+  one before (the writer writes it before a block, not after).
+
+`tests/source_map.rs` checks, on every test input (all formats, pfm
+too) and on 2,000 random documents per run (200,000 once), that the
+pieces join to `markdown_to_html`'s HTML; that their lines are in order,
+do not overlap, begin and end on lines that are not blank; and that every
+line that is not blank is in a piece or is part of something that makes
+no block (the run of such lines, read alone, makes no block either). It
+pins the rules above, with inputs made for them. The robustness tests,
+the fuzz target `read` and `tests/pathological.rs` (`linear_time_blocks`)
+run `markdown_to_html_blocks` too.
+
+**Against pandoc's sourcepos** (`scripts/check_sourcepos.py`): pandoc
+3.14's `-f FORMAT+sourcepos` wraps each top-level block in a `Div` with
+its `data-pos` (or gives the block its own), in commonmark, commonmark_x
+and gfm. On the test inputs (the CommonMark spec's examples in the three
+formats, commonmark-hs's regressions, commonmark-extensions' tests) and
+20,000 random documents made as `scripts/difftest.py` makes them, less
+those of the deliberate deviations (whose AST is not pandoc's): 20,047
+documents, 41,254 blocks. 6,870 documents differ, every difference of one
+of five kinds, all of them pandoc's quirks or a rule above:
+
+| kind | blocks | pandoc's lines | here |
+|---|--:|---|---|
+| next-line | 6,054 | a block ends on the first line of what comes next, when that line ends it (a paragraph a list interrupts; any list, before whatever follows it, a definition included) | the line before |
+| to-end | 2,906 | a block that the end of the text closes (a list, a definition list, a code or HTML block left open) runs over the blank lines to the end, or past it | to its last line that is not blank |
+| setext | 971 | a setext heading begins at its underline | at its text |
+| table-header | 239 | a pipe table begins at its divider row | at its header row |
+| attributes | 24 | a block begins after its attribute block | at the attribute block |
+
+On the test inputs alone (2,423 documents, 3,054 blocks): next-line 95,
+to-end 329, setext 92, table-header 18, attributes 6; the rest are the
+same.
+
+**What a later slice needs: offsets inside lines** (to style the source,
+or to map an inline). The reader's preparation moves offsets within a
+line: a tab becomes up to `tab_stop` spaces, NFC changes a character's
+bytes, a byte order mark goes from the first line, NUL's replacement is 3
+bytes for 1 (line endings move offsets only at a line's end). So a later
+slice needs a map from the prepared text back to the input: none where
+nothing changed (the common case, where the text is the input itself,
+borrowed), else per changed line the places where tabs and normalized
+runs are. It needs ranges on the tree's nodes and tokens: a node knows
+where its first line begins (`Node::offset`), but a leaf's text is its
+lines with their container's markers taken off (`> `, a list item's
+indentation), so each of its lines needs its offset in the text, and an
+inline's position in the leaf maps through it. Inlines are melded
+(`Str`+`Str` is one `Str`) and made by the converter out of order (a
+note's blocks, a heading's text), so a node of the AST would carry its
+range in a structure beside the AST, in document order. Last, the units a
+consumer counts in (UTF-16 code units in JavaScript) are a conversion at
+the API's edge, per line, not something to carry inside.
 
 ## JavaScript and wasm
 
@@ -2578,7 +2693,8 @@ unrecorded difference (1,710 known, 3,290 the same).
    `Options` field only if someone needs another value: it is used in a
    handful of places, so that is a small change.
 4. ~~sourcepos~~ **Decided**: not pandoc's; a native source map when an
-   editor needs it ("Source positions").
+   editor needs it ("Source positions": its first slice, the lines of
+   top-level blocks, since 2026-11-22).
 7. ~~`<div>` with markdown next to it?~~ **Decided (Kolen, 2026-10-02):
    keep native_divs and native_spans on (pandoc's defaults: filters and
    non-HTML formats see a `Div`/`Span`), matched tags only, no markdown

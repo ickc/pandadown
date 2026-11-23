@@ -99,6 +99,11 @@ impl Writer {
         (self.any, self.top) = (any, open);
     }
 
+    /// How much has been written.
+    pub(crate) fn len(&self) -> usize {
+        self.out.len()
+    }
+
     pub(crate) fn finish(mut self) -> String {
         if let Some(o) = self.top {
             self.close(o);

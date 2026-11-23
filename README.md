@@ -31,6 +31,12 @@ let json = pandadown::panir::to_string(&doc); // what `pandoc -f commonmark_x -t
 // big documents: straight to HTML, one top-level block at a time
 let html = pandadown::markdown_to_html("...", &Options::new(Extensions::GFM));
 
+// the same HTML in pieces, each top-level block's with the lines it came
+// from (a source map of the top level, for editors)
+for b in pandadown::markdown_to_html_blocks("# Hi\n\ntext\n", &Options::new(Extensions::GFM)) {
+    println!("{:?}: {}", b.lines, b.html); // Some((1, 1)): <h1 id="hi">Hi</h1>, ...
+}
+
 // and back to markdown: reading it again gives the same AST
 let md = pandadown::to_markdown(&doc, Extensions::COMMONMARK_X);
 // filled at 72 columns, as pandoc's --wrap=auto (soft breaks and spaces
@@ -71,7 +77,8 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
 - **CommonMark**: all 652 spec examples and commonmark-hs's 37 regression
   tests give pandoc's AST exactly.
 - **Extensions**: all 30 of pandoc's for these formats, except sourcepos
-  (not supported, on purpose: DESIGN.md).
+  (not supported, on purpose: DESIGN.md). Instead, a source map of its
+  own: the lines of each top-level block (`markdown_to_html_blocks`).
 - **Test cases**: 2566 of 2568 give pandoc's AST, and the HTML writer
   matches all 2568. The other 2 are a quirk of pandoc's reader and a case
   that uses sourcepos.
@@ -144,6 +151,7 @@ pixi run python scripts/difftest.py -n 4000 --real DIR    # differential test ag
 pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against pandoc's markdown
 pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back by pfm and pandoc
 pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
+pixi run python scripts/check_sourcepos.py -n 20000       # the source map's lines against pandoc's sourcepos
 scripts/ci-local [test|pandoc|lint|msrv|wasm...]         # CI's Linux jobs, run locally
 scripts/parse-diff [-a pandoc:markdown] [-b pandadown:pfm] [-t native|html] FILE...  # two parsers' output, as a diff
 PANDADOWN_SHOW=spec.commonmark_x/ast cargo test --test conformance  # show failures

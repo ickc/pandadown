@@ -19,7 +19,9 @@
 //!   [`WriteOptions`]: pandoc's `--wrap` and `--columns`), and
 //!   `panir::to_string` (pandoc's JSON).
 //! - **Straight through**, a top-level block at a time, the whole AST never
-//!   in memory: [`markdown_to_html`], [`markdown_to_json`].
+//!   in memory: [`markdown_to_html`], [`markdown_to_json`]; and
+//!   [`markdown_to_html_blocks`], the same HTML in pieces, each with the
+//!   lines it came from (a source map of the top level).
 //!
 //! ```
 //! use pandadown::{Extension, Extensions, Options};
@@ -290,14 +292,15 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     }
 }
 
-/// Parse a prepared input; each top-level block, converted, goes to `f`.
+/// Parse a prepared input; each top-level block, converted, goes to `f`,
+/// with the lines of the input it came from (first and last, from 1).
 /// With `unterminated`, the text is read as having no final line ending,
 /// as pandoc reads a metadata value (see `block::parse_unterminated`).
 fn convert_each(
     p: &Prepared,
     opts: &Options,
     unterminated: bool,
-    mut f: impl FnMut(Vec<panir::Block>),
+    mut f: impl FnMut(Vec<panir::Block>, (usize, usize)),
 ) {
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
     let text = &p.text[p.body..];
@@ -312,11 +315,12 @@ fn convert_each(
         ext,
         opts.columns,
         &convert::Sources::new(&opts.sources, p.lines),
-        |mut bs| {
+        |mut bs, (first, last)| {
             if let Some(n) = &mut notes {
                 n.blocks(&mut bs);
             }
-            f(bs)
+            // (the lines before the body: a title or metadata block)
+            f(bs, (p.lines + first, p.lines + last))
         },
     );
 }
@@ -326,7 +330,7 @@ fn convert_each(
 fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
     let p = prepare(input, opts, unterminated);
     let mut blocks = Vec::new();
-    convert_each(&p, opts, unterminated, |bs| blocks.extend(bs));
+    convert_each(&p, opts, unterminated, |bs, _| blocks.extend(bs));
     let mut doc = Pandoc::new(blocks);
     doc.meta = p.meta;
     doc
@@ -342,8 +346,68 @@ pub fn parse_with(input: &str, opts: &Options) -> Pandoc {
 pub fn markdown_to_html(input: &str, opts: &Options) -> String {
     let p = prepare(input, opts, false);
     let mut w = html::Writer::new();
-    convert_each(&p, opts, false, |bs| w.top_blocks(&bs));
+    convert_each(&p, opts, false, |bs, _| w.top_blocks(&bs));
     w.finish()
+}
+
+/// A piece of the HTML that [`markdown_to_html_blocks`] gives.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HtmlBlock {
+    pub html: String,
+    /// The lines of the input it came from, first and last, counted from 1
+    /// as the reader counts them (a line ends at `\n`, `\r\n` or a lone
+    /// `\r`); `None` for what has no single place in it: the end, where the
+    /// writer puts the footnotes and the final line ending.
+    pub lines: Option<(usize, usize)>,
+}
+
+/// [`markdown_to_html`]'s HTML in pieces, each with the lines of the input
+/// it came from (a source map of the top level): one piece for each
+/// top-level block, in order, and one for the end. The pieces, joined, are
+/// `markdown_to_html`'s HTML exactly. A piece begins with the line ending
+/// that separates it from the one before; a block that writes nothing
+/// (raw TeX) has an empty piece.
+///
+/// A block's lines run from its first to its last that is not blank; a
+/// table's include its caption (pfm), a block's the attribute block just
+/// before it. What makes no block of its own belongs to no piece: a
+/// metadata or title block, footnotes' definitions (their text is in the
+/// end piece), link reference definitions on their own. The rules, and
+/// how they compare with pandoc's `sourcepos`: DESIGN.md, "Source
+/// positions".
+///
+/// ```
+/// use pandadown::{Extensions, HtmlBlock, Options};
+///
+/// let blocks = pandadown::markdown_to_html_blocks("# Hi\n\nSome *text*\nhere.\n", &Options::new(Extensions::GFM));
+/// assert_eq!(blocks[1], HtmlBlock { html: "\n<p>Some <em>text</em>\nhere.</p>".into(), lines: Some((3, 4)) });
+/// ```
+pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
+    let p = prepare(input, opts, false);
+    let mut w = html::Writer::new();
+    // where each block's HTML ends
+    let mut ends = Vec::new();
+    convert_each(&p, opts, false, |bs, lines| {
+        w.top_blocks(&bs);
+        ends.push((w.len(), lines));
+    });
+    let html = w.finish();
+    let mut blocks = Vec::with_capacity(ends.len() + 1);
+    let mut start = 0;
+    for (end, lines) in ends {
+        blocks.push(HtmlBlock {
+            html: html[start..end].to_owned(),
+            lines: Some(lines),
+        });
+        start = end;
+    }
+    if start < html.len() {
+        blocks.push(HtmlBlock {
+            html: html[start..].to_owned(),
+            lines: None,
+        });
+    }
+    blocks
 }
 
 /// Markdown straight to pandoc's JSON (as [`parse_with`] then
@@ -364,7 +428,7 @@ pub fn markdown_to_json<W: std::io::Write>(
     out.write_all(open.as_bytes())?;
     let mut first = true;
     let mut err = Ok(());
-    convert_each(&p, opts, false, |bs| {
+    convert_each(&p, opts, false, |bs, _| {
         for b in bs {
             if err.is_err() {
                 return;

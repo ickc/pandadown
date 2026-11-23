@@ -1,6 +1,7 @@
 //! Time one way of converting a file: `bench MODE FILE [RUNS [FORMAT]]`
 //! prints the median ms of RUNS (default 7) in FORMAT (default
-//! commonmark_x). MODE: `html` (`markdown_to_html`), `json`
+//! commonmark_x). MODE: `html` (`markdown_to_html`), `blocks`
+//! (`markdown_to_html_blocks`), `json`
 //! (`markdown_to_json`), `ast` (`parse`, then `to_html`: the whole AST),
 //! `md` and `wrap` (the markdown writer alone, in FORMAT, of the document
 //! read first: preserved, and wrapped as pandoc's default).
@@ -20,6 +21,7 @@ fn main() {
             let t = Instant::now();
             let n = match mode {
                 "html" => pandadown::markdown_to_html(&input, &opts).len(),
+                "blocks" => pandadown::markdown_to_html_blocks(&input, &opts).len(),
                 "json" => {
                     let mut out = Vec::new();
                     pandadown::markdown_to_json(&input, &opts, &mut out).unwrap();

@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use crate::attrs::{self, Attributes};
 use crate::ext::{Extension, Extensions};
 use crate::scan::{self, is_space_or_tab};
+use crate::spans::{BlockRec, DefParts, SpanKind};
 
 pub(crate) const CODE_INDENT: usize = 4;
 
@@ -236,6 +237,8 @@ pub(crate) struct BlockTree {
     pub examples: HashMap<String, (u64, usize)>,
     /// each node's next sibling (`usize::MAX`: none)
     next_sibling: Vec<usize>,
+    /// what was recorded for the source spans, if asked (`parse_recording`)
+    pub rec: Option<Box<BlockRec>>,
 }
 
 impl BlockTree {
@@ -308,6 +311,8 @@ struct Parser<'a> {
     /// a block start was refused on that line: it is no lazy continuation
     /// either (pandoc's list ends there)
     eof_refused: bool,
+    /// the source spans' record, if asked: nothing is recorded otherwise
+    rec: Option<Box<BlockRec>>,
     /// `tip_only_refdefs`'s paragraph, how far into its text it has read
     /// reference definitions, and whether the text after them can no
     /// longer be one
@@ -377,7 +382,12 @@ fn accepts_lines(k: &Kind) -> bool {
 
 /// Parse the block structure of a whole document.
 pub(crate) fn parse_blocks(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, false)
+    parse_blocks_with(input, ext, false, false)
+}
+
+/// As [`parse_blocks`], recording for the source spans (`BlockTree::rec`).
+pub(crate) fn parse_recording(input: &str, ext: Extensions) -> BlockTree {
+    parse_blocks_with(input, ext, false, true)
 }
 
 /// As [`parse_blocks`], for text that pandoc parses without a final line
@@ -390,7 +400,7 @@ pub(crate) fn parse_blocks(input: &str, ext: Extensions) -> BlockTree {
 /// ending there: DESIGN.md, "Upstream issues" 5); only the line's text
 /// has none (an HTML block's last line, as commonmark-hs's).
 pub(crate) fn parse_unterminated(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, true)
+    parse_blocks_with(input, ext, true, false)
 }
 
 /// Each top-level block's last line that is not blank (`Node::end_line`),
@@ -421,11 +431,16 @@ fn end_lines(nodes: &mut [Node], text: &str, lines: usize) {
             (line, end) = (line - 1, i - 1);
         }
         nodes[k].end_line = line.max(nodes[k].start_line);
-        next = (nodes[k].start_line, nodes[k].offset);
+        // (a definition list begins at its term, which may come before a
+        // footnote's definition before it among the blocks: the blocks
+        // before end before the earliest first line after them)
+        if nodes[k].start_line < next.0 {
+            next = (nodes[k].start_line, nodes[k].offset);
+        }
     }
 }
 
-fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool) -> BlockTree {
+fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool, record: bool) -> BlockTree {
     let mut p = Parser {
         ext,
         nodes: vec![Node::new(Kind::Document, 0, 0, 1)],
@@ -463,6 +478,11 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool) -> BlockT
         eof_unterminated: false,
         eof_refused: false,
         refdef_cache: std::cell::Cell::new((usize::MAX, 0, false)),
+        rec: record.then(|| {
+            let mut r = Box::<BlockRec>::default();
+            r.node(0, 0);
+            r
+        }),
     };
     let bytes = input.as_bytes();
     // the lines, ended by `\n`, `\r\n` or a lone `\r`: the next of each is
@@ -525,6 +545,7 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool) -> BlockT
         text_len: input.len(),
         examples: p.examples,
         next_sibling,
+        rec: p.rec,
     }
 }
 
@@ -667,6 +688,11 @@ impl<'a> Parser<'a> {
     fn add_line(&mut self) {
         let tip = self.tip;
         if self.partially_consumed_tab {
+            if let Some(r) = &mut self.rec {
+                // (spaces the text has and the document has not: the tab's)
+                let at = self.nodes[tip].content.len();
+                r.pieces[tip].push(at, self.line_start + self.offset, false);
+            }
             self.offset += 1; // skip over the tab
             let chars_to_tab = 4 - self.column % 4;
             for _ in 0..chars_to_tab {
@@ -698,6 +724,17 @@ impl<'a> Parser<'a> {
                 self.math_open = tip;
             }
         }
+        if let Some(r) = &mut self.rec {
+            let at = self.line_start + from;
+            r.pieces[tip].push(self.nodes[tip].content.len(), at, true);
+            let text = rest.trim_end_matches([' ', '\t']);
+            if !text.is_empty() {
+                r.extend(tip, at + text.len());
+            }
+            if matches!(self.nodes[tip].kind, Kind::LineBlock) && rest.starts_with('|') {
+                r.mark(at, at + 1, SpanKind::LineBlockMarker);
+            }
+        }
         self.nodes[tip].content.push_str(rest);
         // (the unterminated last line of a value has none: an HTML block's
         // text ends without one, as commonmark-hs's; pfm's keeps one, as
@@ -721,6 +758,13 @@ impl<'a> Parser<'a> {
         node.offset = self.line_start;
         node.attrs = std::mem::take(&mut self.next_attrs);
         self.nodes.push(node);
+        if let Some(r) = &mut self.rec {
+            // (where most blocks begin; the others set their own)
+            r.node(
+                id,
+                self.line_start + self.next_nonspace.min(self.line.len()),
+            );
+        }
         self.nodes[tip].children.push(id);
         self.tip = id;
         id
@@ -943,13 +987,23 @@ impl<'a> Parser<'a> {
             }
             container = last;
             self.find_next_nonspace();
+            let (offset, nn) = (self.offset, self.next_nonspace);
             match self.continue_block(container) {
-                Continue::Matched => {}
+                Continue::Matched => {
+                    if self.rec.is_some() {
+                        self.record_continued(container, nn);
+                    }
+                }
                 Continue::NotMatched => {
                     container = self.nodes[container].parent;
                     break;
                 }
-                Continue::LineDone => return,
+                Continue::LineDone => {
+                    if self.rec.is_some() {
+                        self.record_line_done(container, offset, nn);
+                    }
+                    return;
+                }
             }
         }
         self.all_closed = container == self.oldtip;
@@ -1069,7 +1123,7 @@ impl<'a> Parser<'a> {
         let mut last = pos;
         while c.as_bytes().get(pos) == Some(&b'[') {
             match parse_reference(&c[pos..], self.ext) {
-                Some((_, _, len)) => {
+                Some((_, _, len, _)) => {
                     last = pos;
                     pos += len;
                 }
@@ -1447,8 +1501,16 @@ impl<'a> Parser<'a> {
             && let Some(t) = alert_start(&self.line[nn..])
         {
             self.close_unmatched_blocks();
-            self.add_child(Kind::Alert(t));
+            let id = self.add_child(Kind::Alert(t));
             self.advance_to_end();
+            if self.rec.is_some() {
+                self.rec_mark(id, nn, nn + 1, SpanKind::QuoteMarker);
+                let s = &self.line[nn..];
+                let k = nn + 1 + usize::from(s.as_bytes().get(1) == Some(&b' '));
+                if let Some(close) = self.line[k..].find(']') {
+                    self.rec_mark(id, k, k + close + 1, SpanKind::AlertMarker);
+                }
+            }
             return Start::Container;
         }
 
@@ -1463,7 +1525,8 @@ impl<'a> Parser<'a> {
                 self.advance_offset(1, true);
             }
             self.close_unmatched_blocks();
-            self.add_child(Kind::BlockQuote);
+            let id = self.add_child(Kind::BlockQuote);
+            self.rec_mark(id, nn, nn + 1, SpanKind::QuoteMarker);
             return Start::Container;
         }
 
@@ -1475,12 +1538,13 @@ impl<'a> Parser<'a> {
             && let Some((len, attrs)) = fenced_div_start(&self.line[nn..], self.ext.is_pfm())
         {
             self.close_unmatched_blocks();
-            self.add_child(Kind::FencedDiv {
+            let id = self.add_child(Kind::FencedDiv {
                 fence_len: len,
                 indent: self.indent,
                 attrs,
             });
             self.advance_to_end();
+            self.rec_mark(id, nn, self.trimmed_end(), SpanKind::DivMarker);
             return Start::Container;
         }
 
@@ -1497,6 +1561,7 @@ impl<'a> Parser<'a> {
         {
             self.close_unmatched_blocks();
             let id = self.add_child(Kind::FootnoteDef);
+            self.rec_mark(id, nn, nn + len + 1, SpanKind::FootnoteMarker);
             self.footnotes
                 .entry(scan::normalize_label(&label))
                 .or_insert(id);
@@ -1576,6 +1641,9 @@ impl<'a> Parser<'a> {
                 let content = atx_content(rest);
                 let id = self.add_child(Kind::Heading { level: level as u8 });
                 self.nodes[id].content = content.to_owned();
+                if self.rec.is_some() {
+                    self.record_atx(id, nn, level);
+                }
                 self.advance_to_end();
                 return Start::Leaf;
             }
@@ -1602,7 +1670,8 @@ impl<'a> Parser<'a> {
                 };
                 if raw.is_some() || !(fc == b'`' && rest.contains('`')) {
                     self.close_unmatched_blocks();
-                    self.add_child(Kind::CodeBlock(CodeData {
+                    let raw_block = raw.is_some();
+                    let id = self.add_child(Kind::CodeBlock(CodeData {
                         fenced: true,
                         fence_char: fc,
                         fence_len: len,
@@ -1610,6 +1679,15 @@ impl<'a> Parser<'a> {
                         raw,
                         ..CodeData::default()
                     }));
+                    if self.rec.is_some() {
+                        self.rec_mark(id, nn, j, SpanKind::CodeMarker);
+                        let info = j + rest.len() - rest.trim_start_matches([' ', '\t']).len();
+                        let kind = match raw_block {
+                            true => SpanKind::Attributes,
+                            false => SpanKind::InfoString,
+                        };
+                        self.rec_mark(id, info, self.trimmed_end().max(info), kind);
+                    }
                     self.advance_next_nonspace();
                     self.advance_offset(len, false);
                     return Start::Leaf;
@@ -1676,6 +1754,15 @@ impl<'a> Parser<'a> {
                 let mut content = original.clone();
                 self.take_reference_defs(&mut content, self.nodes[container].start_line);
                 if !content.is_empty() {
+                    if let Some(r) = &mut self.rec {
+                        r.commit_defs(container);
+                        r.cut[container] += original.len() - content.len();
+                        let lead = content.len()
+                            - content.trim_start_matches([' ', '\t', '\n', '\r']).len();
+                        r.start[container] = r.text_at(container, lead);
+                    }
+                    let end = self.trimmed_end();
+                    self.rec_mark(container, nn, end, SpanKind::HeadingMarker);
                     if content.len() < original.len() {
                         self.insert_refdefs_before(container);
                     }
@@ -1685,6 +1772,9 @@ impl<'a> Parser<'a> {
                     self.nodes[container].content = content;
                     self.advance_to_end();
                     return Start::Leaf;
+                }
+                if let Some(r) = &mut self.rec {
+                    r.defs.clear();
                 }
                 self.nodes[container].content = original;
             }
@@ -1717,8 +1807,14 @@ impl<'a> Parser<'a> {
         // thematic break (in pfm, not in a paragraph)
         if !self.indented && is_thematic_break(&b[nn..]) && !self.in_md_paragraph() {
             self.close_unmatched_blocks();
-            self.add_child(Kind::ThematicBreak);
+            let id = self.add_child(Kind::ThematicBreak);
             self.advance_to_end();
+            if let Some(r) = &mut self.rec {
+                r.extend(
+                    id,
+                    self.line_start + self.line.trim_end_matches([' ', '\t']).len(),
+                );
+            }
             return Start::Leaf;
         }
 
@@ -1774,7 +1870,15 @@ impl<'a> Parser<'a> {
             if !tip_matches {
                 self.add_child(Kind::List(data.clone()));
             }
-            self.add_child(Kind::Item(data));
+            let id = self.add_child(Kind::Item(data));
+            if self.rec.is_some() {
+                // (a marker is a run of characters up to a space, a tab or
+                // the line's end)
+                let len = self.line[nn..]
+                    .find([' ', '\t'])
+                    .unwrap_or(self.line.len() - nn);
+                self.rec_mark(id, nn, nn + len, SpanKind::ListMarker);
+            }
             return Start::Container;
         }
 
@@ -1786,8 +1890,9 @@ impl<'a> Parser<'a> {
             && let Some(a) = attribute_line(self.line, nn, self.ext.is_pfm())
         {
             self.close_unmatched_blocks();
-            self.add_child(Kind::AttrBlock(a));
+            let id = self.add_child(Kind::AttrBlock(a));
             self.advance_to_end();
+            self.rec_mark(id, nn, self.trimmed_end(), SpanKind::Attributes);
             return Start::LineDone;
         }
 
@@ -1803,7 +1908,10 @@ impl<'a> Parser<'a> {
         if self.indented && !matches!(self.nodes[self.tip].kind, Kind::Paragraph) && !self.blank {
             self.advance_offset(CODE_INDENT, true);
             self.close_unmatched_blocks();
-            self.add_child(Kind::CodeBlock(CodeData::default()));
+            let id = self.add_child(Kind::CodeBlock(CodeData::default()));
+            if let Some(r) = &mut self.rec {
+                r.node(id, self.line_start + self.offset);
+            }
             return Start::Leaf;
         }
 
@@ -1821,6 +1929,14 @@ impl<'a> Parser<'a> {
             return None;
         }
         let widest = row_columns(content, aligns.len(), self.ext.is_pfm());
+        if self.rec.is_some() {
+            let header = content.trim_end_matches('\n').to_owned();
+            let k = self.after_nonindent_spaces();
+            let end = self.trimmed_end().max(k);
+            self.rec_mark(para, k, end, SpanKind::TableDelimiterRow);
+            let at = self.rec.as_ref().map_or(0, |r| r.text_at(para, 0));
+            self.record_row(para, &header, at, aligns.len());
+        }
         self.close_unmatched_blocks();
         self.nodes[para].kind = Kind::Table(TableData {
             aligns,
@@ -1879,11 +1995,12 @@ impl<'a> Parser<'a> {
                 let mut text = std::mem::take(&mut self.nodes[p].content);
                 // markdown: reference definitions before the term are
                 // blocks of their own (unless they are all there is)
+                let whole = text.len();
                 if tight && self.ext.is_pfm() && text.starts_with('[') {
                     let mut pos = 0;
                     while text.as_bytes().get(pos) == Some(&b'[') {
                         match parse_reference(&text[pos..], self.ext) {
-                            Some((_, _, len)) => pos += len,
+                            Some((_, _, len, _)) => pos += len,
                             None => break,
                         }
                     }
@@ -1919,13 +2036,25 @@ impl<'a> Parser<'a> {
                         let list = self.add_child(Kind::DefList);
                         self.nodes[list].start_line = self.nodes[p].start_line;
                         self.nodes[list].offset = self.nodes[p].offset;
+                        if let Some(r) = &mut self.rec {
+                            r.start[list] = r.start[p];
+                        }
                     }
                 }
                 let item = self.add_child(Kind::DefItem { tight });
+                if let Some(r) = &mut self.rec {
+                    // (the term's text is the paragraph's, less the
+                    // definitions taken off its front)
+                    r.commit_defs(p);
+                    r.pieces[item] = std::mem::take(&mut r.pieces[p]);
+                    r.cut[item] = r.cut[p] + whole - text.len();
+                    r.start[item] = r.start[p];
+                }
                 self.nodes[item].content = text;
             }
         }
-        self.add_child(Kind::Definition { indent });
+        let id = self.add_child(Kind::Definition { indent });
+        self.rec_mark(id, nn, nn + 1, SpanKind::DefinitionMarker);
         Some(Start::Container)
     }
 
@@ -2051,7 +2180,9 @@ impl<'a> Parser<'a> {
         if !tip_matches {
             self.add_child(Kind::List(data.clone()));
         }
-        self.add_child(Kind::Item(data));
+        let id = self.add_child(Kind::Item(data));
+        self.rec_mark(id, nn, nn + 1, SpanKind::ListMarker);
+        self.rec_mark(id, k, after, SpanKind::TaskMarker);
         if !rest_blank {
             self.offset = after;
             self.partially_consumed_tab = false;
@@ -2224,9 +2355,17 @@ impl<'a> Parser<'a> {
                     while abbreviation(&content) {
                         let cut = content.find('\n').map_or(content.len(), |k| k + 1);
                         content.drain(..cut);
+                        if let Some(r) = &mut self.rec {
+                            r.cut[n] += cut;
+                        }
                     }
                 }
+                let before = content.len();
                 let had = self.take_reference_defs(&mut content, self.nodes[n].start_line);
+                if let Some(r) = &mut self.rec {
+                    r.commit_defs(n);
+                    r.cut[n] += before - content.len();
+                }
                 if had
                     && content
                         .bytes()
@@ -2256,6 +2395,15 @@ impl<'a> Parser<'a> {
                     let trimmed = content.trim_end_matches(['\n', '\r']);
                     match final_attributes(trimmed, true, pfm) {
                         Some((text, a)) => {
+                            if let Some(r) = &mut self.rec {
+                                let rest = &trimmed[text.len()..];
+                                let from = text.len() + rest.len()
+                                    - rest.trim_start_matches([' ', '\t', '\n', '\r']).len();
+                                let to = text.len()
+                                    + rest.trim_end_matches([' ', '\t', '\n', '\r']).len();
+                                let (s, e) = (r.text_at(n, from), r.text_at(n, to));
+                                r.mark(s, e, SpanKind::Attributes);
+                            }
                             self.nodes[n].content = text.to_owned();
                             self.nodes[n].attrs.extend(a);
                         }
@@ -2282,6 +2430,10 @@ impl<'a> Parser<'a> {
                     Some(i) => (&content[..i], &content[i + 1..]),
                     None => (&content[..], ""),
                 };
+                // (the first line, the info string, is taken off)
+                if let Some(r) = &mut self.rec {
+                    r.cut[n] += content.len() - rest.len();
+                }
                 let first = first.trim_matches(|c| c == ' ' || c == '\t');
                 let pfm = self.ext.is_pfm();
                 // (pfm: the attributes read from the line as written, with
@@ -2350,6 +2502,10 @@ impl<'a> Parser<'a> {
         node.offset = self.nodes[n].offset;
         node.open = false;
         self.nodes.push(node);
+        if let Some(r) = &mut self.rec {
+            let start = r.start[n];
+            r.node(id, start);
+        }
         let siblings = &mut self.nodes[parent].children;
         let at = siblings
             .iter()
@@ -2408,7 +2564,17 @@ impl<'a> Parser<'a> {
         let mut any = false;
         while content.as_bytes().get(pos) == Some(&b'[') {
             match parse_reference(&content[pos..], self.ext) {
-                Some((label, mut def, len)) => {
+                Some((label, mut def, len, p)) => {
+                    if let Some(r) = &mut self.rec {
+                        let at = |(a, b): (usize, usize)| (pos + a, pos + b);
+                        r.defs.push(DefParts {
+                            label: at(p.label),
+                            colon: pos + p.colon,
+                            dest: at(p.dest),
+                            title: p.title.map(at),
+                            end: pos + p.end,
+                        });
+                    }
                     def.line = line;
                     line += content[pos..pos + len].matches('\n').count();
                     self.refmap.entry(label).or_insert(def);
@@ -2422,6 +2588,165 @@ impl<'a> Parser<'a> {
             content.drain(..pos);
         }
         any
+    }
+}
+
+/// Recording for the source spans (`rec`): offsets are the line's, made the
+/// document's here. Nothing of this runs unless spans were asked for.
+impl Parser<'_> {
+    /// A marker on this line (`from..to`), which belongs to node `n` and
+    /// extends its element.
+    fn rec_mark(&mut self, n: usize, from: usize, to: usize, kind: SpanKind) {
+        let at = self.line_start;
+        if let Some(r) = &mut self.rec {
+            r.mark_for(n, at + from, at + to, kind);
+        }
+    }
+
+    /// Where the line's text ends, spaces and tabs after it left out.
+    fn trimmed_end(&self) -> usize {
+        self.line.trim_end_matches([' ', '\t']).len()
+    }
+
+    /// The marker of a container that the line went on in.
+    fn record_continued(&mut self, n: usize, nn: usize) {
+        if matches!(self.nodes[n].kind, Kind::BlockQuote | Kind::Alert(_)) {
+            self.rec_mark(n, nn, nn + 1, SpanKind::QuoteMarker);
+        }
+    }
+
+    /// A line that a block took whole as it went on: a closing fence, a
+    /// table's row, more attributes. (`offset`: where the line was read
+    /// from; `nn`: its first character that is not a space.)
+    fn record_line_done(&mut self, n: usize, offset: usize, nn: usize) {
+        let end = self.trimmed_end().max(nn);
+        match &self.nodes[n].kind {
+            Kind::FencedDiv { .. } => self.rec_mark(n, nn, end, SpanKind::DivMarker),
+            Kind::CodeBlock(_) => self.rec_mark(n, nn, end, SpanKind::CodeMarker),
+            Kind::AttrBlock(_) => self.rec_mark(n, nn, end, SpanKind::Attributes),
+            Kind::Table(t) => {
+                let ncols = t.aligns.len();
+                // (as `continue_block` reads the row: after up to 3 spaces)
+                let b = self.line.as_bytes();
+                let mut k = offset;
+                while k < b.len() && k - offset < 3 && b[k] == b' ' {
+                    k += 1;
+                }
+                let line = self.line;
+                self.record_row(n, &line[k..], self.line_start + k, ncols);
+            }
+            _ => {}
+        }
+    }
+
+    /// An ATX heading's markers (its `#`s, a closing sequence) and where
+    /// its text is.
+    fn record_atx(&mut self, n: usize, nn: usize, level: usize) {
+        let rest = &self.line[self.offset..];
+        let from = self.offset + rest.len() - rest.trim_start_matches([' ', '\t']).len();
+        let to = (self.offset + rest.trim_end_matches([' ', '\t']).len()).max(from);
+        let t = &self.line[from..to];
+        let without = t.trim_end_matches('#');
+        self.rec_mark(n, nn, nn + level, SpanKind::HeadingMarker);
+        if without.is_empty() {
+            self.rec_mark(n, from, to, SpanKind::HeadingMarker);
+        } else if without.len() < t.len() && without.ends_with([' ', '\t']) {
+            self.rec_mark(n, from + without.len(), to, SpanKind::HeadingMarker);
+        }
+        let at = self.line_start;
+        if let Some(r) = &mut self.rec {
+            r.pieces[n].push(0, at + from, true);
+            r.extend(n, at + to);
+        }
+    }
+
+    /// A pipe table's row, `text` at `at` in the document: the row, its
+    /// pipes and its first `ncols` cells (the AST's; the rest are dropped),
+    /// and where each cell's text begins.
+    fn record_row(&mut self, n: usize, text: &str, at: usize, ncols: usize) {
+        let pfm = self.ext.is_pfm();
+        let (Some(cells), Some(r)) = (pipe_cell_spans(text, pfm), &mut self.rec) else {
+            return;
+        };
+        let row_end = at + text.trim_end_matches([' ', '\t']).len();
+        r.mark_for(n, at, row_end, SpanKind::TableRow);
+        for p in pipe_separators(text, pfm) {
+            r.mark(at + p, at + p + 1, SpanKind::TablePipe);
+        }
+        let mut starts = Vec::with_capacity(ncols);
+        for &(a, e) in cells.iter().take(ncols) {
+            let cell = &text[a..e];
+            let lead = cell.len() - cell.trim_start_matches([' ', '\t']).len();
+            let len = cell.trim_matches([' ', '\t']).len();
+            r.mark(at + a + lead, at + a + lead + len, SpanKind::TableCell);
+            starts.push(at + a + lead);
+            // (CommonMark's tables take `\|`'s backslash away: an escape,
+            // in a code span too)
+            if !pfm {
+                for (k, _) in cell.match_indices("\\|") {
+                    r.mark(at + a + k, at + a + k + 1, SpanKind::Escape);
+                }
+            }
+        }
+        r.cells.entry(n).or_default().push(starts);
+    }
+}
+
+impl BlockTree {
+    /// The blocks' elements, for the source spans (with `rec` only): each
+    /// node's kind, from where it begins to the end of its last line that
+    /// is not blank, or of the last marker or block in it.
+    pub(crate) fn element_spans(&self) -> Vec<crate::spans::Raw> {
+        use crate::spans::Raw;
+        let Some(r) = &self.rec else {
+            return Vec::new();
+        };
+        let mut end = r.end.clone();
+        end.resize(self.nodes.len(), 0);
+        // (a child comes after its parent in the arena)
+        for n in (1..self.nodes.len()).rev() {
+            let p = self.nodes[n].parent;
+            end[p] = end[p].max(end[n]);
+        }
+        let mut out = Vec::new();
+        let mut stack = vec![0];
+        while let Some(n) = stack.pop() {
+            stack.extend(self.nodes[n].children.iter().rev());
+            let node = &self.nodes[n];
+            let kind = match &node.kind {
+                Kind::BlockQuote | Kind::Alert(_) => SpanKind::BlockQuote,
+                Kind::Item(_) => SpanKind::ListItem,
+                Kind::FencedDiv { .. } => SpanKind::Div,
+                Kind::FootnoteDef => SpanKind::FootnoteDefinition,
+                Kind::Definition { .. } => SpanKind::Definition,
+                Kind::Heading { level } => SpanKind::Heading(*level),
+                Kind::ThematicBreak => SpanKind::ThematicBreak,
+                Kind::CodeBlock(c) if c.raw.is_some() => SpanKind::RawBlock,
+                Kind::CodeBlock(_) => SpanKind::CodeBlock,
+                Kind::HtmlBlock(2) => SpanKind::HtmlComment,
+                Kind::HtmlBlock(_) => SpanKind::HtmlBlock,
+                Kind::TexBlock { .. } => SpanKind::RawTex,
+                Kind::LineBlock => SpanKind::LineBlock,
+                Kind::GridTable { .. } | Kind::Table(_) => SpanKind::Table,
+                Kind::DefItem { .. } => {
+                    // the term: its text without the spaces around it
+                    let c = &node.content;
+                    // (as the converter trims it)
+                    let lead = c.len() - c.trim_start_matches([' ', '\t', '\n', '\r']).len();
+                    let len = c.trim_matches([' ', '\t', '\n', '\r']).len();
+                    if len > 0 {
+                        let (s, e) = (r.text_at(n, lead), r.text_at(n, lead + len));
+                        out.push(Raw::new(s, e, SpanKind::DefinitionTerm, 0));
+                    }
+                    continue;
+                }
+                _ => continue,
+            };
+            if r.start[n] < end[n] {
+                out.push(Raw::new(r.start[n], end[n], kind, 0));
+            }
+        }
+        out
     }
 }
 
@@ -3183,8 +3508,9 @@ fn key_value(s: &str, mut i: usize) -> Option<((String, String), usize)> {
 }
 
 /// A link reference definition at the start of `s`: (normalized label,
-/// definition, length consumed including the line ending).
-fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize)> {
+/// definition, length consumed including the line ending, where its parts
+/// are for the source spans).
+fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, DefParts)> {
     let b = s.as_bytes();
     let (ls, le, mut i) = scan::scan_link_label(b, 0)?;
     if b.get(i) != Some(&b':') {
@@ -3196,6 +3522,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize)>
     if dend == i && b.get(i) != Some(&b'<') {
         return None;
     }
+    let dest_start = i;
     let dest_end = dend;
     let at_line_end = |mut k: usize| {
         while k < b.len() && is_space_or_tab(b[k]) {
@@ -3231,12 +3558,14 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize)>
     };
     i = scan::skip_spaces_one_newline(b, dest_end);
     let mut title = None;
+    let mut title_raw = None;
     let mut found = None;
     if i != dest_end
         && let Some((ts, te, tend)) = scan::scan_link_title(b, i)
         && let Some(r) = with_attrs(tend)
     {
         title = Some((ts, te));
+        title_raw = Some((i, tend));
         found = Some(r);
     }
     let (end, a) = match found {
@@ -3254,6 +3583,13 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize)>
     if label.is_empty() {
         return None;
     }
+    let parts = DefParts {
+        label: (ls, le),
+        colon: le + 1,
+        dest: (dest_start, dest_end),
+        title: title_raw,
+        end: s[..end].trim_end_matches([' ', '\t', '\n', '\r']).len(),
+    };
     let url = scan::unescape(&s[ds..de]);
     let title = title
         .map(|(a, b)| scan::title_text(&s[a..b], ext.is_pfm()))
@@ -3267,5 +3603,6 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize)>
             line: 0,
         },
         end,
+        parts,
     ))
 }

@@ -118,24 +118,7 @@ pub(crate) fn convert_each(
     sources: &Sources,
     mut f: impl FnMut(Vec<Block>, (usize, usize)),
 ) {
-    let mut c = Converter {
-        tree,
-        ext,
-        columns,
-        sources,
-        refmap: None,
-        heading_ids: HashMap::new(),
-        heading_inlines: RefCell::new(HashMap::new()),
-        notes_in_progress: RefCell::new(HashSet::new()),
-        captions: HashMap::new(),
-        caption_paras: HashSet::new(),
-        parent: None,
-        depth: 0,
-        made_code: Default::default(),
-        expansion: inline::Expansion::new(tree.text_len),
-        note_sizes: RefCell::new(HashMap::new()),
-        naming: Default::default(),
-    };
+    let mut c = Converter::new(tree, ext, columns, sources);
     if ext.is_pfm() && ext.has(Extension::TableCaptions) {
         c.find_captions();
     }
@@ -207,6 +190,298 @@ pub(crate) fn convert_each(
             f(out, (first.unwrap_or(last), last));
         }
     }
+}
+
+/// The source spans of the document's inline text (a tree read with
+/// `block::parse_recording`), in the document's offsets: each block's text
+/// read as `convert_each` reads it (the same text, references, notes and
+/// line), once, in document order. A footnote's definition is read where
+/// it is, whether a reference uses it or not, as a note: what a reference
+/// to a note means there is decided as the converter decides it. Not read
+/// (no inline spans yet): grid tables' cells. DESIGN.md, "Source spans".
+pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crate::spans::Raw>) {
+    let Some(rec) = &tree.rec else {
+        return;
+    };
+    let sources = Sources::new(&[], 0);
+    let mut c = Converter::new(tree, ext, 72, &sources);
+    if ext.is_pfm() && ext.has(Extension::TableCaptions) {
+        c.find_captions();
+    }
+    if ext.has(Extension::ImplicitHeaderReferences) {
+        c.add_heading_references();
+    }
+    // the note being read (its definition's node), as `footnote` decides:
+    // a reference in a note to another note is one (but in pfm), to the
+    // note itself is text
+    let in_note = std::cell::Cell::new(None);
+    let footnote = |label: &str| {
+        let &n = tree.footnotes.get(&scan::normalize_label(label))?;
+        match in_note.get() {
+            None => Some(Vec::new()),
+            Some(m) => (!ext.is_pfm() && m != n).then(Vec::new),
+        }
+    };
+    let expansion = inline::Expansion::new(tree.text_len);
+    // a text's spans, each offset of the text mapped to the document's
+    // (`map(t, end)`: where pieces of the text meet, an end is the piece's
+    // before, a start the piece's after)
+    let read = |text: &str, line: usize, map: &dyn Fn(usize, bool) -> usize| {
+        let ctx = inline::Ctx {
+            ext,
+            refmap: c.refmap(),
+            footnote: &footnote,
+            rebase: None,
+            line,
+            examples: &tree.examples,
+            expansion: &expansion,
+        };
+        let mut spans = inline::inline_spans(text, &ctx);
+        for x in &mut spans {
+            (x.start, x.end, x.depth) = (map(x.start, false), map(x.end, true), x.depth + 1);
+        }
+        spans
+    };
+    let trimmed = |s: &str| {
+        let ws = |c| matches!(c, ' ' | '\t' | '\n' | '\r');
+        let t = s.trim_matches(ws);
+        (s.len() - s.trim_start_matches(ws).len(), t.len())
+    };
+    // (the node, and the note it is in)
+    let mut stack = vec![(0, None)];
+    while let Some((n, note)) = stack.pop() {
+        let node = &tree.nodes[n];
+        let note = match node.kind {
+            Kind::FootnoteDef => Some(n),
+            _ => note,
+        };
+        in_note.set(note);
+        let kids = tree.children(n);
+        // a caption's first paragraph is its text (its table's, or no
+        // table's: then it is a paragraph of `: ` and its text)
+        let caption = matches!(node.kind, Kind::Caption { .. });
+        for (i, &k) in kids.iter().enumerate().rev() {
+            if !(caption && i == 0 && matches!(tree.nodes[k].kind, Kind::Paragraph)) {
+                stack.push((k, note));
+            }
+        }
+        // (a block's text keeps its line endings: no span ends where a
+        // line's piece begins)
+        let content = |lead: usize| move |t: usize, _| rec.text_at(n, lead + t);
+        match &node.kind {
+            Kind::Paragraph if c.caption_paras.contains(&n) => {
+                let Some(text) = caption_text(&node.content) else {
+                    continue;
+                };
+                let from = node.content.len() - text.len();
+                let (lead, len) = trimmed(text);
+                let text = &text[lead..lead + len];
+                let text = caption_attributes(text, ext).map_or(text, |(t, _)| t);
+                out.extend(read(text, node.start_line, &content(from + lead)));
+            }
+            Kind::Caption { .. } if c.caption_paras.contains(&n) => {
+                let Some(&p) = kids.first() else { continue };
+                let para = &tree.nodes[p];
+                if !matches!(para.kind, Kind::Paragraph) {
+                    continue;
+                }
+                let (lead, len) = trimmed(&para.content);
+                let text = &para.content[lead..lead + len];
+                let text = caption_attributes(text, ext).map_or(text, |(t, _)| t);
+                out.extend(read(text, para.start_line, &move |t, _| {
+                    rec.text_at(p, lead + t)
+                }));
+            }
+            Kind::Caption { .. } => {
+                let Some(&p) = kids.first() else { continue };
+                let para = &tree.nodes[p];
+                if !matches!(para.kind, Kind::Paragraph) {
+                    continue;
+                }
+                // (as `block`: `: ` and the text; the `: ` is the `:`
+                // marker and the spaces after it, no construct's)
+                let (lead, len) = trimmed(&para.content);
+                let text = format!(": {}", &para.content[lead..lead + len]);
+                out.extend(read(&text, para.start_line, &move |t, _| {
+                    rec.text_at(p, lead + t.saturating_sub(2))
+                }));
+            }
+            Kind::Paragraph | Kind::DefItem { .. } => {
+                let (lead, len) = trimmed(&node.content);
+                let text = &node.content[lead..lead + len];
+                let spans = read(text, node.start_line, &content(lead));
+                // pfm: a task box, which the converter finds in the inlines
+                // (`task_box`): `[ ]` or `[x]` that begins an item's (a
+                // definition's) first paragraph, made of nothing else
+                let parent = &tree.nodes[node.parent];
+                let at = rec.text_at(n, lead);
+                if ext.is_pfm()
+                    && ext.has(Extension::TaskLists)
+                    && matches!(parent.kind, Kind::Item(_) | Kind::Definition { .. })
+                    && tree.children(node.parent).first() == Some(&n)
+                    && let Some(len) = task_box_len(text)
+                    && !spans.iter().any(|x| x.start == at)
+                {
+                    let end = rec.text_at(n, lead + len);
+                    out.push(crate::spans::Raw::new(
+                        at,
+                        end,
+                        crate::spans::SpanKind::TaskMarker,
+                        1,
+                    ));
+                }
+                out.extend(spans);
+            }
+            Kind::Heading { .. } => {
+                let (lead, _) = trimmed(&node.content);
+                out.extend(read(c.heading_text(n), node.start_line, &content(lead)));
+            }
+            Kind::LineBlock => {
+                for l in line_block_texts(&node.content) {
+                    let mut map = crate::spans::Pieces::default();
+                    for &(t, c, exact) in &l.pieces {
+                        map.push(t, c, exact);
+                    }
+                    // (a line's text is its lines joined without their
+                    // line endings: an end where two meet is the first's)
+                    let at = |t: usize, end: bool| match end {
+                        true => rec.text_at(n, map.end_at(t)),
+                        false => rec.text_at(n, map.at(t)),
+                    };
+                    // (a backslash that ends the line is a backslash: the
+                    // one added after it makes it an escape, of nothing in
+                    // the source)
+                    let spans = read(&l.text, node.start_line + l.line, &at);
+                    let added = rec.text_at(n, map.end_at(l.own)).saturating_sub(1);
+                    out.extend(spans.into_iter().filter(|x| {
+                        !(l.own < l.text.len()
+                            && x.kind == crate::spans::SpanKind::Escape
+                            && x.start == added)
+                    }));
+                }
+            }
+            Kind::Table(t) => {
+                let Some(rows) = rec.cells.get(&n) else {
+                    continue;
+                };
+                let texts = std::iter::once(&t.header).chain(&t.rows);
+                for (cells, starts) in texts.zip(rows) {
+                    for (text, &at) in cells.iter().zip(starts) {
+                        // (CommonMark's tables take `\|`'s backslash away:
+                        // every `|` in a cell's text had one before it)
+                        let bars: Vec<usize> = match ext.is_pfm() {
+                            true => Vec::new(),
+                            false => text.match_indices('|').map(|(i, _)| i).collect(),
+                        };
+                        let map = |t: usize, _| at + t + bars.partition_point(|&b| b < t);
+                        out.extend(read(text, node.start_line, &map));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// A line of a line block, as the text read as inlines.
+struct LineText {
+    text: String,
+    /// the line it begins on, from the block's first (0)
+    line: usize,
+    /// where its pieces came from in the block's text: (offset in `text`,
+    /// offset in the block's, exact: the no-break spaces of an indentation
+    /// map to the spaces they stand for)
+    pieces: Vec<(usize, usize, bool)>,
+    /// its length before a backslash was added to escape one at its end
+    own: usize,
+}
+
+/// A line block's lines (its text, `Node::content`) as the texts read as
+/// inlines.
+///
+/// The clean room's site `line-blocks`: cleanroom/contracts/line-blocks.md.
+fn line_block_texts(content: &str) -> Vec<LineText> {
+    let mut out = Vec::new();
+    // the current line's text, its first source line, its pieces
+    let mut text = String::new();
+    let mut at: Option<usize> = None;
+    let mut pieces = Vec::new();
+    let flush = |text: &mut String, at: Option<usize>, pieces: &mut Vec<_>, out: &mut Vec<_>| {
+        let Some(line) = at else { return };
+        // spaces at the line's end go; a backslash there is a backslash
+        // (in a line block, not a hard break): escaped if it is not
+        let end = text.trim_end_matches(' ').len();
+        text.truncate(end);
+        let own = text.len();
+        let backslashes = text.len() - text.trim_end_matches('\\').len();
+        if backslashes % 2 == 1 {
+            text.push('\\');
+        }
+        out.push(LineText {
+            text: std::mem::take(text),
+            line,
+            pieces: std::mem::take(pieces),
+            own,
+        });
+    };
+    let mut from = 0;
+    for (i, line) in content.split('\n').enumerate() {
+        if let Some(rest) = line.strip_prefix('|') {
+            flush(&mut text, at, &mut pieces, &mut out);
+            at = Some(i);
+            // one space after the `|` is the marker's; the spaces after
+            // it indent the line, kept as no-break spaces
+            let rest = rest.strip_prefix(' ').unwrap_or(rest);
+            let body = rest.trim_start_matches(' ');
+            // (a line of spaces is empty: no indentation is made for it)
+            if !body.is_empty() {
+                let indent = from + line.len() - rest.len();
+                pieces.push((0, indent, false));
+                text.extend(std::iter::repeat_n('\u{a0}', rest.len() - body.len()));
+                pieces.push((text.len(), from + line.len() - body.len(), true));
+                text.push_str(body);
+            }
+        } else if at.is_some() {
+            // a line that begins with a space goes on the line before:
+            // only the line ending goes, the spaces on both sides stay
+            // (pandoc's code spans and raw HTML show them). (After a line
+            // of spaces pandoc ends the block, and this is a paragraph:
+            // the block parser's to decide; here it is the line's text.)
+            pieces.push((text.len(), from, true));
+            text.push_str(line);
+        }
+        from += line.len() + 1;
+    }
+    flush(&mut text, at, &mut pieces, &mut out);
+    out
+}
+
+/// pfm's task box at the start of a text, as `task_box` finds it in the
+/// inlines (`[`, spaces, `]`, or `[x]`, before a space or the end): its
+/// length.
+fn task_box_len(text: &str) -> Option<usize> {
+    let b = text.as_bytes();
+    let len = if b.starts_with(b"[x]") || b.starts_with(b"[X]") {
+        3
+    } else {
+        let spaces = b.iter().skip(1).take_while(|&&c| c == b' ').count();
+        if b.first() != Some(&b'[') || spaces == 0 || b.get(1 + spaces) != Some(&b']') {
+            return None;
+        }
+        spaces + 2
+    };
+    matches!(b.get(len), None | Some(b' ')).then_some(len)
+}
+
+/// table_attributes: a caption's `{...}` at its end, taken off its text:
+/// the text before them, and the attributes.
+fn caption_attributes(text: &str, ext: Extensions) -> Option<(&str, Attributes)> {
+    if !(ext.has(Extension::TableAttributes) && text.ends_with('}')) {
+        return None;
+    }
+    let i = text.rfind('{')?;
+    let (a, end) = attrs::parse_attributes(text, i, ext.is_pfm())?;
+    (end == text.len()).then(|| (text[..i].trim_end(), a))
 }
 
 /// native_divs: an HTML block that is just `<div ...>` and a later one
@@ -510,6 +785,30 @@ struct Converter<'a> {
     /// headings are being read for their identifiers, which leave notes
     /// out: a note's reference is an empty note, not converted
     naming: std::cell::Cell<bool>,
+}
+
+impl<'a> Converter<'a> {
+    /// The document's converter.
+    fn new(tree: &'a BlockTree, ext: Extensions, columns: usize, sources: &'a Sources<'a>) -> Self {
+        Converter {
+            tree,
+            ext,
+            columns,
+            sources,
+            refmap: None,
+            heading_ids: HashMap::new(),
+            heading_inlines: RefCell::new(HashMap::new()),
+            notes_in_progress: RefCell::new(HashSet::new()),
+            captions: HashMap::new(),
+            caption_paras: HashSet::new(),
+            parent: None,
+            depth: 0,
+            made_code: Default::default(),
+            expansion: inline::Expansion::new(tree.text_len),
+            note_sizes: RefCell::new(HashMap::new()),
+            naming: Default::default(),
+        }
+    }
 }
 
 impl Converter<'_> {
@@ -1227,50 +1526,13 @@ impl Converter<'_> {
     /// The clean room's site `line-blocks`: cleanroom/contracts/line-blocks.md.
     fn line_block(&self, n: usize) -> Vec<Vec<Inline>> {
         let node = &self.tree.nodes[n];
-        let mut out = Vec::new();
-        // the current line's text, and its first source line's number
-        let mut text = String::new();
-        let mut at: Option<usize> = None;
-        let flush = |text: &mut String, at: Option<usize>, out: &mut Vec<Vec<Inline>>| {
-            let Some(line) = at else { return };
-            // spaces at the line's end go; a backslash there is a backslash
-            // (in a line block, not a hard break): escaped if it is not
-            let end = text.trim_end_matches(' ').len();
-            text.truncate(end);
-            let backslashes = text.len() - text.trim_end_matches('\\').len();
-            if backslashes % 2 == 1 {
-                text.push('\\');
-            }
-            out.push(match text.is_empty() {
+        line_block_texts(&node.content)
+            .into_iter()
+            .map(|l| match l.text.is_empty() {
                 true => Vec::new(),
-                false => self.inlines(text, line),
-            });
-            text.clear();
-        };
-        for (i, line) in node.content.split('\n').enumerate() {
-            if let Some(rest) = line.strip_prefix('|') {
-                flush(&mut text, at, &mut out);
-                at = Some(node.start_line + i);
-                // one space after the `|` is the marker's; the spaces after
-                // it indent the line, kept as no-break spaces
-                let rest = rest.strip_prefix(' ').unwrap_or(rest);
-                let body = rest.trim_start_matches(' ');
-                // (a line of spaces is empty: no indentation is made for it)
-                if !body.is_empty() {
-                    text.extend(std::iter::repeat_n('\u{a0}', rest.len() - body.len()));
-                    text.push_str(body);
-                }
-            } else if at.is_some() {
-                // a line that begins with a space goes on the line before:
-                // only the line ending goes, the spaces on both sides stay
-                // (pandoc's code spans and raw HTML show them). (After a line
-                // of spaces pandoc ends the block, and this is a paragraph:
-                // the block parser's to decide; here it is the line's text.)
-                text.push_str(line);
-            }
-        }
-        flush(&mut text, at, &mut out);
-        out
+                false => self.inlines(&l.text, node.start_line + l.line),
+            })
+            .collect()
     }
 
     /// table_captions: a paragraph that begins with `:` (not followed by
@@ -1348,14 +1610,9 @@ impl Converter<'_> {
         let mut attr = Attr::default();
         let mut out = Vec::new();
         if let Some((mut text, p)) = first {
-            if self.ext.has(Extension::TableAttributes)
-                && text.ends_with('}')
-                && let Some(i) = text.rfind('{')
-                && let Some((a, end)) = attrs::parse_attributes(text, i, self.ext.is_pfm())
-                && end == text.len()
-            {
+            if let Some((before, a)) = caption_attributes(text, self.ext) {
                 attr = attrs::to_attr(&a);
-                text = text[..i].trim_end();
+                text = before;
             }
             let ils = self.inlines(text, self.tree.nodes[p].start_line);
             if !ils.is_empty() {

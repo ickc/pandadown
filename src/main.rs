@@ -4,7 +4,9 @@
 //!
 //! FORMAT is `commonmark`, `commonmark_x`, `gfm` or `pfm`, with
 //! `+ext`/`-ext`, as pandoc's `-f`, or `json` (pandoc's JSON, to write it
-//! with pandadown's writers). With no FILE, standard input; several are joined with a
+//! with pandadown's writers). `-t spans` prints where each piece of syntax
+//! is instead (`source_spans`): a span a line, its byte range in the input,
+//! its kind and its text, indented by how deep it nests. With no FILE, standard input; several are joined with a
 //! blank line between them, as pandoc does (JSON: their blocks in turn).
 //! The output goes to standard output, or to `-o FILE`. The options are
 //! pandoc's, by its names.
@@ -12,7 +14,7 @@
 use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
+const USAGE: &str = "usage: pandadown [-f FORMAT|json] [-t html|json|spans|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
 
 fn usage() -> ExitCode {
     eprintln!("{USAGE}");
@@ -29,6 +31,8 @@ enum Output {
     Html,
     Json,
     Markdown(pandadown::Extensions),
+    /// the source spans, as text
+    Spans,
 }
 
 impl Output {
@@ -36,6 +40,7 @@ impl Output {
         match to {
             "html" | "html5" => Some(Output::Html),
             "json" => Some(Output::Json),
+            "spans" => Some(Output::Spans),
             _ => pandadown::Extensions::from_format(to)
                 .ok()
                 .map(Output::Markdown),
@@ -126,12 +131,13 @@ fn main() -> ExitCode {
             std::fs::read_to_string(f)
         };
         match text {
-            // (a byte order mark is not text, as pandoc reads files)
+            // (a byte order mark is not text, as pandoc reads files; the
+            // spans' offsets are the file's own)
             Ok(t) => texts.push((
                 if f == "-" { String::new() } else { f.clone() },
                 match t.strip_prefix('\u{feff}') {
-                    Some(rest) => rest.to_owned(),
-                    None => t,
+                    Some(rest) if !matches!(output, Output::Spans) => rest.to_owned(),
+                    _ => t,
                 },
             )),
             Err(e) => {
@@ -179,6 +185,10 @@ fn main() -> ExitCode {
             Output::Markdown(ext) => {
                 out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
             }
+            Output::Spans => {
+                eprintln!("pandadown: -t spans reads markdown, not json");
+                return ExitCode::from(2);
+            }
         }
     } else {
         let extensions = match pandadown::Extensions::from_format(&format) {
@@ -208,6 +218,7 @@ fn main() -> ExitCode {
                 let doc = pandadown::parse_with(&input, &opts);
                 out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
             }
+            Output::Spans => out.write_all(spans_text(&input, &opts).as_bytes()),
         }
     };
     if let Err(e) = written.and_then(|()| out.flush())
@@ -217,4 +228,42 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+
+/// The source spans as text, a span a line: `start..end kind "text"`,
+/// indented two spaces for each span it is in (a heading's level after its
+/// kind; a text of more than 60 characters shortened in the middle).
+fn spans_text(input: &str, opts: &pandadown::Options) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let mut open: Vec<usize> = Vec::new();
+    for s in pandadown::source_spans(input, opts) {
+        while open.last().is_some_and(|&e| e <= s.range.start) {
+            open.pop();
+        }
+        let text = &input[s.range.clone()];
+        let chars: Vec<char> = text.chars().collect();
+        let shown = if chars.len() > 60 {
+            let head: String = chars[..30].iter().collect();
+            let tail: String = chars[chars.len() - 29..].iter().collect();
+            format!("{head}…{tail}")
+        } else {
+            text.to_owned()
+        };
+        let level = match s.kind {
+            pandadown::SpanKind::Heading(n) => format!(" {n}"),
+            _ => String::new(),
+        };
+        let _ = writeln!(
+            out,
+            "{:indent$}{}..{} {}{level} {shown:?}",
+            "",
+            s.range.start,
+            s.range.end,
+            s.kind.name(),
+            indent = 2 * open.len()
+        );
+        open.push(s.range.end);
+    }
+    out
 }

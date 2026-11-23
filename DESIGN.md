@@ -2174,7 +2174,7 @@ MathML: MathML Core leaves out `mlabeledtr`, which is how MathJax writes
    first slice, the lines of top-level blocks, exists ("Source
    positions"), ranges inside blocks do not yet.
 
-## Source positions (decided 2026-10-01; the top level's lines, 2026-11-22)
+## Source positions (decided 2026-10-01; the top level's lines, 2026-11-22; where the syntax is, 2026-11-23)
 
 **pandoc's sourcepos extension is not supported, on purpose.** It wraps
 every word and space in a `Span` (or every block in a `Div`) with
@@ -2184,8 +2184,10 @@ quirks is work for a niche feature. If a pandoc-compatible consumer ever
 needs it, it can come later as an opt-in.
 
 For editors, a **pandadown-native source map** is the plan: the AST
-exactly pandoc's, and beside it, source ranges. Its first slice exists:
-**the lines of each top-level block.**
+exactly pandoc's, and beside it, source ranges. Two slices exist: **the
+lines of each top-level block** (`markdown_to_html_blocks`, below), and
+**where each piece of syntax is in the text** (`source_spans`, "Source
+spans" below).
 
 **`markdown_to_html_blocks`** gives `markdown_to_html`'s HTML in pieces:
 one for each top-level block, in order, each with the lines of the input
@@ -2289,24 +2291,273 @@ On the test inputs alone (2,423 documents, 3,054 blocks): next-line 95,
 to-end 329, setext 92, table-header 18, attributes 6; the rest are the
 same.
 
-**What a later slice needs: offsets inside lines** (to style the source,
-or to map an inline). The reader's preparation moves offsets within a
-line: a tab becomes up to `tab_stop` spaces, NFC changes a character's
-bytes, a byte order mark goes from the first line, NUL's replacement is 3
-bytes for 1 (line endings move offsets only at a line's end). So a later
-slice needs a map from the prepared text back to the input: none where
-nothing changed (the common case, where the text is the input itself,
-borrowed), else per changed line the places where tabs and normalized
-runs are. It needs ranges on the tree's nodes and tokens: a node knows
-where its first line begins (`Node::offset`), but a leaf's text is its
-lines with their container's markers taken off (`> `, a list item's
-indentation), so each of its lines needs its offset in the text, and an
-inline's position in the leaf maps through it. Inlines are melded
-(`Str`+`Str` is one `Str`) and made by the converter out of order (a
-note's blocks, a heading's text), so a node of the AST would carry its
-range in a structure beside the AST, in document order. Last, the units a
-consumer counts in (UTF-16 code units in JavaScript) are a conversion at
-the API's edge, per line, not something to carry inside.
+### Source spans: where the syntax is (2026-11-23)
+
+An editor that previews with this reader wants to style its source with
+the same reader, so that the two never disagree: the ranges of what is a
+heading, emphasis, a link and its destination, and of the characters that
+are syntax and not content, to dim them or, later, to hide them in place.
+
+**`source_spans(input, opts)`** gives a list of `Span { range, kind }`:
+`range` is a range of bytes of the input as given (before tabs are
+expanded, the text made NFC, a byte order mark dropped, NUL replaced;
+always on character boundaries), `kind` a `SpanKind`. A kind is an
+*element*, a construct's whole extent (`Heading(level)`, `Emphasis`,
+`Link`, `LinkText`, `LinkDestination`, `CodeBlock`, `InfoString`...), or a
+*marker*, characters that are syntax inside the element they belong to
+(`HeadingMarker`, `EmphasisMarker`, `CodeMarker`, `LinkMarker`,
+`ListMarker`, `QuoteMarker`, `Escape`, `Entity`, `HardBreak`,
+`TablePipe`...): `SpanKind::is_marker` tells them apart, `SpanKind::name`
+names them. The spans come in document order: by start, an outer one
+before the ones inside it. Any two nest or are apart; none crosses
+another. `pandadown -t spans FILE` prints them, a span a line, indented by
+nesting (`examples/spans.rs` gives them to scripts as JSON):
+
+```
+$ printf '# Hi *you*\n\n> [a](u "t")\n' | pandadown -f gfm -t spans
+0..10 heading 1 "# Hi *you*"
+  0..1 heading_marker "#"
+  5..10 emphasis "*you*"
+    5..6 emphasis_marker "*"
+    9..10 emphasis_marker "*"
+12..24 block_quote "> [a](u \"t\")"
+  12..13 quote_marker ">"
+  14..24 link "[a](u \"t\")"
+    14..15 link_marker "["
+    15..16 link_text "a"
+    16..17 link_marker "]"
+    17..18 link_marker "("
+    18..19 link_destination "u"
+    20..23 link_title "\"t\""
+    23..24 link_marker ")"
+```
+
+**How.** The parsers record what they already know as they read, into a
+sink that exists only when spans are asked for (`Option`, `None` for every
+other entry point), and nothing about them is put in the AST:
+
+- The block parser (`block::parse_recording`, `spans::BlockRec`) records
+  markers where it matches them (a `>` as a line goes on in a quote, a
+  list item's marker, fences, a table's rows and pipes), each block's start
+  and the end of its last line that is not blank, and, for each block that
+  has text (`Node::content`), where each of its lines came from in the
+  document and how much has since been taken off its front (link
+  reference definitions, a fenced code block's info line, abbreviations'
+  definitions).
+- The inline parser records each finished token's spans where it makes it
+  (a code span's backticks, math's dollars, an autolink, an entity, an
+  escape: `atom`), keeps on each bracket where it opens, closes and what
+  follows it ends (a link's destination and title, a reference's label),
+  and after emphasis is matched walks the tokens as `build` does
+  (`record`): a match's delimiters are on its two delimiter runs, so each
+  emphasis's range is found from them, with `build`'s frames and depth
+  limit. It builds no inlines.
+- One walk over the block tree (`convert::inline_spans`) reads each
+  block's inline text as the converter reads it (the same text, trimmed
+  the same; the same references, headings among them; the same rule for a
+  note's reference in a note), once, in document order: a heading is read
+  once (the converter reads one twice, for its identifier), and a note's
+  text where its definition is (the converter reads it where it is
+  referred to, once for each reference).
+- An offset then goes from the inline text to the block's text, to the
+  document (`spans::Pieces`, a line's start in each), to the text as the
+  reader prepared it, and back to the input (`spans::Origin`): each step of
+  the preparation (a byte order mark and `\r\n`; tabs; NUL; NFC) as the
+  stretches it replaced, found again from the input; none where nothing
+  changed, which costs one comparison. NFC's stretches are found between
+  Unicode's stable boundaries (a starter that is NFC alone), line by line
+  as the reader normalizes. The map is monotonic: an offset inside a
+  stretch maps to the stretch's start, so spans that nest still nest, and a
+  span inside one stretch (inside a tab's spaces) may become empty and is
+  dropped.
+- The spans are sorted (by start, the longer first, the outer first where
+  two have one range: a link's text that is all emphasis); a span that
+  would cross one before it is dropped, which a debug assertion says never
+  happens (none does on any test or fuzzed input).
+
+**The rules**, where a choice was made:
+
+- An element runs from its first character (its marker, where it has one:
+  a list item from its bullet, a quote from its first `>`, a fenced code
+  block from its fence) to its last; a block to the end of its last line
+  that is not blank, or of its last marker after it (a closing fence, a
+  quote's last `>`). Blank lines after a block are no element's. A setext
+  heading begins at its text (after any reference definitions before it).
+- A container's markers on later lines (a quote's `>`) lie inside
+  whatever runs over those lines (a list item, a code block, a code span or
+  emphasis over lines): they nest by range in what they do not belong to.
+  An editor that dims markers needs no more; one that asks which element a
+  marker is for looks at the kinds (a `QuoteMarker` is a quote's).
+- Emphasis, strong, strikeout, superscript, subscript and highlight have
+  their two delimiters as markers: the characters of their runs that the
+  match used, the innermost match nearest the text (`***a***` is emphasis
+  `*`...`*` around strong `**`...`**`). A delimiter that matched nothing is
+  text. Two of a kind side by side are two spans, though the AST melds them
+  into one inline (`*a*_b_` is one `Emph`).
+- A link or image: `[` (`![`), its text (`LinkText`), `]`, then `(`, its
+  destination (as written, `<...>` included), its title (quotes included),
+  `)`; or `[`, its label, `]` (a reference); its parts and markers cover it
+  but for whitespace. Attributes after it (`{...}`) are a marker beside it.
+  A link reference definition likewise: `[`, label, `]:`, destination,
+  title.
+- A code span: its two backtick runs; a raw inline (`` `x`{=html} ``)
+  also its `{=html}`. A fenced code block: its fences, and its info
+  string as an element (attributes in it included); a raw block
+  (```` ```{=html} ````): its fences and its `{=html}`.
+- A heading: its `#`s, and its closing `#`s where they close it (before
+  attributes they are text, as pandoc reads them); a setext heading's
+  underline; attributes are a marker in it.
+- A pipe table: each row (header and body; the delimiter row is a marker
+  of its own), each cell's text without the spaces around it, each `|`;
+  a row's cells past the header's count (which the AST drops) have no
+  cell. In CommonMark's tables a cell's `\|` has its backslash as an
+  escape, in a code span too.
+- An escape's backslash, an entity, a hard break's backslash or trailing
+  spaces (or the tab the reader made them from), and attributes (on a line
+  of their own, or after the word, link or code they are for) belong to
+  the text or block they are in, which may have no element (a paragraph
+  has none): the only markers outside any element.
+- A footnote's reference: `[^` and `]`; its definition: `[^label]:`. An
+  inline note: `^[` and `]`. A citation (pfm): the whole of it, and each
+  key in it (`CitationKey`); the text in its brackets has its own spans. A
+  task box: gfm's where the block parser finds it, pfm's where the
+  converter does (in the inlines).
+- An HTML comment, inline or a block, is `HtmlComment`; raw TeX, inline or
+  a block, `RawTex`.
+
+**What is covered.** The constructs of CommonMark, of `commonmark_x`'s and
+`gfm`'s extensions, and pfm's syntax in rough order of how common it is in
+writing:
+
+| construct | element | markers |
+|---|---|---|
+| ATX and setext headings | `Heading(level)` | `#`s, closing `#`s, underline; attributes |
+| emphasis, strong | `Emphasis`, `Strong` | delimiters |
+| strikeout, superscript, subscript, highlight (`==`) | their own | delimiters (a short `^x`'s one) |
+| code spans | `Code` | backticks |
+| fenced and indented code | `CodeBlock`, `InfoString` | fences |
+| links, images (inline, reference) | `Link`, `Image`; `LinkText`, `LinkDestination`, `LinkTitle`, `LinkLabel` | `[` `![` `]` `(` `)`; attributes |
+| autolinks (`<...>`, bare URLs and emails), wikilinks | `Autolink`, `WikiLink` | `<` `>`, `[[` `]]` |
+| link reference definitions | `LinkDefinition`, `LinkLabel`, `LinkDestination`, `LinkTitle` | `[`, `]:` |
+| block quotes, alerts | `BlockQuote` | `>`, `[!NOTE]` |
+| list items, task items | `ListItem` | bullet or number; `[ ]`, `[x]` |
+| thematic breaks | `ThematicBreak` | |
+| inline and display math (`$`, `$$`, `\(`, `\[`) | `InlineMath`, `DisplayMath` | delimiters |
+| raw HTML (inline, blocks), HTML comments | `RawHtml`, `HtmlBlock`, `HtmlComment` | |
+| raw TeX (pfm), raw attributes | `RawTex`, `RawInline`, `RawBlock` | backticks or fences; `{=format}` |
+| escapes, entities, hard breaks | | backslash; the entity; backslash or spaces |
+| fenced divs | `Div` | fence lines |
+| bracketed and native spans | `Span` | `[` `]` and attributes; the tags |
+| footnote references and definitions, inline notes | `FootnoteReference`, `FootnoteDefinition`, `InlineNote` | `[^` `]`, `[^label]:`, `^[` `]` |
+| pipe tables | `Table`, `TableRow`, `TableCell` | pipes, the delimiter row |
+| definition lists | `DefinitionTerm`, `Definition` | `:` or `~` |
+| attributes (blocks, inlines, headings, code) | | `{...}` |
+| citations (pfm) | `Citation`, `CitationKey` | |
+| example lists (pfm) | `ListItem` | `(@label)` |
+| line blocks (pfm) | `LineBlock` | each `\|` (their text's spans, as the converter makes it: lines joined, indentation as no-break spaces) |
+| metadata: YAML, pfm's title block | `MetadataBlock`, `TitleBlock` | |
+| emoji | `Emoji` | |
+| grid tables (pfm) | `Table` | none yet |
+| table captions (pfm) | | their text's spans; no element |
+
+Not covered yet, so unstyled text: the inside of a grid table (its cells
+are documents of their own, read by a nested converter); smart
+quotes, dashes and ellipses (text that the reader replaces, with no
+markup to dim); an example's reference (`@label`, a number in the AST);
+abbreviations' definitions (pfm); MultiMarkdown's heading identifiers
+(`# Heading [id]`); a table's caption's `:`; the attributes inside a code
+block's info string, apart from it.
+
+**True to the AST** (`tests/source_spans.rs`). A span is there exactly
+when the AST has its construct: on every test input in its format, and on
+1,000,000 random documents (2,000 in each run), the spans of each kind are
+as many as the AST's constructs of that kind (outside notes, which both
+sides count where their text is), with these differences, each pinned by
+a test:
+
+- side by side, two emphases of a kind are two spans and one inline (the
+  AST's `Builder` melds them);
+- an implicit figure's caption repeats its image's text (counted once);
+- native_divs: `<div>` and `</div>` are HTML blocks here, a `Div` in the
+  AST; tex_math_gfm: ```` ```math ```` is a code block here, display math
+  in the AST;
+- a footnote definition that nothing refers to has its spans, and no
+  place in the AST;
+- a citation in another's brackets (`[@a @b]`) is a key here, a `Cite` in
+  the AST's suffix;
+- what is not covered (above): a grid table's inside, a table's short
+  caption (an attribute's value read as inlines).
+
+Every span is well formed (in order, nested or apart, in the text, on
+character boundaries, a marker inside an element but those above), and
+the markers have the properties that no oracle checks: emphasis's two
+delimiters are at its ends, alike, one or two of `*_~^=` as its kind
+says, and between them is its content; a code span's two backtick runs
+are alike and at its ends, and the text between, as CommonMark (or pfm)
+strips it, is the AST's code (as sets, on every test input); a heading's
+`#`s are its level, or its underline is `=` for 1 and `-` for 2; a link's
+parts and markers cover it but for whitespace; a quote marker is `>`, a
+table pipe `|`, an escape `\`, an entity `&...;`. Offsets are the
+input's through every change the reader makes (`offsets_of_the_input_as_given`):
+against a model of the preparation written apart, with a tab and a NUL at
+every position of documents of every construct, `\r\n` and `\r`, a byte
+order mark, and decomposed characters that NFC composes. `examples` and
+`where_the_spans_and_the_ast_differ` pin the rules above.
+
+**Against pandoc's sourcepos** (`scripts/check_spans.py`). pandoc
+3.14's `+sourcepos`, in commonmark, commonmark_x and gfm, gives a
+`data-pos` to each inline it wraps in a `Span` and each block it wraps in
+a `Div`, and to those with attributes of their own (a code span, a link,
+a heading, a code block...): for each kind compared (emphasis, strong,
+strikeout, super- and subscript, code, links, autolinks, images, math, raw
+HTML and comments, bracketed spans, emoji, note references; headings,
+code blocks, raw blocks, block quotes and alerts, thematic breaks, tables,
+fenced divs), in order. Inlines are compared by their first and last
+character, blocks by where they begin and the line they end on. pandoc
+gives a list item no position (a block in an item has its own), so items
+are not compared; pfm has no oracle. On the test inputs and 20,000 random
+documents made as `scripts/difftest.py` makes them, less the deliberate
+deviations: 20,047 documents, 31,221 elements; 2,190 differ, every
+difference of one of six kinds:
+
+| kind | elements | pandoc's | here |
+|---|--:|---|---|
+| setext | 974 | a setext heading begins at its underline | at its text |
+| to-end | 689 | a block that the end of the text closes runs over the blank lines to the end | to its last line that is not blank |
+| closer-run | 547 | emphasis whose closing run another match inside it shares ends inside the run (`***a***`'s emphasis ends before its last `*`) | after its own delimiter |
+| table-header | 254 | a pipe table begins at its delimiter row | at its header row |
+| tab | 56 | a position inside a tab's spaces (an indented code block in a quote: `>\t\tcode`) | the tab's start: an offset of the input is never inside a character |
+| html-indent | 53 | an HTML block begins with its indentation (its text) | at its `<` |
+
+On the test inputs alone (2,423 documents, 2,479 elements): setext 83,
+to-end 21, closer-run 52, table-header 20, tab 9, html-indent 6; the rest
+are the same.
+
+**Costs.** Nothing is recorded unless spans are asked for, and the other
+entry points take the same paths: 1 MB of this repository's documents,
+instructions counted by callgrind, before and after (runs of the same
+build differ by up to 0.4M):
+
+| | gfm before | gfm after | pfm before | pfm after |
+|---|--:|--:|--:|--:|
+| `markdown_to_html` | 272.9M | 273.2M | 301.1M | 301.1M |
+| `markdown_to_html_blocks` | 274.5M | 274.9M | 303.1M | 302.7M |
+| `parse` and `to_html` | 271.2M | 271.3M | 299.5M | 299.4M |
+
+`source_spans` costs less than a plain `parse` (it builds no inlines):
+193.9M where `parse` takes 217.2M (gfm), 198.0M where it takes 244.9M
+(pfm); about 12 ms for the megabyte, 44,000 spans, at a peak of 12.7 MB
+(`parse`: 25 MB). A document of ordinary size (tens of kilobytes) takes
+well under a millisecond: fast enough to read again at each keystroke.
+
+**What is left**: what is not covered (above: for a grid table, its cells'
+texts would carry where each of their lines came from, as a line block's
+do); spans for a changed block
+alone (the whole text is read each time, as for the lines); offsets in
+the units a consumer counts in (UTF-16 in JavaScript: a conversion per
+line at the API's edge, not inside); a JavaScript API for the spans
+(`-t spans` already works through `js/pandadown.mjs`, as text, in UTF-8
+bytes).
 
 ## JavaScript and wasm
 

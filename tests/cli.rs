@@ -1,4 +1,5 @@
-//! The command line: `-f json` reads pandoc's JSON.
+//! The command line: `-f json` reads pandoc's JSON; `-t spans` prints the
+//! source spans.
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
@@ -116,4 +117,19 @@ fn output_file() {
         "a",
     );
     assert!(!o.status.success());
+}
+
+/// `-t spans`: a span a line, its byte range in the input as given (a byte
+/// order mark kept, its offsets counted), indented by nesting; `-f json`
+/// has none.
+#[test]
+fn spans() {
+    let out = pandadown(&["-f", "gfm", "-t", "spans"], "\u{feff}# *a*\n");
+    assert_eq!(
+        stdout(&out),
+        "3..8 heading 1 \"# *a*\"\n  3..4 heading_marker \"#\"\n  5..8 emphasis \"*a*\"\n    \
+         5..6 emphasis_marker \"*\"\n    7..8 emphasis_marker \"*\"\n"
+    );
+    let json = pandadown(&["-f", "json", "-t", "spans"], "{}");
+    assert!(!json.status.success());
 }

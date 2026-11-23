@@ -23,6 +23,7 @@ use crate::block::LinkDef;
 use crate::builder::Inlines;
 use crate::ext::{Extension, Extensions};
 use crate::scan::{self, CharClass, HtmlScanCache, char_class};
+use crate::spans::{Raw, SpanKind};
 use crate::tex_math::{BackslashMath, math_text};
 
 /// A link destination rebased, given the line it is on.
@@ -213,6 +214,25 @@ struct Bracket {
     /// count differently in one (`cite::INLINE_LINK`)
     inline_link: bool,
     result: Option<BracketResult>,
+    /// for the source spans: where it opens (its `[`, `![` or `<span>`),
+    /// where it closes (its `]` or `</span>`), where what follows it ends,
+    /// and a link's parts
+    open: usize,
+    close: usize,
+    end: usize,
+    parts: LinkParts,
+}
+
+/// Where a link's parts are, for the source spans: an inline link's
+/// destination and title (as written), or a reference's label's brackets.
+#[derive(Clone, Copy, Default)]
+struct LinkParts {
+    /// `(...)` follows the `]`
+    paren: bool,
+    dest: Option<(usize, usize)>,
+    title: Option<(usize, usize)>,
+    /// the `[` and `]` of `[label]` or `[]`
+    label: Option<(usize, usize)>,
 }
 
 /// An open `[`, `![` or `^[` on the bracket stack.
@@ -296,6 +316,10 @@ struct Parser<'a, 'c> {
     /// until `abbreviations` reads it; whether one was
     mark_dots: bool,
     marked_dots: bool,
+    /// the source spans, if asked: the spans of finished tokens (code,
+    /// math, autolinks...), each with its token's index, recorded where
+    /// the token is made (`atom`)
+    rec: Option<Vec<(usize, Raw)>>,
 }
 
 /// An escaped `.` until `abbreviations` (a noncharacter, used only where
@@ -308,44 +332,7 @@ pub(crate) fn parse_inlines(s: &str, ctx: &Ctx) -> Vec<Inline> {
 }
 
 fn parse_inlines_with(s: &str, ctx: &Ctx, cite_keys_only: bool) -> Vec<Inline> {
-    let mut p = Parser {
-        s,
-        b: s.as_bytes(),
-        pos: 0,
-        ext: ctx.ext,
-        ctx,
-        toks: Vec::new(),
-        delims: Vec::new(),
-        emph_openers: [0; 2],
-        emph_closer: None,
-        delim_top: None,
-        brackets: Vec::new(),
-        open_brackets: Vec::new(),
-        open_spans: Vec::new(),
-        links_barrier: 0,
-        html_cache: HtmlScanCache::default(),
-        backtick_runs: None,
-        quote_cannot_open_at: usize::MAX,
-        no_email_before: 0,
-        specials: specials(ctx.ext),
-        cite_keys_only,
-        cite_close: None,
-        cite_budget: 4 * s.len() + 1024,
-        tex_budget: 4 * s.len() + 1024,
-        next_close: None,
-        no_domain: 0..0,
-        last_at: if ctx.ext.has(Extension::AutolinkBareUris) {
-            s.bytes().rposition(|c| c == b'@')
-        } else {
-            None
-        },
-        next_space: None,
-        tex_math: BackslashMath::new(s.len()),
-        no_line_end_from: usize::MAX,
-        dollar_budget: 8 * s.len() + 4096,
-        mark_dots: ctx.ext.is_pfm() && ctx.ext.has(Extension::Smart) && !s.contains(ESCAPED_DOT),
-        marked_dots: false,
-    };
+    let mut p = Parser::new(s, ctx, cite_keys_only);
     p.run();
     p.process_emphasis(None);
     let marked = p.marked_dots;
@@ -370,6 +357,65 @@ fn parse_inlines_with(s: &str, ctx: &Ctx, cite_keys_only: bool) -> Vec<Inline> {
         }
     }
     out
+}
+
+/// The source spans of a block's inline text, in its offsets: the parse
+/// as `parse_inlines` makes it, read for where each construct is instead
+/// of built into inlines.
+pub(crate) fn inline_spans(s: &str, ctx: &Ctx) -> Vec<Raw> {
+    let mut p = Parser::new(s, ctx, false);
+    p.rec = Some(Vec::new());
+    p.run();
+    p.process_emphasis(None);
+    let mut out = Vec::new();
+    p.record(&mut out);
+    out
+}
+
+impl<'a, 'c> Parser<'a, 'c> {
+    fn new(s: &'a str, ctx: &'c Ctx<'c>, cite_keys_only: bool) -> Self {
+        Parser {
+            s,
+            b: s.as_bytes(),
+            pos: 0,
+            ext: ctx.ext,
+            ctx,
+            toks: Vec::new(),
+            delims: Vec::new(),
+            emph_openers: [0; 2],
+            emph_closer: None,
+            delim_top: None,
+            brackets: Vec::new(),
+            open_brackets: Vec::new(),
+            open_spans: Vec::new(),
+            links_barrier: 0,
+            html_cache: HtmlScanCache::default(),
+            backtick_runs: None,
+            quote_cannot_open_at: usize::MAX,
+            no_email_before: 0,
+            specials: specials(ctx.ext),
+            cite_keys_only,
+            cite_close: None,
+            cite_budget: 4 * s.len() + 1024,
+            tex_budget: 4 * s.len() + 1024,
+            next_close: None,
+            no_domain: 0..0,
+            last_at: if ctx.ext.has(Extension::AutolinkBareUris) {
+                s.bytes().rposition(|c| c == b'@')
+            } else {
+                None
+            },
+            next_space: None,
+            tex_math: BackslashMath::new(s.len()),
+            no_line_end_from: usize::MAX,
+            dollar_budget: 8 * s.len() + 4096,
+            mark_dots: ctx.ext.is_pfm()
+                && ctx.ext.has(Extension::Smart)
+                && !s.contains(ESCAPED_DOT),
+            marked_dots: false,
+            rec: None,
+        }
+    }
 }
 
 /// The abbreviations of pandoc's markdown (smart): generated by
@@ -614,6 +660,15 @@ impl<'a, 'c> Parser<'a, 'c> {
         }
         if hard || self.ext.has(Extension::HardLineBreaks) {
             self.toks.push(Tok::LineBreak);
+            if hard {
+                let nl = self.pos - 1;
+                let spaces = self.b[..nl]
+                    .iter()
+                    .rev()
+                    .take_while(|&&c| c == b' ')
+                    .count();
+                self.atom(nl - spaces, nl, SpanKind::HardBreak);
+            }
         } else if !self.ext.has(Extension::IgnoreLineBreaks) {
             self.toks.push(Tok::SoftBreak);
         }
@@ -621,6 +676,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     }
 
     fn backslash(&mut self) {
+        let at = self.pos;
         if (self.ext.has(Extension::TexMathSingleBackslash)
             || self.ext.has(Extension::TexMathDoubleBackslash))
             && self.backslash_math()
@@ -636,6 +692,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                     format: "tex".into(),
                     text: self.s[self.pos..end].into(),
                 }))));
+            self.atom(at, end, SpanKind::RawTex);
             self.pos = end;
             return;
         }
@@ -643,6 +700,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             Some(b'\n') => {
                 self.pos += 2;
                 self.toks.push(Tok::LineBreak);
+                self.atom(at, at + 1, SpanKind::HardBreak);
                 self.skip_line_start_spaces();
             }
             // pandoc's markdown: a backslash ending the text (a paragraph's,
@@ -650,15 +708,18 @@ impl<'a, 'c> Parser<'a, 'c> {
             None if self.ext.is_pfm() => {
                 self.pos += 1;
                 self.toks.push(Tok::LineBreak);
+                self.atom(at, at + 1, SpanKind::HardBreak);
             }
             Some(b'.') if self.mark_dots => {
                 self.pos += 2;
                 self.marked_dots = true;
                 self.toks.push(Tok::Str(ESCAPED_DOT.to_string()));
+                self.atom(at, at + 1, SpanKind::Escape);
             }
             Some(&c) if scan::is_ascii_punct(c) => {
                 self.pos += 2;
                 self.toks.push(Tok::Str((c as char).to_string()));
+                self.atom(at, at + 1, SpanKind::Escape);
             }
             // markdown's all_symbols_escapable: any symbol, and `\ ` is a
             // non-breaking space
@@ -673,6 +734,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.pos += 1 + c.len_utf8();
                 let t = if c == ' ' { '\u{a0}' } else { c };
                 self.toks.push(Tok::Str(t.to_string()));
+                self.atom(at, at + 1, SpanKind::Escape);
             }
             _ => {
                 self.pos += 1;
@@ -690,10 +752,24 @@ impl<'a, 'c> Parser<'a, 'c> {
         else {
             return false;
         };
+        let kind = match math_type {
+            MathType::DisplayMath => SpanKind::DisplayMath,
+            MathType::InlineMath => SpanKind::InlineMath,
+        };
         self.toks.push(Tok::Inline(Inline::Math(Box::new(Math {
             math_type,
             text: text.into(),
         }))));
+        // (`\(` or `\\(`, and the closer as long)
+        let at = self.pos;
+        let k = if self.b[at..].starts_with(b"\\\\") {
+            3
+        } else {
+            2
+        };
+        self.atom(at, end, kind);
+        self.atom(at, at + k, SpanKind::MathMarker);
+        self.atom(end - k, end, SpanKind::MathMarker);
         self.pos = end;
         true
     }
@@ -740,12 +816,17 @@ impl<'a, 'c> Parser<'a, 'c> {
                     && let Some((fmt, end)) = attrs::parse_raw_attribute(self.s, self.pos)
                 {
                     let text = if pfm { md_text() } else { raw.to_owned() };
+                    let after = self.pos;
                     self.pos = end;
                     self.toks
                         .push(Tok::Inline(Inline::RawInline(Box::new(RawInline {
                             format: fmt.into(),
                             text: text.into(),
                         }))));
+                    self.atom(start, end, SpanKind::RawInline);
+                    self.atom(start, i, SpanKind::CodeMarker);
+                    self.atom(close, after, SpanKind::CodeMarker);
+                    self.atom(after, end, SpanKind::Attributes);
                     return;
                 }
                 let mut code: String = raw.replace('\n', " ");
@@ -762,6 +843,9 @@ impl<'a, 'c> Parser<'a, 'c> {
                     attr: Attr::default(),
                     text: code.into(),
                 }))));
+                self.atom(start, close + n, SpanKind::Code);
+                self.atom(start, i, SpanKind::CodeMarker);
+                self.atom(close, close + n, SpanKind::CodeMarker);
             }
             None => {
                 self.pos = i;
@@ -1065,6 +1149,8 @@ impl<'a, 'c> Parser<'a, 'c> {
                 citations,
                 content,
             }))));
+        self.atom(open, after, SpanKind::Citation);
+        self.cite_spans(open + 1, close);
         self.pos = after;
         true
     }
@@ -1095,6 +1181,10 @@ impl<'a, 'c> Parser<'a, 'c> {
             && matches!(c.content.as_slice(), [Inline::Str(_)])
         {
             c.citations[0].hash = -(n as i64);
+            // (no citation's span, nor its key's: the AST has the number)
+            if let Some(r) = &mut self.rec {
+                r.truncate(r.len().saturating_sub(2));
+            }
         }
         true
     }
@@ -1125,6 +1215,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         if !self.cite_keys_only {
             if let Some(x) = self.cite_brackets_after(suppress, &key, end) {
                 self.toks.push(Tok::Inline(x));
+                self.atom(start, self.pos, SpanKind::Citation);
+                self.atom(start, end, SpanKind::CitationKey);
+                // (the brackets' text, after the key and spaces)
+                let open = end + self.s[end..].find('[').unwrap_or(0);
+                self.cite_spans(open + 1, self.pos - 1);
                 return true;
             }
             // brackets on the next line that are a reference link: pandoc's
@@ -1133,6 +1228,8 @@ impl<'a, 'c> Parser<'a, 'c> {
             if let Some(j) = self.cite_link_after(end) {
                 self.toks
                     .push(Tok::Inline(crate::cite::bare(suppress, key)));
+                self.atom(start, end, SpanKind::Citation);
+                self.atom(start, end, SpanKind::CitationKey);
                 self.toks.push(Tok::Inline(Inline::Space));
                 self.pos = j;
                 return true;
@@ -1140,6 +1237,8 @@ impl<'a, 'c> Parser<'a, 'c> {
         }
         self.toks
             .push(Tok::Inline(crate::cite::bare(suppress, key)));
+        self.atom(start, end, SpanKind::Citation);
+        self.atom(start, end, SpanKind::CitationKey);
         true
     }
 
@@ -1239,6 +1338,11 @@ impl<'a, 'c> Parser<'a, 'c> {
             note: None,
             inline_link: false,
             result: None,
+            // (a `[` or `![`; a `<span>` sets its own)
+            open: text_start.saturating_sub(1 + usize::from(image)),
+            close: 0,
+            end: 0,
+            parts: LinkParts::default(),
         });
         self.toks.push(Tok::Open(id));
         id
@@ -1288,6 +1392,8 @@ impl<'a, 'c> Parser<'a, 'c> {
             Some(r) => {
                 let is_link = matches!(r, BracketResult::Link(..));
                 self.brackets[opener].result = Some(r);
+                self.brackets[opener].close = close_pos;
+                self.brackets[opener].end = self.pos;
                 let bottom = self.brackets[opener].prev_delim;
                 self.process_emphasis(bottom);
                 self.toks.push(Tok::Close(opener));
@@ -1317,6 +1423,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             }
             let id = self.new_bracket(false, end);
             self.brackets[id].tag = Some((attr, tag.to_owned()));
+            self.brackets[id].open = i;
             self.open_spans.push(id);
             self.pos = end;
             return true;
@@ -1345,6 +1452,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         self.open_spans.pop();
         let (attr, _) = self.brackets[span].tag.clone().expect("a span");
         self.brackets[span].result = Some(BracketResult::HtmlSpan(attr));
+        (self.brackets[span].close, self.brackets[span].end) = (i, end);
         let bottom = self.brackets[span].prev_delim;
         self.process_emphasis(bottom);
         self.toks.push(Tok::Close(span));
@@ -1456,10 +1564,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         let b = self.b;
         let after = close_pos + 1;
         if b.get(after) == Some(&b'(')
-            && let Some((mut t, end)) = self.inline_link(after + 1)
+            && let Some((mut t, end, parts)) = self.inline_link(after + 1)
         {
             self.pos = end;
             self.brackets[opener].inline_link = true;
+            self.brackets[opener].parts = parts;
             if self.ext.is_pfm() {
                 t.url = scan::percent_encode_destination(&t.url).into();
             }
@@ -1473,6 +1582,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         let mut label = None;
         let mut end = after;
         let mut at = after;
+        let mut brackets = None;
         if self.ext.has(Extension::SpacedReferenceLinks) && b.get(after) != Some(&b'[') {
             let k = scan::skip_spaces_one_newline(b, after);
             if b.get(k) == Some(&b'[') {
@@ -1484,6 +1594,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 label = Some(&self.s[ls..le]);
             }
             end = lend;
+            brackets = Some((at, le));
         }
         let label = match label {
             Some(l) => l,
@@ -1514,6 +1625,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             return None;
         }
         self.pos = end;
+        self.brackets[opener].parts.label = brackets;
         let mut url = match self.ctx.rebase {
             Some(r) => r(&def.url, def.line),
             None => def.url.clone(),
@@ -1530,14 +1642,20 @@ impl<'a, 'c> Parser<'a, 'c> {
         ))
     }
 
-    /// An inline link's `(destination "title")`, from just after the `(`.
-    fn inline_link(&self, i: usize) -> Option<(Target, usize)> {
+    /// An inline link's `(destination "title")`, from just after the `(`:
+    /// the target, the end, and where its parts are.
+    fn inline_link(&self, i: usize) -> Option<(Target, usize, LinkParts)> {
         let b = self.b;
         let i = skip_ws(b, i);
+        let mut parts = LinkParts {
+            paren: true,
+            ..LinkParts::default()
+        };
         let (url, mut j) = if b.get(i) == Some(&b')') {
             (String::new(), i)
         } else {
             let (ds, de, dend) = scan::scan_link_destination(b, i)?;
+            parts.dest = Some((i, dend));
             (scan::unescape(&self.s[ds..de]), dend)
         };
         let k = skip_ws(b, j);
@@ -1545,6 +1663,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         if k > j {
             if let Some((ts, te, tend)) = scan::scan_link_title(b, k) {
                 title = scan::title_text(&self.s[ts..te], self.ext.is_pfm());
+                parts.title = Some((k, tend));
                 j = skip_ws(b, tend);
             } else {
                 j = k;
@@ -1557,6 +1676,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                     title: title.into(),
                 },
                 j + 1,
+                parts,
             ))
         } else {
             None
@@ -1583,6 +1703,9 @@ impl<'a, 'c> Parser<'a, 'c> {
                     title: panir::Text::new(),
                 },
             }))));
+            self.atom(i, end, SpanKind::Autolink);
+            self.atom(i, i + 1, SpanKind::LinkMarker);
+            self.atom(end - 1, end, SpanKind::LinkMarker);
             self.pos = end;
             return;
         }
@@ -1597,6 +1720,11 @@ impl<'a, 'c> Parser<'a, 'c> {
                     format: "html".into(),
                     text: self.s[i..end].into(),
                 }))));
+            let kind = match self.b[i..].starts_with(b"<!--") {
+                true => SpanKind::HtmlComment,
+                false => SpanKind::RawHtml,
+            };
+            self.atom(i, end, kind);
             self.pos = end;
             return;
         }
@@ -1609,6 +1737,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             Some((t, n)) => {
                 self.pos += n;
                 self.toks.push(Tok::Entity(t));
+                self.atom(self.pos - n, self.pos, SpanKind::Entity);
             }
             None => {
                 self.pos += 1;
@@ -1753,6 +1882,13 @@ impl<'a, 'c> Parser<'a, 'c> {
             },
             text,
         }))));
+        let kind = match display {
+            true => SpanKind::DisplayMath,
+            false => SpanKind::InlineMath,
+        };
+        self.atom(start, after, kind);
+        self.atom(start, content_start, SpanKind::MathMarker);
+        self.atom(end, after, SpanKind::MathMarker);
         true
     }
 
@@ -1825,6 +1961,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             },
             content: vec![Inline::Str(v.into())],
         }))));
+        self.atom(start - 1, i + 1, SpanKind::Emoji);
         true
     }
 
@@ -1861,8 +1998,10 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.toks.push(Tok::Text(rest));
             }
         }
+        let at = self.pos;
         self.pos = end;
         self.toks.push(Tok::Attrs(a));
+        self.atom(at, end, SpanKind::Attributes);
         true
     }
 
@@ -1888,8 +2027,12 @@ impl<'a, 'c> Parser<'a, 'c> {
         let Some(blocks) = (self.ctx.footnote)(label) else {
             return false;
         };
+        let at = self.pos;
         self.pos = i + 1;
         self.toks.push(Tok::Inline(Inline::Note(blocks)));
+        self.atom(at, i + 1, SpanKind::FootnoteReference);
+        self.atom(at, at + 2, SpanKind::FootnoteMarker);
+        self.atom(i, i + 1, SpanKind::FootnoteMarker);
         true
     }
 
@@ -1922,7 +2065,15 @@ impl<'a, 'c> Parser<'a, 'c> {
                 .trim_matches(scan::is_unicode_space)
                 .to_owned()
         };
+        let at = self.pos;
         self.pos = end + 2;
+        if let Some(r) = &mut self.rec {
+            let t = self.toks.len();
+            let mut put = |s, e, kind, depth| r.push((t, Raw::new(s, e, kind, depth)));
+            put(at, end + 2, SpanKind::WikiLink, 0);
+            put(at, at + 2, SpanKind::LinkMarker, 1);
+            put(end, end + 2, SpanKind::LinkMarker, 1);
+        }
         self.toks.push(Tok::Inline(Inline::Link(Box::new(Link {
             attr: Attr {
                 classes: vec!["wikilink".into()],
@@ -1990,6 +2141,12 @@ impl<'a, 'c> Parser<'a, 'c> {
         match self.autolink_at(self.pos) {
             Some((url, text_end)) => {
                 let text = self.s[self.pos..text_end].to_owned();
+                if let Some(r) = &mut self.rec {
+                    r.push((
+                        self.toks.len(),
+                        Raw::new(self.pos, text_end, SpanKind::Autolink, 0),
+                    ));
+                }
                 self.pos = text_end;
                 let attr = self.autolink_attr(url.starts_with("mailto:"));
                 self.toks.push(Tok::Inline(Inline::Link(Box::new(Link {
@@ -2183,6 +2340,148 @@ impl<'a, 'c> Parser<'a, 'c> {
         k >= self.b.len() || matches!(self.b[k], b' ' | b'\t' | b'\n' | b'\r')
     }
 
+    // ----------------------------------------------------- source spans
+
+    /// For the source spans: a span of the token just made (an element, or
+    /// a marker in it). Nothing unless spans were asked for.
+    fn atom(&mut self, start: usize, end: usize, kind: SpanKind) {
+        if let Some(r) = &mut self.rec {
+            let t = self.toks.len().saturating_sub(1);
+            r.push((t, Raw::new(start, end, kind, u32::from(kind.is_marker()))));
+        }
+    }
+
+    /// For the source spans: the spans of a citation's text in brackets
+    /// (`from..to`), read as `cite_contents` reads it, inside the citation
+    /// just made (its keys are the citation's: `CitationKey`).
+    fn cite_spans(&mut self, from: usize, to: usize) {
+        if self.rec.is_none() {
+            return;
+        }
+        let mut p = Parser::new(&self.s[from..to], self.ctx, true);
+        p.rec = Some(Vec::new());
+        p.run();
+        p.process_emphasis(None);
+        let mut inner = Vec::new();
+        p.record(&mut inner);
+        let t = self.toks.len() - 1;
+        if let Some(r) = &mut self.rec {
+            // (a key in the brackets is no citation of its own: its key's)
+            for x in inner.into_iter().filter(|x| x.kind != SpanKind::Citation) {
+                r.push((
+                    t,
+                    Raw::new(from + x.start, from + x.end, x.kind, x.depth + 2),
+                ));
+            }
+        }
+    }
+
+    /// The source spans, from the tokens after emphasis is matched: as
+    /// `build` walks them, with its frames and its depth limit (beyond
+    /// which emphasis and brackets are text, and have no span), each
+    /// emphasis's delimiters and each bracket's parts; with the finished
+    /// tokens' own (`atom`). A span's depth is twice the frames around it
+    /// (its markers and a link's parts one more), so that of two spans of
+    /// the same range the outer comes first.
+    fn record(&self, out: &mut Vec<Raw>) {
+        /// an open emphasis: its kind and its opening delimiters
+        struct Open(MatchKind, usize, usize);
+        // (`None`: a bracket's frame)
+        let mut frames: Vec<Option<Open>> = Vec::new();
+        let mut flat = 0usize;
+        let atoms = self.rec.as_deref().unwrap_or_default();
+        let mut a = 0;
+        for (t, tok) in self.toks.iter().enumerate() {
+            let depth = 2 * frames.len() as u32;
+            while let Some((_, x)) = atoms.get(a).filter(|x| x.0 == t) {
+                out.push(Raw {
+                    depth: depth + x.depth,
+                    ..*x
+                });
+                a += 1;
+            }
+            match tok {
+                Tok::Delim(d) => {
+                    let d = &self.delims[*d];
+                    // a closer's delimiters are used from its left, an
+                    // opener's from its right (the innermost match nearest
+                    // the content)
+                    let mut c = d.start;
+                    for &k in &d.closes {
+                        let n = delim_text(d.ch, k).len();
+                        if flat > 0 {
+                            flat -= 1;
+                        } else if let Some(Some(Open(kind, os, oe))) = frames.pop() {
+                            let depth = 2 * frames.len() as u32;
+                            if let Some(e) = emphasis_kind(kind) {
+                                out.push(Raw::new(os, c + n, e, depth));
+                                out.push(Raw::new(os, oe, SpanKind::EmphasisMarker, depth + 1));
+                                out.push(Raw::new(c, c + n, SpanKind::EmphasisMarker, depth + 1));
+                            }
+                        }
+                        c += n;
+                    }
+                    let used: usize = d.opens.iter().map(|&k| delim_text(d.ch, k).len()).sum();
+                    let mut o = d.start + d.orig - used;
+                    for &k in d.opens.iter().rev() {
+                        let n = delim_text(d.ch, k).len();
+                        if flat > 0 || frames.len() + 1 >= MAX_INLINE_NESTING {
+                            flat += 1;
+                        } else {
+                            frames.push(Some(Open(k, o, o + n)));
+                        }
+                        o += n;
+                    }
+                }
+                Tok::Open(i) => {
+                    let br = &self.brackets[*i];
+                    if br.result.is_some() && (flat > 0 || frames.len() + 1 >= MAX_INLINE_NESTING) {
+                        flat += 1;
+                    } else if br.result.is_some() {
+                        br.spans(depth, out);
+                        frames.push(None);
+                    } else if br.tag.is_some() {
+                        // a `<span>` that does not close: raw HTML
+                        out.push(Raw::new(br.open, br.text_start, SpanKind::RawHtml, depth));
+                    }
+                }
+                Tok::Close(_) if flat > 0 => flat -= 1,
+                Tok::Close(_) => {
+                    frames.pop();
+                }
+                _ => {}
+            }
+            // short_subsuperscripts: a lone `^` or `~` and the letters and
+            // digits after it (`short_subsuperscripts` makes them one)
+            if let (Tok::Delim(d), Some(Tok::Text(next))) = (tok, self.toks.get(t + 1))
+                && self.ext.has(Extension::ShortSubsuperscripts)
+            {
+                let d = &self.delims[*d];
+                let n = next
+                    .find(|c: char| !c.is_alphanumeric())
+                    .unwrap_or(next.len());
+                if matches!(d.ch, b'^' | b'~')
+                    && (d.orig, d.count) == (1, 1)
+                    && d.closes.is_empty()
+                    && d.opens.is_empty()
+                    && n > 0
+                {
+                    let kind = match d.ch {
+                        b'^' => SpanKind::Superscript,
+                        _ => SpanKind::Subscript,
+                    };
+                    out.push(Raw::new(d.start, d.start + 1 + n, kind, depth));
+                    out.push(Raw::new(
+                        d.start,
+                        d.start + 1,
+                        SpanKind::EmphasisMarker,
+                        depth + 1,
+                    ));
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------ build
 
     fn build(self) -> Vec<Inline> {
@@ -2332,6 +2631,78 @@ impl<'a, 'c> Parser<'a, 'c> {
         debug_assert_eq!(b.stack.len(), 1);
         b.flush();
         b.stack.pop().map(|f| f.1).unwrap_or_default()
+    }
+}
+
+/// The element a match makes, for the source spans (quotes and unmatched
+/// delimiters make none: they are text).
+fn emphasis_kind(k: MatchKind) -> Option<SpanKind> {
+    match k {
+        MatchKind::Emph => Some(SpanKind::Emphasis),
+        MatchKind::Strong => Some(SpanKind::Strong),
+        MatchKind::Strikeout => Some(SpanKind::Strikeout),
+        MatchKind::Subscript => Some(SpanKind::Subscript),
+        MatchKind::Superscript => Some(SpanKind::Superscript),
+        MatchKind::Mark => Some(SpanKind::Highlight),
+        MatchKind::SingleQuoted | MatchKind::DoubleQuoted | MatchKind::Literal(_) => None,
+    }
+}
+
+impl Bracket {
+    /// A matched bracket's spans: its element, brackets and parts.
+    fn spans(&self, depth: u32, out: &mut Vec<Raw>) {
+        let (open, text, close, end) = (self.open, self.text_start, self.close, self.end);
+        let mut put = |s: usize, e: usize, kind: SpanKind, d: u32| {
+            if s < e {
+                out.push(Raw::new(s, e, kind, depth + d));
+            }
+        };
+        match &self.result {
+            Some(BracketResult::Link(..) | BracketResult::Image(..)) => {
+                let kind = match self.image {
+                    true => SpanKind::Image,
+                    false => SpanKind::Link,
+                };
+                put(open, end, kind, 0);
+                put(open, text, SpanKind::LinkMarker, 1);
+                put(text, close, SpanKind::LinkText, 1);
+                put(close, close + 1, SpanKind::LinkMarker, 1);
+                let p = self.parts;
+                if p.paren {
+                    put(close + 1, close + 2, SpanKind::LinkMarker, 1);
+                    if let Some((s, e)) = p.dest {
+                        put(s, e, SpanKind::LinkDestination, 1);
+                    }
+                    if let Some((s, e)) = p.title {
+                        put(s, e, SpanKind::LinkTitle, 1);
+                    }
+                    put(end - 1, end, SpanKind::LinkMarker, 1);
+                }
+                if let Some((lo, lc)) = p.label {
+                    put(lo, lo + 1, SpanKind::LinkMarker, 1);
+                    put(lo + 1, lc, SpanKind::LinkLabel, 1);
+                    put(lc, lc + 1, SpanKind::LinkMarker, 1);
+                }
+            }
+            Some(BracketResult::Span(_)) => {
+                put(open, end, SpanKind::Span, 0);
+                put(open, text, SpanKind::LinkMarker, 1);
+                put(close, close + 1, SpanKind::LinkMarker, 1);
+                put(close + 1, end, SpanKind::Attributes, 1);
+            }
+            Some(BracketResult::Note) => {
+                // (from its `^`, just before the `[`)
+                put(open - 1, end, SpanKind::InlineNote, 0);
+                put(open - 1, text, SpanKind::LinkMarker, 1);
+                put(close, end, SpanKind::LinkMarker, 1);
+            }
+            Some(BracketResult::HtmlSpan(_)) => {
+                put(open, end, SpanKind::Span, 0);
+                put(open, text, SpanKind::HtmlTag, 1);
+                put(close, end, SpanKind::HtmlTag, 1);
+            }
+            None => {}
+        }
     }
 }
 

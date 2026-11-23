@@ -2,7 +2,7 @@
 
 What works now, against which pandoc, and what comes next for the library.
 Reasons are in DESIGN.md; how the code works, ARCHITECTURE.md. Last
-updated 2026-11-22.
+updated 2026-11-23.
 
 pandadown is at 0.1.0: its Rust API and its command may still change in
 any release. It is not on crates.io. The oracle is **pandoc 3.14**
@@ -31,6 +31,7 @@ markdown.)
 | `pfm` | `-f pfm`: markdown's 74 extension names and defaults, all read but 6 out of scope (simple and multiline tables among them, decided); pfm's own table_width_attributes (widths, row header columns and bodies' head rows as the caption's attributes), grid_tables_x (the rest of the table AST in grid tables) and table_captions_x (short captions, captions of several blocks); 284 spec examples over 40 specs. The private corpus (2026-11-13): 920 of 1131 files give pandoc 3.14's blocks exactly, tables apart from widths (`scripts/difftest.py --formats pfm`); the rest are CommonMark's syntax and HTML blocks, on purpose (DESIGN.md, open questions 7 and 8) |
 | pfm writer | `-t pfm`: its text reads back to the same AST in pfm, and in pandoc with pfm's own grid_tables_x and table_captions_x off, apart from tables' widths. Spec inputs: 263 of 284 read back the same by pfm and pandoc (`scripts/check_writer.py`; most of the rest are tables read with pandoc's widths, which are not written back, decided); pandoc's own test tables (`examples/table_roundtrip`): 164 of 206 read back the same, the rest markdown's limits; the private corpus (2026-11-13): all in pfm, 1066 of 1131 in both; random pfm documents: 129 of 20,000 fail (`--ignored`; most are example references) |
 | source map | `markdown_to_html_blocks`: `markdown_to_html`'s HTML in pieces, each top-level block's with its first and last line (the end piece, footnotes, none); joined, the same HTML on every test input and 200,000 random documents; against pandoc 3.14's sourcepos, on the test inputs and 20,000 random documents (20,047 documents, 41,254 blocks), every difference is one of five kinds of pandoc's (DESIGN.md, "Source positions"); `markdown_to_html` no slower (instructions within noise), the pieces about 1% more |
+| source spans | `source_spans` (`-t spans`): where each piece of syntax is in the input, as byte ranges of the input as given (through tabs, NFC, a byte order mark, NUL, line endings): elements (headings, emphasis, code, links and their text, destination and title, math, raw HTML and TeX, quotes, list items, divs, notes, citations, pipe tables' rows and cells, definitions, metadata...) and their markers; a grid table's inside not yet (DESIGN.md, "Source spans", has the table). In order, nested or apart; the same constructs as the AST, kind by kind, on every test input and 1,000,000 random documents, but for differences each said and tested; against pandoc 3.14's sourcepos, on the test inputs and 20,000 random documents (20,047 documents, 31,221 elements), every difference is one of six kinds; the other entry points no slower (instructions within noise); the spans themselves cost less than `parse` (0.8–0.9×) |
 | JSON in | `-f json`: pandoc's JSON (API 1.23) to any of pandadown's writers, several files' blocks in turn and their metadata merged as pandoc does |
 | pandoc reader | `pandoc/pandadown.lua`: `pandoc -f pandadown.lua --citeproc` gives `pandoc -f markdown --citeproc`'s output; in CI |
 | markdown writer | `to_markdown`: all 2568 CommonMark test inputs round-trip (AST and text); 2000 random documents (at 1,000,000: 3 fail, which CommonMark cannot write: DESIGN.md "The markdown writer"); pandoc's docs: fixed point, and pandoc reads it back the same |
@@ -81,7 +82,8 @@ markdown.)
 2. **At each pandoc release**: the oracle moved on, the expected outputs
    and the generated lists made again, their differences read (DESIGN.md,
    "pandoc 3.13", "pandoc 3.14").
-3. When needed: **the source map's next slices** (offsets inside lines,
-   blocks inside blocks, inlines: DESIGN.md, "Source positions", says
-   what they need); **an npm package** around
+3. When needed: **the source map's next slices** (spans inside grid
+   tables, spans for a changed block alone, offsets in
+   UTF-16 for JavaScript: DESIGN.md, "Source spans", says what is left);
+   **an npm package** around
    `js/pandadown.mjs` (when a JavaScript user exists).

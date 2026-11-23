@@ -37,6 +37,13 @@ for b in pandadown::markdown_to_html_blocks("# Hi\n\ntext\n", &Options::new(Exte
     println!("{:?}: {}", b.lines, b.html); // Some((1, 1)): <h1 id="hi">Hi</h1>, ...
 }
 
+// where each piece of syntax is in the input, to style the source as the
+// reader reads it: elements (a heading, emphasis, a link's destination...)
+// and markers (`#`, `*`, a link's brackets...), as byte ranges
+for s in pandadown::source_spans("# Hi *you*\n", &Options::new(Extensions::GFM)) {
+    println!("{:?} {}", s.range, s.kind.name()); // 0..10 heading, 0..1 heading_marker, 5..10 emphasis, ...
+}
+
 // and back to markdown: reading it again gives the same AST
 let md = pandadown::to_markdown(&doc, Extensions::COMMONMARK_X);
 // filled at 72 columns, as pandoc's --wrap=auto (soft breaks and spaces
@@ -47,8 +54,9 @@ let md = pandadown::to_markdown_with(&doc, Extensions::COMMONMARK_X, &WriteOptio
 The command line:
 
 ```sh
-pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+pandadown [-f FORMAT|json] [-t html|json|spans|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
 pandadown -f commonmark_x+implicit_figures -t json README.md
+pandadown -f gfm -t spans README.md                    # the source spans, a span a line
 pandoc -t json doc.docx | pandadown -f json -t pfm   # pandoc's JSON to pandadown's writers
 ```
 
@@ -78,7 +86,9 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   tests give pandoc's AST exactly.
 - **Extensions**: all 30 of pandoc's for these formats, except sourcepos
   (not supported, on purpose: DESIGN.md). Instead, a source map of its
-  own: the lines of each top-level block (`markdown_to_html_blocks`).
+  own: the lines of each top-level block (`markdown_to_html_blocks`), and
+  where each piece of syntax is in the text (`source_spans`: elements and
+  markers, true to the AST, compared with pandoc's sourcepos).
 - **Test cases**: 2566 of 2568 give pandoc's AST, and the HTML writer
   matches all 2568. The other 2 are a quirk of pandoc's reader and a case
   that uses sourcepos.
@@ -152,6 +162,7 @@ pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against
 pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back by pfm and pandoc
 pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
 pixi run python scripts/check_sourcepos.py -n 20000       # the source map's lines against pandoc's sourcepos
+pixi run python scripts/check_spans.py -n 20000           # the source spans against pandoc's sourcepos
 scripts/ci-local [test|pandoc|lint|msrv|wasm...]         # CI's Linux jobs, run locally
 scripts/parse-diff [-a pandoc:markdown] [-b pandadown:pfm] [-t native|html] FILE...  # two parsers' output, as a diff
 PANDADOWN_SHOW=spec.commonmark_x/ast cargo test --test conformance  # show failures

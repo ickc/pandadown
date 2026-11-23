@@ -1,7 +1,8 @@
 //! Time one way of converting a file: `bench MODE FILE [RUNS [FORMAT]]`
 //! prints the median ms of RUNS (default 7) in FORMAT (default
 //! commonmark_x). MODE: `html` (`markdown_to_html`), `blocks`
-//! (`markdown_to_html_blocks`), `json`
+//! (`markdown_to_html_blocks`), `spans` (`source_spans`), `parse`
+//! (`parse` alone), `json`
 //! (`markdown_to_json`), `ast` (`parse`, then `to_html`: the whole AST),
 //! `md` and `wrap` (the markdown writer alone, in FORMAT, of the document
 //! read first: preserved, and wrapped as pandoc's default).
@@ -22,6 +23,8 @@ fn main() {
             let n = match mode {
                 "html" => pandadown::markdown_to_html(&input, &opts).len(),
                 "blocks" => pandadown::markdown_to_html_blocks(&input, &opts).len(),
+                "spans" => pandadown::source_spans(&input, &opts).len(),
+                "parse" => pandadown::parse_with(&input, &opts).blocks.len(),
                 "json" => {
                     let mut out = Vec::new();
                     pandadown::markdown_to_json(&input, &opts, &mut out).unwrap();
@@ -44,7 +47,7 @@ fn main() {
                     &pandadown::WriteOptions::default(),
                 )
                 .len(),
-                _ => panic!("MODE: html, json, ast, md or wrap"),
+                _ => panic!("MODE: html, blocks, spans, parse, json, ast, md or wrap"),
             };
             std::hint::black_box(n);
             t.elapsed().as_secs_f64() * 1000.0

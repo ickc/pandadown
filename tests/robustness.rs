@@ -29,6 +29,9 @@ fn exercise(input: String, format: &'static str) {
         let opts = pandadown::Options::new(pandadown::Extensions::from_format(format).unwrap());
         let blocks = pandadown::markdown_to_html_blocks(&input, &opts);
         assert!(!blocks.is_empty());
+        // and the source spans
+        let spans = pandadown::source_spans(&input, &opts);
+        assert!(spans.iter().all(|s| s.range.end <= input.len()));
     });
 }
 

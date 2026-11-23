@@ -39,7 +39,8 @@ own; the block tree is internal and never leaves the crate.
 
 | module | lines (about) | what it does |
 |---|--:|---|
-| `lib.rs` | 520 | the API: `parse*`, `markdown_to_html`, `markdown_to_html_blocks`, `markdown_to_json`, `join_files`; input preparation |
+| `lib.rs` | 800 | the API: `parse*`, `markdown_to_html`, `markdown_to_html_blocks`, `source_spans`, `markdown_to_json`, `join_files`; input preparation |
+| `spans.rs` | 670 | the source spans: their kinds, what the parsers record into, the map from the prepared text back to the input, the spans put in order |
 | `main.rs` | 200 | the `pandadown` command |
 | `ext.rs` | 570 | `Extension` (81 names), `Extensions` (a 128-bit set and a dialect flag), format strings |
 | `block.rs` | 2730 | block structure: lines in, a tree of blocks out (CommonMark's algorithm, commonmark-hs's extensions, pfm's dialect rules) |
@@ -272,6 +273,40 @@ top-level block's AST over with the lines it came from (the attribute
 block before it, a table's caption, a native div's tags included), and
 the HTML is cut where each one's ends.
 
+## Source spans
+
+`source_spans` takes a path of its own, beside the AST, never through it
+(DESIGN.md, "Source spans"):
+
+```mermaid
+flowchart LR
+    input["markdown text"] --> prepare["prepare<br/><i>lib.rs</i>"]
+    prepare --> blocks["block parser,<br/>recording<br/><i>block.rs</i>"]
+    blocks -- "markers, each block's<br/>start, end and lines" --> rec[("BlockRec<br/><i>spans.rs</i>")]
+    blocks --> tree[("block tree")]
+    tree --> walk["each block's text,<br/>as the converter reads it<br/><i>convert::inline_spans</i>"]
+    walk --> inline["inline parser:<br/>tokens, emphasis matched,<br/>no inlines built<br/><i>inline::inline_spans</i>"]
+    inline -- "offsets in<br/>the text" --> walk
+    rec -- "a text's pieces" --> walk
+    walk --> finish["back to the input<br/>(Origin), in order<br/><i>spans::finish</i>"]
+    rec --> finish
+    finish --> spans[("Vec#lt;Span#gt;")]
+```
+
+- **Recording** is an `Option` on each parser, `None` for every other
+  entry point: where it is `None`, a recording site is a branch not taken.
+  The block parser records at the places it matches markers (the main
+  loop's `continue_block`, the block starts), never in its look-ahead
+  (`lines_ahead_while`, `ends_ahead`), which calls the same code.
+- **The inline parser** records a finished token's spans where it makes
+  it (`atom`, with the token's index); a bracket keeps where it opens and
+  closes and what follows it; emphasis is read off the matched delimiter
+  runs by a walk that mirrors `build` (`record`).
+- **Offsets** go from a block's inline text to its text (`Node::content`),
+  to the document (`spans::Pieces`: where each line added to the text
+  began), to the prepared text, to the input (`spans::Origin`: the
+  preparation's steps, as the stretches each replaced).
+
 ## Linear time
 
 Linear time on any input is a requirement, not an aim
@@ -305,11 +340,12 @@ after changing a parser.
 | round trip | `tests/roundtrip.rs` | every test input written and read back gives the same AST, and writing again the same text (preserved and wrapped); random documents; what they found, as cases |
 | streaming | `tests/streaming.rs` | `markdown_to_html` and `markdown_to_json` give what `parse` then writing gives |
 | source map | `tests/source_map.rs`, `scripts/check_sourcepos.py` | `markdown_to_html_blocks`'s pieces join to `markdown_to_html`'s HTML; their lines in order, every line accounted for; the rules for pfm; against pandoc's sourcepos, every difference of a known kind |
+| source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
 | robustness | `tests/robustness.rs` | deep nesting of every kind, odd bytes: no panic, no stack overflow in 1 MiB |
-| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer and the source map; a random search for more |
+| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer, the source map and the source spans; a random search for more |
 | the command | `tests/cli.rs`, `tests/rebase.rs` | `-f json`, errors, byte order marks, rebase_relative_paths |
 | units | `src/*.rs` | extensions, melding, YAML, tables, sorted generated tables |
-| fuzzing | `fuzz/` (cargo-fuzz) | `read` (with the source map), `roundtrip`, `json` |
+| fuzzing | `fuzz/` (cargo-fuzz) | `read` (with the source map and the source spans), `roundtrip`, `json` |
 | HTML writer | `tests/html_writer.rs`, `tests/data/html_writer.txt` | small ASTs of the shapes filters and other readers make: the HTML equals pandoc 3.14's (generated by `scripts/gen_html_writer.py`), but the deliberate differences (`tests/html_writer_known.txt`, which only shrinks) |
 | against pandoc | `scripts/difftest.py`, `scripts/check_writer.py`, `scripts/parse-diff`, `scripts/check_html.py` | random and real documents, AST against AST; the writer read back by pandoc; the HTML writer against pandoc's on any AST (panir's fuzzer, the filter collection's outputs, real documents) |
 | against the spec | `scripts/cmjs_check.py` | random documents through commonmark.js, the reference implementation: where the spec decides, pandoc is no oracle |

@@ -22,6 +22,9 @@
 //!   in memory: [`markdown_to_html`], [`markdown_to_json`]; and
 //!   [`markdown_to_html_blocks`], the same HTML in pieces, each with the
 //!   lines it came from (a source map of the top level).
+//! - **Where the syntax is**: [`source_spans`], each construct's range in
+//!   the input and its markers' (to style the source as the reader reads
+//!   it).
 //!
 //! ```
 //! use pandadown::{Extension, Extensions, Options};
@@ -75,6 +78,7 @@ mod markdown;
 mod media_table;
 mod scan;
 mod schemes;
+mod spans;
 mod table_attrs;
 mod table_x;
 mod tex;
@@ -91,6 +95,7 @@ pub use ext::{Extension, Extensions, FormatError};
 pub use html::to_html;
 pub use markdown::{Wrap, WriteOptions, to_markdown, to_markdown_with};
 pub use panir;
+pub use spans::{Span, SpanKind};
 
 use panir::Pandoc;
 
@@ -206,6 +211,8 @@ struct Prepared<'a> {
     text: std::borrow::Cow<'a, str>,
     /// where the body starts, and how many lines come before it
     body: usize,
+    /// where a title block (pfm) ends, 0 if there is none
+    title: usize,
     lines: usize,
     meta: panir::Meta,
     /// citations' note numbers so far (pandoc's markdown counts the
@@ -265,6 +272,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     // (mutated only with YAML)
     #[cfg_attr(not(feature = "yaml"), allow(unused_mut))]
     let (mut meta, mut body) = pandoc_title.or_else(mmd_title).unwrap_or_default();
+    let title = body;
     #[cfg(feature = "yaml")]
     if ext.has(Extension::YamlMetadataBlock)
         && let Some((yaml_text, end)) = yaml::front_matter(&text[body..])
@@ -286,6 +294,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     Prepared {
         text,
         body,
+        title,
         lines,
         meta,
         notes: cite::NoteNumbers::default(),
@@ -410,6 +419,49 @@ pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
     blocks
 }
 
+/// Where each piece of syntax is in the input: a list of [`Span`]s, each a
+/// range of bytes of `input` (as given: before tabs are expanded, the text
+/// normalized, a byte order mark dropped; always on character boundaries)
+/// and what is there. An *element* is a construct's whole extent (a
+/// heading, emphasis, a link and its text, destination and title, a code
+/// block...); a *marker* is syntax that is not content (`#`, `**`, a
+/// code span's backticks, a list item's bullet, `>`, an escape's
+/// backslash...), inside the element it belongs to
+/// ([`SpanKind::is_marker`]). For an editor: to style the source as the
+/// reader reads it, the same reader as its preview.
+///
+/// The spans come in document order: by start, an outer one before the
+/// ones inside it. Any two nest or are apart, never cross. What has no
+/// span yet (DESIGN.md, "Source spans", has the table) is text,
+/// unstyled. The reading is [`parse_with`]'s: a span is there exactly when
+/// the AST has its construct, but where noted (a footnote's definition no
+/// reference uses still has its spans).
+///
+/// ```
+/// use pandadown::{Extensions, Options, Span, SpanKind};
+///
+/// let spans = pandadown::source_spans("# Hi *you*\n", &Options::new(Extensions::GFM));
+/// let kinds: Vec<(&str, SpanKind)> = spans.iter().map(|s| (&"# Hi *you*\n"[s.range.clone()], s.kind)).collect();
+/// assert_eq!(kinds, [
+///     ("# Hi *you*", SpanKind::Heading(1)),
+///     ("#", SpanKind::HeadingMarker),
+///     ("*you*", SpanKind::Emphasis),
+///     ("*", SpanKind::EmphasisMarker),
+///     ("*", SpanKind::EmphasisMarker),
+/// ]);
+/// ```
+pub fn source_spans(input: &str, opts: &Options) -> Vec<Span> {
+    let p = prepare(input, opts, false);
+    let ext = opts.extensions.without(Extension::YamlMetadataBlock);
+    let tree = block::parse_recording(&p.text[p.body..], ext);
+    let mut raw = tree.element_spans();
+    if let Some(r) = &tree.rec {
+        raw.extend_from_slice(&r.spans);
+    }
+    convert::inline_spans(&tree, ext, &mut raw);
+    spans::finish(input, &p.text, (p.title, p.body), opts.tab_stop, raw)
+}
+
 /// Markdown straight to pandoc's JSON (as [`parse_with`] then
 /// `panir::to_string`), one top-level block at a time.
 pub fn markdown_to_json<W: std::io::Write>(
@@ -449,7 +501,7 @@ pub fn markdown_to_json<W: std::io::Write>(
 /// Line endings as `\n`: CommonMark's three (`\n`, `\r\n`, a lone `\r`)
 /// read the same in all that follows (the title block, YAML's block, the
 /// blocks), which then looks for `\n` alone.
-fn unix_line_endings(input: &str) -> std::borrow::Cow<'_, str> {
+pub(crate) fn unix_line_endings(input: &str) -> std::borrow::Cow<'_, str> {
     if !input.contains('\r') {
         return input.into();
     }
@@ -477,7 +529,7 @@ fn line_endings(s: &str) -> usize {
 /// characters from the start of its line); `tab_stop` 0 keeps tabs.
 ///
 /// The clean room's site `tab-expansion`: cleanroom/contracts/tab-expansion.md.
-fn expand_tabs(input: &str, tab_stop: usize) -> std::borrow::Cow<'_, str> {
+pub(crate) fn expand_tabs(input: &str, tab_stop: usize) -> std::borrow::Cow<'_, str> {
     // the common case (no tab, or tabs kept) is the input itself, uncopied
     let Some(first) = input.find('\t').filter(|_| tab_stop > 0) else {
         return std::borrow::Cow::Borrowed(input);

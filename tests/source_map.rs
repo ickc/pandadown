@@ -285,6 +285,12 @@ fn what_has_no_piece() {
         lines("a\n\n[x]: /u\n[y]: /v\n\nb [x]\n", "pfm"),
         [Some((1, 1)), Some((6, 6)), None]
     );
+    // a definition list whose term comes before a footnote's definition
+    // (found by fuzzing: the list before it took the term's line too)
+    assert_eq!(
+        lines("-\n\x04\n[^1]:\n:\n", "commonmark_x"),
+        [Some((1, 1)), Some((2, 4)), None]
+    );
     // a paragraph's leading definitions are its (as pandoc's sourcepos)
     assert_eq!(lines("[x]: /u\nb [x]\n", "gfm"), [Some((1, 2)), None]);
     assert_eq!(lines("a\n\n{#x}\n", "commonmark_x"), [Some((1, 1)), None]);

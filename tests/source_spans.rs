@@ -540,6 +540,42 @@ fn markers_hold(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), Strin
                     return err("does not begin with its bracket");
                 }
             }
+            SpanKind::WikiLink => {
+                // `[[` and `]]` at its ends; a `|`, if any, between its
+                // text and its destination, each at most once and only
+                // with a `|`
+                let marks = of(SpanKind::LinkMarker);
+                let (texts, dests) = (of(SpanKind::LinkText), of(SpanKind::LinkDestination));
+                let ends = match (marks.first(), marks.last()) {
+                    (Some(a), Some(b)) => {
+                        t(a) == "[["
+                            && a.range.start == s.range.start
+                            && t(b) == "]]"
+                            && b.range.end == s.range.end
+                    }
+                    _ => false,
+                };
+                if !ends {
+                    return err("not between [[ and ]]");
+                }
+                match marks.as_slice() {
+                    [_, _] if texts.is_empty() && dests.is_empty() => {}
+                    [_, bar, _] if t(bar) == "|" && texts.len() <= 1 && dests.len() <= 1 => {
+                        let before = ext.has(pandadown::Extension::WikilinksTitleBeforePipe);
+                        let left = |p: &&Span| p.range.end <= bar.range.start;
+                        let right = |p: &&Span| p.range.start >= bar.range.end;
+                        let sides = if before {
+                            texts.iter().all(left) && dests.iter().all(right)
+                        } else {
+                            dests.iter().all(left) && texts.iter().all(right)
+                        };
+                        if !sides {
+                            return err("a part on the wrong side of the |");
+                        }
+                    }
+                    _ => return err("parts without one |"),
+                }
+            }
             _ => {}
         }
         let ok = match s.kind {
@@ -931,6 +967,41 @@ link_definition "[s]: /y"
   link_label "s"
   link_definition_marker "]:"
   link_destination "/y""#
+    );
+    // a wikilink: its brackets; with a `|`, the text shown and the page
+    // it names, on the sides the extension says, without the spaces
+    // around them (an empty part has no span; the first `|` divides)
+    assert_eq!(
+        show(
+            "[[Page]] [[ Page one | shown ]] [[|x]]\n",
+            "commonmark+wikilinks_title_after_pipe"
+        ),
+        r#"wikilink "[[Page]]"
+  link_marker "[["
+  link_marker "]]"
+wikilink "[[ Page one | shown ]]"
+  link_marker "[["
+  link_destination "Page one"
+  link_marker "|"
+  link_text "shown"
+  link_marker "]]"
+wikilink "[[|x]]"
+  link_marker "[["
+  link_marker "|"
+  link_text "x"
+  link_marker "]]""#
+    );
+    assert_eq!(
+        show(
+            "[[shown|Page|more]]\n",
+            "commonmark+wikilinks_title_before_pipe"
+        ),
+        r#"wikilink "[[shown|Page|more]]"
+  link_marker "[["
+  link_text "shown"
+  link_marker "|"
+  link_destination "Page|more"
+  link_marker "]]""#
     );
     // emphasis: the delimiters a match used, the innermost nearest the
     // text; an unmatched one is text

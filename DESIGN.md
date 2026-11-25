@@ -2437,7 +2437,8 @@ writing:
 | code spans | `Code` | backticks |
 | fenced and indented code | `CodeBlock`, `InfoString` | fences |
 | links, images (inline, reference) | `Link`, `Image`; `LinkText`, `LinkDestination`, `LinkTitle`, `LinkLabel` | `[` `![` `]` `(` `)`; attributes |
-| autolinks (`<...>`, bare URLs and emails), wikilinks | `Autolink`, `WikiLink` | `<` `>`, `[[` `]]` |
+| autolinks (`<...>`, bare URLs and emails) | `Autolink` | `<` `>` |
+| wikilinks | `WikiLink`; with a `|`, `LinkText` (what is shown) and `LinkDestination` (the page), on the sides the extension says, each without the spaces around it | `[[` `]]`, `|` |
 | link reference definitions | `LinkDefinition`, `LinkLabel`, `LinkDestination`, `LinkTitle` | `[`, `]:` |
 | block quotes, alerts | `BlockQuote` | `>`, `[!NOTE]` |
 | list items, task items | `ListItem` | bullet or number; `[ ]`, `[x]` |

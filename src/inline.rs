@@ -2072,6 +2072,30 @@ impl<'a, 'c> Parser<'a, 'c> {
             let mut put = |s, e, kind, depth| r.push((t, Raw::new(s, e, kind, depth)));
             put(at, end + 2, SpanKind::WikiLink, 0);
             put(at, at + 2, SpanKind::LinkMarker, 1);
+            // with a `|`: its two parts, each without the spaces around it
+            // (an empty one has no span), and the `|` between them
+            if let Some(bar) = inner.find('|').map(|i| start + i) {
+                let trimmed = |s: usize, e: usize| {
+                    let part = &self.s[s..e];
+                    let kept = part.trim_start_matches(scan::is_unicode_space);
+                    let s = s + (part.len() - kept.len());
+                    (s, s + kept.trim_end_matches(scan::is_unicode_space).len())
+                };
+                let (first, second) = if self.ext.has(Extension::WikilinksTitleBeforePipe) {
+                    (SpanKind::LinkText, SpanKind::LinkDestination)
+                } else {
+                    (SpanKind::LinkDestination, SpanKind::LinkText)
+                };
+                let (s, e) = trimmed(start, bar);
+                if s < e {
+                    put(s, e, first, 1);
+                }
+                put(bar, bar + 1, SpanKind::LinkMarker, 1);
+                let (s, e) = trimmed(bar + 1, end);
+                if s < e {
+                    put(s, e, second, 1);
+                }
+            }
             put(end, end + 2, SpanKind::LinkMarker, 1);
         }
         self.toks.push(Tok::Inline(Inline::Link(Box::new(Link {

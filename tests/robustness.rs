@@ -215,3 +215,17 @@ fn random_text() {
         pandadown::markdown_to_json(&text, &opts, &mut json).unwrap();
     }
 }
+
+/// A grid table indented, then a line whose character straddles that
+/// indentation (found by the roundtrip fuzzer, 2026-11-26).
+#[test]
+fn grid_table_indent_inside_a_character() {
+    for input in [
+        "  +-------+-------+\n|\u{fffd}Mars  | 2 |\n+-------+-------+\n",
+        "  +---+\n|\u{e9}\n",
+        "   +---+\n|\u{1f600} a |\n",
+    ] {
+        exercise(input.to_owned(), "pfm");
+        exercise(input.to_owned(), "pfm-grid_tables_x");
+    }
+}

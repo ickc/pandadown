@@ -169,7 +169,11 @@ pub(crate) fn parse(lines: &[&str], x: bool) -> Option<(GridTable, usize)> {
     let width = border(&first[indent..], x)?.len();
     let mut table_lines = vec![first[indent..].trim_end().to_owned()];
     for l in &lines[1..] {
-        let ok = l.len() >= indent && l[..indent].bytes().all(|c| c == b' ');
+        // (by bytes: `indent` may fall inside a character of this line)
+        let ok = l
+            .as_bytes()
+            .get(..indent)
+            .is_some_and(|b| b.iter().all(|c| *c == b' '));
         let rest = if ok { &l[indent..] } else { "" };
         if !rest.starts_with(['+', '|']) {
             break;

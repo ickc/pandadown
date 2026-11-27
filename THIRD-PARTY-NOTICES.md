@@ -398,3 +398,14 @@ Not part of the library; under `tests/`.
 - pandoc's own tests (GPL-2.0-or-later) are not in the repository:
   `scripts/fetch_pandoc_tests.py` fetches them into `target/` when the
   tests run.
+
+## Documentation
+
+Not part of the library; under `docs/`.
+
+- `docs/examples/fancy-table.md` (and its recorded AST,
+  `tests/data/examples/fancy-table.json`): the table of planets is drawn
+  from MDN's learning area, `html/tables/planets-data/index.html`
+  (https://github.com/mdn/learning-area, commit 6720217b), under CC0-1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/); its figures are
+  from NASA's Planetary Fact Sheet. The rest of the page is pandadown's.

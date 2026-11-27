@@ -125,7 +125,8 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   table_width_attributes), and grid tables and captions hold all of
   pandoc's table AST: bodies, attributes on every part, row and cell, a
   cell's own alignment, short captions and captions of several blocks
-  (pfm's own grid_tables_x, table_captions_x and smart_x). The pfm writer
+  (pfm's own grid_tables_x, table_captions_x and smart_x; a worked
+  example of all of it: [`docs/examples/fancy-table.md`](docs/examples/fancy-table.md)). The pfm writer
   (`-t pfm`) writes text that pfm reads back the same, and pandoc too with
   pfm's own extensions off (STATUS.md).
 - **Markdown writer** (`to_markdown`, `-t commonmark_x`): every test input

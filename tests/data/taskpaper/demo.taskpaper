@@ -1,0 +1,30 @@
+Inbox:
+	- call the plumber @phone
+	- renew passport @due(2026-08-01) @important
+	a loose note attached to Inbox
+
+Home: @weekend
+	- buy milk @today @done
+	- email Bob <bob@example.com> about the fence
+	- water plants
+		use the fertilizer this time
+	Chores:
+		- vacuum @done
+		- laundry
+
+Work:
+	- send quarterly report @due(2026-07-07)
+		draft is in ~/Documents/reports
+		- collect numbers @done
+		- write summary
+	- book flights @waiting(finance approval)
+
+Spring cleaning: @done(2026-04-12)
+	- declutter garage
+		donate the old bikes
+		- drop off at charity shop
+	- wash windows @waiting(weather)
+
+Someday:
+	- learn woodworking
+	- build a boat @cancelled(too ambitious)

@@ -2800,6 +2800,133 @@ Reading the model costs a block parse with recording; writing a pipe
 table's cells as a grid's reads each cell twice (as a pipe cell and as a
 grid cell), which is for converting, not for typing.
 
+## TaskPaper (2026-11-27)
+
+*Claude's design, Kolen's to overrule.* TaskPaper is Kolen's second most
+used writing syntax, and he wants it in Panda. His questions (2026-11-27):
+"plain text only or AST? Could we make a taskpaper reader and writer to
+pandoc ast? How about query?" The answer built here: **the text is the
+truth and the tree is beside it** (as for markdown: the editor edits the
+text; the model, the spans and the AST are read from it, never the other
+way); a reader and a writer between TaskPaper and pandoc's AST; queries
+in **TaskPaper 3's own language**. This is the library half
+(`pandadown::taskpaper`, `src/taskpaper/`; `docs/taskpaper.md` is the
+user's account); the editor's half calls it.
+
+**The dialect is zed-taskpaper's.** Kolen's Zed extension already decided
+it (a task begins with `-` only, tags only at the end of a line, `@done`
+and `@cancelled` inherited, a level per whitespace character), and its
+tree-sitter scanner is the precise statement: the model follows the
+scanner where its language server's `model.rs` differs from it, so that
+the grammar's 25 corpus cases (copied into `tests/data/taskpaper/`) give
+the same tree. Two places differ: a line indented between two open
+levels is the shallower level's (an indent stack; `model.rs` made it the
+child of the nearest shallower item), and only spaces and tabs are
+whitespace (`model.rs`'s `trim` took any Unicode space, so `Foo:` then
+U+3000 was a project there and a note in the grammar). Lines end as
+pandadown's markdown reader ends them (`\n`, `\r\n`, a lone `\r`, as the
+scanner too), so the HTML pieces' line numbers agree with
+`markdown_to_html_blocks`'s. Nesting stops at 128 levels, the scanner's
+stack, which also bounds every walk of the AST.
+
+**The model and the edits are ported, not written again** (`model.rs`,
+`actions.rs`, `analysis.rs`; `chrono` and the LSP types dropped): the
+toggles, the archive with its `@project(A / B)` breadcrumb, sort by
+`@due`, task and note, the formatter, the counts. One bug fixed in the
+port: the formatter put a space before the first tag of a note of tags
+alone (`@a @b`), which indented it a level. Edits are byte ranges of the
+text and their new text (`Edit`), what an editor applies to its buffer.
+
+**The AST.** The mapping asked for, with one refinement: a project is a
+`Div` of class `project` around its `Header` and its children, not a
+`Header` followed by them. Headings cannot close a section: after `B:`
+inside `A:`, a task of `A`'s would read back as `B`'s, and past level 6
+a child project would come back a sibling; `read(write(read(x))) ==
+read(x)` could not hold. A section `Div` is pandoc's own form
+(`--section-divs`, `makeSections`), pandadown's HTML writer makes it a
+`<section class="project">`, and writers that ignore the class still
+write the heading. The same `Div` holds a project under a task or a note.
+A note with children is a `Div` of class `note`; tags are org's `Span`s;
+a task is a `Plain` with pandoc's box (`☐`, `☒` for its own `@done`).
+The writer also reads other readers' ASTs (headings nest by level, list
+items are tasks, paragraphs notes, the rest its text), so `pandadown -f
+gfm -t taskpaper` works. Whitespace inside a line is pandoc's (`Space`),
+so the writer normalises it; what else cannot round-trip is listed in
+`docs/taskpaper.md`. The tests: the corpus, the demo, 20,000 random
+outlines and the fuzzer, for `read(write(read(x))) == read(x)` and
+`write(read(x))` equal to the text normalised (computed from the model
+alone).
+
+**Queries are TaskPaper 3's item paths**, not a language of pandadown's:
+Kolen already writes them, and birch-outline (MIT, by TaskPaper's author)
+publishes the grammar (`item-path-parser.pegjs`) and the evaluator
+(`item-path.coffee`). The parser is written by hand after the grammar,
+rule by rule, with pegjs's cache where the grammar reads a predicate
+twice (the look-ahead that tells `(a and b)` from `(//a union //b)`), its
+right recursions as lists (a query of 50,000 `or`s is no stack), and
+errors in words at the furthest place reached ("at character 8: expected
+a predicate or the end of the query, found 'and'"). Evaluation follows
+birch, step by step, with two changes for time: a step from many items
+without a slice is one pass over the outline (birch merges each item's
+results into the others', quadratic), and a `count()` of an absolute
+path is counted once. What is left that can be quadratic (a slice from
+every item over `following::`, a relative `count()` of `following::`)
+stops at a budget of 20 million items looked at, with an error, rather
+than more machinery; parentheses nest at most 32 deep. `matches` is an
+error: a regular-expression engine is a dependency (or a module) of its
+own, for a feature Kolen's queries rarely need; the owner's call.
+
+**Dates without a clock.** `[d]` comparisons and `@due` sorting need
+"now"; the caller gives it (`DateTime`), and the civil-date arithmetic is
+Howard Hinnant's algorithms, written here. birch's date expressions
+(`today`, `next friday`, `jul 7 2pm +1d`) are its PEG read with
+moment.js's arithmetic (months clamp to their last day, days overflow
+into the next month), local and naive: no time zones, no daylight
+saving. The ported birch tests use a fixed now.
+
+**For the editor**: `spans` gives each line's kind and parts with the
+state to dim them by (`inherited` for a finished ancestor, as Zed's
+`dim_` nodes); `Query::evaluate` the matching items and `with_ancestors`
+the rows a filter shows; `to_html_blocks` the preview's pieces with
+their lines; `project_counts` the "3 open" hints.
+
+**To Markdown and back** (added the same day). Kolen: "at times I find
+taskpaper's syntax not rich enough, so if there's a quick way to convert
+it to markdown losslessly (similar to ipynb to markdown pairing) then it
+will be great. (Of course only one directional losslessness, if
+possible.)" `to_markdown` and `from_markdown` do it. The mapping is the
+reader's, with tags as plain trailing text (escaped, `\@due(...)`) rather
+than bracketed spans, for a person to write in: projects headings, tasks
+task-list items, notes paragraphs, children inside their item. As the
+coordinator described FoldingText (the TaskPaper author's later outliner
+on Markdown), it keeps headings, list items and paragraphs as projects,
+tasks and notes and `@tag(value)` as trailing text; this mapping agrees
+with that description, and no further: FoldingText's guide is not
+reachable from here, so nothing was checked against it. The guarantee
+runs one way: `from_markdown(to_markdown(x))` is `x` as the writer
+normalises it (and NFC), tested on random hostile outlines. Plain Markdown
+has no shape for a few outlines, and those alone get attributes: a
+project whose section a heading cannot close (deeper than six levels, or
+followed by its parent's task or note) a `::: {.project}` div, a note
+with children a `::: {.note}` div, a project whose name ends in what
+reads as a tag a heading with the class `taskpaper` that holds the line.
+It is written by pandadown's markdown writer (no second writer), on the
+pfm dialect without implicit_header_references: with them, a task's
+`[x]` under a heading whose identifier is `x` reads as a link (a finding
+about pfm itself, left for Kolen). The random outlines found two places
+where the markdown writer's text did not read back (its check is block
+by block): a fenced div right after a paragraph, and any block right
+after a div written as HTML tags in a tight list item; both now get a
+blank line before them (`src/markdown.rs`; the random pfm documents'
+failures are the same 36 of 2000 before and after).
+
+**Open, for Kolen**: whether projects should be bare `Header`s after all
+(simpler ASTs for pandoc's other writers; nesting lost where noted);
+whether `matches` is worth a regular-expression engine; whether the
+writer should keep blank lines where the text has them (pandoc's AST has
+no place for them; now one before each top-level project); whether the
+query's keywords (for highlighting a query as one types it) are wanted.
+
 ## JavaScript and wasm
 
 pandadown has no `unsafe`, and wasm exports from Rust (`no_mangle`, reading

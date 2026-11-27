@@ -3,18 +3,20 @@
 //!     pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
 //!
 //! FORMAT is `commonmark`, `commonmark_x`, `gfm` or `pfm`, with
-//! `+ext`/`-ext`, as pandoc's `-f`, or `json` (pandoc's JSON, to write it
-//! with pandadown's writers). `-t spans` prints where each piece of syntax
-//! is instead (`source_spans`): a span a line, its byte range in the input,
-//! its kind and its text, indented by how deep it nests. With no FILE, standard input; several are joined with a
-//! blank line between them, as pandoc does (JSON: their blocks in turn).
+//! `+ext`/`-ext`, as pandoc's `-f`, `taskpaper` (`pandadown::taskpaper`),
+//! or `json` (pandoc's JSON, to write it with pandadown's writers).
+//! `-t spans` prints where each piece of syntax is instead
+//! (`source_spans`, or TaskPaper's spans): a span a line, its byte range
+//! in the input, its kind and its text, indented by how deep it nests.
+//! With no FILE, standard input; several are joined with a blank line
+//! between them, as pandoc does (JSON: their blocks in turn).
 //! The output goes to standard output, or to `-o FILE`. The options are
 //! pandoc's, by its names.
 
 use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: pandadown [-f FORMAT|json] [-t html|json|spans|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
+const USAGE: &str = "usage: pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
 
 fn usage() -> ExitCode {
     eprintln!("{USAGE}");
@@ -22,7 +24,9 @@ fn usage() -> ExitCode {
 }
 
 fn unknown_output(to: &str) -> ExitCode {
-    eprintln!("pandadown: unknown output format {to} (html, json, or a markdown format)");
+    eprintln!(
+        "pandadown: unknown output format {to} (html, json, spans, taskpaper, or a markdown format)"
+    );
     ExitCode::from(2)
 }
 
@@ -33,6 +37,7 @@ enum Output {
     Markdown(pandadown::Extensions),
     /// the source spans, as text
     Spans,
+    Taskpaper,
 }
 
 impl Output {
@@ -41,6 +46,7 @@ impl Output {
             "html" | "html5" => Some(Output::Html),
             "json" => Some(Output::Json),
             "spans" => Some(Output::Spans),
+            "taskpaper" => Some(Output::Taskpaper),
             _ => pandadown::Extensions::from_format(to)
                 .ok()
                 .map(Output::Markdown),
@@ -54,6 +60,8 @@ fn main() -> ExitCode {
     let mut tab_stop = 4;
     let mut columns = 72;
     let mut wrap = pandadown::Wrap::Auto;
+    // (`--wrap` given: TaskPaper's markdown keeps its lines otherwise)
+    let mut wrap_given = false;
     let mut output_file = None;
     let mut files = Vec::new();
     // (`--name=value` as `--name value`, as pandoc takes them)
@@ -94,7 +102,7 @@ fn main() -> ExitCode {
                 Ok(Ok(n)) => columns = n,
                 _ => return usage(),
             },
-            "--wrap" => match value(&a).as_deref() {
+            "--wrap" => match value(&a).as_deref().inspect(|_| wrap_given = true) {
                 Ok("auto") => wrap = pandadown::Wrap::Auto,
                 Ok("none") => wrap = pandadown::Wrap::None,
                 Ok("preserve") => wrap = pandadown::Wrap::Preserve,
@@ -185,9 +193,64 @@ fn main() -> ExitCode {
             Output::Markdown(ext) => {
                 out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
             }
+            Output::Taskpaper => out.write_all(pandadown::taskpaper::write(&doc).as_bytes()),
             Output::Spans => {
-                eprintln!("pandadown: -t spans reads markdown, not json");
+                eprintln!("pandadown: -t spans reads markdown or taskpaper, not json");
                 return ExitCode::from(2);
+            }
+        }
+    } else if format == "taskpaper" {
+        use pandadown::taskpaper;
+        let input = if stdin_only {
+            texts.pop().map(|t| t.1).unwrap_or_default()
+        } else {
+            pandadown::join_files(&texts).0
+        };
+        match output {
+            Output::Html => out.write_all(taskpaper::to_html(&input).as_bytes()),
+            Output::Json => serde_json::to_writer(&mut out, &taskpaper::read(&input))
+                .map_err(std::io::Error::from)
+                .and_then(|()| out.write_all(b"\n")),
+            // (`taskpaper::to_markdown`'s text: tags as text, a line a line)
+            Output::Markdown(ext)
+                if (ext == pandadown::Extensions::from_format("pfm").unwrap_or(ext)
+                    || ext
+                        == pandadown::Extensions::from_format(
+                            "pfm-implicit_header_references",
+                        )
+                        .unwrap_or(ext))
+                    && !wrap_given =>
+            {
+                out.write_all(taskpaper::to_markdown(&input).as_bytes())
+            }
+            Output::Markdown(ext) => {
+                let doc = taskpaper::markdown_ast(&input);
+                let layout = pandadown::WriteOptions {
+                    wrap: if wrap_given {
+                        wrap
+                    } else {
+                        pandadown::Wrap::Preserve
+                    },
+                    columns,
+                };
+                out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
+            }
+            Output::Taskpaper => {
+                out.write_all(taskpaper::write(&taskpaper::read(&input)).as_bytes())
+            }
+            Output::Spans => {
+                let spans = taskpaper::spans(&input)
+                    .into_iter()
+                    .map(|s| {
+                        let state = match s.state {
+                            taskpaper::State::Open => "",
+                            taskpaper::State::Done => " done",
+                            taskpaper::State::Cancelled => " cancelled",
+                        };
+                        (s.range, format!("{}{state}", s.kind.name()))
+                    })
+                    .collect();
+                out.write_all(spans_lines(&input, spans).as_bytes())
             }
         }
     } else {
@@ -219,6 +282,10 @@ fn main() -> ExitCode {
                 out.write_all(pandadown::to_markdown_with(&doc, ext, &layout).as_bytes())
             }
             Output::Spans => out.write_all(spans_text(&input, &opts).as_bytes()),
+            Output::Taskpaper => {
+                let doc = pandadown::parse_with(&input, &opts);
+                out.write_all(pandadown::taskpaper::write(&doc).as_bytes())
+            }
         }
     };
     if let Err(e) = written.and_then(|()| out.flush())
@@ -234,14 +301,29 @@ fn main() -> ExitCode {
 /// indented two spaces for each span it is in (a heading's level after its
 /// kind; a text of more than 60 characters shortened in the middle).
 fn spans_text(input: &str, opts: &pandadown::Options) -> String {
+    let spans = pandadown::source_spans(input, opts)
+        .into_iter()
+        .map(|s| {
+            let level = match s.kind {
+                pandadown::SpanKind::Heading(n) => format!(" {n}"),
+                _ => String::new(),
+            };
+            (s.range, format!("{}{level}", s.kind.name()))
+        })
+        .collect();
+    spans_lines(input, spans)
+}
+
+/// Spans (a range and what it is), in order and nested, a line each.
+fn spans_lines(input: &str, spans: Vec<(std::ops::Range<usize>, String)>) -> String {
     use std::fmt::Write;
     let mut out = String::new();
     let mut open: Vec<usize> = Vec::new();
-    for s in pandadown::source_spans(input, opts) {
-        while open.last().is_some_and(|&e| e <= s.range.start) {
+    for (range, kind) in spans {
+        while open.last().is_some_and(|&e| e <= range.start) {
             open.pop();
         }
-        let text = &input[s.range.clone()];
+        let text = &input[range.clone()];
         let chars: Vec<char> = text.chars().collect();
         let shown = if chars.len() > 60 {
             let head: String = chars[..30].iter().collect();
@@ -250,20 +332,15 @@ fn spans_text(input: &str, opts: &pandadown::Options) -> String {
         } else {
             text.to_owned()
         };
-        let level = match s.kind {
-            pandadown::SpanKind::Heading(n) => format!(" {n}"),
-            _ => String::new(),
-        };
         let _ = writeln!(
             out,
-            "{:indent$}{}..{} {}{level} {shown:?}",
+            "{:indent$}{}..{} {kind} {shown:?}",
             "",
-            s.range.start,
-            s.range.end,
-            s.kind.name(),
+            range.start,
+            range.end,
             indent = 2 * open.len()
         );
-        open.push(s.range.end);
+        open.push(range.end);
     }
     out
 }

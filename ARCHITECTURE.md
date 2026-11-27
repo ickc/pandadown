@@ -60,6 +60,7 @@ own; the block tree is internal and never leaves the crate.
 | `write_table.rs` | 250 | grid tables drawn on a canvas, for the pfm writer and the table model |
 | `table.rs` | 1400 | the table model (`pandadown::table`): tables read as cells with their source text, written back as grid or pipe tables; operations |
 | `widths.rs` | 70 | characters' display widths (doclayout's) |
+| `taskpaper/` | 4600 | TaskPaper (`pandadown::taskpaper`, below): `mod.rs` the model, `spans.rs`, `pandoc.rs` the reader and writer, `query.rs` TaskPaper 3's queries, `date.rs` dates without a clock, `edit.rs` the edits |
 | generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `abbreviations_table.rs`, `html_attrs_table.rs`, `block_tags_table.rs` (see "Generated tables") |
 
 Who uses whom (generated tables left out):
@@ -308,6 +309,39 @@ flowchart LR
   began), to the prepared text, to the input (`spans::Origin`: the
   preparation's steps, as the stretches each replaced).
 
+## TaskPaper
+
+`pandadown::taskpaper` stands apart from the markdown pipeline and uses
+only its HTML writer:
+
+```mermaid
+flowchart LR
+    text["TaskPaper text"] --> model["Outline::parse<br/><i>mod.rs</i>:<br/>lines, items, tags,<br/>an indent stack"]
+    model --> spans["spans<br/><i>spans.rs</i>"]
+    model --> read["read<br/><i>pandoc.rs</i>"]
+    read --> ast[("pandoc's AST")]
+    ast --> html["HTML<br/><i>html.rs</i>"]
+    ast --> write["write<br/><i>pandoc.rs</i>"]
+    model --> edits["edits, counts<br/><i>edit.rs</i>"]
+    q["a query"] --> parse["Query::parse<br/><i>query.rs</i>"]
+    parse --> eval["evaluate<br/>(now from the caller,<br/><i>date.rs</i>)"]
+    model --> eval
+```
+
+- **The model** is one pass over the lines: each line's kind, its trailing
+  tags (scanned back from its end, on bytes), and its level by an indent
+  stack, as the tree-sitter grammar's scanner keeps one (128 levels).
+- **The reader** walks the items' children lists into blocks (a project a
+  section `Div`, tasks in a row a list, a note a `Para`); the writer
+  walks blocks back to lines, nesting headings by level where no `Div`
+  says.
+- **Queries**: a recursive-descent parser after birch-outline's PEG
+  (one cache, for the predicate it reads twice), an AST, and an
+  evaluator over the outline as birch's tree (node 0 the root). A step
+  is evaluated from each context item as birch does, or, without a
+  slice and from many items, in one pass with marks; a work budget
+  (20 million items looked at) ends the rest.
+
 ## Linear time
 
 Linear time on any input is a requirement, not an aim
@@ -344,10 +378,11 @@ after changing a parser.
 | source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
 | table model | `tests/table_model.rs` (pandoc's test tables and the private corpus: ignored tests), `fuzz/fuzz_targets/table.rs` | every table read and written back as a grid (and a pipe) table: the same AST, a fixed point, a cell's change its own; the operations' rules; random tables and operations |
 | robustness | `tests/robustness.rs` | deep nesting of every kind, odd bytes: no panic, no stack overflow in 1 MiB |
-| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer, the source map and the source spans; a random search for more |
+| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`) |
+| TaskPaper | `tests/taskpaper.rs`, `src/taskpaper/*.rs`, `fuzz/fuzz_targets/taskpaper.rs` | the grammar's 25 corpus cases (the same tree); the reader and writer round-trip on the corpus, the demo and 20,000 random outlines; spans, HTML pieces, queries against the model; birch's query and date tests; the edits |
 | the command | `tests/cli.rs`, `tests/rebase.rs` | `-f json`, errors, byte order marks, rebase_relative_paths |
 | units | `src/*.rs` | extensions, melding, YAML, tables, sorted generated tables |
-| fuzzing | `fuzz/` (cargo-fuzz) | `read` (with the source map and the source spans), `roundtrip`, `json`, `table` (the table model, written and written again; the operations) |
+| fuzzing | `fuzz/` (cargo-fuzz) | `read` (with the source map and the source spans), `roundtrip`, `json`, `table` (the table model, written and written again; the operations), `taskpaper` (all of it, with a query) |
 | HTML writer | `tests/html_writer.rs`, `tests/data/html_writer.txt` | small ASTs of the shapes filters and other readers make: the HTML equals pandoc 3.14's (generated by `scripts/gen_html_writer.py`), but the deliberate differences (`tests/html_writer_known.txt`, which only shrinks) |
 | against pandoc | `scripts/difftest.py`, `scripts/check_writer.py`, `scripts/parse-diff`, `scripts/check_html.py` | random and real documents, AST against AST; the writer read back by pandoc; the HTML writer against pandoc's on any AST (panir's fuzzer, the filter collection's outputs, real documents) |
 | against the spec | `scripts/cmjs_check.py` | random documents through commonmark.js, the reference implementation: where the spec decides, pandoc is no oracle |

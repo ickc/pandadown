@@ -147,3 +147,110 @@ fn linear_time_writer() {
     }
     assert!(bad.is_empty(), "superlinear writer: {bad:#?}");
 }
+
+/// TaskPaper (`pandadown::taskpaper`): the model, the spans, the reader,
+/// the HTML, the writer, the edits and some queries, on inputs built to be
+/// slow for a trailing-tag scan, for indentation, or for queries.
+#[test]
+#[ignore]
+fn linear_time_taskpaper() {
+    use pandadown::taskpaper::{self, Date, DateTime, Outline, Query};
+    let now = DateTime::midnight(Date::new(2026, 1, 1).unwrap());
+    let queries: Vec<Query> = [
+        "//*",
+        "//*/following::*",
+        "//*/preceding-sibling::*",
+        "not @done except @done//*",
+        "//@a = [d] today",
+        "//count(*) > 1",
+        "//*/ancestor-or-self::*",
+    ]
+    .iter()
+    .map(|q| Query::parse(q).unwrap())
+    .collect();
+    let all = |text: &str| {
+        let o = Outline::parse(text);
+        std::hint::black_box(taskpaper::spans(text));
+        let doc = taskpaper::read(text);
+        std::hint::black_box(pandadown::to_html(&doc));
+        std::hint::black_box(taskpaper::write(&doc));
+        std::hint::black_box(taskpaper::to_html_blocks(text));
+        std::hint::black_box(taskpaper::format(&o));
+        std::hint::black_box(taskpaper::archive(&o));
+        std::hint::black_box(taskpaper::project_counts(&o));
+        for q in &queries {
+            std::hint::black_box(q.evaluate(&o, now).ok());
+        }
+    };
+    let time = |input: &str| {
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                all(input);
+                t.elapsed().as_secs_f64()
+            })
+            .fold(f64::MAX, f64::min)
+    };
+    type Make = Box<dyn Fn(usize) -> String>;
+    let cases: Vec<(&str, Make)> = vec![
+        ("a line of tags", Box::new(|n| "@a ".repeat(n / 3))),
+        (
+            "a line of tags with values",
+            Box::new(|n| "@a(b c) ".repeat(n / 8)),
+        ),
+        ("tags, then a word", Box::new(|n| "@a ".repeat(n / 3) + "x")),
+        ("open parentheses", Box::new(|n| "@a(".repeat(n / 3) + ")")),
+        (
+            "close parentheses",
+            Box::new(|n| "x".to_owned() + &")".repeat(n)),
+        ),
+        ("at signs", Box::new(|n| "@".repeat(n))),
+        (
+            "a word of name characters",
+            Box::new(|n| "@".to_owned() + &"a".repeat(n) + ":"),
+        ),
+        ("flat tasks", Box::new(|n| "- a @done\n".repeat(n / 10))),
+        (
+            "deepening",
+            Box::new(|n| {
+                let mut s = String::new();
+                let mut k = 0;
+                while s.len() < n {
+                    s.push_str(&"\t".repeat(k % 200));
+                    s.push_str("- a @due(2026-01-01)\n");
+                    k += 1;
+                }
+                s
+            }),
+        ),
+        (
+            "projects and dedents",
+            Box::new(|n| "P: @done\n\t\t\t- a\n\tb\n\t\tc:\n".repeat(n / 24)),
+        ),
+        ("blank lines", Box::new(|n| " \t\n".repeat(n / 3))),
+        ("line endings", Box::new(|n| "\r".repeat(n))),
+    ];
+    let mut bad = Vec::new();
+    for (name, make) in cases {
+        let (small, big) = (make(20_000), make(160_000));
+        let (t1, t8) = (time(&small), time(&big));
+        if t8 > 24.0 * t1 + 0.002 {
+            bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
+        }
+    }
+    // long queries
+    let flat = "- a\n".repeat(1000);
+    let o = Outline::parse(&flat);
+    let qtime = |n: usize| {
+        let q = vec!["a"; n].join(" or ") + " union " + &vec!["(b"; n / 64].join(" and ");
+        let t = Instant::now();
+        let parsed = Query::parse(&q);
+        std::hint::black_box(parsed.map(|q| q.evaluate(&o, now)).ok());
+        t.elapsed().as_secs_f64()
+    };
+    let (t1, t8) = (qtime(5_000), qtime(40_000));
+    if t8 > 24.0 * t1 + 0.002 {
+        bad.push(format!("long queries: {t1:.4}s -> {t8:.4}s"));
+    }
+    assert!(bad.is_empty(), "superlinear: {bad:#?}");
+}

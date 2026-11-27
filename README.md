@@ -62,9 +62,11 @@ let md = pandadown::to_markdown_with(&doc, Extensions::COMMONMARK_X, &WriteOptio
 The command line:
 
 ```sh
-pandadown [-f FORMAT|json] [-t html|json|spans|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
 pandadown -f commonmark_x+implicit_figures -t json README.md
 pandadown -f gfm -t spans README.md                    # the source spans, a span a line
+pandadown -f taskpaper todo.taskpaper                  # TaskPaper to HTML (or -t json, -t pfm, -t spans)
+pandadown -f gfm -t taskpaper notes.md                 # markdown to a TaskPaper outline
 pandoc -t json doc.docx | pandadown -f json -t pfm   # pandoc's JSON to pandadown's writers
 ```
 
@@ -129,6 +131,13 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   example of all of it: [`docs/examples/fancy-table.md`](docs/examples/fancy-table.md)). The pfm writer
   (`-t pfm`) writes text that pfm reads back the same, and pandoc too with
   pfm's own extensions off (STATUS.md).
+- **TaskPaper** (`pandadown::taskpaper`, `-f taskpaper`, `-t taskpaper`;
+  [`docs/taskpaper.md`](docs/taskpaper.md)): the dialect of Kolen's Zed
+  extension, as a model with spans for an editor, a reader to pandoc's
+  AST and a writer back that round-trips, TaskPaper 3's queries (item
+  paths, with dates), and the edits TaskPaper users expect (mark done,
+  archive, sort by `@due`, format); to Markdown and back without loss
+  (`-f taskpaper -t pfm`).
 - **Markdown writer** (`to_markdown`, `-t commonmark_x`): every test input
   reads back to the same AST. The command fills paragraphs as pandoc
   does (`--wrap auto|none|preserve`, `--columns`; pandoc's defaults). On pandoc's own docs the text is a fixed

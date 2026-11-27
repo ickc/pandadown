@@ -40,5 +40,12 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "taskpaper"
+path = "fuzz_targets/taskpaper.rs"
+test = false
+doc = false
+bench = false
+
 # not part of pandadown's workspace
 [workspace]

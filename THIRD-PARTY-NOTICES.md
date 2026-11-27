@@ -331,6 +331,47 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
+## birch-outline (JavaScript and CoffeeScript)
+
+By Jesse Grosjean, the author of TaskPaper. In pandadown: TaskPaper 3's
+search language ("item paths") in `src/taskpaper/query.rs`, its parser
+written by hand after `item-path-parser.pegjs` and its evaluation ported
+from `item-path.coffee`; the date-time expressions of its queries in
+`src/taskpaper/date.rs`, after `date-time-parser.pegjs` and
+`date-time.coffee`; tests ported from its `item-path-spec.coffee` and
+`date-time-parser-spec.coffee`
+(https://github.com/jessegrosjean/birch-outline).
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2016 Jesse Grosjean
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## zed-taskpaper
+
+`src/taskpaper/` (the model, the edits, the counts) is ported from
+https://github.com/ickc/zed-taskpaper, Kolen Cheung's own (MIT, © 2026
+Kolen Cheung), as is its test data (below).
+
 ## Public lists behind the generated tables
 
 Four tables are lists of names, each name asked of pandoc (run as a
@@ -395,6 +436,8 @@ Not part of the library; under `tests/`.
 - `tests/data/regression.md` and `tests/data/ext/` are commonmark-hs's
   and commonmark-extensions' tests (BSD-3-Clause, above;
   `tests/data/LICENSE-commonmark-hs`).
+- `tests/data/taskpaper/` is zed-taskpaper's tree-sitter corpus and demo
+  (MIT, © 2026 Kolen Cheung; `tests/data/taskpaper/README.md`).
 - pandoc's own tests (GPL-2.0-or-later) are not in the repository:
   `scripts/fetch_pandoc_tests.py` fetches them into `target/` when the
   tests run.

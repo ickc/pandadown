@@ -1,5 +1,5 @@
-//! The command line: `-f json` reads pandoc's JSON; `-t spans` prints the
-//! source spans.
+//! The command line: `-f json` reads pandoc's JSON; `-f taskpaper` and
+//! `-t taskpaper`; `-t spans` prints the source spans.
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
@@ -132,4 +132,34 @@ fn spans() {
     );
     let json = pandadown(&["-f", "json", "-t", "spans"], "{}");
     assert!(!json.status.success());
+}
+
+#[test]
+fn taskpaper() {
+    let text = "Home: @weekend\n  - milk   @done\n\tnote\n";
+    let normal = pandadown(&["-f", "taskpaper", "-t", "taskpaper"], text);
+    // (two spaces are two levels; the tab after them is between levels: the
+    // top one's)
+    assert_eq!(stdout(&normal), "Home: @weekend\n\t- milk @done\nnote\n");
+    let html = pandadown(&["-f", "taskpaper"], text);
+    assert!(stdout(&html).starts_with("<section class=\"project\">\n<h1>Home"));
+    let json = pandadown(&["-f", "taskpaper", "-t", "json"], text);
+    let back = pandadown(&["-f", "json", "-t", "taskpaper"], stdout(&json));
+    assert_eq!(stdout(&back), stdout(&normal));
+    let md = pandadown(&["-f", "gfm", "-t", "taskpaper"], "# A\n\n- [x] b\n- c\n");
+    assert_eq!(stdout(&md), "A:\n\t- b @done\n\t- c\n");
+    // to markdown: `taskpaper::to_markdown`'s text, and back
+    let md = pandadown(&["-f", "taskpaper", "-t", "pfm"], text);
+    assert_eq!(stdout(&md), pandadown::taskpaper::to_markdown(text));
+    let back = pandadown(
+        &["-f", "pfm-implicit_header_references", "-t", "taskpaper"],
+        stdout(&md),
+    );
+    assert_eq!(stdout(&back), stdout(&normal));
+    let spans = pandadown(&["-f", "taskpaper", "-t", "spans"], "- a @done\n");
+    assert_eq!(
+        stdout(&spans),
+        "0..9 task done \"- a @done\"\n  0..2 task_marker done \"- \"\n  2..3 body done \"a\"\n  \
+         4..9 tag done \"@done\"\n    4..9 tag_name done \"@done\"\n"
+    );
 }

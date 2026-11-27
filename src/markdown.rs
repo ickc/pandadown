@@ -647,6 +647,9 @@ impl Writer {
         let mut out = String::new();
         let mut prev: Option<&Block> = None;
         let mut bullet_alt = false;
+        // the block before was a div written as HTML tags (its `</div>`
+        // goes on to a blank line)
+        let mut div_html_before = false;
         for (i, b) in bs.iter().enumerate() {
             // two bullet lists in a row: different bullets keep them apart
             // (a list with attributes, in the div that holds them, is
@@ -698,6 +701,7 @@ impl Writer {
                 _ => self.block(b, bullet_alt),
             };
             self.list_pad = saved;
+            let this_div_html = div_after_plain;
             if text.is_empty() && !matches!(b, Block::Para(_) | Block::Plain(_)) {
                 prev = Some(b);
                 continue;
@@ -706,7 +710,8 @@ impl Writer {
                 // in a tight item, text after a block that ends in a
                 // paragraph would run into that paragraph
                 // (so would raw HTML of a tag that interrupts no paragraph)
-                let text_next = matches!(b, Block::Para(_) | Block::Plain(_))
+                // (a div's fence, too: it does not interrupt a paragraph)
+                let text_next = matches!(b, Block::Para(_) | Block::Plain(_) | Block::Div(_))
                     || (matches!(b, Block::Header(_)) && text.contains('\n'))
                     || matches!(b, Block::RawBlock(r) if r.format == "html"
                         && crate::scan::html_block_start(
@@ -736,12 +741,16 @@ impl Writer {
                     && self.item_depth > 0
                     && matches!(prev, Some(Block::Plain(_)))
                     && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
-                let needs_blank =
-                    (!tight || quotes || html_before || blank_before || (text_next && open_before))
-                        && !html_after_plain
-                        && !div_after_plain
-                        && !plain_list
-                        && !open_html_before;
+                let needs_blank = (!tight
+                    || quotes
+                    || html_before
+                    || div_html_before
+                    || blank_before
+                    || (text_next && open_before))
+                    && !html_after_plain
+                    && !div_after_plain
+                    && !plain_list
+                    && !open_html_before;
                 out.push_str(if needs_blank { "\n\n" } else { "\n" });
                 // two ordered lists in a row would be one: a reference
                 // definition (which leaves nothing) between them
@@ -766,6 +775,7 @@ impl Writer {
             }
             out.push_str(&text);
             prev = Some(b);
+            div_html_before = this_div_html;
         }
         out
     }

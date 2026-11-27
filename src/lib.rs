@@ -25,6 +25,8 @@
 //! - **Where the syntax is**: [`source_spans`], each construct's range in
 //!   the input and its markers' (to style the source as the reader reads
 //!   it).
+//! - **TaskPaper** ([`taskpaper`]): outlines as a model with spans for an
+//!   editor, to pandoc's AST and back, TaskPaper 3's queries, and edits.
 //!
 //! ```
 //! use pandadown::{Extension, Extensions, Options};
@@ -82,6 +84,7 @@ mod spans;
 pub mod table;
 mod table_attrs;
 mod table_x;
+pub mod taskpaper;
 mod tex;
 mod tex_commands;
 mod tex_math;
@@ -565,7 +568,7 @@ pub(crate) fn expand_tabs(input: &str, tab_stop: usize) -> std::borrow::Cow<'_, 
 }
 
 /// NFC, and U+0000 replaced, as commonmark-hs does before parsing.
-fn normalize(input: &str) -> std::borrow::Cow<'_, str> {
+pub(crate) fn normalize(input: &str) -> std::borrow::Cow<'_, str> {
     use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
     let mut s = std::borrow::Cow::Borrowed(input);
     if input.contains('\0') {

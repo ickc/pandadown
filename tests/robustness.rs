@@ -229,3 +229,28 @@ fn grid_table_indent_inside_a_character() {
         exercise(input.to_owned(), "pfm-grid_tables_x");
     }
 }
+
+/// TaskPaper nested as deep as indentation goes (the model stops at 127
+/// levels): the reader, the HTML, the writer, the edits.
+#[test]
+fn taskpaper_deep() {
+    use pandadown::taskpaper;
+    let deep: String = (0..3000).map(|i| "\t".repeat(i) + "- a @done\n").collect();
+    let notes: String = (0..3000).map(|i| " ".repeat(i) + "n:\n").collect();
+    for text in [deep, notes, "\t".repeat(100_000) + "x"] {
+        run_small_stack(move || {
+            let doc = taskpaper::read(&text);
+            assert!(!pandadown::to_html(&doc).is_empty());
+            let written = taskpaper::write(&doc);
+            assert_eq!(taskpaper::read(&written), doc);
+            assert!(!taskpaper::to_html_blocks(&text).is_empty());
+            let _ = pandadown::panir::to_string(&doc);
+            let o = taskpaper::Outline::parse(&text);
+            let _ = taskpaper::archive(&o);
+            let _ = taskpaper::format(&o);
+            let q = taskpaper::Query::parse("//a//* union //*/ancestor::*").unwrap();
+            let now = taskpaper::DateTime::midnight(taskpaper::Date::new(2026, 1, 1).unwrap());
+            let _ = q.evaluate(&o, now);
+        });
+    }
+}

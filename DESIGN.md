@@ -2927,6 +2927,23 @@ writer should keep blank lines where the text has them (pandoc's AST has
 no place for them; now one before each top-level project); whether the
 query's keywords (for highlighting a query as one types it) are wanted.
 
+**Kolen's answers (2026-11-27, in the session; ickc/panda-editor#47).**
+A project as a `Div` of class `project` around its heading, rather than a
+bare heading: "That's fine." The writer's one rule for blank lines (one
+before each top-level project, none elsewhere), rather than keeping the
+text's own: "Not important. Round trip idempotency is more important than
+identity, as in pfm": so the guarantee stays that writing what was read is
+a fixed point, not that it is the bytes that were read. `@tags` as an
+extension of pfm, so that TaskPaper's features would work on Markdown task
+lists: parked by him indefinitely ("unless revisited"; Panda's `LATER.md`,
+"Parked"). `matches`: asked whether the engine would be pandadown's or the
+editor's, and whether it is of the linear-time kind; not decided (TaskPaper's
+own is JavaScript's `RegExp`, which backtracks; Rust's `regex` is linear
+and has no backreferences or lookaround, so it would read most patterns
+and refuse those; it could be an optional feature here that only the
+editor turns on, or a matcher the caller hands to the evaluation).
+
+
 ## JavaScript and wasm
 
 pandadown has no `unsafe`, and wasm exports from Rust (`no_mangle`, reading

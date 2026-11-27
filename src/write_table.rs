@@ -97,7 +97,9 @@ pub(crate) fn draw_grid(
         for (i, line) in c.lines.iter().enumerate() {
             let y = top + 1 + i;
             let mut x = left + 1 + pad;
-            let mut last = None;
+            // (a character of no width that begins the line goes with the
+            // space before it, as the reader reads it)
+            let mut last = (pad > 0).then_some(left + 1);
             for ch in line.chars() {
                 match (char_width(ch), last) {
                     (0, Some(at)) => extra.entry((y, at)).or_default().push(ch),
@@ -130,10 +132,25 @@ pub(crate) fn draw_grid(
             *ch = Some('=');
         }
     }
-    // a column edge that no cell shows: a `+` on the top border
-    for &x in &xs[1..cols.len()] {
-        if canvas.iter().all(|row| !matches!(row[x], Some('+' | '|'))) {
+    // a column edge that no cell shows: a `+` on the top border (by the
+    // cells' sides: a `|` in a cell's text is no side)
+    for (k, &x) in xs.iter().enumerate().take(cols.len()).skip(1) {
+        let shown = cells
+            .iter()
+            .any(|c| c.col == k || (c.col + c.col_span).min(cols.len()) == k);
+        if !shown {
             canvas[0][x] = Some('+');
+        }
+    }
+    // a row's top that no cell shows (every place of the row is a cell's
+    // from a row above): a `+` on the left border, which the reader takes
+    // as a row's line as it takes the top border's for a column
+    for r in 1..rows {
+        let shown = cells
+            .iter()
+            .any(|c| c.row == r || (c.row + c.row_span).min(rows) == r);
+        if !shown {
+            canvas[ys[r]][0] = Some('+');
         }
     }
     // alignments: colons on the header's line, or else the first, which
@@ -195,9 +212,18 @@ pub(crate) fn need(lines: &[String]) -> usize {
     text_width(lines) + 2
 }
 
-/// How wide a cell's text is.
+/// How wide a cell's text is, each line after the space before it (a
+/// character of no width that begins a line goes with that space).
 pub(crate) fn text_width(lines: &[String]) -> usize {
-    lines.iter().map(|l| columns(l)).max().unwrap_or(0)
+    lines.iter().map(|l| line_width(l)).max().unwrap_or(0)
+}
+
+/// How wide a line of a cell is, after the space before it.
+pub(crate) fn line_width(l: &str) -> usize {
+    match l.chars().next() {
+        Some(c) if char_width(c) == 0 => columns(l) - 1,
+        _ => columns(l),
+    }
 }
 
 #[cfg(test)]

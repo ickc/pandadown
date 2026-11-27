@@ -1934,6 +1934,10 @@ impl<'a> Parser<'a> {
             let k = self.after_nonindent_spaces();
             let end = self.trimmed_end().max(k);
             self.rec_mark(para, k, end, SpanKind::TableDelimiterRow);
+            let at = self.line_start;
+            if let Some(r) = &mut self.rec {
+                r.delims.insert(para, (at + k, at + end));
+            }
             let at = self.rec.as_ref().map_or(0, |r| r.text_at(para, 0));
             self.record_row(para, &header, at, aligns.len());
         }
@@ -2688,16 +2692,18 @@ impl Parser<'_> {
                 }
             }
         }
-        r.cells.entry(n).or_default().push(starts);
+        r.cells.entry(n).or_default().push(crate::spans::PipeRow {
+            start: at,
+            end: row_end,
+            cells: starts,
+        });
     }
 }
 
 impl BlockTree {
-    /// The blocks' elements, for the source spans (with `rec` only): each
-    /// node's kind, from where it begins to the end of its last line that
-    /// is not blank, or of the last marker or block in it.
-    pub(crate) fn element_spans(&self) -> Vec<crate::spans::Raw> {
-        use crate::spans::Raw;
+    /// Where each node's element ends (with `rec` only): the end of its
+    /// last line that is not blank, or of the last marker or block in it.
+    pub(crate) fn node_ends(&self) -> Vec<usize> {
         let Some(r) = &self.rec else {
             return Vec::new();
         };
@@ -2708,6 +2714,18 @@ impl BlockTree {
             let p = self.nodes[n].parent;
             end[p] = end[p].max(end[n]);
         }
+        end
+    }
+
+    /// The blocks' elements, for the source spans (with `rec` only): each
+    /// node's kind, from where it begins to the end of its last line that
+    /// is not blank, or of the last marker or block in it.
+    pub(crate) fn element_spans(&self) -> Vec<crate::spans::Raw> {
+        use crate::spans::Raw;
+        let Some(r) = &self.rec else {
+            return Vec::new();
+        };
+        let end = self.node_ends();
         let mut out = Vec::new();
         let mut stack = vec![0];
         while let Some(n) = stack.pop() {
@@ -3232,7 +3250,8 @@ pub(crate) fn pipe_cells(s: &str, md: bool) -> Option<Vec<String>> {
 /// the first, and the text after the last `|` a cell if it is not blank.
 /// None if no `|` separates or bounds anything (or, in CommonMark's
 /// reading, `md` false, if that leaves no cell).
-fn pipe_cell_spans(s: &str, md: bool) -> Option<Vec<(usize, usize)>> {
+#[inline]
+pub(crate) fn pipe_cell_spans(s: &str, md: bool) -> Option<Vec<(usize, usize)>> {
     let seps = pipe_separators(s, md);
     let first = *seps.first()?;
     let blank = |t: &str| t.bytes().all(|c| c == b' ' || c == b'\t');
@@ -3266,7 +3285,8 @@ fn pipe_cell_spans(s: &str, md: bool) -> Option<Vec<(usize, usize)>> {
 /// in them separates nothing. Linear: what a span's end is is found
 /// once for the whole line (backtick runs by length, the next unescaped
 /// `$` and `$$`), or remembered when a search fails (HTML comments).
-fn pipe_separators(s: &str, md: bool) -> Vec<usize> {
+#[inline]
+pub(crate) fn pipe_separators(s: &str, md: bool) -> Vec<usize> {
     let b = s.as_bytes();
     if !md {
         return (0..b.len())
@@ -3422,7 +3442,7 @@ fn row_columns(row: &str, n: usize, md: bool) -> usize {
 }
 
 /// A divider row: the columns' alignments and the dividers' lengths.
-fn pipe_dividers(s: &str) -> Option<(Vec<Align>, Vec<usize>)> {
+pub(crate) fn pipe_dividers(s: &str) -> Option<(Vec<Align>, Vec<usize>)> {
     let s = s.trim_end_matches([' ', '\t']);
     let b = s.as_bytes();
     let has_pipe = b.first() == Some(&b'|');

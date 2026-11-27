@@ -12,6 +12,9 @@ use serde::Deserialize;
 
 #[path = "common/expected.rs"]
 mod expected;
+#[path = "common/random_table.rs"]
+#[allow(dead_code)]
+mod random_table;
 
 #[derive(Deserialize)]
 struct Suite {
@@ -112,10 +115,8 @@ type Counts = std::collections::BTreeMap<&'static str, usize>;
 /// What the AST has, by kind, named as the spans name it. Outside notes:
 /// a note's text is its definition's, or its `^[...]`'s, which the spans
 /// side leaves out too. Not counted, because the spans do not have it yet
-/// (DESIGN.md, "Source spans"): what a table holds (`tables` false,
-/// where a grid table is in the document), and a short caption (an
-/// attribute's value).
-fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
+/// (DESIGN.md, "Source spans"): a short caption (an attribute's value).
+fn ast_counts(text: &str, ext: Extensions) -> Counts {
     use serde_json::Value;
     let doc = pandadown::parse_with(text, &Options::new(ext));
     let json: Value = serde_json::from_str(&pandadown::panir::to_string(&doc)).unwrap();
@@ -146,10 +147,10 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
     fn add(counts: &mut Counts, k: &'static str, n: usize) {
         *counts.entry(k).or_insert(0) += n;
     }
-    fn walk(v: &Value, counts: &mut Counts, tables: bool) {
+    fn walk(v: &Value, counts: &mut Counts) {
         let Value::Object(o) = v else {
             if let Value::Array(xs) = v {
-                xs.iter().for_each(|x| walk(x, counts, tables));
+                xs.iter().for_each(|x| walk(x, counts));
             }
             return;
         };
@@ -157,7 +158,7 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
         // `[@a @b]`, are no spans of their own: keys in the outer one's)
         if !o.contains_key("t") {
             let mut inner = Counts::new();
-            o.values().for_each(|x| walk(x, &mut inner, tables));
+            o.values().for_each(|x| walk(x, &mut inner));
             inner.remove("Cite");
             for (k, n) in inner {
                 add(counts, k, n);
@@ -181,14 +182,8 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
             "Table" => {
                 add(counts, "Table", 1);
                 // (the caption's long text, not its short one)
-                walk(&c[1][1], counts, tables);
-                if tables {
-                    walk(
-                        &Value::Array(c.as_array().unwrap()[2..].to_vec()),
-                        counts,
-                        tables,
-                    );
-                }
+                walk(&c[1][1], counts);
+                walk(&Value::Array(c.as_array().unwrap()[2..].to_vec()), counts);
                 return;
             }
             "Span" | "SmallCaps" | "Underline" if span_like(v) => {
@@ -204,7 +199,7 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
                         &x["c"]
                     };
                 }
-                return walk(inner, counts, tables);
+                return walk(inner, counts);
             }
             "Span" => {
                 let cl = classes(&c[0]);
@@ -220,7 +215,7 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
                     // an alert is a block quote; its title, nothing
                     add(counts, "BlockQuote", 1);
                     if let Some(xs) = c[1].as_array() {
-                        xs[1..].iter().for_each(|x| walk(x, counts, tables));
+                        xs[1..].iter().for_each(|x| walk(x, counts));
                     }
                     return;
                 }
@@ -229,15 +224,15 @@ fn ast_counts(text: &str, ext: Extensions, tables: bool) -> Counts {
                 }
             }
             // (an implicit figure's caption is its image's text again)
-            "Figure" => return walk(&c[2], counts, tables),
+            "Figure" => return walk(&c[2], counts),
             "BulletList" => add(counts, "ListItem", len(c)),
             "OrderedList" => add(counts, "ListItem", len(&c[1])),
             "DefinitionList" => add(counts, "DefinitionTerm", len(c)),
             _ => {}
         }
-        walk(c, counts, tables);
+        walk(c, counts);
     }
-    walk(&json["blocks"], &mut counts, tables);
+    walk(&json["blocks"], &mut counts);
     counts
 }
 
@@ -245,26 +240,23 @@ fn leak(s: &str) -> &'static str {
     Box::leak(s.to_owned().into_boxed_str())
 }
 
-/// The spans' counts, by the AST's names; outside notes, as `ast_counts`,
-/// and outside a grid table's text unless `tables`. Emphasis right after
-/// emphasis of its kind is counted with it: the AST melds them into one
-/// inline (pandoc's `Builder`: `*a**b*` is one `Emph`).
-fn span_counts(text: &str, spans: &[Span], tables: bool) -> Counts {
+/// The spans' counts, by the AST's names; outside notes, as `ast_counts`;
+/// an element split by a grid table cell's lines once (its first piece).
+/// Emphasis right after emphasis of its kind is counted with it: the AST
+/// melds them into one inline (pandoc's `Builder`: `*a**b*` is one
+/// `Emph`).
+fn span_counts(text: &str, spans: &[Span]) -> Counts {
     let mut counts = Counts::new();
     let mut skip_to = 0;
     let mut ends: std::collections::HashSet<(&str, usize)> = Default::default();
     for s in spans {
-        if s.range.start < skip_to {
+        if s.range.start < skip_to || s.continued {
             continue;
         }
         let key = match s.kind {
             SpanKind::FootnoteDefinition => {
                 skip_to = s.range.end;
                 continue;
-            }
-            SpanKind::Table if !tables => {
-                skip_to = s.range.end;
-                "Table"
             }
             SpanKind::Emphasis => "Emph",
             SpanKind::Strong => "Strong",
@@ -322,17 +314,10 @@ fn span_counts(text: &str, spans: &[Span], tables: bool) -> Counts {
 /// differ.
 fn agree(text: &str, ext: Extensions) -> Result<(), String> {
     let spans = source_spans(text, &Options::new(ext));
-    // a grid table's text has no spans yet: no table's is counted then
-    let tables = !spans
-        .iter()
-        .any(|s| s.kind == SpanKind::Table && text[s.range.clone()].starts_with('+'));
     // native_divs makes a `Div` of `<div>` and `</div>`, whose spans are
     // HTML blocks (`native_divs_are_html_blocks`)
     let ast_ext = ext.without(pandadown::Extension::NativeDivs);
-    let (a, b) = (
-        ast_counts(text, ast_ext, tables),
-        span_counts(text, &spans, tables),
-    );
+    let (a, b) = (ast_counts(text, ast_ext), span_counts(text, &spans));
     if a == b {
         return Ok(());
     }
@@ -420,6 +405,101 @@ fn random_documents() {
     );
 }
 
+/// Whether a table of the document has cells that overlap: a row whose
+/// cells span more columns than the table has (gridtables' reading of a
+/// crooked grid table can make them).
+fn overlapping_cells(text: &str, ext: Extensions) -> bool {
+    use pandadown::panir::{self, Block};
+    struct V(bool);
+    impl panir::VisitMut for V {
+        fn visit_block(&mut self, b: &mut Block) {
+            if let Block::Table(t) = b {
+                let n = t.col_specs.len() as i64;
+                let bodies = t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body));
+                let rows = t.head.rows.iter().chain(bodies).chain(&t.foot.rows);
+                for r in rows {
+                    self.0 |= r.cells.iter().map(|c| c.col_span).sum::<i64>() > n;
+                }
+            }
+            panir::walk_block(self, b);
+        }
+    }
+    let mut doc = pandadown::parse_with(text, &Options::new(ext));
+    let mut v = V(false);
+    for b in &mut doc.blocks {
+        panir::VisitMut::visit_block(&mut v, b);
+    }
+    v.0
+}
+
+/// Random grid tables (`common/random_table.rs`: cells merged, of
+/// several blocks, wide characters, `|` and `+` in their text, tables in
+/// cells, attributes after lines), alone, in a block quote, or between
+/// paragraphs: their spans well formed, their markers as they should be,
+/// true to the AST. `PANDADOWN_RANDOM=n` for more (default 2000).
+#[test]
+fn random_grid_tables() {
+    use random_table::{Rng, random_table};
+    let n: usize = std::env::var("PANDADOWN_RANDOM")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(2000);
+    let mut rng = Rng(0x2545_f491_4f6c_dd1d);
+    let mut bad = Vec::new();
+    for _ in 0..n {
+        let t = random_table(&mut rng);
+        let mut doc = format!("{}{}\n", t.prefix, t.to_grid());
+        // a table in a cell (written by the model too), or in a crooked
+        // one (its lines' lengths counted in characters, not columns),
+        // and text around
+        if rng.below(4) == 0 && t.prefix.is_empty() {
+            let one = "+---+\n| x |\n+---+\n";
+            let outer = pandadown::table::tables(one, &Options::new(t.extensions)).remove(0);
+            doc = outer.set_text(0, 0, doc.trim_end()).unwrap().to_grid() + "\n";
+        } else if rng.below(4) == 0 && t.prefix.is_empty() {
+            let w = doc.lines().map(|l| l.chars().count()).max().unwrap_or(0);
+            let mut outer = format!("+{}+\n", "-".repeat(w + 4));
+            for l in doc.lines() {
+                let pad = w - l.chars().count();
+                outer.push_str(&format!("|   {l}{} |\n", " ".repeat(pad)));
+            }
+            outer.push_str(&format!("+{}+\n", "-".repeat(w + 4)));
+            doc = outer;
+        }
+        if rng.below(3) == 0 {
+            doc = format!("*a* `b`\n\n{doc}\nc **d**\n");
+        }
+        let ext = Extensions::from_format("pfm").unwrap();
+        let s = source_spans(&doc, &Options::new(ext));
+        let r = well_formed(&doc, &s)
+            .and_then(|()| markers_hold(&doc, ext, &s))
+            .and_then(|()| match overlapping_cells(&doc, ext) {
+                // (their text is the AST's twice, the spans' once)
+                true => Ok(()),
+                false => agree(&doc, ext),
+            });
+        if let Err(e) = r {
+            bad.push(format!("{e}\n{doc}"));
+            if std::env::var("PANDADOWN_DUMP").is_ok() {
+                let _ = std::fs::write(
+                    format!(
+                        "{}.{}.md",
+                        std::env::var("PANDADOWN_DUMP").unwrap(),
+                        bad.len()
+                    ),
+                    &doc,
+                );
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} failed:\n{}",
+        bad.len(),
+        bad[..bad.len().min(5)].join("\n--\n")
+    );
+}
+
 /// Each span's direct children (the spans inside it, not inside another
 /// of them).
 fn children(spans: &[Span], i: usize) -> Vec<&Span> {
@@ -442,6 +522,11 @@ fn children(spans: &[Span], i: usize) -> Vec<&Span> {
 fn markers_hold(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String> {
     let t = |s: &Span| &text[s.range.clone()];
     for (i, s) in spans.iter().enumerate() {
+        // (an element split by a grid table cell's lines has its markers
+        // on its first and last pieces)
+        if s.continued || s.continues {
+            continue;
+        }
         let kids = children(spans, i);
         // (escapes and entities in it are its text's)
         let of = |kind: SpanKind| -> Vec<&Span> {
@@ -686,10 +771,9 @@ fn markers_on_every_test_input() {
             let s = source_spans(&text, &Options::new(ext));
             let mut r = markers_hold(&text, ext, &s);
             let plain = !text.contains(['\t', '\r']) && text.is_ascii();
-            let grid = s
-                .iter()
-                .any(|x| x.kind == SpanKind::Table && text[x.range.clone()].starts_with('+'));
-            if r.is_ok() && plain && !grid {
+            // (a code span split by a grid table cell's lines is two)
+            let split = s.iter().any(|x| x.continued || x.continues);
+            if r.is_ok() && plain && !split {
                 r = code_agrees(&text, ext, &s);
             }
             if let Err(e) = r {
@@ -779,7 +863,7 @@ fn maps_back(x: &str, format: &str) -> Result<(), String> {
         .into_iter()
         .map(|s| Span {
             range: back[s.range.start]..back[s.range.end],
-            kind: s.kind,
+            ..s
         })
         .filter(|s| !s.range.is_empty())
         .collect();
@@ -864,7 +948,8 @@ fn offsets_of_the_input_as_given() {
 }
 
 /// The spans as text, a span a line: its kind and its text, indented by
-/// how deep it nests (as `pandadown -t spans`, without the offsets).
+/// how deep it nests (as `pandadown -t spans`, without the offsets); a
+/// piece that goes on a span before it (`Span::continued`) after `...`.
 fn show(text: &str, format: &str) -> String {
     let s = spans(text, format);
     well_formed(text, &s).unwrap();
@@ -879,14 +964,89 @@ fn show(text: &str, format: &str) -> String {
             _ => String::new(),
         };
         out.push(format!(
-            "{}{}{level} {:?}",
+            "{}{}{}{level} {:?}",
             "  ".repeat(open.len()),
+            if x.continued { "..." } else { "" },
             x.kind.name(),
             &text[x.range.clone()]
         ));
         open.push(x.range.end);
     }
     out.join("\n")
+}
+
+/// A grid table: its attributes after lines, its parts and rows (whole
+/// lines), its borders (`|` alone, runs of `+-=:`), and each cell's text
+/// as a document of its own, split by the cell's lines: emphasis over two
+/// lines is two spans, the second continued; the cell that spans two rows
+/// is on lines of both and on the partial border between them.
+#[test]
+fn grid_tables() {
+    let t = "+----+----+ {.t}\n| *a | x  |\n| b* +----+\n|    | `y`|\n+====+====+\n| c       |\n+---------+\n";
+    assert_eq!(
+        show(t, "pfm"),
+        r#"table "+----+----+ {.t}\n| *a | x  |\n| b* +----+\n|    | `y`|\n+====+====+\n| c       |\n+---------+"
+  table_border "+----+----+"
+  attributes "{.t}"
+  table_head "| *a | x  |\n| b* +----+\n|    | `y`|"
+    table_row "| *a | x  |"
+      table_pipe "|"
+      table_cell "*a"
+        emphasis "*a"
+          emphasis_marker "*"
+      table_pipe "|"
+      table_cell "x"
+      table_pipe "|"
+    table_pipe "|"
+    ...table_cell "b*"
+      ...emphasis "b*"
+        emphasis_marker "*"
+    table_border "+----+"
+    table_row "|    | `y`|"
+      table_pipe "|"
+      table_pipe "|"
+      table_cell "`y`"
+        code "`y`"
+          code_marker "`"
+          code_marker "`"
+      table_pipe "|"
+  table_border "+====+====+"
+  table_body "| c       |"
+    table_row "| c       |"
+      table_pipe "|"
+      table_cell "c"
+      table_pipe "|"
+  table_border "+---------+""#
+    );
+    // a cell's attributes, and a table in a cell: its spans in the cell's
+    let t = "+-------------+\n| {.c}        |\n| +---+---+   |\n| | a | b |   |\n| +---+---+   |\n+-------------+\n";
+    let s = spans(t, "pfm");
+    let kinds: Vec<(SpanKind, &str, bool)> = s
+        .iter()
+        .map(|x| (x.kind, &t[x.range.clone()], x.continued))
+        .filter(|x| {
+            matches!(
+                x.0,
+                SpanKind::Attributes | SpanKind::Table | SpanKind::TableCell
+            )
+        })
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            (SpanKind::Table, &t[..t.len() - 1], false),
+            (SpanKind::TableCell, "{.c}", false),
+            (SpanKind::Attributes, "{.c}", false),
+            (SpanKind::TableCell, "+---+---+", true),
+            (SpanKind::Table, "+---+---+", false),
+            (SpanKind::TableCell, "| a | b |", true),
+            (SpanKind::Table, "| a | b |", true),
+            (SpanKind::TableCell, "a", false),
+            (SpanKind::TableCell, "b", false),
+            (SpanKind::TableCell, "+---+---+", true),
+            (SpanKind::Table, "+---+---+", true),
+        ]
+    );
 }
 
 /// Examples written for the rules (DESIGN.md, "Source positions"): what
@@ -1171,8 +1331,25 @@ fn where_the_spans_and_the_ast_differ() {
     // a footnote's definition that nothing refers to has its spans; the
     // AST has no note
     assert!(kinds("[^n]: *x*\n", "gfm").contains(&SpanKind::Emphasis));
-    // not covered yet: a grid table's cells have no spans but the table's
-    assert_eq!(kinds("+---+\n| *a* |\n+---+\n", "pfm"), [SpanKind::Table]);
+    // a crooked grid table whose cells overlap (as gridtables reads it):
+    // the AST has the text of both, the spans the first's
+    let t =
+        "+-+\n|   +----------+-+\n|   +----------++\n|   |rong** and `e`\n|   +----------+----+\n+";
+    let pfm = Extensions::from_format("pfm").unwrap();
+    assert!(overlapping_cells(t, pfm));
+    assert_eq!(
+        kinds(t, "pfm")
+            .iter()
+            .filter(|k| **k == SpanKind::Code)
+            .count(),
+        1
+    );
+    assert_eq!(
+        pandadown::panir::to_string(&pandadown::parse(t, pfm))
+            .matches("\"Code\"")
+            .count(),
+        2
+    );
     // a line block's text is read as the converter makes it: its lines
     // joined, a backslash at a line's end escaped by one it adds (so that
     // backslash is text, no escape)

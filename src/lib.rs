@@ -79,6 +79,7 @@ mod media_table;
 mod scan;
 mod schemes;
 mod spans;
+pub mod table;
 mod table_attrs;
 mod table_x;
 mod tex;
@@ -574,9 +575,11 @@ fn normalize(input: &str) -> std::borrow::Cow<'_, str> {
     // nothing composes (and U+0300 is the first character whose UTF-8 begins
     // with 0xCC: a line of lesser bytes is NFC, unread), and most other
     // lines are NFC too (a quick check, which reads characters)
-    let nfc = |line: &str| {
+    // (inlined: called once a line)
+    #[inline(always)]
+    fn nfc(line: &str) -> bool {
         line.bytes().all(|b| b < 0xCC) || is_nfc_quick(line.chars()) == IsNormalized::Yes
-    };
+    }
     let mut lines = s.split_inclusive('\n');
     let mut at = 0;
     for line in lines.by_ref() {

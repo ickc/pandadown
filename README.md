@@ -44,6 +44,14 @@ for s in pandadown::source_spans("# Hi *you*\n", &Options::new(Extensions::GFM))
     println!("{:?} {}", s.range, s.kind.name()); // 0..10 heading, 0..1 heading_marker, 5..10 emphasis, ...
 }
 
+// a table as cells that keep their source text (pfm's pipe and grid
+// tables), changed and written back as an aligned grid table
+let input = "| a | b |\n|---|---|\n| 1 | 2 |\n";
+let opts = Options::new(Extensions::from_format("pfm").unwrap());
+let t = pandadown::table::table_at(input, 0, &opts).unwrap();
+let t = t.merge(1, 0, 1, 2).unwrap().set_text(1, 0, "*one*").unwrap();
+let grid = t.to_grid(); // replaces input[t.range.clone()]
+
 // and back to markdown: reading it again gives the same AST
 let md = pandadown::to_markdown(&doc, Extensions::COMMONMARK_X);
 // filled at 72 columns, as pandoc's --wrap=auto (soft breaks and spaces
@@ -88,7 +96,10 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   (not supported, on purpose: DESIGN.md). Instead, a source map of its
   own: the lines of each top-level block (`markdown_to_html_blocks`), and
   where each piece of syntax is in the text (`source_spans`: elements and
-  markers, true to the AST, compared with pandoc's sourcepos).
+  markers, true to the AST, compared with pandoc's sourcepos). For an
+  editor's tables, `pandadown::table`: a pipe or grid table read as cells
+  that keep their source text, written back as an aligned grid table (or
+  a pipe table), with operations on rows, columns and merged cells.
 - **Test cases**: 2566 of 2568 give pandoc's AST, and the HTML writer
   matches all 2568. The other 2 are a quirk of pandoc's reader and a case
   that uses sourcepos.

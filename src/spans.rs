@@ -40,9 +40,17 @@ pub enum SpanKind {
     LinkDefinition,
     /// A pipe table (from its header row to its last row) or a grid table.
     Table,
-    /// A pipe table's row (the header row too; not the delimiter row).
+    /// A grid table's head, a body, its foot: the lines of their rows.
+    TableHead,
+    TableBody,
+    TableFoot,
+    /// A pipe table's row (the header row too; not the delimiter row); a
+    /// grid table's, its lines between the borders above and below it.
     TableRow,
-    /// A pipe table's cell, its text without the spaces around it.
+    /// A pipe table's cell, its text without the spaces around it; a grid
+    /// table's, on each of its lines that is not blank, its text there
+    /// (after the space that `|` is followed by, without the spaces at its
+    /// end): one span a line, the later ones [`Span::continued`].
     TableCell,
     /// A definition list's term.
     DefinitionTerm,
@@ -134,8 +142,12 @@ pub enum SpanKind {
     Entity,
     /// A hard line break's backslash, or its trailing spaces.
     HardBreak,
-    /// A `|` that separates or bounds a pipe table's cells.
+    /// A `|` that separates or bounds a pipe table's cells, or a grid
+    /// table's cells on a line.
     TablePipe,
+    /// A grid table's border along a line: `+`, `-`, `=` and `:`, as many
+    /// as run together.
+    TableBorder,
     /// A pipe table's delimiter row (`|---|:--:|`).
     TableDelimiterRow,
     /// A definition's `:` or `~`.
@@ -169,6 +181,7 @@ impl SpanKind {
                 | Entity
                 | HardBreak
                 | TablePipe
+                | TableBorder
                 | TableDelimiterRow
                 | DefinitionMarker
                 | LineBlockMarker
@@ -193,6 +206,9 @@ impl SpanKind {
             FootnoteDefinition => "footnote_definition",
             LinkDefinition => "link_definition",
             Table => "table",
+            TableHead => "table_head",
+            TableBody => "table_body",
+            TableFoot => "table_foot",
             TableRow => "table_row",
             TableCell => "table_cell",
             DefinitionTerm => "definition_term",
@@ -244,6 +260,7 @@ impl SpanKind {
             Entity => "entity",
             HardBreak => "hard_break",
             TablePipe => "table_pipe",
+            TableBorder => "table_border",
             TableDelimiterRow => "table_delimiter_row",
             DefinitionMarker => "definition_marker",
             LineBlockMarker => "line_block_marker",
@@ -258,6 +275,15 @@ impl SpanKind {
 pub struct Span {
     pub range: Range<usize>,
     pub kind: SpanKind,
+    /// The span goes on an element (or marker) begun on an earlier line:
+    /// a grid table's cell is a rectangle of the text, so what is in it
+    /// and runs over several of its lines (emphasis, a list item, the
+    /// cell itself) is a span on each of those lines, the first not
+    /// continued and the later ones continued.
+    pub continued: bool,
+    /// The span's element goes on in a later span (on a later line of a
+    /// grid table's cell): all of a split element's pieces but the last.
+    pub continues: bool,
 }
 
 /// A span as a parser records it: in the coordinates of the text it reads
@@ -269,6 +295,9 @@ pub(crate) struct Raw {
     pub end: usize,
     pub kind: SpanKind,
     pub depth: u32,
+    /// `Span::continued`, `Span::continues`
+    pub cont: bool,
+    pub more: bool,
 }
 
 impl Raw {
@@ -278,6 +307,47 @@ impl Raw {
             end,
             kind,
             depth,
+            cont: false,
+            more: false,
+        }
+    }
+}
+
+/// A grid table cell's text as lines of the text around it: each line's
+/// offset in the cell's text, its length, and where it is outside. A span
+/// in the cell's text becomes a span on each line it touches (the later
+/// ones continued), so that what is in two cells side by side never
+/// crosses.
+#[derive(Debug, Default)]
+pub(crate) struct LineMap(pub Vec<(usize, usize, usize)>);
+
+impl LineMap {
+    /// `r`'s pieces, a line each, outside (`depth` added to its depth).
+    pub fn split(&self, r: &Raw, depth: u32, out: &mut Vec<Raw>) {
+        let lines = &self.0;
+        // the line `r` begins on, and the line it ends on (an end where a
+        // line begins is the line before's)
+        let first = lines.partition_point(|l| l.0 <= r.start).saturating_sub(1);
+        let last = lines.partition_point(|l| l.0 < r.end).saturating_sub(1);
+        let from = out.len();
+        for &(text, len, at) in lines.iter().take(last + 1).skip(first) {
+            let s = r.start.saturating_sub(text).min(len);
+            let e = r.end.saturating_sub(text).min(len);
+            if s < e {
+                out.push(Raw {
+                    start: at + s,
+                    end: at + e,
+                    kind: r.kind,
+                    depth: r.depth + depth,
+                    cont: r.cont || out.len() > from,
+                    more: true,
+                });
+            }
+        }
+        if out.len() > from
+            && let Some(l) = out.last_mut()
+        {
+            l.more = r.more;
         }
     }
 }
@@ -513,6 +583,16 @@ impl Pieces {
 
 // ----------------------------------------------------- the block parser's
 
+/// A pipe table's row as the block parser records it: where its text
+/// begins and ends (without the spaces after it), and where each of its
+/// cells' text begins.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct PipeRow {
+    pub start: usize,
+    pub end: usize,
+    pub cells: Vec<usize>,
+}
+
 /// A link reference definition's parts, as offsets in the text it was
 /// read from: the label inside its brackets, the destination (angle
 /// brackets included), the title (quotes included), the end before the
@@ -543,7 +623,9 @@ pub(crate) struct BlockRec {
     pub cut: Vec<usize>,
     /// by table node: each row's cells' text, where each begins (the
     /// header row first)
-    pub cells: HashMap<usize, Vec<Vec<usize>>>,
+    pub cells: HashMap<usize, Vec<PipeRow>>,
+    /// by table node: the delimiter row, where it begins and ends
+    pub delims: HashMap<usize, (usize, usize)>,
     /// definitions read from a node's text, before it is known whether the
     /// text keeps them (`take_reference_defs`): offsets in that text
     pub defs: Vec<DefParts>,
@@ -634,7 +716,9 @@ pub(crate) fn finish(
     let origin = Origin::new(input, prepared, tab_stop);
     let back = |p: usize| origin.back(input, p);
     let (title, body) = meta;
-    let mut all: Vec<(usize, usize, u32, SpanKind)> = Vec::with_capacity(raw.len() + 2);
+    // (start, end, depth, kind, (continued, continues))
+    type Entry = (usize, usize, u32, SpanKind, (bool, bool));
+    let mut all: Vec<Entry> = Vec::with_capacity(raw.len() + 2);
     // a title block, then YAML's, without the blank lines around them
     for (s, e, kind) in [
         (0, title, SpanKind::TitleBlock),
@@ -643,10 +727,16 @@ pub(crate) fn finish(
         let t = &prepared[s..e];
         let lead = t.len() - t.trim_start_matches([' ', '\t', '\n', '\r']).len();
         let end = t.trim_end_matches([' ', '\t', '\n', '\r']).len();
-        all.push((back(s + lead), back(s + end), 0, kind));
+        all.push((back(s + lead), back(s + end), 0, kind, (false, false)));
     }
     for r in raw {
-        all.push((back(body + r.start), back(body + r.end), r.depth, r.kind));
+        all.push((
+            back(body + r.start),
+            back(body + r.end),
+            r.depth,
+            r.kind,
+            (r.cont, r.more),
+        ));
     }
     all.retain(|x| x.0 < x.1);
     all.sort_by_key(|x| (x.0, std::cmp::Reverse(x.1), x.2));
@@ -654,7 +744,7 @@ pub(crate) fn finish(
     // their end; one that would cross is a bug, and is dropped
     let mut out: Vec<Span> = Vec::with_capacity(all.len());
     let mut open: Vec<usize> = Vec::new();
-    for (start, end, _, kind) in all {
+    for (start, end, _, kind, (continued, continues)) in all {
         while open.last().is_some_and(|&e| e <= start) {
             open.pop();
         }
@@ -676,6 +766,8 @@ pub(crate) fn finish(
         out.push(Span {
             range: start..end,
             kind,
+            continued,
+            continues,
         });
     }
     out

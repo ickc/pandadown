@@ -40,6 +40,34 @@ pub(crate) struct GridTable {
     pub seps: Vec<usize>,
     /// grid_tables_x: the attributes after the lines
     pub attrs: LineAttrs,
+    /// the line each row begins after (its top border), and the bottom
+    /// border's line last
+    pub row_lines: Vec<usize>,
+    /// where things are (`parse_located` only)
+    pub at: Option<Box<Located>>,
+}
+
+/// Where a grid table's pieces are, in its lines (`parse_located`): the
+/// table's indentation, each line's length (trimmed, its attributes
+/// included), and the byte offset in each line where each column of the
+/// grid begins; the attributes taken off lines, by line, from their `{`.
+#[derive(Debug, Default)]
+pub(crate) struct Located {
+    pub indent: usize,
+    pub lens: Vec<usize>,
+    pub pos: Vec<Vec<usize>>,
+    pub attrs: BTreeMap<usize, usize>,
+    /// each row's cells' places, as `GridTable::rows`
+    pub places: Vec<Vec<Place>>,
+}
+
+impl Located {
+    /// Where grid column `c` of line `l` begins, as a byte offset of the
+    /// line (the end of its grid, before any attributes, past the last).
+    pub fn byte(&self, l: usize, c: usize) -> usize {
+        let p = &self.pos[l];
+        p.get(c).or(p.last()).copied().unwrap_or(0)
+    }
 }
 
 /// grid_tables_x: the attributes after the top border, after each line of
@@ -58,8 +86,15 @@ pub(crate) struct GridCell {
     pub col_span: usize,
 }
 
+/// Where a cell is (`parse_located`): the column it begins in, and its
+/// borders' lines and grid columns (top, left, bottom, right), none for a
+/// place no cell was traced over (an empty cell).
+pub(crate) type Place = (usize, Option<(usize, usize, usize, usize)>);
+
 struct Grid {
     g: Vec<Vec<G>>,
+    /// (`parse_located` only) where each column begins in its line
+    pos: Vec<Vec<usize>>,
     /// the zero-width characters (combining marks and the like) after the
     /// character at a place: they go with it
     marks: HashMap<(usize, usize), String>,
@@ -161,6 +196,17 @@ fn border(s: &str, x: bool) -> Option<&str> {
 /// indentation (the same on every line): the table and how many lines it
 /// takes. With grid_tables_x (`x`), attributes after lines.
 pub(crate) fn parse(lines: &[&str], x: bool) -> Option<(GridTable, usize)> {
+    parse_with::<false>(lines, x)
+}
+
+/// As `parse`, keeping where each piece is (`GridTable::at`).
+pub(crate) fn parse_located(lines: &[&str], x: bool) -> Option<(GridTable, usize)> {
+    parse_with::<true>(lines, x)
+}
+
+/// (`LOCATE`: whether to keep where things are; a constant, so that the
+/// reader's own path is as it was without it)
+fn parse_with<const LOCATE: bool>(lines: &[&str], x: bool) -> Option<(GridTable, usize)> {
     let first = *lines.first()?;
     let indent = first.len() - first.trim_start_matches(' ').len();
     if indent > 3 {
@@ -201,30 +247,53 @@ pub(crate) fn parse(lines: &[&str], x: bool) -> Option<(GridTable, usize)> {
         }
         if attrs.iter().any(Option::is_some) {
             // attributes where none may be: the table as pandoc reads it
-            if let Some(Some(t)) = trace_lines(&grid, attrs) {
+            let from: BTreeMap<usize, usize> = match LOCATE {
+                false => BTreeMap::new(),
+                true => attrs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| a.is_some())
+                    .map(|(i, _)| {
+                        let rest = &table_lines[i][grid[i].len()..];
+                        let spaces = rest.len() - rest.trim_start_matches(' ').len();
+                        (i, grid[i].len() + spaces)
+                    })
+                    .collect(),
+            };
+            if let Some(Some(mut t)) = trace_lines::<LOCATE>(&grid, attrs) {
+                if let Some(at) = &mut t.at {
+                    at.attrs = from;
+                    at.indent = indent;
+                    at.lens = table_lines.iter().map(String::len).collect();
+                }
                 return Some((t, n));
             }
         }
     }
-    trace_lines(&table_lines, vec![None; n])
-        .flatten()
-        .map(|t| (t, n))
+    let mut t = trace_lines::<LOCATE>(&table_lines, vec![None; n]).flatten()?;
+    if let Some(at) = &mut t.at {
+        at.indent = indent;
+        at.lens = table_lines.iter().map(String::len).collect();
+    }
+    Some((t, n))
 }
 
 /// The lines as a grid of columns: a wide character takes two, and a
 /// zero-width one none, going with the character before it (gridtables
 /// puts it with the one after, so a mark against a border hides the
 /// border: a deviation). One that begins a line takes a column.
-fn to_grid(lines: &[String]) -> Option<Grid> {
+fn to_grid<const LOCATE: bool>(lines: &[String]) -> Option<Grid> {
     let mut marks: HashMap<(usize, usize), String> = HashMap::new();
+    let mut pos: Vec<Vec<usize>> = Vec::new();
     let gl: Vec<Vec<G>> = lines
         .iter()
         .enumerate()
         .map(|(r, l)| {
             let mut v = Vec::new();
+            let mut p = Vec::new();
             // the place of the last character
             let mut last = None;
-            for c in l.chars() {
+            for (i, c) in l.char_indices() {
                 if char_width(c) == 0
                     && let Some(k) = last
                 {
@@ -233,9 +302,22 @@ fn to_grid(lines: &[String]) -> Option<Grid> {
                 }
                 last = Some(v.len());
                 v.push(G::C(c));
+                if LOCATE {
+                    p.push(i);
+                }
                 if wide(c) {
                     v.push(G::Wp);
+                    if LOCATE {
+                        // (the column after a wide character's first
+                        // begins after it)
+                        p.push(i + c.len_utf8());
+                    }
                 }
+            }
+            if LOCATE {
+                // (and the line's end, for any column past it)
+                p.push(l.len());
+                pos.push(p);
             }
             v
         })
@@ -258,6 +340,7 @@ fn to_grid(lines: &[String]) -> Option<Grid> {
     let rows = g.len();
     Some(Grid {
         g,
+        pos,
         marks,
         rows,
         cols,
@@ -322,8 +405,15 @@ struct Trace {
 type Scan = ((usize, usize), BTreeSet<usize>, BTreeSet<usize>);
 
 /// The table, or `Some(None)` if it has attributes where none may be.
-fn trace_lines(lines: &[String], attrs: Vec<Option<Attributes>>) -> Option<Option<GridTable>> {
-    let mut g = to_grid(lines)?;
+fn trace_lines<const LOCATE: bool>(
+    lines: &[String],
+    attrs: Vec<Option<Attributes>>,
+) -> Option<Option<GridTable>> {
+    trace(to_grid::<LOCATE>(lines)?, attrs, LOCATE)
+}
+
+/// The table traced on a grid (`locate`: keep where things are).
+fn trace(mut g: Grid, attrs: Vec<Option<Attributes>>, locate: bool) -> Option<Option<GridTable>> {
     g.budget = 64 * g.rows.max(1) * g.cols.max(1) + 1024;
     let specs1 = col_specs_in_line('-', &g, 0);
     let part_seps: Vec<(usize, Vec<ColSpec>)> = (0..g.rows)
@@ -359,7 +449,17 @@ fn trace_lines(lines: &[String], attrs: Vec<Option<Attributes>>) -> Option<Optio
     if t.cells.is_empty() {
         return None;
     }
-    Some(table(t, part_seps, specs1, attrs))
+    let pos = std::mem::take(&mut g.pos);
+    let mut places = locate.then(Vec::new);
+    let mut table = table(t, part_seps, specs1, attrs, places.as_mut());
+    if let (Some(t), Some(places)) = (&mut table, places) {
+        t.at = Some(Box::new(Located {
+            pos,
+            places,
+            ..Located::default()
+        }));
+    }
+    Some(table)
 }
 
 fn scan_right(g: &mut Grid, start: (usize, usize)) -> Option<Scan> {
@@ -536,6 +636,7 @@ fn table(
     part_seps: Vec<(usize, Vec<ColSpec>)>,
     specs1: Option<Vec<ColSpec>>,
     line_attrs: Vec<Option<Attributes>>,
+    places: Option<&mut Vec<Vec<Place>>>,
 ) -> Option<GridTable> {
     let row_seps: Vec<usize> = t.row_seps.iter().copied().collect();
     let col_seps: Vec<usize> = t.col_seps.iter().copied().collect();
@@ -594,6 +695,7 @@ fn table(
     // which grid positions a cell covers
     let mut filled = vec![vec![false; ncols]; nrows];
     let mut starts: BTreeMap<(usize, usize), GridCell> = BTreeMap::new();
+    let mut rects = BTreeMap::new();
     for (&(top, left), (lines, right, bottom)) in &t.cells {
         let (Some(&r), Some(&c), Some(&r2), Some(&c2)) = (
             row_index.get(&top),
@@ -619,6 +721,9 @@ fn table(
                 col_span: c2 - c,
             },
         );
+        if places.is_some() {
+            rects.insert((r, c), (top, left, *bottom, *right));
+        }
     }
     // an empty cell where nothing was traced
     for (r, row) in filled.iter().enumerate() {
@@ -633,6 +738,12 @@ fn table(
         }
     }
     let mut rows = vec![Vec::new(); nrows];
+    if let Some(places) = places {
+        *places = vec![Vec::new(); nrows];
+        for &(r, c) in starts.keys() {
+            places[r].push((c, rects.get(&(r, c)).copied()));
+        }
+    }
     for ((r, _), cell) in starts {
         rows[r].push(cell);
     }
@@ -643,6 +754,8 @@ fn table(
         cols,
         seps,
         attrs,
+        row_lines: row_seps,
+        at: None,
     })
 }
 
@@ -659,6 +772,69 @@ pub(crate) fn cell_text(lines: &[String]) -> String {
     }
     s.push('\n');
     s
+}
+
+/// The table's parts as rows: how many the head has, the rows that begin
+/// bodies after the first (grid_tables_x, `x`), and the row the foot
+/// begins at (the row count if there is none).
+pub(crate) fn parts(t: &GridTable, x: bool) -> (usize, Vec<usize>, usize) {
+    let nrows = t.rows.len();
+    let head_len = t.head.unwrap_or(0).min(nrows);
+    let foot_start = match t.foot {
+        Some(f) => f.saturating_sub(1).clamp(head_len, nrows),
+        None => nrows,
+    };
+    let breaks = match x {
+        true => t
+            .seps
+            .iter()
+            .copied()
+            .filter(|&s| s > head_len && s < foot_start)
+            .collect(),
+        false => Vec::new(),
+    };
+    (head_len, breaks, foot_start)
+}
+
+/// Where a line of a cell's text (`cell_text`) is: its offset in the
+/// text, the table's line it is on, the byte in that line where it begins
+/// (`Located`'s lines, without the table's indentation), its length.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CellLine {
+    pub text: usize,
+    pub line: usize,
+    pub byte: usize,
+    pub len: usize,
+}
+
+/// A cell's text, as `cell_text` makes it, and where each of its lines
+/// is (a table read with `parse_located`; none for an empty cell that no
+/// border traced).
+pub(crate) fn cell_text_located(
+    t: &GridTable,
+    c: &GridCell,
+    place: Place,
+) -> (String, Vec<CellLine>) {
+    let text = cell_text(&c.lines);
+    let (Some(at), Some((top, left, _, _))) = (&t.at, place.1) else {
+        return (text, Vec::new());
+    };
+    let trimmed: Vec<&str> = c.lines.iter().map(|l| l.trim_end()).collect();
+    let drop = trimmed.iter().all(|l| l.is_empty() || l.starts_with(' '));
+    let mut out = Vec::with_capacity(trimmed.len());
+    let mut o = 0;
+    for (i, l) in trimmed.iter().enumerate() {
+        let line = top + 1 + i;
+        let d = usize::from(drop && !l.is_empty());
+        out.push(CellLine {
+            text: o,
+            line,
+            byte: at.byte(line, left + 1) + d,
+            len: l.len() - d,
+        });
+        o += l.len() - d + 1;
+    }
+    (text, out)
 }
 
 /// A grid table's columns' relative widths, the reader's line length being

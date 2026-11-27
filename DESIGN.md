@@ -2412,6 +2412,21 @@ other entry point), and nothing about them is put in the AST:
   a row's cells past the header's count (which the AST drops) have no
   cell. In CommonMark's tables a cell's `\|` has its backslash as an
   escape, in a code span too.
+- A grid table (2026-11-27): its head, bodies and foot (`TableHead`,
+  `TableBody`, `TableFoot`) and each row (`TableRow`), as whole lines, from
+  the first line's start to the last's end, the borders between them
+  outside; attributes after a line, a marker; the borders as markers,
+  each `|` a `TablePipe` and each run of `+`, `-`, `=` and `:` along a line
+  a `TableBorder`. A cell is a rectangle, so its text is a `TableCell` on
+  each of its lines that is not blank (after the space the reader takes
+  off, without the spaces at its end), and its own spans (its text is read
+  as the converter reads it, a document of its own: `grid_spans`) are cut
+  at its lines: an element over several of them is a span on each, the
+  later ones `Span::continued`, all but the last `Span::continues`. Such
+  pieces nest in the line's `TableCell`, which nests in the row (or, on a
+  line between rows that a cell spanning rows goes through, in the part).
+  A cell that overlaps one before it (gridtables' reading of a crooked
+  table can make them) has no spans: they would cross the other's.
 - An escape's backslash, an entity, a hard break's backslash or trailing
   spaces (or the tab the reader made them from), and attributes (on a line
   of their own, or after the word, link or code they are for) belong to
@@ -2458,20 +2473,21 @@ writing:
 | line blocks (pfm) | `LineBlock` | each `\|` (their text's spans, as the converter makes it: lines joined, indentation as no-break spaces) |
 | metadata: YAML, pfm's title block | `MetadataBlock`, `TitleBlock` | |
 | emoji | `Emoji` | |
-| grid tables (pfm) | `Table` | none yet |
+| grid tables (pfm) | `Table`, `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableCell` (a line each), and their cells' text's spans, cut at its lines | `\|`, borders (`+-=:`), attributes |
 | table captions (pfm) | | their text's spans; no element |
 
-Not covered yet, so unstyled text: the inside of a grid table (its cells
-are documents of their own, read by a nested converter); smart
-quotes, dashes and ellipses (text that the reader replaces, with no
+Not covered yet, so unstyled text: smart quotes, dashes and ellipses (text that the reader replaces, with no
 markup to dim); an example's reference (`@label`, a number in the AST);
 abbreviations' definitions (pfm); MultiMarkdown's heading identifiers
 (`# Heading [id]`); a table's caption's `:`; the attributes inside a code
 block's info string, apart from it.
 
 **True to the AST** (`tests/source_spans.rs`). A span is there exactly
-when the AST has its construct: on every test input in its format, and on
-1,000,000 random documents (2,000 in each run), the spans of each kind are
+when the AST has its construct: on every test input in its format, on
+1,000,000 random documents (2,000 in each run; 300,000 again with grid
+tables' insides, 2026-11-27) and on 50,000 random grid tables (the table
+model's, `random_grid_tables`: nested, crooked, between paragraphs; 2,000
+in each run), the spans of each kind are
 as many as the AST's constructs of that kind (outside notes, which both
 sides count where their text is), with these differences, each pinned by
 a test:
@@ -2486,8 +2502,12 @@ a test:
   place in the AST;
 - a citation in another's brackets (`[@a @b]`) is a key here, a `Cite` in
   the AST's suffix;
-- what is not covered (above): a grid table's inside, a table's short
-  caption (an attribute's value read as inlines).
+- an element that a grid table's cell cuts at its lines is a span on
+  each line (counted once: the first, which is not continued);
+- a grid table's cell that overlaps one before it (a crooked table's)
+  has no spans, and the AST has its text twice (`overlapping_cells`);
+- what is not covered (above): a table's short caption (an attribute's
+  value read as inlines).
 
 Every span is well formed (in order, nested or apart, in the text, on
 character boundaries, a marker inside an element but those above), and
@@ -2551,14 +2571,234 @@ build differ by up to 0.4M):
 (`parse`: 25 MB). A document of ordinary size (tens of kilobytes) takes
 well under a millisecond: fast enough to read again at each keystroke.
 
-**What is left**: what is not covered (above: for a grid table, its cells'
-texts would carry where each of their lines came from, as a line block's
-do); spans for a changed block
+**What is left**: what is not covered (above); spans for a changed block
 alone (the whole text is read each time, as for the lines); offsets in
 the units a consumer counts in (UTF-16 in JavaScript: a conversion per
 line at the API's edge, not inside); a JavaScript API for the spans
 (`-t spans` already works through `js/pandadown.mjs`, as text, in UTF-8
 bytes).
+
+## The table model (2026-11-27)
+
+Panda keeps the source file as the truth. Kolen decided on 2026-11-27
+that tables get a spreadsheet-like table editor that supports merged
+cells from the start, and helpers in the text that work on grid table
+syntax directly, as Emacs org-mode's tables do (Tab to the next cell, the
+table realigned as one types, rows and columns added, moved, removed).
+Pipe tables are limiting: a pipe table given what it cannot hold becomes
+a grid table. Both need the same thing from pandadown: a table read as
+cells that each keep their own source text, and that model written back
+as an aligned grid table. That is `pandadown::table` (`src/table.rs`).
+
+**The model.** `table::tables(input, opts)` reads every table of the
+input (not those in another's cells) as a `Table`; `table::table_at(input,
+offset, opts)`, the one at a byte offset (in it or its caption, or at
+their end). A `Table` holds:
+
+- `kind`: `Pipe` or `Grid`, and the `extensions` it was read with;
+- `columns`: each `Column`'s alignment and `width`, the characters the
+  source drew between its borders (a pipe table's, its delimiter's
+  dashes and colons);
+- `parts` (`Part`: `Head`, `Body` or `Foot`, how many rows, the
+  attributes after the line above it) over `rows` (`Row`: its attributes
+  after its first line, its lines in the input);
+- `cells`: each `Cell` at its first row and column (counted over the
+  whole table) with its row and column spans, its `text`, where each line
+  of the text is in the input (`lines`), and its own alignment (`align=`
+  in its attributes). Every place of the grid is covered by one cell, and
+  no cell crosses from one part into another;
+- `caption` (`Caption`): its text as written, where it is, whether it
+  comes before the table, and what is between them;
+- `range` (what the writers' text replaces: the table, its caption and
+  what is between), `table_range`, the `prefix` its later lines begin with
+  (a block quote's `> `, a list item's indentation, the table's own
+  indentation) and the `line_ending` (`\r\n` where the input has it).
+
+A cell's text is its source: a pipe table's cell, its line without the
+spaces around it (escapes kept: `a \| b`); a grid table's, its lines as
+the reader gives them to the cell's own block parser (without the space
+after the `|` where every line has one, without spaces at their ends),
+blank lines at its end left out. So the text alone reads as the cell's
+blocks (a pipe table's, as its inlines), its first line `{...}` its
+attributes (grid_tables_x). The texts are those of the text as the
+reader prepared it (tabs expanded, NFC, `\n`); the ranges are the input's
+as given, as the source spans' are. A grid table whose cells overlap
+(gridtables' reading of a crooked table can make them, and no grid's
+text can show them) is not read: the editor shows it as text.
+
+**The grid writer** (`Table::to_grid`) writes the table where it was:
+its later lines after the prefix, its caption and the text between kept
+as they were. The layout:
+
+- each column as wide as its widest one-column cell's widest line needs,
+  a space on each side, and never narrower than `Column::width`, nor than
+  a dash (1), a colon and a dash (2, left or right) or `:-:` (3, centred);
+  a cell spanning columns that needs more widens the last of them (the
+  narrowest spans first); and a column is made wider while a `|` or `+`
+  of a spanning cell's text falls on an inner column edge, where the
+  reader could take it for a side;
+- each row as high as its tallest one-row cell; a cell spanning rows adds
+  what it lacks to its last row;
+- a cell's lines after one space, padded with spaces to the column's
+  border (a character of no width that begins a line goes with that
+  space, as the reader reads it);
+- alignments as colons on the head's line of `=`, or on the top border
+  without a head, with a `+` at every column edge on that line; a line of
+  `=` after the head, between bodies and before the foot; without a head
+  where bodies or a foot need that line, a head row of empty cells (a
+  header of empty cells is none in the AST);
+- an inner column edge that no cell's side shows, a `+` on the top
+  border; a row line that no cell's side shows (every place of the row is
+  a cell's from above), a `+` on the left border, which the reader takes
+  as a row's line as it takes the top border's for a column (the second
+  is new, 2026-11-27, in `write_table.rs`, so the pfm writer has it too);
+- grid_tables_x's attributes after the top border, a line of `=` or a
+  row's first line, as they were read; without grid_tables_x none, and
+  the bodies one.
+
+The rules make the writer's layout a fixed point: what it writes reads
+back as the same model, and is written again byte for byte; a table
+already in this layout is written back as it is.
+
+**Widths.** With table_width_attributes (pfm's default) a table's widths
+are its caption's `widths` attribute and nothing in the drawing changes
+them: realigning never changes the AST. Without it, pandoc's reading,
+the AST's widths come from the dashes: a grid table's columns' relative
+widths are their characters over the line length (72) or the table's
+width. So the writer keeps each column at least as wide as the source
+drew it (`Column::width`) and widens only where a cell needs more: a
+column's rendered width changes in pandoc's reading exactly when a cell's
+line grows past its column, or when columns are added, merged across or
+deleted (and then every column's, the denominator being the table's
+width once it is wider than 72). A column is never narrowed by the
+writer; to fit a table to its text, set the widths to 0 first. A pipe
+table has widths in pandoc's reading only where a row is wider than 72;
+written as a grid table, it always has them: converting a pipe table
+changes its widths in pandoc's reading, never in pfm's. On the test
+inputs read without table_width_attributes, 1 of 30 grid tables (a cell
+touching its border) and every one of the 56 pipe tables written as
+grid tables have other widths; nothing else differs.
+
+**The pipe writer** (`Table::to_pipe`), when the table fits one
+(`Table::pipe_misfit` says why not: `Merged`, `Lines` (a cell of several
+lines), `NotInline` (a cell that would not read as the same inlines in a
+pipe table: blocks, attributes), `HeadRows` (more than one), `Foot`,
+`Bodies` (more than one), `Attributes` (a part's or a row's)): a header
+row (of empty cells without a head), the delimiter row with its colons,
+the body's rows, each column as wide as its widest cell and its
+`Column::width` less the two spaces. A `|` in a grid cell's text that
+would end a pipe cell gets a backslash (`a \| b`; in pfm, not one in code
+or math). Whether a grid cell reads as the same inlines in a pipe table
+is checked by reading both (a one-cell grid table and a one-row pipe
+table), not guessed.
+
+**A pipe table's cells in a grid table** (`Table::as_grid`, which
+`to_grid` and `merge` use): a pipe cell is a line of inlines, a grid
+cell blocks, so a text that would begin a block is changed so that it
+reads as the same inlines: as it is where it reads the same; raw TeX
+alone after a space (` \checkmark`: at a line's start it is a TeX
+block); else with a backslash before the first punctuation (`\# x`, `\-
+y`, `1\. z`, `\{.c}`, `\> q`), where that reads the same. What neither
+helps is named by `Table::grid_misfits` (for the editor to warn): an
+image alone (implicit_figures makes it a figure, with a caption shown),
+`---` alone with smart (an em dash in a pipe cell, a rule in a grid
+cell), an HTML block's tag. pandoc's own writer has both of the first
+two: it writes such cells as they are, and reads back a figure and a
+rule.
+
+**Operations**, pure functions of a `Table` that give a new one or a
+`TableError` (`OutOfRange`, `Crosses`, `Parts`, `Empty`) and leave it as
+it was; each says what it does with a cell that spans what it cuts, and
+none loses a cell's text but what it deletes:
+
+| operation | a cell that spans the cut |
+|---|---|
+| `insert_row(at)`, `insert_column(at)` | spans the new line too; the new row joins the part of the row it goes before (or the last part) |
+| `delete_row(r)`, `delete_column(c)` | spans one line less, its text kept (one that begins on the line now begins on the next); the cells of the line alone go; a part left without rows goes, with its attributes; not the last row or column |
+| `move_row(from, to)`, `move_column(from, to)` | refused (`Crosses`): a spanning cell's lines move together or not at all; a row moves within its part (`Parts`) |
+| `move_row_to(r, Head \| Body \| Foot)` | refused where it would be cut or cross parts; the row goes to the head's end, the foot's start, or (from the head) the first body's start, (from the foot) the last body's end, the part made if there is none |
+| `merge(row, col, rows, cols)` | refused if partly inside (`Crosses`) or across parts (`Parts`); the texts that are not empty, in reading order, each a paragraph (a blank line between); a pipe table's texts made blocks first |
+| `split(row, col)` | the cell becomes cells of one row and column, its text in the top left |
+| `set_align(col, a)`, `set_text(row, col, text)` | none cut; `set_text` reads the cell's alignment again from its attributes |
+
+Merging was the case to decide: the texts in reading order, each kept
+as its own blocks, is the rule that never loses one and needs no choice;
+a cell's attribute line that is not first then becomes attributes of the
+block after it, or text. Refusing a partly covered merged cell rather
+than growing the rectangle keeps every operation's result predictable.
+`cell_covering(row, col)` and `part_of(row)` find what is at a place.
+
+**Results** (`tests/table_model.rs`). Each table read, written as a grid
+table in its place, the document read again: the same AST (Strs merged);
+the writer's text read and written again: the same text; each cell's text
+changed alone in the model: no other cell's text changes; where it fits,
+written as a pipe table: the same AST, a fixed point too. On every table
+of the test inputs in pfm (87: 30 grid, 57 pipe; 65 fit a pipe table;
+437 cells changed one at a time), in pfm without grid_tables_x and
+table_captions_x (83) and without table_width_attributes (widths above);
+on pandoc's own test tables (530 tables of 141 files of pandoc 3.14's
+`test/`, as `examples/table_roundtrip` takes them: written by pfm's
+writer; 6,259 cells changed; an ignored test, `PANDADOWN_TABLE_JSON`); on
+the private corpus (228 tables in 1,018 files, 5,633 cells changed; an
+ignored test, counts only); and on 100,000 random tables (merged cells,
+cells of several blocks, wide characters and marks, `|` and `+` in text,
+code and math with `|`, escaped `\|`, cells that begin blocks, attributes
+after lines, in a block quote; a third shaped as pipe tables, half of
+those read as pipe tables), each then given one to four random
+operations (249,708, of which 159,860 were done and the rest refused):
+every result keeps its texts and reads back as itself. No failure; the
+limits below are counted apart (1 table of the test inputs, 2 of the
+private corpus). The source spans' tests take the random tables too.
+
+**Limits**, which the writer cannot keep:
+
+- a pipe cell whose text begins or ends with white space other than a
+  space or a tab (a no-break space): a grid cell's lines lose it (1 of
+  the test inputs);
+- what `grid_misfits` names (above: 2 tables of the private corpus, an
+  image alone in a cell and `---` alone);
+- a pipe table's cells past the header's count are dropped (the AST has
+  none of them either), and the delimiter row is written anew;
+- container prefixes: every later line gets the second line's (`>` and
+  `> ` on different lines become one);
+- tabs in a table become spaces (the text is the prepared text's);
+- a part without rows has no line for its attributes, which are dropped;
+  a body without rows is not drawn (as the pfm writer's limit);
+- the fixed point needs a cell's text without trailing blank lines and
+  without spaces at its lines' ends (the reader takes them off).
+
+**Fuzzing**: `fuzz/fuzz_targets/table.rs` reads every table of any
+input, writes it as a grid and a pipe table, reads the grid's text again
+and writes it again (a fixed point), and tries each operation; and takes
+the source spans. Its first 15 minutes (2026-11-27) found 53 inputs, all
+one kind: crooked tables whose cells overlap, which are now not read as
+models; then 20 minutes (8 processes, 922,225 inputs, seeded with the
+`read` target's corpus): nothing.
+
+**Cost.** The other entry points take the paths they took: the grid
+reader keeps where things are only when asked (a constant parameter, so
+its own path is unchanged), outside its cells. Instructions counted by
+callgrind, before and after, on 1 MB of this repository's documents and
+1 MB of the test inputs that have tables (pfm's grid and pipe tables; runs
+of the same build differ by up to 0.3%):
+
+| | before | after |
+|---|--:|--:|
+| documents, gfm, `markdown_to_html` | 291.6M | 290.9M |
+| documents, pfm, `markdown_to_html` | 325.0M | 321.1M |
+| documents, pfm, `parse` | 264.5M | 261.1M |
+| tables, gfm, `markdown_to_html` | 396.5M | 396.5M |
+| tables, pfm, `markdown_to_html` | 1159.2M | 1160.9M |
+| tables, pfm, `markdown_to_html_blocks` | 1169.1M | 1170.2M |
+| tables, pfm, `parse` | 1117.3M | 1117.8M |
+| tables, pfm, `source_spans` | 618.7M | 1401.6M |
+
+`source_spans` does more where there are grid tables (each cell is read
+as a document, as the converter reads it): about 1.25 times a `parse` on
+a megabyte of nothing but tables, 0.8 times on ordinary documents.
+Reading the model costs a block parse with recording; writing a pipe
+table's cells as a grid's reads each cell twice (as a pipe cell and as a
+grid cell), which is for converting, not for typing.
 
 ## JavaScript and wasm
 

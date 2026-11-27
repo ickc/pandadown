@@ -197,12 +197,13 @@ pub(crate) fn convert_each(
 /// read as `convert_each` reads it (the same text, references, notes and
 /// line), once, in document order. A footnote's definition is read where
 /// it is, whether a reference uses it or not, as a note: what a reference
-/// to a note means there is decided as the converter decides it. Not read
-/// (no inline spans yet): grid tables' cells. DESIGN.md, "Source spans".
+/// to a note means there is decided as the converter decides it. A grid
+/// table's cells are read as the converter reads them, each a document of
+/// its own (`grid_spans`). DESIGN.md, "Source spans".
 pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crate::spans::Raw>) {
-    let Some(rec) = &tree.rec else {
+    if tree.rec.is_none() {
         return;
-    };
+    }
     let sources = Sources::new(&[], 0);
     let mut c = Converter::new(tree, ext, 72, &sources);
     if ext.is_pfm() && ext.has(Extension::TableCaptions) {
@@ -211,18 +212,57 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
     if ext.has(Extension::ImplicitHeaderReferences) {
         c.add_heading_references();
     }
-    // the note being read (its definition's node), as `footnote` decides:
-    // a reference in a note to another note is one (but in pfm), to the
-    // note itself is text
-    let in_note = std::cell::Cell::new(None);
+    let ctx = SpanCtx {
+        in_note: std::cell::Cell::new(None),
+        expansion: inline::Expansion::new(tree.text_len),
+    };
+    tree_spans(&ctx, &c, None, out);
+}
+
+/// Each table's caption (table_captions in pfm), by node: the paragraph
+/// or the `:` container (table_captions_x) the converter takes it from.
+pub(crate) fn table_captions(tree: &BlockTree, ext: Extensions) -> HashMap<usize, usize> {
+    if !(ext.is_pfm() && ext.has(Extension::TableCaptions)) {
+        return HashMap::new();
+    }
+    let sources = Sources::new(&[], 0);
+    let mut c = Converter::new(tree, ext, 72, &sources);
+    c.find_captions();
+    c.captions
+}
+
+/// What reading the spans of a document and of its cells shares.
+struct SpanCtx {
+    /// the note being read (its definition's node in the document)
+    in_note: std::cell::Cell<Option<usize>>,
+    expansion: inline::Expansion,
+}
+
+/// The spans of the inline text of `c`'s tree (the document's, or a grid
+/// table cell's, whose converter has the document's as its parent), in
+/// that tree's offsets; `note`: the note it is in.
+fn tree_spans(
+    ctx: &SpanCtx,
+    c: &Converter<'_>,
+    note: Option<usize>,
+    out: &mut Vec<crate::spans::Raw>,
+) {
+    let tree = c.tree;
+    let Some(rec) = &tree.rec else {
+        return;
+    };
+    let ext = c.ext;
+    let root = c.root().tree;
+    let in_note = &ctx.in_note;
+    // the note being read, as `footnote` decides: a reference in a note
+    // to another note is one (but in pfm), to the note itself is text
     let footnote = |label: &str| {
-        let &n = tree.footnotes.get(&scan::normalize_label(label))?;
+        let &n = root.footnotes.get(&scan::normalize_label(label))?;
         match in_note.get() {
             None => Some(Vec::new()),
             Some(m) => (!ext.is_pfm() && m != n).then(Vec::new),
         }
     };
-    let expansion = inline::Expansion::new(tree.text_len);
     // a text's spans, each offset of the text mapped to the document's
     // (`map(t, end)`: where pieces of the text meet, an end is the piece's
     // before, a start the piece's after)
@@ -233,8 +273,8 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
             footnote: &footnote,
             rebase: None,
             line,
-            examples: &tree.examples,
-            expansion: &expansion,
+            examples: &root.examples,
+            expansion: &ctx.expansion,
         };
         let mut spans = inline::inline_spans(text, &ctx);
         for x in &mut spans {
@@ -247,8 +287,9 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
         let t = s.trim_matches(ws);
         (s.len() - s.trim_start_matches(ws).len(), t.len())
     };
-    // (the node, and the note it is in)
-    let mut stack = vec![(0, None)];
+    // (the node, and the note it is in; a note is the document's: a
+    // cell's own definitions are none of its references')
+    let mut stack = vec![(0, note)];
     while let Some((n, note)) = stack.pop() {
         let node = &tree.nodes[n];
         let note = match node.kind {
@@ -360,13 +401,14 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
                     }));
                 }
             }
+            Kind::GridTable { .. } => grid_spans(ctx, c, n, note, out),
             Kind::Table(t) => {
                 let Some(rows) = rec.cells.get(&n) else {
                     continue;
                 };
                 let texts = std::iter::once(&t.header).chain(&t.rows);
-                for (cells, starts) in texts.zip(rows) {
-                    for (text, &at) in cells.iter().zip(starts) {
+                for (cells, row) in texts.zip(rows) {
+                    for (text, &at) in cells.iter().zip(&row.cells) {
                         // (CommonMark's tables take `\|`'s backslash away:
                         // every `|` in a cell's text had one before it)
                         let bars: Vec<usize> = match ext.is_pfm() {
@@ -381,6 +423,208 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
             _ => {}
         }
     }
+}
+
+/// A grid table's spans (node `n` of `c`'s tree), in that tree's offsets:
+/// its parts, rows and borders, its line attributes, and each cell's text
+/// read as the converter reads it (`Converter::cell_blocks`), the cell's
+/// spans split by its lines (`LineMap`).
+fn grid_spans(
+    ctx: &SpanCtx,
+    c: &Converter<'_>,
+    n: usize,
+    note: Option<usize>,
+    out: &mut Vec<crate::spans::Raw>,
+) {
+    use crate::spans::{LineMap, Raw, SpanKind};
+    let Some(rec) = &c.tree.rec else {
+        return;
+    };
+    let node = &c.tree.nodes[n];
+    let lines: Vec<&str> = node.content.lines().collect();
+    let x = c.ext.has(Extension::GridTablesX);
+    let Some((t, _)) = crate::grid::parse_located(&lines, x) else {
+        return;
+    };
+    let Some(at) = &t.at else {
+        return;
+    };
+    // where each line begins in the node's text
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut o = 0;
+    for l in &lines {
+        starts.push(o + at.indent);
+        o += l.len() + 1;
+    }
+    // (an offset of the table's line `l`, without its indentation, in the
+    // tree's offsets)
+    let doc = |l: usize, b: usize| rec.text_at(n, starts[l] + b);
+    // the parts, and the rows: whole lines (from the first's start to
+    // the last's end)
+    let rl = &t.row_lines;
+    let nrows = t.rows.len();
+    let (head, breaks, foot) = crate::grid::parts(&t, x);
+    let mut bands = Vec::new();
+    if head > 0 {
+        bands.push((0, head, SpanKind::TableHead, 1));
+    }
+    let mut b0 = head;
+    for &b in breaks.iter().chain(std::iter::once(&foot)) {
+        if b > b0 {
+            bands.push((b0, b, SpanKind::TableBody, 1));
+        }
+        b0 = b;
+    }
+    if foot < nrows {
+        bands.push((foot, nrows, SpanKind::TableFoot, 1));
+    }
+    bands.extend((0..nrows).map(|r| (r, r + 1, SpanKind::TableRow, 2)));
+    for (a, b, kind, depth) in bands {
+        let (l0, l1) = (rl[a] + 1, rl[b]);
+        if l0 < l1 {
+            let (s, e) = (doc(l0, 0), doc(l1 - 1, at.lens[l1 - 1]));
+            if s < e {
+                out.push(Raw::new(s, e, kind, depth));
+            }
+        }
+    }
+    let mut push = |l: usize, s: usize, e: usize, kind: SpanKind, depth: u32| {
+        if s < e {
+            out.push(Raw::new(doc(l, s), doc(l, e), kind, depth));
+        }
+    };
+    // the attributes after lines
+    for (&l, &b) in &at.attrs {
+        push(l, b, at.lens[l], SpanKind::Attributes, 1);
+    }
+    // the borders: each traced cell's sides, by line, as grid columns
+    let mut sides: Vec<Vec<usize>> = vec![Vec::new(); lines.len()];
+    for &(top, left, bottom, right) in at.places.iter().flatten().filter_map(|p| p.1.as_ref()) {
+        for l in [top, bottom] {
+            sides[l].extend(left..=right);
+        }
+        for side in sides.iter_mut().take(bottom).skip(top + 1) {
+            side.extend([left, right]);
+        }
+    }
+    for (l, cols) in sides.iter_mut().enumerate() {
+        cols.sort_unstable();
+        cols.dedup();
+        let line = &lines[l][at.indent..];
+        let ch = |c: usize| line[at.byte(l, c)..].chars().next();
+        // a run of `+-=:` (its first column and the one after its last)
+        let mut run: Option<(usize, usize)> = None;
+        let mut runs = Vec::new();
+        for &col in cols.iter() {
+            match ch(col) {
+                Some('|') => push(
+                    l,
+                    at.byte(l, col),
+                    at.byte(l, col) + 1,
+                    SpanKind::TablePipe,
+                    3,
+                ),
+                Some('+' | '-' | '=' | ':') => match &mut run {
+                    Some((_, e)) if *e == col => *e = col + 1,
+                    _ => runs.extend(run.replace((col, col + 1))),
+                },
+                _ => {}
+            }
+        }
+        runs.extend(run);
+        for (a, b) in runs {
+            push(l, at.byte(l, a), at.byte(l, b), SpanKind::TableBorder, 3);
+        }
+    }
+    // the cells; one that overlaps a cell before it (gridtables' reading
+    // of a crooked table can make them: the AST has their text twice) has
+    // none, as its spans would cross the other's
+    let mut taken: Vec<Vec<(usize, usize)>> = vec![Vec::new(); lines.len()];
+    let cells = t
+        .rows
+        .iter()
+        .zip(&at.places)
+        .flat_map(|(r, p)| r.iter().zip(p));
+    for (cell, &place) in cells {
+        let (text, cl) = crate::grid::cell_text_located(&t, cell, place);
+        let Some((top, left, bottom, right)) = place.1 else {
+            continue;
+        };
+        let rows = top + 1..bottom;
+        if rows
+            .clone()
+            .any(|l| taken[l].iter().any(|&(a, e)| a < right && left < e))
+        {
+            continue;
+        }
+        for l in rows {
+            taken[l].push((left, right));
+        }
+        if cl.is_empty() {
+            continue;
+        }
+        let map = LineMap(
+            cl.iter()
+                .map(|p| (p.text, p.len, starts[p.line] + p.byte))
+                .collect(),
+        );
+        let mut pieces = Vec::new();
+        for p in &cl {
+            map.split(
+                &Raw::new(p.text, p.text + p.len, SpanKind::TableCell, 0),
+                3,
+                &mut pieces,
+            );
+        }
+        // (the cell is one element over its lines)
+        let k = pieces.len();
+        for (i, p) in pieces.iter_mut().enumerate() {
+            (p.cont, p.more) = (i > 0, i + 1 < k);
+        }
+        let (body, from) = match x.then(|| crate::table_x::cell_attrs(&text)).flatten() {
+            Some((_, _, rest)) => {
+                // the attributes' line, without the spaces around it
+                let line = text.lines().next().unwrap_or("").trim_end();
+                let lead = line.len() - line.trim_start_matches(' ').len();
+                map.split(
+                    &Raw::new(lead, line.len(), SpanKind::Attributes, 0),
+                    4,
+                    &mut pieces,
+                );
+                (rest, text.len() - rest.len())
+            }
+            None => (text.as_str(), 0),
+        };
+        let mut raw = Vec::new();
+        cell_spans(ctx, c, body, note, &mut raw);
+        for r in &mut raw {
+            (r.start, r.end) = (r.start + from, r.end + from);
+            map.split(r, 4, &mut pieces);
+        }
+        for p in &mut pieces {
+            (p.start, p.end) = (rec.text_at(n, p.start), rec.text_at(n, p.end));
+        }
+        out.extend(pieces);
+    }
+}
+
+/// A grid table cell's spans (its text read as `Converter::cell_blocks`
+/// reads it: a document of its own, in `c`'s), in the text's offsets.
+fn cell_spans(
+    ctx: &SpanCtx,
+    c: &Converter<'_>,
+    text: &str,
+    note: Option<usize>,
+    out: &mut Vec<crate::spans::Raw>,
+) {
+    let ext = c.cell_ext();
+    let tree = block::parse_recording(text, ext);
+    out.extend(tree.element_spans());
+    if let Some(r) = &tree.rec {
+        out.extend_from_slice(&r.spans);
+    }
+    let cc = c.cell_converter(&tree, ext);
+    tree_spans(ctx, &cc, note, out);
 }
 
 /// A line of a line block, as the text read as inlines.
@@ -1383,23 +1627,9 @@ impl Converter<'_> {
                     .collect(),
             })
             .collect();
-        let nrows = rows.len();
-        let head_len = t.head.unwrap_or(0).min(nrows);
-        let foot_start = match t.foot {
-            Some(f) => f.saturating_sub(1).clamp(head_len, nrows),
-            None => nrows,
-        };
         // grid_tables_x: the lines of `=` between the header and the
         // footer begin bodies
-        let breaks: Vec<usize> = match x {
-            true => t
-                .seps
-                .iter()
-                .copied()
-                .filter(|&s| s > head_len && s < foot_start)
-                .collect(),
-            false => Vec::new(),
-        };
+        let (head_len, breaks, foot_start) = crate::grid::parts(&t, x);
         let foot_rows = rows.split_off(foot_start);
         let mut body = rows.split_off(head_len);
         let mut head_rows = rows;
@@ -1476,18 +1706,23 @@ impl Converter<'_> {
         Some(Block::Table(Box::new(table)))
     }
 
-    /// A grid table cell's blocks: its text read as a document of its own,
-    /// in this one (references, notes and examples are the document's).
-    fn cell_blocks(&self, text: &str) -> Vec<Block> {
-        // cells in cells nest so deep, then a grid table is text
-        let ext = match self.depth >= 8 {
+    /// The extensions a grid table cell is read with: cells in cells nest
+    /// so deep, then a grid table is text.
+    #[inline]
+    fn cell_ext(&self) -> Extensions {
+        match self.depth >= 8 {
             true => self.ext.without(Extension::GridTables),
             false => self.ext,
         }
-        .without(Extension::YamlMetadataBlock);
-        let tree = block::parse_blocks(text, ext);
+        .without(Extension::YamlMetadataBlock)
+    }
+
+    /// A grid table cell's converter, for its text read as `tree`, in this
+    /// one (references, notes and examples are the document's).
+    #[inline]
+    fn cell_converter<'b>(&'b self, tree: &'b BlockTree, ext: Extensions) -> Converter<'b> {
         let mut c = Converter {
-            tree: &tree,
+            tree,
             ext,
             columns: self.columns,
             sources: self.sources,
@@ -1508,6 +1743,15 @@ impl Converter<'_> {
         if ext.has(Extension::TableCaptions) {
             c.find_captions();
         }
+        c
+    }
+
+    /// A grid table cell's blocks: its text read as a document of its own,
+    /// in this one (references, notes and examples are the document's).
+    fn cell_blocks(&self, text: &str) -> Vec<Block> {
+        let ext = self.cell_ext();
+        let tree = block::parse_blocks(text, ext);
+        let c = self.cell_converter(&tree, ext);
         let mut out = Vec::new();
         for &k in tree.children(0) {
             c.block(k, &mut out);

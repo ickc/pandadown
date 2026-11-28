@@ -16,11 +16,18 @@ panir = { git = "https://github.com/ickc/panir", rev = "e79c69b37cd4e7cd4eb49b0c
 serde_json = "1"
 unicode-normalization = "0.1"
 saphyr-parser = { version = "0.3", optional = true }
+# taskpaper's `matches`: linear-time regular expressions (no unsafe in the
+# pattern's reach is promised by the crate, not by us: an optional feature)
+regex = { version = "1", optional = true }
 
 [features]
 default = ["yaml"]
 # yaml_metadata_block (saphyr-parser: no unsafe code itself; arraydeque has some)
 yaml = ["dep:saphyr-parser"]
+# `matches` in TaskPaper's queries (src/taskpaper/query.rs); off by default:
+# the library and the command stay without the dependency, an editor turns
+# it on
+taskpaper-regex = ["dep:regex"]
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }

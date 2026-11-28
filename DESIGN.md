@@ -2943,6 +2943,19 @@ and has no backreferences or lookaround, so it would read most patterns
 and refuse those; it could be an optional feature here that only the
 editor turns on, or a matcher the caller hands to the evaluation).
 
+**`matches`, decided (Kolen, 2026-11-28: "Yes").** His question had been
+"does pandadown needs it, or only panda editor? What kind of regex is it,
+the kind that guarantee linear time?" Built as proposed: the `regex`
+crate (MIT or Apache-2.0), which matches in time linear in the text and
+so has no backreferences and no look-around, as an optional feature of
+this crate, `taskpaper-regex`, off by default: the library and the
+command stay without the dependency, and the editor turns it on. The
+pattern is compiled when the query is read (an error in words there, at
+the relation's place, never a failure while filtering), bounded to 1 MB
+compiled, written in the query and not taken from the outline's text,
+found anywhere in the left's text, with case by the modifier.
+`docs/taskpaper.md` lists where this is not JavaScript's `RegExp`.
+
 
 ## JavaScript and wasm
 

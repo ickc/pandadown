@@ -13,6 +13,8 @@ test_() {
     pixi run fetch-pandoc-tests
     cargo test
     cargo test --no-default-features --lib
+    # the optional `matches` of TaskPaper's queries
+    cargo test --features taskpaper-regex --lib taskpaper
     # one at a time: the tests time themselves
     cargo test --release --test pathological -- --ignored --test-threads=1
 }
@@ -23,6 +25,7 @@ pandoc_() {
 lint_() {
     cargo fmt --check
     cargo clippy --all-targets -- -D warnings
+    cargo clippy --all-targets --features taskpaper-regex -- -D warnings
 }
 msrv_() {
     cargo +1.97 test

@@ -4,7 +4,10 @@
 //! notice is in THIRD-PARTY-NOTICES.md), over an [`Outline`].
 //!
 //! Where this differs from birch, on purpose: `matches` (regular
-//! expressions) and `like` are an error, not evaluated; `@id` is never
+//! expressions) is the `regex` crate's with the `taskpaper-regex`
+//! feature (linear time: no backreferences, no look-around; the pattern
+//! written in the query; case by the modifier) and an error without it;
+//! `like` is an error, not evaluated; `@id` is never
 //! set (TaskPaper's ids are not in the text); a missing attribute on the
 //! right of `beginswith`, `contains` or `endswith` matches nothing (birch
 //! looks for the word "undefined"); times are local and naive.
@@ -164,6 +167,55 @@ pub struct Query {
     expr: Expr,
     cmps: usize,
     counts: usize,
+    /// each `matches` comparison's pattern, compiled when the query was
+    /// read (by the comparison's number)
+    matchers: Vec<Option<Matcher>>,
+}
+
+/// A `matches` pattern, compiled: with the `taskpaper-regex` feature,
+/// the `regex` crate's, which matches in time linear in the text (so it
+/// has no backreferences and no look-around, which need more).
+#[cfg(feature = "taskpaper-regex")]
+type Matcher = regex::Regex;
+/// Without the feature there is none: `matches` is refused when the
+/// query is read.
+#[cfg(not(feature = "taskpaper-regex"))]
+#[derive(Clone, Debug)]
+enum Matcher {}
+
+/// The compiled size a `matches` pattern may reach: a pattern is a
+/// person's line in a filter field; `a{1000}{1000}` and its like are
+/// refused in words rather than built.
+#[cfg(feature = "taskpaper-regex")]
+const MATCHER_SIZE: usize = 1 << 20;
+
+/// A `matches` pattern compiled: `fold` for the `[i]` modifier (the
+/// default), which here means "case does not count", with the pattern
+/// read as it is written. (birch lower-cases the pattern's text itself,
+/// which turns `\S` into `\s` and `[A-Z]` into `[a-z]`: not followed.)
+#[cfg(feature = "taskpaper-regex")]
+fn matcher(pattern: &str, fold: bool) -> Result<Matcher, String> {
+    regex::RegexBuilder::new(pattern)
+        .case_insensitive(fold)
+        .size_limit(MATCHER_SIZE)
+        .build()
+        .map_err(|e| {
+            // the crate's last line says what is wrong; the lines before
+            // it draw the pattern again with a caret
+            let text = e.to_string();
+            let why = text.lines().last().unwrap_or("").trim();
+            let why = why.strip_prefix("error: ").unwrap_or(why);
+            format!("matches: the pattern cannot be used: {why}")
+        })
+}
+
+#[cfg(feature = "taskpaper-regex")]
+fn is_match(m: &Matcher, text: &str) -> bool {
+    m.is_match(text)
+}
+#[cfg(not(feature = "taskpaper-regex"))]
+fn is_match(m: &Matcher, _text: &str) -> bool {
+    match *m {}
 }
 
 impl std::str::FromStr for Query {
@@ -926,6 +978,37 @@ fn list(items: &[&str]) -> String {
 }
 
 /// Every comparison of an expression (to check the relations).
+/// A `matches` comparison's pattern, compiled, or why it is refused. The
+/// pattern is the text written at the right of `matches` in the query
+/// (not an attribute's value: an outline's own text is not run as a
+/// pattern), and it compares text (`[i]`, the default, or `[s]`). With
+/// nothing at its right the comparison only asks whether the left is
+/// there, as birch has it, and needs no pattern.
+#[cfg(feature = "taskpaper-regex")]
+fn compile(c: &Cmp) -> Result<Option<Matcher>, String> {
+    match (&c.right, c.modifier) {
+        (None, _) => Ok(None),
+        (Some(Value::Str(s)), _) if s.is_empty() => Ok(None),
+        (Some(Value::Str(pattern)), Modifier::I | Modifier::S) => {
+            matcher(pattern, c.modifier == Modifier::I).map(Some)
+        }
+        (Some(Value::Str(_)), _) => {
+            Err("matches compares text: use it with [i] or [s], not [n] or [d]".into())
+        }
+        _ => Err(
+            "matches needs its pattern written in the query (in quotes), not taken from a tag"
+                .into(),
+        ),
+    }
+}
+#[cfg(not(feature = "taskpaper-regex"))]
+fn compile(_: &Cmp) -> Result<Option<Matcher>, String> {
+    Err(
+        "matches (regular expressions) is not in this build: use contains, beginswith or endswith"
+            .into(),
+    )
+}
+
 fn each_cmp(e: &Expr, f: &mut dyn FnMut(&Cmp)) {
     fn pred(p: &Pred, f: &mut dyn FnMut(&Cmp)) {
         match p {
@@ -1007,32 +1090,35 @@ impl Query {
                 });
             }
         };
-        let mut unsupported = None;
+        let mut refused: Option<(Range<usize>, String)> = None;
+        let mut matchers: Vec<Option<Matcher>> = vec![None; p.cmps];
         each_cmp(&expr, &mut |c| {
-            if let Some((r @ (Relation::Matches | Relation::Like), range)) = &c.relation
-                && unsupported.is_none()
-            {
-                unsupported = Some((*r, range.clone()));
+            if refused.is_some() {
+                return;
+            }
+            match &c.relation {
+                Some((Relation::Like, range)) => {
+                    refused = Some((
+                        range.clone(),
+                        "like is not supported (TaskPaper never matches with it): use contains, beginswith or endswith"
+                            .into(),
+                    ));
+                }
+                Some((Relation::Matches, range)) => match compile(c) {
+                    Ok(m) => matchers[c.id] = m,
+                    Err(message) => refused = Some((range.clone(), message)),
+                },
+                _ => {}
             }
         });
-        if let Some((r, range)) = unsupported {
-            let message = match r {
-                Relation::Matches => {
-                    "matches (regular expressions) is not supported yet: use contains, beginswith or endswith"
-                }
-                _ => {
-                    "like is not supported (TaskPaper never matches with it): use contains, beginswith or endswith"
-                }
-            };
-            return Err(QueryError {
-                range,
-                message: message.into(),
-            });
+        if let Some((range, message)) = refused {
+            return Err(QueryError { range, message });
         }
         Ok(Query {
             expr,
             cmps: p.cmps,
             counts: p.counts,
+            matchers,
         })
     }
 
@@ -1184,7 +1270,8 @@ fn relate(left: &Option<V>, relation: Relation, right: &Option<V>) -> bool {
         Relation::BeginsWith => strings().is_some_and(|(a, b)| a.starts_with(b)),
         Relation::Contains => strings().is_some_and(|(a, b)| a.contains(b)),
         Relation::EndsWith => strings().is_some_and(|(a, b)| a.ends_with(b)),
-        // (refused when the query is read)
+        // (`like` is refused when the query is read; `matches` is
+        // answered in `Eval::cmp`, with its compiled pattern)
         Relation::Like | Relation::Matches => false,
     }
 }
@@ -1204,10 +1291,12 @@ struct Eval<'a, 'o> {
     consts: Vec<[Option<Option<V>>; 2]>,
     /// counts of paths that do not depend on the item
     counts: Vec<Option<usize>>,
+    /// the query's `matches` patterns, by comparison
+    matchers: &'a [Option<Matcher>],
 }
 
 impl<'a, 'o> Eval<'a, 'o> {
-    fn new(o: &'a Outline<'o>, now: DateTime, q: &Query) -> Self {
+    fn new(o: &'a Outline<'o>, now: DateTime, q: &'a Query) -> Self {
         let n = o.items.len() + 1;
         let mut parent = vec![NONE; n];
         let mut end = vec![n; n];
@@ -1248,6 +1337,7 @@ impl<'a, 'o> Eval<'a, 'o> {
             work: 0,
             consts: (0..q.cmps).map(|_| [None, None]).collect(),
             counts: vec![None; q.counts],
+            matchers: &q.matchers,
         }
     }
 
@@ -1493,8 +1583,27 @@ impl<'a, 'o> Eval<'a, 'o> {
         if matches!(right, Value::Str(s) if s.is_empty()) {
             return Ok(left.is_some());
         }
+        if *relation == Relation::Matches {
+            // the pattern was compiled when the query was read; the left
+            // is matched as it is written (the pattern says how case
+            // counts), anywhere in it, as JavaScript's `match` does
+            let Some(m) = self.matchers.get(c.id).and_then(Option::as_ref) else {
+                return Ok(false);
+            };
+            let text = self.raw(&c.left, node)?;
+            return Ok(text.is_some_and(|t| is_match(m, &t)));
+        }
         let right = self.value(c, 1, right, node)?;
         Ok(relate(&left, *relation, &right))
+    }
+
+    /// A side of a comparison as text, not converted by the modifier.
+    fn raw(&mut self, v: &Value, node: usize) -> Result<Option<String>, QueryError> {
+        Ok(match v {
+            Value::Str(s) => (!s.is_empty()).then(|| s.clone()),
+            Value::Attr(name) => self.attribute(name, node),
+            Value::Count(e, _) => Some(self.expr(e, node)?.len().to_string()),
+        })
     }
 
     fn convert(&self, s: &str, m: Modifier) -> Option<V> {
@@ -1696,6 +1805,63 @@ mod tests {
         assert_eq!(names(FIXTURE, q), want, "{q}");
     }
 
+    /// `matches`, with the `taskpaper-regex` feature: the `regex` crate's
+    /// patterns, found anywhere in the text; case by the modifier.
+    #[cfg(feature = "taskpaper-regex")]
+    #[test]
+    fn matches_regular_expressions() {
+        let e = |q: &str| Query::parse(q).unwrap_err();
+        // anywhere in the text, case not counting by default
+        check("//@text matches \"^t\"", &["two", "three"]);
+        check("//@text matches \"^T\"", &["two", "three"]);
+        check("//@text matches[s] \"^T\"", &[]);
+        check("//@text matches \"e$\"", &["one", "five"]);
+        check("//@text matches \"@t\\\\(\\\\d+\\\\)\"", &["six"]);
+        // the pattern as written: a class of capitals still means capitals
+        // when case counts, and `\S` stays `\S` when it does not
+        check("//@text matches[s] \"[A-Z]\"", &[]);
+        check("//@text matches \"^\\\\S+$\"", &["one", "two", "five"]);
+        // a tag's value; a tag that is not there matches nothing
+        check("//@t matches \"^2\"", &["six"]);
+        check("//@nothing matches \".*\"", &[]);
+        // unquoted words are a pattern too; with `not`, `and`
+        check("//@text matches fo.r", &["four"]);
+        check("//not @text matches \"^t\" and @t", &["four", "six"]);
+        // nothing at the right: is the left there (birch)
+        check("//@t matches \"\"", &["three", "four", "six"]);
+        // refused in words, at the relation
+        let bad = e("//@text matches \"(?<=a)b\"");
+        assert!(
+            bad.message
+                .starts_with("matches: the pattern cannot be used: "),
+            "{}",
+            bad.message
+        );
+        assert!(bad.message.contains("look-around"), "{}", bad.message);
+        assert!(!bad.message.contains('\n'));
+        assert_eq!(bad.range, 8..15);
+        assert!(
+            e("//@text matches \"(a)\\\\1\"")
+                .message
+                .contains("backreferences")
+        );
+        assert!(e("//@text matches \"a(\"").message.starts_with("matches: "));
+        assert!(
+            e("//@text matches \"a{1000}{1000}{1000}\"")
+                .message
+                .starts_with("matches: ")
+        );
+        assert!(e("//@text matches[n] \"1\"").message.contains("[i] or [s]"));
+        assert!(e("//@text matches @t").message.contains("in the query"));
+        // linear: a pattern that makes a backtracking engine take forever
+        let text = format!("- {}!\n", "a".repeat(100_000));
+        let o = Outline::parse(&text);
+        let q = Query::parse("//@text matches \"^- (a+)+$\"").unwrap();
+        let start = std::time::Instant::now();
+        assert!(q.evaluate(&o, now()).unwrap().is_empty());
+        assert!(start.elapsed() < std::time::Duration::from_secs(5));
+    }
+
     /// birch's `item-path-spec.coffee`, on its fixture written as text
     /// (an item's text holds its tags here: `three @t`).
     #[test]
@@ -1895,8 +2061,11 @@ mod tests {
             e("\"open").message,
             "at the end of the query: expected '\"' to close the string"
         );
-        assert!(e("//@text matches \"a.*\"").message.starts_with("matches"));
-        assert_eq!(e("//@text matches \"a.*\"").range, 8..15);
+        #[cfg(not(feature = "taskpaper-regex"))]
+        {
+            assert!(e("//@text matches \"a.*\"").message.starts_with("matches"));
+            assert_eq!(e("//@text matches \"a.*\"").range, 8..15);
+        }
         assert!(e("x like y").message.starts_with("like"));
         let deep = "(".repeat(100) + "a" + &")".repeat(100);
         assert!(e(&deep).message.contains("nests"));

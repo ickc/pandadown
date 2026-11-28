@@ -436,9 +436,24 @@ with the error's `range` in the query, for an editor to underline.
 
 ### What is not supported, or differs from birch
 
-- `matches` (regular expressions) and `like` are an error that says so
-  (pandadown has no regular-expression engine and takes no dependency for
-  one; `like` never matches in birch).
+- `matches` (regular expressions) needs the crate's `taskpaper-regex`
+  feature, which an editor turns on (Panda does); without it, as in the
+  `pandadown` command, it is an error that says so. With it, the pattern
+  is the [`regex`](https://docs.rs/regex) crate's, not JavaScript's
+  `RegExp` as in TaskPaper:
+  - it is found anywhere in the text (`@text matches "^- call"` anchors
+    it), in time linear in the text, whatever the pattern: so **no
+    backreferences (`\1`) and no look-around (`(?=…)`, `(?<=…)`)**, which
+    are refused in words when the query is read, as is a pattern that
+    cannot be read or would compile to more than 1 MB;
+  - the classes are Unicode's (`\d` is any digit, `\w` any letter);
+  - `[i]` (the default) means case does not count, `[s]` that it does,
+    with the pattern read as written (birch lower-cases the pattern's
+    own text, so that `\S` becomes `\s` there: not followed); `[n]` and
+    `[d]` are refused;
+  - the pattern is what is written in the query, not a tag's value (an
+    outline's text is never run as a pattern).
+- `like` is an error that says so (it never matches in birch).
 - `@id`: TaskPaper's ids are not in the text; it is never set. Tags named
   `id`, `text` and `type` are not attributes (birch reserves them).
 - A missing attribute on the right of `beginswith`, `contains` or
@@ -490,4 +505,5 @@ date.
   HTML, the writer and the edits (`tests/pathological.rs`,
   `linear_time_taskpaper`); a 100,000-line outline (4.5 MB) is read to
   HTML in about 0.3 s, its spans in about 0.1 s.
-- No inline markup in items; no `matches`; dates without time zones.
+- No inline markup in items; `matches` only with the `taskpaper-regex`
+  feature; dates without time zones.

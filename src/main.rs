@@ -271,6 +271,7 @@ fn main() -> ExitCode {
             tab_stop,
             columns,
             sources,
+            fragments: Vec::new(),
         };
         match output {
             Output::Html => out.write_all(pandadown::markdown_to_html(&input, &opts).as_bytes()),

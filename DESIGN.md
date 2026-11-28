@@ -2957,6 +2957,64 @@ found anywhere in the left's text, with case by the modifier.
 `docs/taskpaper.md` lists where this is not JavaScript's `RegExp`.
 
 
+## Fragments: one document, a structure each (2026-11-28)
+
+**`Options::fragments`** reads only some lines of a text, in ranges
+(each a *fragment*), as one document for everything a document resolves
+as a whole, and with a block structure of its own for each fragment. The
+case it is for: a notebook whose Markdown cells sit between code cells in
+one text (Jupytext's Markdown). Jupyter, and pandoc's own `-f ipynb`, read
+each cell on its own, which breaks what a document shares: a footnote or a
+reference link defined in one cell is text in another. Read as one
+document, the cells share it; read as one *text*, a fence or a list left
+open in one cell would swallow the cells after it, which is not how a
+notebook's cells are written or kept (a cell is saved on its own).
+
+What is shared, and how each behaves (as in one document):
+
+| | across the fragments |
+|---|---|
+| link reference definitions | one table; a label defined twice: the first wins (CommonMark's rule, commonmark-hs's; pandoc's markdown reader keeps the last, with a warning) |
+| footnote definitions | one table, the first wins; notes numbered across the fragments and written once, at the end (`markdown_to_html_blocks`' end piece) |
+| automatic identifiers | kept unique across (`# Intro` twice: `intro`, `intro-1`) |
+| headings as implicit references | any fragment's heading, from any fragment |
+| example lists | `(@)` numbered across; `(@label)` references resolve across |
+| citations' note numbers | counted across |
+| metadata, title block | only at the start of a first fragment that begins at line 1; elsewhere `---` is what it is in a document's body |
+
+What ends with each fragment, as the end of a text ends it: every open
+block (a fenced or indented code block, an HTML block, a list, a block
+quote, a fenced div, a footnote's definition, display math, raw TeX), so
+also emphasis and links, which never cross blocks. A fragment's first
+lines continue nothing before it: no lazy continuation, no definition's
+term from the fragment before, no table's caption across the boundary, no
+attribute block reaching the next fragment's block, no native `<div>`
+folded around what is between fragments. Lookahead (grid tables, raw TeX,
+a div's fence held by a code block) stops at the fragment's end.
+
+**How.** One block parser and one tree for all fragments. The parser
+skips the lines between fragments (their numbers still counted, so lines
+and offsets are the text's), and at a fragment's end does what the end of
+a text does (an empty last line read, every block closed), then adds a
+`PartEnd` node to the top level: nothing in the AST, but a block, so that
+nothing after it takes a block before it for its own (a definition list's
+term, a table's caption) and the converter ends a native div and drops
+attributes there. Everything collected for later (references, notes,
+example labels, headings for identifiers) is the tree's, so the second
+phase resolves across fragments with no change. A text read whole is
+the same as before (the loop's only new work is a line count: a 14 MB
+pfm document to HTML, 619 ms before and 622 ms after, ±5 ms, the same
+memory); a text read in fragments costs what its fragments' lines cost,
+plus a vector of line starts.
+
+**Tested** (`tests/fragments.rs`): definitions shared, one document's
+first-wins, identifiers, examples and implicit references across, the
+metadata rule, the lines and spans of the text; and 3,000 random
+documents of fragments that refer to nothing (open fences, lists, quotes,
+divs, `<div>`s, comments, attribute blocks, terms, captions, display
+math, raw TeX, unique headings), with unread lines between: their HTML
+pieces and source spans are each fragment's read alone, exactly.
+
 ## JavaScript and wasm
 
 pandadown has no `unsafe`, and wasm exports from Rust (`no_mangle`, reading

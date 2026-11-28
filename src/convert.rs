@@ -144,6 +144,20 @@ pub(crate) fn convert_each(
             attr_start = attr_start.or(Some(lines.0));
             continue;
         }
+        if let Kind::PartEnd = node.kind {
+            // (Options::fragments: what a fragment holds open ends with
+            // it, as the end of a text ends it)
+            attr_start = None;
+            if let Some(d) = &mut divs {
+                let mut out = Vec::new();
+                d.finish(&mut out);
+                if !out.is_empty() {
+                    f(out, (first.take().unwrap_or(last), last));
+                }
+                *d = Divs::new(0);
+            }
+            continue;
+        }
         if let Some(s) = attr_start.take() {
             lines.0 = s;
         }
@@ -618,7 +632,7 @@ fn cell_spans(
     out: &mut Vec<crate::spans::Raw>,
 ) {
     let ext = c.cell_ext();
-    let tree = block::parse_recording(text, ext);
+    let tree = block::parse_recording(text, ext, &[]);
     out.extend(tree.element_spans());
     if let Some(r) = &tree.rec {
         out.extend_from_slice(&r.spans);
@@ -1321,7 +1335,7 @@ impl Converter<'_> {
                 out.extend(self.blocks(n));
                 return;
             }
-            Kind::FootnoteDef | Kind::AttrBlock(_) | Kind::RefDefs => return,
+            Kind::FootnoteDef | Kind::AttrBlock(_) | Kind::RefDefs | Kind::PartEnd => return,
             Kind::Paragraph | Kind::Caption { .. } if self.caption_paras.contains(&n) => return,
             Kind::Caption { .. } => {
                 // no table's: the paragraph it was, then its blocks
@@ -1750,7 +1764,7 @@ impl Converter<'_> {
     /// in this one (references, notes and examples are the document's).
     fn cell_blocks(&self, text: &str) -> Vec<Block> {
         let ext = self.cell_ext();
-        let tree = block::parse_blocks(text, ext);
+        let tree = block::parse_blocks(text, ext, &[]);
         let c = self.cell_converter(&tree, ext);
         let mut out = Vec::new();
         for &k in tree.children(0) {

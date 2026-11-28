@@ -25,6 +25,9 @@
 //! - **Where the syntax is**: [`source_spans`], each construct's range in
 //!   the input and its markers' (to style the source as the reader reads
 //!   it).
+//! - **In fragments** ([`Options::fragments`]): only some lines of a text
+//!   (a notebook's Markdown cells), one document for references, notes
+//!   and identifiers, a block structure for each.
 //! - **TaskPaper** ([`taskpaper`]): outlines as a model with spans for an
 //!   editor, to pandoc's AST and back, TaskPaper 3's queries, and edits.
 //!
@@ -121,6 +124,29 @@ pub struct Options {
     /// rebase_relative_paths uses them. ([`join_files`] makes the text and
     /// these from several files.)
     pub sources: Vec<Source>,
+    /// Read only these lines of the text, each range (its first and last
+    /// line, counted from 1 as [`HtmlBlock::lines`] counts them) a
+    /// *fragment*; empty (the default): the whole text, one fragment.
+    ///
+    /// The fragments are one document for all that a document resolves as
+    /// a whole: link reference definitions, footnotes (numbered across them
+    /// and written once, at the end), example list numbers, automatic
+    /// identifiers kept unique, headings as implicit references,
+    /// citations' note numbers. Each has a block structure of its own, as
+    /// if it were read alone: whatever a fragment leaves open (a fenced
+    /// code block, a list, a block quote, a `<div>`, an attribute block)
+    /// ends with it, and a fragment's first lines continue nothing before
+    /// it (no definition's term, no table's caption). What is between
+    /// fragments is not read at all; lines and offsets stay the text's.
+    /// A metadata or title block is read only at the start of a first
+    /// fragment that begins at line 1.
+    ///
+    /// For a text whose readable parts are interleaved with other things
+    /// (a notebook's Markdown cells, between its code cells). The ranges
+    /// are taken as given, in order: one that begins at or before the end
+    /// of the one before begins after it, and one left empty is no
+    /// fragment.
+    pub fragments: Vec<(usize, usize)>,
 }
 
 /// A file that the text, or a part of it from a line on, came from
@@ -141,6 +167,7 @@ impl Options {
             tab_stop: 4,
             columns: 72,
             sources: Vec::new(),
+            fragments: Vec::new(),
         }
     }
 
@@ -157,6 +184,7 @@ impl Options {
             tab_stop: 0,
             columns: self.columns,
             sources: Vec::new(),
+            fragments: Vec::new(),
         }
     }
 }
@@ -208,6 +236,22 @@ pub fn parse_format(input: &str, format: &str) -> Result<Pandoc, FormatError> {
     Ok(parse(input, Extensions::from_format(format)?))
 }
 
+/// `Options::fragments` made apart and in order (see there); `None` for
+/// the whole text, `Some` of none for nothing.
+fn fragments(opts: &Options) -> Option<Vec<(usize, usize)>> {
+    if opts.fragments.is_empty() {
+        return None;
+    }
+    let mut out: Vec<(usize, usize)> = Vec::with_capacity(opts.fragments.len());
+    for &(a, b) in &opts.fragments {
+        let a = a.max(out.last().map_or(1, |l| l.1 + 1));
+        if a <= b {
+            out.push((a, b));
+        }
+    }
+    Some(out)
+}
+
 /// The input made ready: tabs expanded, normalized, the metadata block (if
 /// any) read and split off.
 struct Prepared<'a> {
@@ -222,6 +266,9 @@ struct Prepared<'a> {
     /// citations' note numbers so far (pandoc's markdown counts the
     /// metadata's first)
     notes: cite::NoteNumbers,
+    /// the fragments' lines in the body (`Options::fragments`): empty for
+    /// the whole body; one past its end when none is left
+    parts: Vec<(usize, usize)>,
 }
 
 /// With `unterminated`, the text is a metadata value, read as it is; a
@@ -264,13 +311,35 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         text = Cow::Owned(ended);
     }
     let ext = opts.extensions;
+    let fragments = fragments(opts);
+    // where a metadata or title block may be: the whole text, or the first
+    // fragment if it begins the text
+    let head: &str = match &fragments {
+        None => &text,
+        Some(f) => match f.first() {
+            Some(&(1, last)) => {
+                let mut end = 0;
+                for _ in 0..last {
+                    match text[end..].find('\n') {
+                        Some(k) => end += k + 1,
+                        None => {
+                            end = text.len();
+                            break;
+                        }
+                    }
+                }
+                &text[..end]
+            }
+            _ => "",
+        },
+    };
     // pfm: a title block first; YAML's values, after it, win over its
     let pandoc_title = (ext.is_pfm() && ext.has(Extension::PandocTitleBlock))
-        .then(|| title::title_block(&text, ext))
+        .then(|| title::title_block(head, ext))
         .flatten();
     let mmd_title = || {
         (ext.is_pfm() && ext.has(Extension::MmdTitleBlock))
-            .then(|| title::mmd_title_block(&text))
+            .then(|| title::mmd_title_block(head))
             .flatten()
     };
     // (mutated only with YAML)
@@ -279,7 +348,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     let title = body;
     #[cfg(feature = "yaml")]
     if ext.has(Extension::YamlMetadataBlock)
-        && let Some((yaml_text, end)) = yaml::front_matter(&text[body..])
+        && let Some((yaml_text, end)) = yaml::front_matter(&head[body.min(head.len())..])
     {
         let inner = opts.inner();
         // (a value without a final line ending is parsed without one,
@@ -295,6 +364,22 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         }
     }
     let lines = text[..body].matches('\n').count();
+    // the fragments in the body's lines
+    let parts = match fragments {
+        None => Vec::new(),
+        Some(f) => {
+            let mut parts: Vec<(usize, usize)> = f
+                .into_iter()
+                .filter(|&(_, b)| b > lines)
+                .map(|(a, b)| (a.saturating_sub(lines).max(1), b - lines))
+                .collect();
+            if parts.is_empty() {
+                // (a fragment past every line: nothing is read)
+                parts.push((usize::MAX, usize::MAX));
+            }
+            parts
+        }
+    };
     Prepared {
         text,
         body,
@@ -302,6 +387,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         lines,
         meta,
         notes: cite::NoteNumbers::default(),
+        parts,
     }
 }
 
@@ -320,7 +406,7 @@ fn convert_each(
     let tree = if unterminated {
         block::parse_unterminated(text, ext)
     } else {
-        block::parse_blocks(text, ext)
+        block::parse_blocks(text, ext, &p.parts)
     };
     let mut notes = ext.has(Extension::Citations).then(|| p.notes.clone());
     convert::convert_each(
@@ -457,7 +543,7 @@ pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
 pub fn source_spans(input: &str, opts: &Options) -> Vec<Span> {
     let p = prepare(input, opts, false);
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
-    let tree = block::parse_recording(&p.text[p.body..], ext);
+    let tree = block::parse_recording(&p.text[p.body..], ext, &p.parts);
     let mut raw = tree.element_spans();
     if let Some(r) = &tree.rec {
         raw.extend_from_slice(&r.spans);

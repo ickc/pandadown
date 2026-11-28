@@ -139,6 +139,12 @@ flowchart TD
   indentation, `$$` holding lines open as math, a div's closing fence
   held by a code block that closes later (`ends_ahead`, the one place
   the block parser looks ahead for an end), `#` list markers.
+- **Fragments** (`Options::fragments`): the lines between them are
+  skipped; at a fragment's end the parser does what a text's end does
+  (an empty line, every block closed) and adds a `PartEnd` node, which
+  nothing after it continues; lookahead stops at the fragment's end
+  (`Parser::doc`). The tables collected for later stay one for all
+  (DESIGN.md, "Fragments").
 - **Nesting** is capped at 128 (`MAX_NESTING`): deeper container markers
   are text, so that nothing that walks the AST overflows the stack.
 

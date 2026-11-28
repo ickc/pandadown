@@ -196,7 +196,7 @@ pub fn tables(input: &str, opts: &Options) -> Vec<Table> {
     let p = crate::prepare(input, opts, false);
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
     let body = &p.text[p.body..];
-    let tree = block::parse_recording(body, ext);
+    let tree = block::parse_recording(body, ext, &p.parts);
     let Some(rec) = &tree.rec else {
         return Vec::new();
     };

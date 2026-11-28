@@ -151,6 +151,11 @@ pub(crate) enum Kind {
     /// block all the same (it keeps a definition list from going on, as in
     /// commonmark-hs)
     RefDefs,
+    /// where a part of the text ends (`Options::fragments`), on the line
+    /// after its last: nothing, a top-level block that nothing before it
+    /// reaches past (a definition list, a table's caption, an attribute
+    /// block, a native div)
+    PartEnd,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -380,14 +385,16 @@ fn accepts_lines(k: &Kind) -> bool {
     )
 }
 
-/// Parse the block structure of a whole document.
-pub(crate) fn parse_blocks(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, false, false)
+/// Parse the block structure of a whole document; with `parts` (lines,
+/// first and last, from 1, in order and apart), of those lines only, each
+/// part's blocks ending with it (`Options::fragments`).
+pub(crate) fn parse_blocks(input: &str, ext: Extensions, parts: &[(usize, usize)]) -> BlockTree {
+    parse_blocks_with(input, ext, false, false, parts)
 }
 
 /// As [`parse_blocks`], recording for the source spans (`BlockTree::rec`).
-pub(crate) fn parse_recording(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, false, true)
+pub(crate) fn parse_recording(input: &str, ext: Extensions, parts: &[(usize, usize)]) -> BlockTree {
+    parse_blocks_with(input, ext, false, true, parts)
 }
 
 /// As [`parse_blocks`], for text that pandoc parses without a final line
@@ -400,7 +407,7 @@ pub(crate) fn parse_recording(input: &str, ext: Extensions) -> BlockTree {
 /// ending there: DESIGN.md, "Upstream issues" 5); only the line's text
 /// has none (an HTML block's last line, as commonmark-hs's).
 pub(crate) fn parse_unterminated(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, true, false)
+    parse_blocks_with(input, ext, true, false, &[])
 }
 
 /// Each top-level block's last line that is not blank (`Node::end_line`),
@@ -440,7 +447,38 @@ fn end_lines(nodes: &mut [Node], text: &str, lines: usize) {
     }
 }
 
-fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool, record: bool) -> BlockTree {
+/// Where each line of `input` begins (a line ends at `\n`, `\r\n` or a lone
+/// `\r`).
+fn line_starts(input: &str) -> Vec<usize> {
+    let b = input.as_bytes();
+    let mut out = vec![0];
+    let mut i = 0;
+    while let Some(k) = memchr_any(&b[i..]) {
+        i += k;
+        i += if b[i] == b'\r' && b.get(i + 1) == Some(&b'\n') {
+            2
+        } else {
+            1
+        };
+        if i < b.len() {
+            out.push(i);
+        }
+    }
+    out
+}
+
+/// The first `\n` or `\r` in `b`.
+fn memchr_any(b: &[u8]) -> Option<usize> {
+    b.iter().position(|&c| c == b'\n' || c == b'\r')
+}
+
+fn parse_blocks_with(
+    input: &str,
+    ext: Extensions,
+    unterminated: bool,
+    record: bool,
+    parts: &[(usize, usize)],
+) -> BlockTree {
     let mut p = Parser {
         ext,
         nodes: vec![Node::new(Kind::Document, 0, 0, 1)],
@@ -491,34 +529,84 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool, record: b
     let find = |c: char, from: usize| input[from..].find(c).map(|k| from + k);
     let (mut next_lf, mut next_cr) = (find('\n', 0), find('\r', 0));
     let mut start = 0;
-    while start < bytes.len() {
+    // with parts: the part read (its index; `usize::MAX` before the first),
+    // whether it is open, and where each line starts (to find where a part
+    // ends before reading it)
+    let mut part = usize::MAX;
+    let mut in_part = false;
+    let line_starts: Vec<usize> = if parts.is_empty() {
+        Vec::new()
+    } else {
+        line_starts(input)
+    };
+    let mut number = 0;
+    let mut ended_unterminated = false;
+    loop {
+        if start >= bytes.len() {
+            break;
+        }
         if next_lf.is_some_and(|n| n < start) {
             next_lf = find('\n', start);
         }
         if next_cr.is_some_and(|r| r < start) {
             next_cr = find('\r', start);
         }
-        let end = match (next_lf, next_cr) {
-            (Some(n), Some(r)) => n.min(r),
+        let (end, last) = match (next_lf, next_cr) {
+            (Some(n), Some(r)) => (n.min(r), false),
             (n, r) => match n.or(r) {
-                Some(e) => e,
-                None => break,
+                Some(e) => (e, false),
+                None => (bytes.len(), true),
             },
         };
+        let after = if last {
+            end
+        } else if input[end..].starts_with("\r\n") {
+            end + 2
+        } else {
+            end + 1
+        };
+        number += 1;
+        if !parts.is_empty() {
+            if in_part && number > parts[part].1 {
+                p.end_part(start);
+                in_part = false;
+            }
+            if !in_part {
+                // the next part that has lines from here
+                let mut k = if part == usize::MAX { 0 } else { part + 1 };
+                while k < parts.len() && parts[k].1 < number {
+                    k += 1;
+                }
+                if k < parts.len() && parts[k].0 <= number {
+                    part = k;
+                    in_part = true;
+                    // the part's text ends where the line after its last
+                    // begins (lookahead stops there)
+                    let to = line_starts.get(parts[k].1).copied().unwrap_or(bytes.len());
+                    p.begin_part(&input[..to]);
+                } else {
+                    // (between parts, or after the last: not read)
+                    if k >= parts.len() && part != usize::MAX {
+                        break;
+                    }
+                    start = after;
+                    continue;
+                }
+            }
+            p.line_number = number - 1;
+        }
         p.line_start = start;
+        if last {
+            p.eof_unterminated = unterminated;
+            ended_unterminated = true;
+        }
         p.incorporate_line(&input[start..end]);
-        start = end
-            + if input[end..].starts_with("\r\n") {
-                2
-            } else {
-                1
-            };
+        start = after;
     }
     p.line_start = start;
-    if start < bytes.len() {
-        p.eof_unterminated = unterminated;
-        p.incorporate_line(&input[start..]);
-    } else if !bytes.is_empty() {
+    // the text's end ends the part read last (one after the last has ended
+    // already)
+    if (parts.is_empty() || in_part) && !bytes.is_empty() && !ended_unterminated {
         // a final line ending starts an empty last line (as commonmark-hs
         // sees it): unclosed code and HTML blocks keep it
         p.incorporate_line("");
@@ -529,7 +617,12 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool, record: b
     p.finalize(0);
     // (a final line ending's empty line, which `line_number` counts, is
     // no line of the text)
-    let lines = p.line_number - usize::from(input.ends_with('\n'));
+    let lines = if parts.is_empty() || in_part {
+        p.line_number - usize::from(input.ends_with('\n'))
+    } else {
+        // (the last part ended before the text's end)
+        line_starts.len()
+    };
     end_lines(&mut p.nodes, input, lines);
     let mut next_sibling = vec![usize::MAX; p.nodes.len()];
     for node in &p.nodes {
@@ -550,6 +643,45 @@ fn parse_blocks_with(input: &str, ext: Extensions, unterminated: bool, record: b
 }
 
 impl<'a> Parser<'a> {
+    /// A part begins (`Options::fragments`): nothing from the one before
+    /// reaches into it, and nothing in it looks past `doc`, its text's end.
+    fn begin_part(&mut self, doc: &'a str) {
+        self.doc = doc;
+        self.next_attrs = Vec::new();
+        self.math_open = usize::MAX;
+        self.swallow_blank = false;
+        // (caches by line number: the part's end read an empty line under
+        // the number of the line after it)
+        self.ends_ahead_cache = (usize::MAX, false, 0);
+        self.nn_cache.0 = usize::MAX;
+        self.colon_cache.0 = usize::MAX;
+        self.refdef_cache.set((usize::MAX, 0, false));
+    }
+
+    /// The part read ends before the line that begins at `at`: as the end
+    /// of a text ends it (its final line ending's empty line, every block
+    /// closed), and a `PartEnd` block marks it.
+    fn end_part(&mut self, at: usize) {
+        let number = self.line_number;
+        self.line_start = at;
+        self.incorporate_line("");
+        while self.tip != 0 {
+            self.finalize(self.tip);
+        }
+        self.line_number = number;
+        let id = self.nodes.len();
+        let mut node = Node::new(Kind::PartEnd, 0, 1, number + 1);
+        node.offset = at;
+        node.open = false;
+        self.nodes.push(node);
+        self.nodes[0].children.push(id);
+        self.nodes[0].last_block = id;
+        if let Some(r) = &mut self.rec {
+            r.node(id, at);
+        }
+        self.next_attrs = Vec::new();
+    }
+
     /// Is a block start at `container` refused (see `parse_unterminated`)?
     /// Not in a block quote: pandoc's markdown parses its text again, with
     /// a final line ending (a list item's, without).
@@ -1367,7 +1499,9 @@ impl<'a> Parser<'a> {
                     Continue::NotMatched
                 }
             }
-            Kind::Heading { .. } | Kind::ThematicBreak | Kind::RefDefs => Continue::NotMatched,
+            Kind::Heading { .. } | Kind::ThematicBreak | Kind::RefDefs | Kind::PartEnd => {
+                Continue::NotMatched
+            }
             Kind::CodeBlock(c) => {
                 if c.fenced {
                     let (fc, fl, fo) = (c.fence_char, c.fence_len, c.fence_offset);

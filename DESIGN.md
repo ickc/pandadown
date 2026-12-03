@@ -2571,6 +2571,37 @@ build differ by up to 0.4M):
 (`parse`: 25 MB). A document of ordinary size (tens of kilobytes) takes
 well under a millisecond: fast enough to read again at each keystroke.
 
+**A few kinds alone** (`source_spans_where(input, opts, keep)`,
+2026-12-03). A reader that wants only some kinds (Panda's rename, which
+reads every link destination and wikilink of a note to keep them working)
+paid for every span: about 7 spans for each `[a](x.md)`, held three times
+over at the end (the parsers' list, the sorted one, the answer), 24 bytes
+each. `keep` is asked of each span's kind as it is made: the block
+parser's spans and the element spans are filtered before they are
+gathered, and the inline walk filters each block's spans when the next
+block begins (`convert::keep_from`), so what is not kept is held for one
+block at a time; `finish` filters what is left (a title block's,
+metadata's). The answer is `source_spans`' filtered, which
+`tests/source_spans.rs` checks on every test input (the links' kinds,
+markers, elements, each kind alone) and on the random documents and grid
+tables. Measured by Panda (`panda-core`'s `examples/links_memory.rs`,
+peak resident memory of its scan of one note, release build), before and
+after:
+
+| note | before | after |
+|---|--:|--:|
+| prose, a link every three sentences, 10 MB | 58.9 MB (162 ms) | 34.3 MB (100 ms) |
+| a list, a link an item, 1 MB | 29.3 MB | 21.5 MB |
+| nothing but links, in paragraphs of 80, 13 MB | 481 MB (1.5 s) | 134 MB (0.7 s) |
+| nothing but links, one paragraph, 13 MB | 976 MB | 982 MB |
+
+The last is the inline parser's own state for one paragraph of 1.3
+million links (its brackets, 168 bytes each, its tokens, and the
+paragraph's spans before they are filtered), which `parse` holds too
+(1.41 GB for that note). Lowering it would mean a smaller bracket and
+filtering inside `Parser::record`, for a paragraph no real note has: not
+done.
+
 **What is left**: what is not covered (above); spans for a changed block
 alone (the whole text is read each time, as for the lines); offsets in
 the units a consumer counts in (UTF-16 in JavaScript: a conversion per

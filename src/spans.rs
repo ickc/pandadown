@@ -705,12 +705,13 @@ impl BlockRec {
 /// body's offsets), the metadata's, mapped back through the preparation;
 /// empty ones dropped (a span inside a stretch the preparation replaced).
 /// `meta`: where a title block ends and where the body begins, in the
-/// prepared text.
+/// prepared text. Only the kinds `keep` takes (`raw` may hold others).
 pub(crate) fn finish(
     input: &str,
     prepared: &str,
     meta: (usize, usize),
     tab_stop: usize,
+    keep: &dyn Fn(SpanKind) -> bool,
     raw: Vec<Raw>,
 ) -> Vec<Span> {
     let origin = Origin::new(input, prepared, tab_stop);
@@ -738,7 +739,7 @@ pub(crate) fn finish(
             (r.cont, r.more),
         ));
     }
-    all.retain(|x| x.0 < x.1);
+    all.retain(|x| x.0 < x.1 && keep(x.3));
     all.sort_by_key(|x| (x.0, std::cmp::Reverse(x.1), x.2));
     // each span nests in the spans open where it begins, or begins after
     // their end; one that would cross is a bug, and is dropped

@@ -2,12 +2,13 @@
 //! on random documents; true to the AST (what the spans show, the AST
 //! has, case by case, and each difference said); markers pinned by their
 //! properties; offsets of the input as given, through every change the
-//! reader makes before it parses. The comparison with pandoc's sourcepos
+//! reader makes before it parses; `source_spans_where` the same spans
+//! filtered. The comparison with pandoc's sourcepos
 //! is `scripts/check_spans.py` (DESIGN.md, "Source positions").
 
 use std::fs;
 
-use pandadown::{Extensions, Options, Span, SpanKind, source_spans};
+use pandadown::{Extensions, Options, Span, SpanKind, source_spans, source_spans_where};
 use serde::Deserialize;
 
 #[path = "common/expected.rs"]
@@ -106,6 +107,56 @@ fn every_test_input_is_well_formed() {
         "{} failed:\n{}",
         bad.len(),
         bad.join("\n--\n")
+    );
+}
+
+/// `source_spans_where` is `source_spans` filtered: for a link scanner's
+/// kinds (destinations and wikilinks), markers, elements, and each kind
+/// the answer has alone.
+fn filtered_agree(text: &str, ext: Extensions, all: &[Span]) -> Result<(), String> {
+    let opts = Options::new(ext);
+    let check = |name: &str, keep: &dyn Fn(SpanKind) -> bool| {
+        let want: Vec<Span> = all.iter().filter(|s| keep(s.kind)).cloned().collect();
+        let got = source_spans_where(text, &opts, keep);
+        if got == want {
+            Ok(())
+        } else {
+            Err(format!("filtered ({name}): {got:?}, not {want:?}"))
+        }
+    };
+    check("links", &|k| {
+        matches!(k, SpanKind::LinkDestination | SpanKind::WikiLink)
+    })?;
+    check("markers", &|k| k.is_marker())?;
+    check("elements", &|k| !k.is_marker())?;
+    let mut kinds: Vec<SpanKind> = all.iter().map(|s| s.kind).collect();
+    kinds.sort_by_key(|k| k.name());
+    kinds.dedup();
+    for kind in kinds {
+        check(kind.name(), &|k| k == kind)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn filtered_on_every_test_input() {
+    let mut bad = Vec::new();
+    for (format, text) in test_inputs() {
+        for format in [format.as_str(), "pfm", "pfm+wikilinks_title_after_pipe"] {
+            let Ok(ext) = Extensions::from_format(format) else {
+                continue;
+            };
+            let s = source_spans(&text, &Options::new(ext));
+            if let Err(e) = filtered_agree(&text, ext, &s) {
+                bad.push(format!("{format}: {e}\n{text:?}"));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} failed:\n{}",
+        bad.len(),
+        bad[..bad.len().min(5)].join("\n--\n")
     );
 }
 
@@ -392,7 +443,8 @@ fn random_documents() {
         let s = source_spans(&doc, &Options::new(ext));
         let r = well_formed(&doc, &s)
             .and_then(|()| markers_hold(&doc, ext, &s))
-            .and_then(|()| agree(&doc, ext));
+            .and_then(|()| agree(&doc, ext))
+            .and_then(|()| filtered_agree(&doc, ext, &s));
         if let Err(e) = r {
             bad.push(format!("{fmt}: {e}\n{doc:?}"));
         }
@@ -473,6 +525,7 @@ fn random_grid_tables() {
         let s = source_spans(&doc, &Options::new(ext));
         let r = well_formed(&doc, &s)
             .and_then(|()| markers_hold(&doc, ext, &s))
+            .and_then(|()| filtered_agree(&doc, ext, &s))
             .and_then(|()| match overlapping_cells(&doc, ext) {
                 // (their text is the AST's twice, the spans' once)
                 true => Ok(()),

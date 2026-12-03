@@ -541,15 +541,40 @@ pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
 /// ]);
 /// ```
 pub fn source_spans(input: &str, opts: &Options) -> Vec<Span> {
+    source_spans_where(input, opts, |_| true)
+}
+
+/// [`source_spans`], only the spans whose kind `keep` takes: the same
+/// spans as its answer filtered, without holding the others (but one
+/// block's at a time). For a reader of a few kinds in a large text (an
+/// editor's scan of every link's destination: `LinkDestination`,
+/// `WikiLink`), whose memory is then that of the spans it keeps.
+///
+/// ```
+/// use pandadown::{Extensions, Options, SpanKind};
+///
+/// let text = "# [a](x.md)\n\n*[b](<y z.md> \"t\")*\n\n[r]: w.md\n";
+/// let spans = pandadown::source_spans_where(text, &Options::new(Extensions::COMMONMARK_X), |k| {
+///     k == SpanKind::LinkDestination
+/// });
+/// let dests: Vec<&str> = spans.iter().map(|s| &text[s.range.clone()]).collect();
+/// assert_eq!(dests, ["x.md", "<y z.md>", "w.md"]);
+/// ```
+pub fn source_spans_where(
+    input: &str,
+    opts: &Options,
+    keep: impl Fn(SpanKind) -> bool,
+) -> Vec<Span> {
     let p = prepare(input, opts, false);
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
     let tree = block::parse_recording(&p.text[p.body..], ext, &p.parts);
     let mut raw = tree.element_spans();
+    raw.retain(|r| keep(r.kind));
     if let Some(r) = &tree.rec {
-        raw.extend_from_slice(&r.spans);
+        raw.extend(r.spans.iter().filter(|r| keep(r.kind)));
     }
-    convert::inline_spans(&tree, ext, &mut raw);
-    spans::finish(input, &p.text, (p.title, p.body), opts.tab_stop, raw)
+    convert::inline_spans(&tree, ext, &keep, &mut raw);
+    spans::finish(input, &p.text, (p.title, p.body), opts.tab_stop, &keep, raw)
 }
 
 /// Markdown straight to pandoc's JSON (as [`parse_with`] then

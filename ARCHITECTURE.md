@@ -39,7 +39,7 @@ own; the block tree is internal and never leaves the crate.
 
 | module | lines (about) | what it does |
 |---|--:|---|
-| `lib.rs` | 800 | the API: `parse*`, `markdown_to_html`, `markdown_to_html_blocks`, `source_spans`, `markdown_to_json`, `join_files`; input preparation |
+| `lib.rs` | 800 | the API: `parse*`, `markdown_to_html`, `markdown_to_html_blocks`, `source_spans` (`source_spans_where`: some kinds alone), `markdown_to_json`, `join_files`; input preparation |
 | `spans.rs` | 770 | the source spans: their kinds, what the parsers record into, the map from the prepared text back to the input, a grid table cell's spans cut at its lines, the spans put in order |
 | `main.rs` | 200 | the `pandadown` command |
 | `ext.rs` | 570 | `Extension` (81 names), `Extensions` (a 128-bit set and a dialect flag), format strings |
@@ -310,6 +310,10 @@ flowchart LR
   it (`atom`, with the token's index); a bracket keeps where it opens and
   closes and what follows it; emphasis is read off the matched delimiter
   runs by a walk that mirrors `build` (`record`).
+- **Some kinds alone** (`source_spans_where`): a `keep` on the kind,
+  asked of the block parser's spans as they are gathered and of the
+  inline walk's after each block (`convert::keep_from`), so that what is
+  not kept is held for one block at a time.
 - **Offsets** go from a block's inline text to its text (`Node::content`),
   to the document (`spans::Pieces`: where each line added to the text
   began), to the prepared text, to the input (`spans::Origin`: the
@@ -381,7 +385,7 @@ after changing a parser.
 | round trip | `tests/roundtrip.rs` | every test input written and read back gives the same AST, and writing again the same text (preserved and wrapped); random documents; what they found, as cases |
 | streaming | `tests/streaming.rs` | `markdown_to_html` and `markdown_to_json` give what `parse` then writing gives |
 | source map | `tests/source_map.rs`, `scripts/check_sourcepos.py` | `markdown_to_html_blocks`'s pieces join to `markdown_to_html`'s HTML; their lines in order, every line accounted for; the rules for pfm; against pandoc's sourcepos, every difference of a known kind |
-| source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
+| source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, `source_spans_where` the same filtered, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
 | table model | `tests/table_model.rs` (pandoc's test tables and the private corpus: ignored tests), `fuzz/fuzz_targets/table.rs` | every table read and written back as a grid (and a pipe) table: the same AST, a fixed point, a cell's change its own; the operations' rules; random tables and operations |
 | robustness | `tests/robustness.rs` | deep nesting of every kind, odd bytes: no panic, no stack overflow in 1 MiB |
 | linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`) |

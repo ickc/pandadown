@@ -213,8 +213,14 @@ pub(crate) fn convert_each(
 /// it is, whether a reference uses it or not, as a note: what a reference
 /// to a note means there is decided as the converter decides it. A grid
 /// table's cells are read as the converter reads them, each a document of
-/// its own (`grid_spans`). DESIGN.md, "Source spans".
-pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crate::spans::Raw>) {
+/// its own (`grid_spans`). Only the spans whose kind `keep` takes are
+/// kept, each block's as soon as they are made. DESIGN.md, "Source spans".
+pub(crate) fn inline_spans(
+    tree: &BlockTree,
+    ext: Extensions,
+    keep: &dyn Fn(crate::spans::SpanKind) -> bool,
+    out: &mut Vec<crate::spans::Raw>,
+) {
     if tree.rec.is_none() {
         return;
     }
@@ -229,6 +235,7 @@ pub(crate) fn inline_spans(tree: &BlockTree, ext: Extensions, out: &mut Vec<crat
     let ctx = SpanCtx {
         in_note: std::cell::Cell::new(None),
         expansion: inline::Expansion::new(tree.text_len),
+        keep,
     };
     tree_spans(&ctx, &c, None, out);
 }
@@ -246,17 +253,37 @@ pub(crate) fn table_captions(tree: &BlockTree, ext: Extensions) -> HashMap<usize
 }
 
 /// What reading the spans of a document and of its cells shares.
-struct SpanCtx {
+struct SpanCtx<'k> {
     /// the note being read (its definition's node in the document)
     in_note: std::cell::Cell<Option<usize>>,
     expansion: inline::Expansion,
+    /// the kinds of span kept (`source_spans_where`)
+    keep: &'k dyn Fn(crate::spans::SpanKind) -> bool,
+}
+
+/// Of `out`, from `*from` on, only the spans whose kind `keep` takes, in
+/// order; `*from` is then its end.
+fn keep_from(
+    out: &mut Vec<crate::spans::Raw>,
+    from: &mut usize,
+    keep: &dyn Fn(crate::spans::SpanKind) -> bool,
+) {
+    let mut w = *from;
+    for r in *from..out.len() {
+        if keep(out[r].kind) {
+            out[w] = out[r];
+            w += 1;
+        }
+    }
+    out.truncate(w);
+    *from = w;
 }
 
 /// The spans of the inline text of `c`'s tree (the document's, or a grid
 /// table cell's, whose converter has the document's as its parent), in
 /// that tree's offsets; `note`: the note it is in.
 fn tree_spans(
-    ctx: &SpanCtx,
+    ctx: &SpanCtx<'_>,
     c: &Converter<'_>,
     note: Option<usize>,
     out: &mut Vec<crate::spans::Raw>,
@@ -304,7 +331,12 @@ fn tree_spans(
     // (the node, and the note it is in; a note is the document's: a
     // cell's own definitions are none of its references')
     let mut stack = vec![(0, note)];
+    // (a node's spans are all made while it is read: the node before's
+    // are filtered as the next begins, so that what is not kept is held
+    // for one block at a time)
+    let mut kept = out.len();
     while let Some((n, note)) = stack.pop() {
+        keep_from(out, &mut kept, ctx.keep);
         let node = &tree.nodes[n];
         let note = match node.kind {
             Kind::FootnoteDef => Some(n),
@@ -437,6 +469,7 @@ fn tree_spans(
             _ => {}
         }
     }
+    keep_from(out, &mut kept, ctx.keep);
 }
 
 /// A grid table's spans (node `n` of `c`'s tree), in that tree's offsets:
@@ -444,7 +477,7 @@ fn tree_spans(
 /// read as the converter reads it (`Converter::cell_blocks`), the cell's
 /// spans split by its lines (`LineMap`).
 fn grid_spans(
-    ctx: &SpanCtx,
+    ctx: &SpanCtx<'_>,
     c: &Converter<'_>,
     n: usize,
     note: Option<usize>,
@@ -625,7 +658,7 @@ fn grid_spans(
 /// A grid table cell's spans (its text read as `Converter::cell_blocks`
 /// reads it: a document of its own, in `c`'s), in the text's offsets.
 fn cell_spans(
-    ctx: &SpanCtx,
+    ctx: &SpanCtx<'_>,
     c: &Converter<'_>,
     text: &str,
     note: Option<usize>,

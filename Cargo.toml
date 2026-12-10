@@ -6,7 +6,7 @@ edition = "2024"
 # tests on it
 rust-version = "1.97"
 description = "A pandoc-compatible CommonMark (+ pandoc's extensions) reader and HTML writer, in safe Rust"
-license = "AGPL-3.0-or-later"
+license = "GPL-2.0-or-later"
 repository = "https://github.com/ickc/pandadown"
 keywords = ["pandoc", "commonmark", "markdown", "parser", "html"]
 categories = ["text-processing", "parser-implementations"]

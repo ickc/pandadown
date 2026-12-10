@@ -1,6 +1,6 @@
 # Third-party notices
 
-pandadown is Kolen Cheung's, under the GNU Affero General Public License, version 3 or
+pandadown is Kolen Cheung's, under the GNU General Public License, version 2 or
 later (`LICENSE.md`). Parts of it
 come from the projects below, under their own licences, whose notices
 must go with every copy, source or binary (an app that ships pandadown

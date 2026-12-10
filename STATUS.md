@@ -40,7 +40,7 @@ markdown.)
 | markdown writer | `to_markdown`: all 2568 CommonMark test inputs round-trip (AST and text); 2000 random documents (at 1,000,000: 3 fail, which CommonMark cannot write: DESIGN.md "The markdown writer"); pandoc's docs: fixed point, and pandoc reads it back the same |
 | wrapping | `to_markdown_with` and `--wrap auto\|none\|preserve`, `--columns`: pandoc's defaults (`auto`, 72) for the command; a fixed point (DESIGN.md "Wrapping"); every round-tripping test input, wrapped at 20 and 72, and 20,000 random documents of each kind read back the same. Wrapped: about 20% more time and 30% more memory than unwrapped |
 | provenance | pandoc's source code was read in pfm's first days (2026-10-01 to 10-17). The 27 sites written then were written again in a clean room (2026-11-22); the lists of names that came from pandoc's source are made again by scripts from public candidates asked of pandoc; pandoc's own tests are fetched when the tests run, never committed. The account and its limits: DESIGN.md, "Prior art", "The clean room of 2026-11" and "The lists and the test data, made clean"; `cleanroom/` |
-| licence | AGPL-3.0-or-later (`LICENSE.md`); the BSD and MIT notices of what it takes from others in `THIRD-PARTY-NOTICES.md` |
+| licence | GPL-2.0-or-later (`LICENSE.md`); the BSD and MIT notices of what it takes from others in `THIRD-PARTY-NOTICES.md` |
 | CI | on every push to `main` and every pull request: the tests on Linux, macOS and Windows; on Linux also linear time, the Lua reader through pandoc, clippy and fmt, the minimum Rust (1.97), wasm32 and JavaScript. `scripts/ci-local` runs the Linux jobs locally |
 
 ## Not supported, on purpose

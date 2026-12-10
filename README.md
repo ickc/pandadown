@@ -228,17 +228,18 @@ See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 Copyright (C) 2026 Kolen Cheung
 
 This program is free software: you can redistribute it and/or modify it
-under the terms of the GNU Affero General Public License as published by
-the Free Software Foundation, either version 3 of the License, or (at your
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 2 of the License, or (at your
 option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
-for more details.
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details.
 
 The licence is in [LICENSE.md](LICENSE.md) (the Free Software Foundation's
-own Markdown text, from <https://www.gnu.org/licenses/agpl-3.0.md>). Parts
+own Markdown text, from <https://www.gnu.org/licenses/gpl-2.0.md>). It is
+the same licence as pandoc's. Parts
 come from others' BSD and MIT projects, whose notices are in
 `THIRD-PARTY-NOTICES.md` and go with every copy. Test data under `tests/`
 has its own licences (DESIGN.md).

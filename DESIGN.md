@@ -3102,9 +3102,11 @@ same module runs in Chromium, Firefox and WebKit.
   licences, in `THIRD-PARTY-NOTICES.md`.
 - cmark's pathological tests (BSD-2): their inputs, rewritten.
 
-**pandadown's own licence is the AGPL-3.0-or-later since 2026-11-22**
-(Kolen's decision: strong copyleft, and no hiding behind a service;
-BSD-3-Clause before, never published). Everything listed above is
+**pandadown's own licence is the GPL-2.0-or-later since 2026-12-10**
+(Kolen's decision: the same licence as pandoc's and libpandoc's; as the
+sole copyright holder he can license his own code separately where the GPL
+cannot go, such as an app store. AGPL-3.0-or-later from 2026-11-22,
+BSD-3-Clause before that, never published). Everything listed above is
 permissive and goes into it with its notices. It does not make others' GPL
 code welcome: every line is to be Kolen's own (his decision of
 2026-10-17).

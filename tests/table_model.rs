@@ -805,3 +805,71 @@ fn real_documents() {
     tally.report("pfm");
     assert!(tally.bad.is_empty(), "{} failed", tally.bad.len());
 }
+
+// ------------------------------------------------- the writer's tables
+
+/// The markdown writer draws tables as the model does (the same code,
+/// `write_table`): every table of the writer's text, read as a model, is
+/// written back by the model byte for byte; and the reverse, a table the
+/// model wrote after an edit (a row added, a column centred) is left as
+/// it is by the writer (where the model keeps no column wider than its
+/// cells need). On every table of the test inputs, in pfm and the
+/// CommonMark family.
+#[test]
+fn writer_and_model_agree() {
+    let inputs = test_inputs();
+    let (mut tables, mut edited) = (0, 0);
+    let mut bad = Vec::new();
+    for fmt in ["pfm", "commonmark_x", "gfm"] {
+        let ext = Extensions::from_format(fmt).unwrap();
+        let opts = Options::new(ext);
+        for (_, text) in &inputs {
+            if !text.contains('|') {
+                continue;
+            }
+            let written = pandadown::to_markdown(&pandadown::parse(text, ext), ext);
+            for t in table::tables(&written, &opts) {
+                tables += 1;
+                let drawn = &written[t.range.clone()];
+                let model = match t.kind {
+                    TableKind::Pipe => t.to_pipe().unwrap_or_default(),
+                    TableKind::Grid => t.to_grid(),
+                };
+                if model != drawn {
+                    bad.push(format!("{fmt}: the model rewrote\n{drawn}\n-- as\n{model}"));
+                    continue;
+                }
+                // an edit in the model, then the writer
+                let Ok(mut e) = t
+                    .insert_row(t.rows.len())
+                    .and_then(|e| e.set_align(0, panir::Alignment::AlignCenter))
+                else {
+                    continue;
+                };
+                // (the model keeps a column as wide as its source drew it,
+                // so that an edit moves no other column; the writer knows
+                // no drawn width: compared where none is kept)
+                for c in &mut e.columns {
+                    c.width = 0;
+                }
+                let model = match e.kind {
+                    TableKind::Pipe => e.to_pipe().unwrap_or_default(),
+                    TableKind::Grid => e.to_grid(),
+                };
+                let doc = replaced(&written, &t, &model);
+                let again = pandadown::to_markdown(&pandadown::parse(&doc, ext), ext);
+                edited += 1;
+                if again != doc {
+                    bad.push(format!(
+                        "{fmt}: the writer rewrote\n{model}\n-- in\n{again}"
+                    ));
+                }
+            }
+        }
+    }
+    eprintln!(
+        "writer and model: {tables} tables, {edited} edited, {} differ",
+        bad.len()
+    );
+    assert!(bad.is_empty(), "{}", bad[..bad.len().min(5)].join("\n\n"));
+}

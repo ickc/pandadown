@@ -324,7 +324,10 @@ fn node<'a, I: Iterator<Item = Event<'a>>>(
         }
         Event::MappingStart(anchor, _) => {
             let mut kvs: Vec<(String, Value)> = Vec::new();
-            let mut keys: Vec<(Value, String)> = Vec::new();
+            // the keys so far, by their text and by their value (a hash
+            // set each: a mapping of many keys stays linear)
+            let mut texts: std::collections::HashSet<String> = Default::default();
+            let mut values: std::collections::HashSet<(u8, bool, String)> = Default::default();
             loop {
                 if matches!(it.peek(), Some(Event::MappingEnd)) {
                     it.next();
@@ -347,11 +350,10 @@ fn node<'a, I: Iterator<Item = Event<'a>>>(
                 if matches!(kv, Value::List(_) | Value::Map(_)) {
                     return None;
                 }
-                if keys.iter().any(|(v2, k2)| *k2 == k || same_value(&kv, v2)) {
+                if !texts.insert(k.clone()) || !values.insert(key_value(&kv)?) {
                     return None;
                 }
                 let v = node(it, anchors, depth + 1)?;
-                keys.push((kv, k.clone()));
                 kvs.push((k, v));
             }
             let v = Value::Map(kvs);
@@ -363,15 +365,15 @@ fn node<'a, I: Iterator<Item = Event<'a>>>(
     }
 }
 
-/// Two keys' values the same: scalars of one type, equal (for keys, NaN
-/// equals NaN, as pandoc has it).
-fn same_value(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Null, Value::Null) => true,
-        (Value::Bool(x), Value::Bool(y)) => x == y,
-        (Value::Str(x), Value::Str(y)) => x == y,
-        (Value::Number(x), Value::Number(y)) => x.float == y.float && x.value == y.value,
-        _ => false,
+/// A key's value as what makes two the same: scalars of one type, equal
+/// (for keys, NaN equals NaN, as pandoc has it). None for a list or map.
+fn key_value(v: &Value) -> Option<(u8, bool, String)> {
+    match v {
+        Value::Null => Some((0, false, String::new())),
+        Value::Bool(x) => Some((1, *x, String::new())),
+        Value::Str(x) => Some((2, false, x.clone())),
+        Value::Number(x) => Some((3, x.float, x.value.clone())),
+        Value::List(_) | Value::Map(_) => None,
     }
 }
 

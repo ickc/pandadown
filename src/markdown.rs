@@ -3198,11 +3198,8 @@ fn opens_emoji(rest: &[char], after: Option<char>) -> bool {
     }
     let close = match rest.get(n) {
         Some(&c) => c,
-        None => match after {
-            Some(c) => c,
-            // (not known what follows: as if it closed it)
-            None => ':',
-        },
+        // (not known what follows: as if it closed it)
+        None => after.unwrap_or(':'),
     };
     let name: String = rest[..n].iter().collect();
     close == ':' && crate::emoji::lookup(&name).is_some()
@@ -3610,8 +3607,11 @@ fn yaml_resolves(s: &str) -> bool {
         Some(k) => (&unsigned[..k], Some(&unsigned[k + 1..])),
         None => (unsigned, None),
     };
+    // (`_` too: YAML 1.1's `1_000`, for older readers)
     let mant_ok = mant.chars().any(|c| c.is_ascii_digit())
-        && mant.chars().all(|c| c.is_ascii_digit() || c == '.')
+        && mant
+            .chars()
+            .all(|c| c.is_ascii_digit() || c == '.' || c == '_')
         && mant.matches('.').count() <= 1;
     let exp_ok = exp.is_none_or(|e| {
         let e = e.strip_prefix(['-', '+']).unwrap_or(e);

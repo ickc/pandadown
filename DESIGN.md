@@ -213,8 +213,9 @@ read back with the same extensions, it gives the same AST.
   - an item whose first block starts with spaces (raw HTML) has its
     marker alone on the first line;
   - two lists that would be read as one get different bullets, or a
-    reference definition between them;
-  - `___` for thematic breaks, which collides with no bullet;
+    reference definition between them ("The writer's style");
+  - `---` for thematic breaks, `___` where `---` would read otherwise
+    ("The writer's style");
   - a task item swallows the blank line after it;
   - fancy lists' uppercase markers take two spaces;
   - an HTML block left open at the end keeps its empty last line.
@@ -281,6 +282,79 @@ pandoc's exact line breaks, a formatter's, not costly.
   the private corpus, 841 of 890 files read back the same by pfm and pandoc at 72
   and at 40 columns (837 preserved: four MultiMarkdown headers written
   over several lines, which a filled heading isn't).
+
+### The writer's style (2026-12-11)
+
+The writer also serves a formatter (a black-like command, and an
+editor's Format Document), so where the AST leaves a choice it makes the
+one a formatter would. The rule: where pandoc's writer and Prettier (the
+most used Markdown formatter) agree, that; where they differ, what reads
+the same in both and is shorter; never a character that is not needed.
+The promises stay: the text reads back to the same AST, writing it again
+changes nothing, pfm's text reads the same in pandoc's markdown, the
+CommonMark family's in pandoc's same flavour. In every flavour where the
+construct exists:
+
+| construct | written | why |
+|---|---|---|
+| metadata | plain YAML (`title: A sample`); double-quoted only where YAML would read the text as something else (an indicator first, `: ` or ` #` inside, spaces at an edge, a control, a number, `null`, a boolean, YAML 1.1's `yes`/`no`/`on`/`off`); keys in the AST's order | pandoc's. panir's `Meta` is a sorted map, as pandoc's, so the AST's order is pandoc's sorted order (a source's order is not kept) |
+| heading identifiers | left out where the reader would make the same one from the text (`auto_identifiers` in pfm, `gfm_auto_identifiers` in the others); else written | pandoc's |
+| emoji | a `:` escaped only where it opens `:alias:` with a known alias | escaping every colon (`output\: see`) was noise |
+| thematic breaks | `---`; `___` first after a marker (`- ---` is a rule) and next to a line of text with no blank line (`---` under text underlines it, and before text could open a metadata block) | Prettier's |
+| lists side by side | the bullet alternates `-` and `*`; where no marker keeps two lists apart (pfm's bullet lists: pandoc's markdown reads any bullets as one list; ordered lists of one delimiter), a reference definition that nothing uses (`[_]: #`) | pandoc's own `<!-- -->` is a raw HTML block: an extra block in the AST |
+| ordered lists | `1. first`, numbered from the list's start, its delimiter; pfm's lists of no style of their own `#.` (what reads back as that) | pandoc's and Prettier's, but for what the AST needs |
+| tables | pipe tables aligned (each column as wide as its widest cell, a space each side); grid tables with the table model's widths: both drawn by `write_table`'s code, shared with the table model, so that the model and the writer leave each other's tables as they are | an editor's table editor and Format Document never rewrite each other's tables |
+| divs | `::: note` for one class alone that is a word; braces otherwise | pandoc's |
+| definition lists | `: Definition`, later lines at column 2 | pandoc's; pfm and pandoc read it the same, a definition's later paragraphs, lists, code and quotes included (the test inputs; checked on probes) |
+| line blocks | a line's leading no-break spaces as spaces (`\|   with indent`) | as typed: the reader makes them no-break spaces |
+| unchanged | ATX headings, `*x*` and `**x**`, minimal escapes, `- item`, fenced code with backticks, `\` breaks, notes at the end, inline links, one newline at the end | already a formatter's |
+
+**Linear time.** Each rule is decided from the element alone, never by
+writing and reading back more than the writer already did:
+
+- identifiers: one pass over the headings in the order they are written,
+  with the reader's own `UniqueIds` (a hash set of the identifiers taken,
+  and per base the next suffix to try, which only moves forward: a
+  thousand headings of the same text are a thousand steps) and the base
+  made by the reader's own functions (`convert::auto_identifier_base`);
+  then the pass again with the choice made, to check it. Where the base
+  is not known from the AST alone (a note, a link, a citation, raw or a
+  span in the heading) the identifier is written; where a heading is not
+  in the text's flow (in a note, a table, a caption), all are. In
+  commonmark-hs's scheme (the others), only an identifier that is its
+  base, that no other element has, and that no heading before made, is
+  left out (so repeats keep theirs: `{#a-1}`). Text ending in `}` keeps
+  its identifier (pandoc's markdown would read attributes there);
+- emoji: a look ahead of at most 48 characters (the longest alias is 41)
+  and one lookup, per colon;
+- YAML: one pass over the string; and reading metadata, two keys are
+  compared by hash sets (they were compared pairwise, found by the new
+  test of a block of many keys: quadratic, 2026-12-11);
+- tables: the widths from the cells' texts, once. The grid's last step,
+  a `|` or `+` of a spanning cell's text under a column's edge (read as a
+  side), widened the column before it one step at a time, looking at
+  every spanning cell each time (quadratic on a cell of `|`): now edge by
+  edge from the left, each looking at its cells' lines from the edge's
+  place on and stopping where none has a `|` or `+` there; the next edge
+  begins past that place, so each line's columns are looked at once;
+- the rest (rules, divs, definitions, line blocks, lists side by side)
+  look at the block and its neighbour only.
+
+Tested: `tests/pathological.rs`, `linear_time_writer_style`, an input
+for each rule at 20 KB and 160 KB in pfm and commonmark_x (headings of
+one text, headings with the identifiers they would make given, colons,
+colons and aliases, lists side by side, rules, a pipe table of many rows
+and a wide one, a grid cell of `|` across every column, a metadata block
+of many keys, divs, definitions, line blocks), through the writer
+(preserved and wrapped) and the table model; the reader's cases through
+the writer as before (`linear_time_writer`). The writer and the table
+model agree both ways (`tests/table_model.rs`, `writer_and_model_agree`:
+every table the writer writes from the test inputs, in pfm, commonmark_x
+and gfm, the model writes back byte for byte; and after an edit in the
+model, a row added and a column centred, the writer leaves the model's
+table as it is, where the model keeps no column wider than its cells
+need: it keeps a column as wide as its source drew it, so that an edit
+moves no other column, a width the AST does not have).
 
 ## Extensions
 
@@ -1342,8 +1416,10 @@ identically but for the version. Three things pandadown copies changed:
   Decided (Kolen, 2026-10-27): pfm follows pandoc, duplicates are an
   error; pandadown's reader has no errors, so the block is then not
   metadata and reads as markdown, as with any YAML pandoc rejects (above).
-  The pfm writer double-quotes every string and key, so what it writes
-  reads back under either version.
+  The pfm writer quotes every string and key that either version would
+  read as anything but that string (a number, `null`, a boolean, YAML
+  1.1's `yes`), so what it writes reads back under either version; the
+  rest are plain since 2026-12-11 ("The writer's style").
 - **Grid tables: a separator part spanning columns aligns all of them**
   (gridtables 0.1.1.1). Before, its alignment went to the first column
   and the parts after it to the columns after that one; now each column

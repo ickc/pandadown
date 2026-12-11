@@ -2394,7 +2394,7 @@ fn make_identifier(s: &str, ascii: bool) -> String {
 /// identifiers given explicitly are reserved as they come, and each
 /// heading without one asks for its own from the text's identifier.
 #[derive(Default)]
-struct UniqueIds {
+pub(crate) struct UniqueIds {
     /// every identifier given so far, explicit or automatic
     taken: HashSet<String>,
     /// for a base already taken, the first suffix not yet tried: suffixes
@@ -2407,7 +2407,7 @@ impl UniqueIds {
     /// An identifier a heading gives explicitly (`{#id}`), in document order.
     ///
     /// The clean room's site `unique-identifiers`: cleanroom/contracts/unique-identifiers.md.
-    fn reserve(&mut self, id: &str) {
+    pub(crate) fn reserve(&mut self, id: &str) {
         // (an explicit identifier is never changed, even if taken already)
         if !self.taken.contains(id) {
             self.taken.insert(id.to_string());
@@ -2418,7 +2418,7 @@ impl UniqueIds {
     /// makes `base` (empty if it makes none); `ascii`: ascii_identifiers.
     ///
     /// The clean room's site `unique-identifiers`: cleanroom/contracts/unique-identifiers.md.
-    fn unique(&mut self, base: &str, _ascii: bool) -> String {
+    pub(crate) fn unique(&mut self, base: &str, _ascii: bool) -> String {
         // (with ascii_identifiers both recipes give an ASCII `base` already,
         // and `section` is ASCII: nothing more to do for it here)
         let base = if base.is_empty() { "section" } else { base };
@@ -2434,6 +2434,80 @@ impl UniqueIds {
                 return id;
             }
         }
+    }
+}
+
+impl UniqueIds {
+    /// The identifier `unique` would give next for `base`, without taking
+    /// it (the markdown writer leaves out an identifier the reader would
+    /// make). Suffixes found taken are passed for good, as `unique` does.
+    pub(crate) fn peek(&mut self, base: &str) -> String {
+        let base = if base.is_empty() { "section" } else { base };
+        if !self.taken.contains(base) {
+            return base.to_string();
+        }
+        let k = self.next.entry(base.to_string()).or_insert(1);
+        loop {
+            let id = format!("{base}-{k}");
+            if !self.taken.contains(&id) {
+                return id;
+            }
+            *k += 1;
+        }
+    }
+}
+
+/// The identifier a heading of these inlines gets before it is made
+/// unique, as the reader makes it (auto_identifiers in pfm,
+/// gfm_auto_identifiers in the others), for the markdown writer; none
+/// where the AST alone may not tell (a note, a link, a citation, raw or
+/// a span but an emoji's: the reader makes the identifier from another
+/// reading of the text), or where the format makes none.
+pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<String> {
+    fn plain(xs: &[Inline]) -> bool {
+        xs.iter().all(|x| match x {
+            Inline::Str(_)
+            | Inline::Space
+            | Inline::SoftBreak
+            | Inline::LineBreak
+            | Inline::Code(_)
+            | Inline::Math(_) => true,
+            Inline::Emph(c)
+            | Inline::Underline(c)
+            | Inline::Strong(c)
+            | Inline::Strikeout(c)
+            | Inline::Superscript(c)
+            | Inline::Subscript(c)
+            | Inline::SmallCaps(c) => plain(c),
+            Inline::Quoted(q) => plain(&q.content),
+            Inline::Span(s) => {
+                s.attr.classes == ["emoji"]
+                    && s.attr.identifier.is_empty()
+                    && s.attr.attributes.len() == 1
+                    && s.attr.attributes[0].0 == "data-emoji"
+            }
+            _ => false,
+        })
+    }
+    if !plain(xs) {
+        return None;
+    }
+    let ascii = ext.has(Extension::AsciiIdentifiers);
+    let gfm = ext.has(Extension::GfmAutoIdentifiers);
+    if ext.is_pfm() && ext.has(Extension::AutoIdentifiers) {
+        let mut text = plain_text(xs);
+        if gfm || ascii {
+            text = replace_emojis(&text);
+        }
+        Some(if gfm {
+            make_identifier(&text, ascii)
+        } else {
+            pandoc_identifier(&text, ascii)
+        })
+    } else if !ext.is_pfm() && gfm {
+        Some(make_identifier(&replace_emojis(&plain_text(xs)), ascii))
+    } else {
+        None
     }
 }
 

@@ -99,11 +99,16 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         tildes: 0,
         carets: 0,
         note_cache: std::collections::HashMap::new(),
+        omit_ids: generated_identifiers(doc, ext),
+        in_meta: false,
     };
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
         out.push_str("---\n");
+        // (metadata is read apart: its headings keep their identifiers)
+        w.in_meta = true;
         w.yaml_map(&doc.meta, 0, &mut out);
+        w.in_meta = false;
         out.push_str("---\n\n");
     }
     let mut body = w.blocks(&doc.blocks, false);
@@ -322,6 +327,11 @@ struct Writer {
     /// notes written, by the note and the number of notes before it: the
     /// notes inside it and its body
     note_cache: std::collections::HashMap<(usize, usize), (Vec<String>, String)>,
+    /// headings' identifiers that the reader makes from their text, left
+    /// out (see `generated_identifiers`)
+    omit_ids: std::collections::HashSet<String>,
+    /// writing the metadata
+    in_meta: bool,
 }
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
@@ -751,7 +761,23 @@ impl Writer {
                     && !div_after_plain
                     && !plain_list
                     && !open_html_before;
+                // (`---` with a line of text right after it could open a
+                // metadata block)
+                if !needs_blank
+                    && matches!(prev, Some(Block::HorizontalRule))
+                    && out.ends_with("---")
+                {
+                    out.truncate(out.len() - 3);
+                    out.push_str("___");
+                }
                 out.push_str(if needs_blank { "\n\n" } else { "\n" });
+                // (`---` right after a line of text would underline it)
+                if !needs_blank && matches!(b, Block::HorizontalRule) {
+                    out.push_str("___");
+                    prev = Some(b);
+                    div_html_before = this_div_html;
+                    continue;
+                }
                 // two ordered lists in a row would be one: a reference
                 // definition (which leaves nothing) between them
                 // (pfm: so do two bullet lists, whatever their bullets, in
@@ -804,7 +830,23 @@ impl Writer {
             Block::LineBlock(lines) if self.ext.has(Extension::LineBlocks) => lines
                 .iter()
                 .map(|l| {
-                    let t = self.inline_seq(l);
+                    // the no-break spaces that begin a line are its
+                    // indentation, as typed (the reader makes spaces so)
+                    let lead = match l.first() {
+                        Some(Inline::Str(s)) => s.chars().take_while(|&c| c == '\u{a0}').count(),
+                        _ => 0,
+                    };
+                    let t = match l.first() {
+                        Some(Inline::Str(s)) if lead > 0 && (s.len() > 2 * lead || l.len() > 1) => {
+                            let mut line = l.clone();
+                            line[0] = Inline::Str(s[2 * lead..].into());
+                            if s.len() == 2 * lead {
+                                line.remove(0);
+                            }
+                            format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
+                        }
+                        _ => self.inline_seq(l),
+                    };
                     if t.is_empty() {
                         "|".to_owned()
                     } else {
@@ -932,18 +974,20 @@ impl Writer {
                             && matches!(defs[k - 1].last(), Some(Block::Plain(_)));
                         out.push_str(if tight || close { "\n" } else { "\n\n" });
                         // (tight or not, a definition's blocks are apart)
-                        self.margin += 4;
-                        let body = self.blocks(d, false);
-                        self.margin -= 4;
-                        out.push_str(":   ");
-                        out.push_str(&indent(&body, "    ", false));
+                        // (`: `, later lines at column 2: pandoc's)
+                        self.margin += 2;
+                        let body = rule_after_marker(d, self.blocks(d, false));
+                        self.margin -= 2;
+                        out.push_str(": ");
+                        out.push_str(&indent(&body, "  ", false));
                     }
                 }
                 out
             }
             Block::Header(h) => self.header(h),
-            // `___`: no bullet makes it a list item's marker
-            Block::HorizontalRule => "___".into(),
+            // `---` (Prettier's); `___` where `---` would read otherwise
+            // (`rule_after_marker`, and in `blocks` after a line of text)
+            Block::HorizontalRule => "---".into(),
             Block::Table(t) => {
                 self.in_table += 1;
                 let s = self.table(t);
@@ -998,16 +1042,36 @@ impl Writer {
     }
 
     fn header(&mut self, h: &panir::Header) -> String {
-        let mut attrs = if self.attrs_ok(Extension::HeaderAttributes) && !attr_is_empty(&h.attr) {
-            format!(" {}", attr_text(&h.attr))
+        // an identifier the reader would make from the text is left out
+        let generated = !self.in_meta
+            && !h.attr.identifier.is_empty()
+            && self.omit_ids.contains(h.attr.identifier.as_str());
+        let attr = if generated {
+            std::borrow::Cow::Owned(Attr {
+                identifier: Default::default(),
+                ..h.attr.clone()
+            })
+        } else {
+            std::borrow::Cow::Borrowed(&h.attr)
+        };
+        let mut attrs = if self.attrs_ok(Extension::HeaderAttributes) && !attr_is_empty(&attr) {
+            format!(" {}", attr_text(&attr))
         } else {
             String::new()
         };
         // (attributes after the text: an abbreviation's `.` there keeps
         // its backslash, see `needs_escape`)
         self.before_attrs = !attrs.is_empty();
-        let text = self.block_inlines(&h.content);
+        let mut text = self.block_inlines(&h.content);
         self.before_attrs = false;
+        // text ending in `}` with no attributes after it: pandoc's markdown
+        // would read attributes there; the identifier is written
+        if generated && attrs.is_empty() && text.ends_with('}') {
+            attrs = format!(" {}", attr_text(&h.attr));
+            self.before_attrs = true;
+            text = self.block_inlines(&h.content);
+            self.before_attrs = false;
+        }
         // pfm: after a break's backslash, ` {` would be a no-break space:
         // no attributes, if they are the identifier the reader makes
         if self.ext.is_pfm() && matches!(h.content.last(), Some(Inline::LineBreak)) {
@@ -1156,6 +1220,9 @@ impl Writer {
             format!("{fence} {{}}")
         } else if attr_is_empty(&d.attr) {
             format!("{fence} {{.div}}")
+        } else if let Some(class) = bare_class(&d.attr) {
+            // one class alone: a word (pandoc's)
+            format!("{fence} {class}")
         } else {
             format!("{fence} {}", attr_text(&d.attr))
         };
@@ -1210,7 +1277,7 @@ impl Writer {
         let lone_loose = std::mem::take(&mut self.lone_loose);
         self.item_depth += 1;
         self.margin += width;
-        let mut body = self.blocks(item, tight);
+        let mut body = rule_after_marker(item, self.blocks(item, tight));
         self.margin -= width;
         self.item_depth -= 1;
         if lone_loose && !body.is_empty() {
@@ -1236,8 +1303,8 @@ impl Writer {
         if self.ext.is_pfm() {
             return self.pfm_table(t);
         }
-        let row = |w: &mut Writer, cells: &[panir::Cell]| -> String {
-            let texts: Vec<String> = cells
+        let row = |w: &mut Writer, cells: &[panir::Cell]| -> Vec<String> {
+            cells
                 .iter()
                 .map(|c| {
                     let s = match c.content.as_slice() {
@@ -1247,37 +1314,22 @@ impl Writer {
                     };
                     s.replace('|', "\\|")
                 })
-                .collect();
-            format!("| {} |", texts.join(" | "))
+                .collect()
         };
-        let mut out = String::new();
-        let ncols = t.col_specs.len();
-        let empty: Vec<panir::Cell> = Vec::new();
-        let head = t.head.rows.first().map(|r| &r.cells).unwrap_or(&empty);
-        out.push_str(&row(self, head));
-        out.push('\n');
-        let aligns: Vec<&str> = t
-            .col_specs
-            .iter()
-            .map(|c| match c.alignment {
-                Alignment::AlignLeft => ":--",
-                Alignment::AlignRight => "--:",
-                Alignment::AlignCenter => ":-:",
-                Alignment::AlignDefault => "---",
-            })
-            .collect();
-        out.push_str(&format!("|{}|", aligns.join("|")));
-        let _ = ncols;
+        let mut rows = Vec::new();
+        rows.push(match t.head.rows.first() {
+            Some(r) => row(self, &r.cells),
+            None => vec![String::new(); t.col_specs.len()],
+        });
         for body in &t.bodies {
             for r in body.head.iter().chain(&body.body) {
-                out.push('\n');
-                out.push_str(&row(self, &r.cells));
+                rows.push(row(self, &r.cells));
             }
         }
         for r in &t.foot.rows {
-            out.push('\n');
-            out.push_str(&row(self, &r.cells));
+            rows.push(row(self, &r.cells));
         }
+        let mut out = aligned_pipe(t, &rows);
         if !attr_is_empty(&t.attr) && self.attrs_ok(Extension::TableAttributes) {
             out = format!("{}\n{out}", attr_text(&t.attr));
         }
@@ -1408,8 +1460,15 @@ impl Writer {
         {
             return None;
         }
-        let line = |w: &mut Self, cells: &[panir::Cell]| -> Option<String> {
-            let mut out = String::from("|");
+        // the dividers: alignments (a pipe table has no widths of its own)
+        if t.col_specs
+            .iter()
+            .any(|c| matches!(c.width, panir::ColWidth::ColWidth(_)))
+        {
+            return None;
+        }
+        let line = |w: &mut Self, cells: &[panir::Cell]| -> Option<Vec<String>> {
+            let mut out = Vec::with_capacity(cells.len());
             for c in cells {
                 let text = match c.content.as_slice() {
                     [] => String::new(),
@@ -1419,52 +1478,26 @@ impl Writer {
                 if text.contains('\n') {
                     return None;
                 }
-                out.push_str(&format!(" {text} |"));
+                out.push(text);
             }
             Some(out)
         };
-        let head = match t.head.rows.first() {
+        let mut rows = Vec::with_capacity(body.body.len() + 1);
+        rows.push(match t.head.rows.first() {
             Some(r) => line(self, &r.cells)?,
-            None => format!("|{}", "  |".repeat(n)),
-        };
-        // the dividers: alignments (a pipe table has no widths of its own)
-        if t.col_specs
-            .iter()
-            .any(|c| matches!(c.width, panir::ColWidth::ColWidth(_)))
-        {
-            return None;
-        }
-        let colons = |a: &Alignment| match a {
-            Alignment::AlignLeft => (true, false),
-            Alignment::AlignRight => (false, true),
-            Alignment::AlignCenter => (true, true),
-            Alignment::AlignDefault => (false, false),
-        };
-        let lens = vec![3; n];
-        let mut div = String::from("|");
-        for (c, len) in t.col_specs.iter().zip(lens) {
-            let (l, r) = colons(&c.alignment);
-            let dashes = len - l as usize - r as usize;
-            div.push_str(&format!(
-                "{}{}{}|",
-                if l { ":" } else { "" },
-                "-".repeat(dashes),
-                if r { ":" } else { "" }
-            ));
-        }
-        let mut out = format!("{head}\n{div}");
+            None => vec![String::new(); n],
+        });
         for r in &body.body {
-            out.push('\n');
-            out.push_str(&line(self, &r.cells)?);
+            rows.push(line(self, &r.cells)?);
         }
-        Some(out)
+        Some(aligned_pipe(t, &rows))
     }
 
     /// A grid table: any cells, spans, a header and a footer; with
     /// grid_tables_x, bodies and the attributes of the parts, rows and
     /// cells, and cells' own alignments.
     fn pfm_grid(&mut self, t: &panir::Table) -> String {
-        use crate::write_table::{Extras, GridCell, draw_grid, need, text_width};
+        use crate::write_table::{Extras, GridCell, draw_grid, grid_widths, least_width};
         let x = self.ext.has(Extension::GridTablesX);
         let n = t.col_specs.len().max(1);
         let empty_row = panir::Row {
@@ -1572,20 +1605,10 @@ impl Writer {
                 }
             }
         }
-        let mut needs = vec![1; n];
-        for c in cells.iter().filter(|c| c.col_span == 1) {
-            needs[c.col] = needs[c.col].max(text_width(&c.lines));
-        }
-        let mut cols: Vec<usize> = needs.iter().map(|&m| (m + 2).max(3)).collect();
-        for c in cells.iter().filter(|c| c.col_span > 1) {
-            let have: usize =
-                cols[c.col..c.col + c.col_span].iter().sum::<usize>() + c.col_span - 1;
-            let want = need(&c.lines);
-            if have < want {
-                cols[c.col + c.col_span - 1] += want - have;
-            }
-        }
-        let aligns: Vec<Alignment> = t.col_specs.iter().map(|c| c.alignment).collect();
+        // the widths as the table model gives them (`grid_widths`)
+        let mut aligns: Vec<Alignment> = t.col_specs.iter().map(|c| c.alignment).collect();
+        aligns.resize(n, Alignment::AlignDefault);
+        let least: Vec<usize> = aligns.iter().map(|&a| least_width(a)).collect();
         if rows.is_empty() {
             // no rows: a header of empty cells (which reads as none)
             let cells: Vec<GridCell> = (0..n)
@@ -1597,8 +1620,10 @@ impl Writer {
                     lines: Vec::new(),
                 })
                 .collect();
+            let cols = grid_widths(&least, &cells);
             return draw_grid(&cols, &aligns, 1, &cells, 1, 0, &extras);
         }
+        let cols = grid_widths(&least, &cells);
         draw_grid(&cols, &aligns, rows.len(), &cells, head, foot, &extras)
     }
 
@@ -2229,7 +2254,7 @@ impl Writer {
                     self.note_depth += 1;
                     let margin = std::mem::replace(&mut self.margin, 4);
                     let hang = std::mem::replace(&mut self.hang, 3);
-                    let body = self.blocks(bs, false);
+                    let body = rule_after_marker(bs, self.blocks(bs, false));
                     (self.margin, self.hang) = (margin, hang);
                     self.note_depth -= 1;
                     let inner = self.notes[base..].to_vec();
@@ -2649,7 +2674,10 @@ impl Writer {
             '=' => line_start || has(Extension::Mark) && (prev == Some('=') || next == Some('=')),
             '+' | '>' => line_start,
             // a definition, a caption, a fenced div; an emoji
-            ':' => line_start && !next.is_some_and(char::is_alphanumeric) || has(Extension::Emoji),
+            ':' => {
+                line_start && !next.is_some_and(char::is_alphanumeric)
+                    || has(Extension::Emoji) && opens_emoji(rest, after)
+            }
             '#' => line_start || ws(prev) && next.is_none_or(|n| n.is_whitespace() || n == '#'),
             '@' => {
                 (has(Extension::Citations) || has(Extension::ExampleLists))
@@ -2748,7 +2776,7 @@ impl Writer {
         let pad = "  ".repeat(level);
         for (k, v) in m {
             out.push_str(&pad);
-            out.push_str(&yaml_string(k));
+            out.push_str(&yaml_scalar(k));
             out.push(':');
             self.yaml_value(v, level, out);
         }
@@ -2766,14 +2794,14 @@ impl Writer {
                 self.text(s, None, None, &mut t);
                 self.generous = saved;
                 out.push(' ');
-                out.push_str(&yaml_string(&t));
+                out.push_str(&yaml_scalar(&t));
                 out.push('\n');
             }
             MetaValue::MetaBool(b) => out.push_str(if *b { " true\n" } else { " false\n" }),
             MetaValue::MetaInlines(xs) => {
                 let t = self.inlines(xs);
                 out.push(' ');
-                out.push_str(&yaml_string(&t));
+                out.push_str(&yaml_scalar(&t));
                 out.push('\n');
             }
             MetaValue::MetaBlocks(bs) => {
@@ -2943,6 +2971,290 @@ fn heading_labels(doc: &Pandoc) -> std::collections::HashSet<String> {
     let mut v = V(std::collections::HashSet::new());
     panir::Visit::visit_blocks(&mut v, &doc.blocks);
     v.0
+}
+
+/// The headings' identifiers that the reader would make from their text,
+/// as it would read the written document: those the writer leaves out.
+/// In one pass over the headings in the order they are written, each
+/// identifier made as the reader makes it (pfm: unique among those so far,
+/// with a counter per base; the others: commonmark-hs's, where only an
+/// identifier no other element has, and no heading before has made, is
+/// left out), then that pass again with the choice made, to check it
+/// (linear: a hash set and a counter per base). Where a heading is not in
+/// the flow of the text (in a note, a table, a caption), none is left out.
+fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::HashSet<String> {
+    use std::collections::{HashMap, HashSet};
+    let none = HashSet::new();
+    let pfm = ext.is_pfm() && ext.has(Extension::AutoIdentifiers);
+    let gfm = !ext.is_pfm() && ext.has(Extension::GfmAutoIdentifiers);
+    let attrs = ext.has(Extension::Attributes) || ext.has(Extension::HeaderAttributes);
+    if !(pfm || gfm) || !attrs {
+        return none;
+    }
+    // the headings in the flow, in order
+    fn flow<'a>(bs: &'a [Block], out: &mut Vec<&'a panir::Header>) {
+        for b in bs {
+            match b {
+                Block::Header(h) => out.push(h),
+                Block::BlockQuote(bs) => flow(bs, out),
+                Block::Div(d) => flow(&d.content, out),
+                Block::BulletList(items) => items.iter().for_each(|i| flow(i, out)),
+                Block::OrderedList(l) => l.content.iter().for_each(|i| flow(i, out)),
+                Block::DefinitionList(items) => {
+                    for (_, defs) in items {
+                        defs.iter().for_each(|d| flow(d, out));
+                    }
+                }
+                Block::Figure(f) => flow(&f.content, out),
+                _ => {}
+            }
+        }
+    }
+    let mut heads = Vec::new();
+    flow(&doc.blocks, &mut heads);
+    // every heading, and every identifier, anywhere in the blocks
+    struct All<'a>(usize, HashMap<&'a str, usize>);
+    impl<'a> All<'a> {
+        fn attr(&mut self, a: &'a Attr) {
+            if !a.identifier.is_empty() {
+                *self.1.entry(a.identifier.as_str()).or_default() += 1;
+            }
+        }
+    }
+    // (panir's `Visit` lends no lifetime: the identifiers are counted by
+    // a walk of our own over what holds them)
+    fn walk_blocks<'a>(all: &mut All<'a>, bs: &'a [Block]) {
+        for b in bs {
+            match b {
+                Block::Header(h) => {
+                    all.0 += 1;
+                    all.attr(&h.attr);
+                    walk_inlines(all, &h.content);
+                }
+                Block::Plain(xs) | Block::Para(xs) => walk_inlines(all, xs),
+                Block::LineBlock(ls) => ls.iter().for_each(|l| walk_inlines(all, l)),
+                Block::CodeBlock(c) => all.attr(&c.attr),
+                Block::BlockQuote(bs) => walk_blocks(all, bs),
+                Block::Div(d) => {
+                    all.attr(&d.attr);
+                    walk_blocks(all, &d.content);
+                }
+                Block::BulletList(items) => items.iter().for_each(|i| walk_blocks(all, i)),
+                Block::OrderedList(l) => l.content.iter().for_each(|i| walk_blocks(all, i)),
+                Block::DefinitionList(items) => {
+                    for (t, defs) in items {
+                        walk_inlines(all, t);
+                        defs.iter().for_each(|d| walk_blocks(all, d));
+                    }
+                }
+                Block::Figure(f) => {
+                    all.attr(&f.attr);
+                    walk_blocks(all, &f.content);
+                    walk_blocks(all, &f.caption.content);
+                }
+                Block::Table(t) => {
+                    all.attr(&t.attr);
+                    walk_blocks(all, &t.caption.content);
+                    let rows = t
+                        .head
+                        .rows
+                        .iter()
+                        .chain(t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body)))
+                        .chain(&t.foot.rows);
+                    for r in rows {
+                        all.attr(&r.attr);
+                        for c in &r.cells {
+                            all.attr(&c.attr);
+                            walk_blocks(all, &c.content);
+                        }
+                    }
+                }
+                Block::RawBlock(_) | Block::HorizontalRule => {}
+            }
+        }
+    }
+    fn walk_inlines<'a>(all: &mut All<'a>, xs: &'a [Inline]) {
+        for x in xs {
+            match x {
+                Inline::Emph(c)
+                | Inline::Underline(c)
+                | Inline::Strong(c)
+                | Inline::Strikeout(c)
+                | Inline::Superscript(c)
+                | Inline::Subscript(c)
+                | Inline::SmallCaps(c) => walk_inlines(all, c),
+                Inline::Quoted(q) => walk_inlines(all, &q.content),
+                Inline::Cite(c) => walk_inlines(all, &c.content),
+                Inline::Code(c) => all.attr(&c.attr),
+                Inline::Link(l) => {
+                    all.attr(&l.attr);
+                    walk_inlines(all, &l.content);
+                }
+                Inline::Image(i) => {
+                    all.attr(&i.attr);
+                    walk_inlines(all, &i.content);
+                }
+                Inline::Span(s) => {
+                    all.attr(&s.attr);
+                    walk_inlines(all, &s.content);
+                }
+                Inline::Note(bs) => walk_blocks(all, bs),
+                _ => {}
+            }
+        }
+    }
+    let mut all = All(0, HashMap::new());
+    walk_blocks(&mut all, &doc.blocks);
+    if all.0 != heads.len() {
+        return none;
+    }
+    let base = |h: &panir::Header| crate::convert::auto_identifier_base(&h.content, ext);
+    if gfm {
+        // commonmark-hs: an identifier made is its base, or the base and
+        // a count of the headings before that made it: left out only
+        // where it is the base, which nothing else has as its identifier
+        // and no heading before made
+        let mut made: HashSet<String> = HashSet::new();
+        let mut omit = HashSet::new();
+        for h in heads {
+            let id = h.attr.identifier.as_str();
+            match base(h) {
+                Some(b) if id.is_empty() => {
+                    made.insert(b);
+                }
+                None if id.is_empty() => return none,
+                Some(b) if b == id && all.1.get(id) == Some(&1) && !made.contains(&b) => {
+                    omit.insert(b.clone());
+                    made.insert(b);
+                }
+                _ => {}
+            }
+        }
+        return omit;
+    }
+    // pfm: each heading in turn, as the reader does
+    let mut ids = crate::convert::UniqueIds::default();
+    let mut omit: HashMap<&str, bool> = HashMap::new();
+    for &h in &heads {
+        let id = h.attr.identifier.as_str();
+        let b = base(h);
+        if id.is_empty() {
+            // (the reader makes one, which the AST does not have)
+            match b {
+                Some(b) => drop(ids.unique(&b, false)),
+                None => return none,
+            }
+            continue;
+        }
+        match b {
+            Some(b) if ids.peek(&b) == id => {
+                ids.unique(&b, false);
+                omit.entry(id).or_insert(true);
+            }
+            _ => {
+                ids.reserve(id);
+                omit.insert(id, false);
+            }
+        }
+    }
+    let omit: HashSet<String> = omit
+        .into_iter()
+        .filter(|&(_, o)| o)
+        .map(|(id, _)| id.to_owned())
+        .collect();
+    // the choice checked: the headings as written read as the reader would
+    let mut ids = crate::convert::UniqueIds::default();
+    for &h in &heads {
+        let id = h.attr.identifier.as_str();
+        if id.is_empty() || omit.contains(id) {
+            let Some(b) = base(h) else {
+                return none;
+            };
+            let made = ids.unique(&b, false);
+            if !id.is_empty() && made != id {
+                return none;
+            }
+        } else {
+            ids.reserve(id);
+        }
+    }
+    omit
+}
+
+/// Would a `:` before `rest` (then `after`) open an emoji, `:alias:`?
+/// A bounded look ahead: no further than the longest alias, and one
+/// lookup.
+fn opens_emoji(rest: &[char], after: Option<char>) -> bool {
+    // (the longest alias is 41 characters)
+    const LONGEST: usize = 48;
+    let alias = |c: &char| c.is_ascii_alphanumeric() || matches!(c, '_' | '+' | '-');
+    let n = rest
+        .iter()
+        .take(LONGEST + 1)
+        .take_while(|c| alias(c))
+        .count();
+    if n == 0 || n > LONGEST {
+        return false;
+    }
+    let close = match rest.get(n) {
+        Some(&c) => c,
+        None => match after {
+            Some(c) => c,
+            // (not known what follows: as if it closed it)
+            None => ':',
+        },
+    };
+    let name: String = rest[..n].iter().collect();
+    close == ':' && crate::emoji::lookup(&name).is_some()
+}
+
+/// Blocks written after a marker on its line (a list item's, a
+/// definition's, a note's): a rule first is `___`, which no marker makes
+/// part of a rule (`- ---`, `* ***` are rules).
+fn rule_after_marker(bs: &[Block], body: String) -> String {
+    match (bs.first(), body.strip_prefix("---")) {
+        (Some(Block::HorizontalRule), Some(rest)) => format!("___{rest}"),
+        _ => body,
+    }
+}
+
+/// A div's one class, where it is all its attributes and a plain word
+/// (a letter, then letters, digits, `-` and `_`).
+fn bare_class(a: &Attr) -> Option<&str> {
+    match a.classes.as_slice() {
+        [c] if a.identifier.is_empty()
+            && a.attributes.is_empty()
+            && c.starts_with(|x: char| x.is_ascii_alphabetic())
+            && c.chars()
+                .all(|x| x.is_ascii_alphanumeric() || x == '-' || x == '_') =>
+        {
+            Some(c.as_str())
+        }
+        _ => None,
+    }
+}
+
+/// A pipe table of these rows (the header first), aligned as the table
+/// model writes it (`write_table::draw_pipe`): a row of fewer cells than
+/// the table's columns gets empty ones (as the reader reads it), one of
+/// more loses the rest (which the reader drops).
+fn aligned_pipe(t: &panir::Table, rows: &[Vec<String>]) -> String {
+    let n = match t.col_specs.len() {
+        0 => rows.iter().map(Vec::len).max().unwrap_or(0),
+        n => n,
+    };
+    let rows: Vec<Vec<&str>> = rows
+        .iter()
+        .map(|r| {
+            (0..n)
+                .map(|k| r.get(k).map_or("", String::as_str))
+                .collect()
+        })
+        .collect();
+    let mut aligns: Vec<Alignment> = t.col_specs.iter().map(|c| c.alignment).collect();
+    aligns.resize(n, Alignment::AlignDefault);
+    let widths = crate::write_table::pipe_widths(&vec![1; n], &rows);
+    crate::write_table::draw_pipe(&widths, &aligns, &rows)
 }
 
 /// Does `out` end with one of pandoc's abbreviations (`Mr.`), a word?
@@ -3228,6 +3540,84 @@ impl panir::VisitMut for JoinStrs {
             *xs = out;
         }
     }
+}
+
+/// A YAML scalar that reads back as the string `s`: plain where YAML reads
+/// it so (`title: A sample`), else double-quoted. Decided from the string
+/// alone, in one pass.
+fn yaml_scalar(s: &str) -> String {
+    if yaml_plain(s) {
+        s.to_owned()
+    } else {
+        yaml_string(s)
+    }
+}
+
+/// Can `s` be a plain YAML scalar (in block context, after `key: ` or
+/// `- `, or as a key) that reads back as the same string? Not if empty or
+/// with spaces at its edges; not if it starts with an indicator; not with
+/// `: ` or ` #` inside or `:` last; not with a control, a tab or a line
+/// ending; not if YAML's core schema would read it as something but a
+/// string (null, a boolean, a number; and YAML 1.1's `yes`, `no`, `on`,
+/// `off`, which some readers take as booleans).
+fn yaml_plain(s: &str) -> bool {
+    let Some(first) = s.chars().next() else {
+        return false;
+    };
+    if "-?:,[]{}#&*!|>'\"%@`".contains(first) || first.is_whitespace() {
+        return false;
+    }
+    if s.ends_with(|c: char| c.is_whitespace() || c == ':')
+        || s.contains(": ")
+        || s.contains(" #")
+        || s.chars().any(|c| {
+            (c.is_whitespace() && c != ' ')
+                || c.is_control()
+                || c == '\u{feff}'
+                || ('\u{80}'..='\u{9f}').contains(&c)
+        })
+    {
+        return false;
+    }
+    !yaml_resolves(s)
+}
+
+/// Would YAML's core schema (or a 1.1 boolean) read the plain scalar `s`
+/// as something but a string?
+fn yaml_resolves(s: &str) -> bool {
+    let lower = s.to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "null" | "~" | "true" | "false" | "yes" | "no" | "on" | "off" | "y" | "n"
+    ) {
+        return true;
+    }
+    let unsigned = s.strip_prefix(['-', '+']).unwrap_or(s);
+    if matches!(lower.trim_start_matches(['-', '+']), ".inf" | ".nan") {
+        return true;
+    }
+    let hex_or_oct = |p: &str, ok: fn(char) -> bool| {
+        s.strip_prefix(p)
+            .is_some_and(|r| !r.is_empty() && r.chars().all(ok))
+    };
+    if hex_or_oct("0x", |c| c.is_ascii_hexdigit()) || hex_or_oct("0o", |c| ('0'..='7').contains(&c))
+    {
+        return true;
+    }
+    // `[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?`, loosely: any
+    // mix of digits, one dot and an exponent, with a digit in it
+    let (mant, exp) = match unsigned.find(['e', 'E']) {
+        Some(k) => (&unsigned[..k], Some(&unsigned[k + 1..])),
+        None => (unsigned, None),
+    };
+    let mant_ok = mant.chars().any(|c| c.is_ascii_digit())
+        && mant.chars().all(|c| c.is_ascii_digit() || c == '.')
+        && mant.matches('.').count() <= 1;
+    let exp_ok = exp.is_none_or(|e| {
+        let e = e.strip_prefix(['-', '+']).unwrap_or(e);
+        !e.is_empty() && e.chars().all(|c| c.is_ascii_digit())
+    });
+    mant_ok && exp_ok
 }
 
 /// A YAML double-quoted string.

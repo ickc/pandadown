@@ -837,12 +837,11 @@ impl Writer {
                         _ => 0,
                     };
                     let t = match l.first() {
-                        Some(Inline::Str(s)) if lead > 0 && (s.len() > 2 * lead || l.len() > 1) => {
+                        // (only where text follows in the same `Str`: a space after
+                        // them is the line's own)
+                        Some(Inline::Str(s)) if lead > 0 && s.len() > 2 * lead => {
                             let mut line = l.clone();
                             line[0] = Inline::Str(s[2 * lead..].into());
-                            if s.len() == 2 * lead {
-                                line.remove(0);
-                            }
                             format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
                         }
                         _ => self.inline_seq(l),

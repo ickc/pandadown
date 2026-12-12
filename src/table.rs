@@ -25,7 +25,7 @@ use std::ops::Range;
 use panir::{Alignment, Block, Pandoc};
 
 use crate::block::{self, Align, Kind};
-use crate::write_table::{self, Extras, GridCell, line_width};
+use crate::write_table::{self, Extras, GridCell};
 use crate::{Extension, Extensions, Options};
 
 /// What syntax a table was read from.
@@ -535,7 +535,12 @@ impl Table {
             }));
         }
         let nrows = self.rows.len() + shift;
-        let widths = grid_widths(&self.columns, &cells);
+        let least: Vec<usize> = self
+            .columns
+            .iter()
+            .map(|c| c.width.max(write_table::least_width(c.align)))
+            .collect();
+        let widths = write_table::grid_widths(&least, &cells);
         let aligns: Vec<Alignment> = self.columns.iter().map(|c| c.align).collect();
         let mut extras = Extras::default();
         if x {
@@ -691,16 +696,6 @@ impl Table {
                 TableKind::Pipe => c.text.clone(),
             })
             .collect();
-        let mut widths: Vec<usize> = self
-            .columns
-            .iter()
-            .map(|c| c.width.saturating_sub(2).max(1))
-            .collect();
-        for (c, t) in self.cells.iter().zip(&texts) {
-            if let Some(w) = widths.get_mut(c.col) {
-                *w = (*w).max(line_width(t));
-            }
-        }
         let head = self
             .parts
             .iter()
@@ -715,33 +710,15 @@ impl Table {
                 *slot = t;
             }
         }
-        let row = |cells: &[&str]| {
-            let mut s = String::from("|");
-            for (t, &w) in cells.iter().zip(&widths) {
-                s.push(' ');
-                s.push_str(t);
-                s.extend(std::iter::repeat_n(' ', w - line_width(t).min(w)));
-                s.push_str(" |");
-            }
-            s
-        };
-        let mut lines = vec![row(&grid[0])];
-        let mut delim = String::from("|");
-        for (col, &w) in self.columns.iter().zip(&widths) {
-            let (l, r) = match col.align {
-                Alignment::AlignLeft => (true, false),
-                Alignment::AlignRight => (false, true),
-                Alignment::AlignCenter => (true, true),
-                Alignment::AlignDefault => (false, false),
-            };
-            delim.push(if l { ':' } else { '-' });
-            delim.extend(std::iter::repeat_n('-', w));
-            delim.push(if r { ':' } else { '-' });
-            delim.push('|');
-        }
-        lines.push(delim);
-        lines.extend(grid[1..].iter().map(|r| row(r)));
-        Ok(self.place(&lines.join("\n")))
+        // (the writer's code: a table it wrote is written the same here)
+        let least: Vec<usize> = self
+            .columns
+            .iter()
+            .map(|c| c.width.saturating_sub(2).max(1))
+            .collect();
+        let widths = write_table::pipe_widths(&least, &grid);
+        let aligns: Vec<Alignment> = self.columns.iter().map(|c| c.align).collect();
+        Ok(self.place(&write_table::draw_pipe(&widths, &aligns, &grid)))
     }
 }
 
@@ -752,80 +729,6 @@ struct Plan {
     breaks: Vec<usize>,
     attrs: Vec<(usize, Text)>,
     empty_head: bool,
-}
-
-/// The columns' widths for the grid writer: each at least its source's,
-/// what its one-column cells need, and what its alignment's colons need
-/// (`:-:`); a cell spanning columns that needs more than they give widens
-/// its last (the narrowest spans first).
-fn grid_widths(columns: &[Column], cells: &[GridCell]) -> Vec<usize> {
-    // (a dash at least, and room for an alignment's colons around one)
-    let least = |a: Alignment| match a {
-        Alignment::AlignDefault => 1,
-        Alignment::AlignLeft | Alignment::AlignRight => 2,
-        Alignment::AlignCenter => 3,
-    };
-    let mut w: Vec<usize> = columns
-        .iter()
-        .map(|c| c.width.max(least(c.align)))
-        .collect();
-    let mut order: Vec<&GridCell> = cells.iter().collect();
-    order.sort_by_key(|c| c.col_span);
-    for c in order {
-        let need = write_table::need(&c.lines);
-        let end = (c.col + c.col_span).min(w.len());
-        if c.col >= end {
-            continue;
-        }
-        let have: usize = w[c.col..end].iter().sum::<usize>() + (end - c.col - 1);
-        if need > have {
-            w[end - 1] += need - have;
-        }
-    }
-    // a `|` or `+` of a spanning cell's text under a column's edge could
-    // be read as a side (where a `+` is above it): the column before the
-    // edge one wider, until none is (each step moves the edge past a
-    // character, so this ends)
-    let spanning: Vec<&GridCell> = cells.iter().filter(|c| c.col_span > 1).collect();
-    loop {
-        let mut wider = None;
-        'cells: for c in &spanning {
-            let end = (c.col + c.col_span).min(w.len());
-            for j in c.col + 1..end {
-                // the edge's place in the text, which begins two columns
-                // after the cell's `|`
-                let at: usize = w[c.col..j].iter().sum::<usize>() + (j - c.col) - 2;
-                if c.lines
-                    .iter()
-                    .any(|l| char_at(l, at).is_some_and(|ch| ch == '|' || ch == '+'))
-                {
-                    wider = Some(j - 1);
-                    break 'cells;
-                }
-            }
-        }
-        match wider {
-            Some(k) => w[k] += 1,
-            None => return w,
-        }
-    }
-}
-
-/// The character at a column of a cell's line (written after a space), if
-/// one begins there.
-fn char_at(line: &str, at: usize) -> Option<char> {
-    let mut col = 0;
-    for ch in line.chars() {
-        let w = crate::widths::char_width(ch);
-        if col == at && w > 0 {
-            return Some(ch);
-        }
-        col += w;
-        if col > at {
-            return None;
-        }
-    }
-    None
 }
 
 /// A pipe cell's text with a backslash before each `|` that would end it.

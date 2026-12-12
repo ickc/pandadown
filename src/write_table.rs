@@ -207,6 +207,168 @@ pub(crate) fn draw_grid(
     lines.join("\n")
 }
 
+/// The least width of a column for its alignment's colons around a dash
+/// (`:-`, `:-:`).
+pub(crate) fn least_width(a: Alignment) -> usize {
+    match a {
+        Alignment::AlignDefault => 1,
+        Alignment::AlignLeft | Alignment::AlignRight => 2,
+        Alignment::AlignCenter => 3,
+    }
+}
+
+/// The columns' widths for a grid table, the writer's and the table
+/// model's alike: each at least `least`, what its one-column cells need,
+/// and a cell spanning columns that needs more than they give widens its
+/// last (the narrowest spans first). Then a `|` or `+` of a spanning
+/// cell's text under a column's edge could be read as a side (where a `+`
+/// is above it): the column before that edge is widened until none is,
+/// edge by edge from the left (widening a column moves only the edges
+/// right of it). Linear: each edge looks at its cells' lines from the
+/// edge's place on, and stops where none has a `|` or `+`; the next edge
+/// begins past that place.
+pub(crate) fn grid_widths(least: &[usize], cells: &[GridCell]) -> Vec<usize> {
+    let mut w: Vec<usize> = least.to_vec();
+    let mut order: Vec<&GridCell> = cells.iter().collect();
+    order.sort_by_key(|c| c.col_span);
+    for c in order {
+        let need = need(&c.lines);
+        let end = (c.col + c.col_span).min(w.len());
+        if c.col >= end {
+            continue;
+        }
+        let have: usize = w[c.col..end].iter().sum::<usize>() + (end - c.col - 1);
+        if need > have {
+            w[end - 1] += need - have;
+        }
+    }
+    // the spanning cells' lines with a `|` or `+`: for each, the columns
+    // of the line (after the space before it) where one begins, as flags,
+    // longest lines first
+    struct Spanning {
+        col: usize,
+        end: usize,
+        lines: Vec<Vec<bool>>,
+    }
+    let mut spanning: Vec<Spanning> = Vec::new();
+    for c in cells.iter().filter(|c| c.col_span > 1) {
+        let mut lines: Vec<Vec<bool>> = c
+            .lines
+            .iter()
+            .filter(|l| l.contains(['|', '+']))
+            .map(|l| {
+                let mut flags = Vec::new();
+                for ch in l.chars() {
+                    let cw = char_width(ch);
+                    if cw > 0 {
+                        flags.push(ch == '|' || ch == '+');
+                        flags.extend(std::iter::repeat_n(false, cw - 1));
+                    }
+                }
+                flags
+            })
+            .collect();
+        if lines.is_empty() {
+            continue;
+        }
+        lines.sort_by_key(|f| std::cmp::Reverse(f.len()));
+        spanning.push(Spanning {
+            col: c.col,
+            end: (c.col + c.col_span).min(w.len()),
+            lines,
+        });
+    }
+    if spanning.is_empty() {
+        return w;
+    }
+    // each column's left edge, made as the edges are looked at (the widths
+    // left of the edge being looked at are final)
+    let mut xs = vec![0; w.len() + 1];
+    // the cells by the edges they cross
+    let mut by_edge: Vec<Vec<usize>> = vec![Vec::new(); w.len()];
+    for (i, s) in spanning.iter().enumerate() {
+        for edge in by_edge.iter_mut().take(s.end).skip(s.col + 1) {
+            edge.push(i);
+        }
+    }
+    for k in 1..w.len() {
+        xs[k] = xs[k - 1] + w[k - 1] + 1;
+        if by_edge[k].is_empty() {
+            continue;
+        }
+        let mut delta = 0;
+        'widen: loop {
+            for &i in &by_edge[k] {
+                let s = &spanning[i];
+                // the edge's place in the text, which begins two columns
+                // after the cell's `|`
+                let at = xs[k] - xs[s.col] - 2 + delta;
+                for line in s.lines.iter().take_while(|l| l.len() > at) {
+                    if line[at] {
+                        delta += 1;
+                        continue 'widen;
+                    }
+                }
+            }
+            break;
+        }
+        w[k - 1] += delta;
+        xs[k] += delta;
+    }
+    w
+}
+
+/// A pipe table's columns' widths: each as wide as its widest cell, and
+/// at least `least`.
+pub(crate) fn pipe_widths(least: &[usize], rows: &[Vec<&str>]) -> Vec<usize> {
+    let mut w = least.to_vec();
+    for r in rows {
+        for (x, t) in w.iter_mut().zip(r) {
+            *x = (*x).max(line_width(t));
+        }
+    }
+    w
+}
+
+/// A pipe table, aligned: the first row the header, then the delimiter
+/// row, then the rest; each column `widths` wide, a space on each side,
+/// its alignment's colons in the delimiter row. The writer's and the table
+/// model's alike.
+pub(crate) fn draw_pipe(widths: &[usize], aligns: &[Alignment], rows: &[Vec<&str>]) -> String {
+    let row = |cells: &[&str], out: &mut String| {
+        out.push('|');
+        for (t, &w) in cells.iter().zip(widths) {
+            out.push(' ');
+            out.push_str(t);
+            out.extend(std::iter::repeat_n(' ', w - line_width(t).min(w)));
+            out.push_str(" |");
+        }
+    };
+    let mut out = String::new();
+    if let Some(head) = rows.first() {
+        row(head, &mut out);
+        out.push('\n');
+    }
+    out.push('|');
+    for (a, &w) in aligns.iter().zip(widths) {
+        let (l, r) = match a {
+            Alignment::AlignLeft => (true, false),
+            Alignment::AlignRight => (false, true),
+            Alignment::AlignCenter => (true, true),
+            Alignment::AlignDefault => (false, false),
+        };
+        out.push(if l { ':' } else { '-' });
+        out.extend(std::iter::repeat_n('-', w));
+        out.push(if r { ':' } else { '-' });
+        out.push('|');
+    }
+    for r in rows.iter().skip(1) {
+        out.push('\n');
+        row(r, &mut out);
+    }
+    out
+}
+
 /// How wide a cell's text is, with a space on each side.
 pub(crate) fn need(lines: &[String]) -> usize {
     text_width(lines) + 2
@@ -220,6 +382,10 @@ pub(crate) fn text_width(lines: &[String]) -> usize {
 
 /// How wide a line of a cell is, after the space before it.
 pub(crate) fn line_width(l: &str) -> usize {
+    // (printable ASCII, nearly every cell: a column each)
+    if l.bytes().all(|b| (0x20..0x7f).contains(&b)) {
+        return l.len();
+    }
     match l.chars().next() {
         Some(c) if char_width(c) == 0 => columns(l) - 1,
         _ => columns(l),

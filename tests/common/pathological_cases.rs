@@ -153,5 +153,7 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
                 + "---\n\ntext"
         })),
         ("closing fences of nested divs", "commonmark_x", Box::new(|n| ":::: a\n".repeat(100) + &"::: b\n".repeat(20) + &"> :::\n".repeat(n / 6))),
+        // (each key was compared with every key before it, 2026-12-11)
+        ("a metadata block of many keys", "commonmark_x", Box::new(|n| "---\n".to_owned() + &(0..n / 16).map(|i| format!("k{i}: v {i}\n")).collect::<String>() + "---\n\nx\n")),
     ]
 }

@@ -56,9 +56,9 @@ own; the block tree is internal and never leaves the crate.
 | `tex_math.rs` | 60 | backslash math, and the text pfm keeps for math (since 2026-11-22; written again in the clean room) |
 | `title.rs`, `yaml.rs` | 760 | pfm's title blocks; YAML front matter (YAML 1.2's core schema, as pandoc 3.13) |
 | `html.rs` | 1860 | the HTML writer (pandoc's `-t html5`, MathJax, no highlighting), on any AST |
-| `markdown.rs` | 3300 | the markdown writers (CommonMark formats and pfm), which read their text back |
-| `write_table.rs` | 250 | grid tables drawn on a canvas, for the pfm writer and the table model |
-| `table.rs` | 1400 | the table model (`pandadown::table`): tables read as cells with their source text, written back as grid or pipe tables; operations |
+| `markdown.rs` | 3900 | the markdown writers (CommonMark formats and pfm), which read their text back; their style (DESIGN.md, "The writer's style") |
+| `write_table.rs` | 410 | tables drawn, for the writers and the table model alike: grid tables on a canvas, their widths, aligned pipe tables |
+| `table.rs` | 1300 | the table model (`pandadown::table`): tables read as cells with their source text, written back as grid or pipe tables; operations |
 | `widths.rs` | 70 | characters' display widths (doclayout's) |
 | `taskpaper/` | 4600 | TaskPaper (`pandadown::taskpaper`, below): `mod.rs` the model, `spans.rs`, `pandoc.rs` the reader and writer, `query.rs` TaskPaper 3's queries, `date.rs` dates without a clock, `edit.rs` the edits |
 | generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `abbreviations_table.rs`, `html_attrs_table.rs`, `block_tags_table.rs` (see "Generated tables") |
@@ -249,7 +249,13 @@ The attempts are bounded (at most 80 read-backs for a block nothing
 writes exactly), so the writer is linear too. The text of a note is
 written once for all the attempts of the block it is in. Tables are pipe
 tables where one holds them and reads back, else grid tables drawn on a
-canvas (`write_table.rs`).
+canvas; both by `write_table.rs`, whose code the table model uses too
+(`draw_pipe`, `grid_widths`), so that the writer and the model leave each
+other's tables as they are. Where the AST leaves a choice, the writer
+makes a formatter's (DESIGN.md, "The writer's style"): identifiers the
+reader would make are left out (`generated_identifiers`, with the
+reader's own `UniqueIds`), YAML is plain where it reads back
+(`yaml_scalar`), and so on, each decided from the element alone.
 
 ## Streaming and memory
 
@@ -386,9 +392,9 @@ after changing a parser.
 | streaming | `tests/streaming.rs` | `markdown_to_html` and `markdown_to_json` give what `parse` then writing gives |
 | source map | `tests/source_map.rs`, `scripts/check_sourcepos.py` | `markdown_to_html_blocks`'s pieces join to `markdown_to_html`'s HTML; their lines in order, every line accounted for; the rules for pfm; against pandoc's sourcepos, every difference of a known kind |
 | source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, `source_spans_where` the same filtered, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
-| table model | `tests/table_model.rs` (pandoc's test tables and the private corpus: ignored tests), `fuzz/fuzz_targets/table.rs` | every table read and written back as a grid (and a pipe) table: the same AST, a fixed point, a cell's change its own; the operations' rules; random tables and operations |
+| table model | `tests/table_model.rs` (pandoc's test tables and the private corpus: ignored tests), `fuzz/fuzz_targets/table.rs` | every table read and written back as a grid (and a pipe) table: the same AST, a fixed point, a cell's change its own; the operations' rules; random tables and operations; the writer's tables written back by the model byte for byte, and the model's left as they are by the writer |
 | robustness | `tests/robustness.rs` | deep nesting of every kind, odd bytes: no panic, no stack overflow in 1 MiB |
-| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n, in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`) |
+| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n (and since 2026-12-11 a metadata block of many keys), in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`); the writer's style, 17 in pfm and commonmark_x (`linear_time_writer_style`) |
 | TaskPaper | `tests/taskpaper.rs`, `src/taskpaper/*.rs`, `fuzz/fuzz_targets/taskpaper.rs` | the grammar's 25 corpus cases (the same tree); the reader and writer round-trip on the corpus, the demo and 20,000 random outlines; spans, HTML pieces, queries against the model; birch's query and date tests; the edits |
 | the command | `tests/cli.rs`, `tests/rebase.rs` | `-f json`, errors, byte order marks, rebase_relative_paths |
 | units | `src/*.rs` | extensions, melding, YAML, tables, sorted generated tables |

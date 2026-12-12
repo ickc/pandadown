@@ -254,3 +254,137 @@ fn linear_time_taskpaper() {
     }
     assert!(bad.is_empty(), "superlinear: {bad:#?}");
 }
+
+/// The writer's style (DESIGN.md, "The writer's style"): an input built
+/// to be slow for each of its rules, through the writer (preserved and
+/// wrapped) in pfm and commonmark_x, and the table model where it draws.
+#[test]
+#[ignore]
+fn linear_time_writer_style() {
+    type Make = Box<dyn Fn(usize) -> String>;
+    // a grid table of `k` one-character columns, then one cell across them
+    // all of a code span of `|` (each column edge would fall on one)
+    let spanning = |n: usize| {
+        let k = (n / 12).max(4);
+        let border = "+-".repeat(k) + "+\n";
+        let inner = format!(" `{}`", "|".repeat(2 * k - 5));
+        format!(
+            "{border}{}|\n{border}|{inner:<w$}|\n+{}+\n",
+            "|a".repeat(k),
+            "-".repeat(2 * k - 1),
+            w = 2 * k - 1
+        )
+    };
+    let cases: Vec<(&str, Make)> = vec![
+        // identifiers left out when generated
+        (
+            "headings of the same text",
+            Box::new(|n| "# a\n\n".repeat(n / 5)),
+        ),
+        (
+            "headings and the identifiers they would make, given",
+            Box::new(|n| {
+                (0..n / 16)
+                    .map(|i| format!("# a {{#a-{}}}\n\n# a\n\n", i + 1))
+                    .collect()
+            }),
+        ),
+        (
+            "headings of many texts",
+            Box::new(|n| (0..n / 12).map(|i| format!("## h {i}\n\n")).collect()),
+        ),
+        // a colon escaped only before an emoji
+        ("a line of colons", Box::new(|n| ":".repeat(n))),
+        ("colons and aliases", Box::new(|n| ":smile".repeat(n / 6))),
+        (
+            "colons before long words",
+            Box::new(|n| (":".to_owned() + &"a".repeat(60)).repeat(n / 61)),
+        ),
+        // lists side by side
+        (
+            "bullet lists side by side",
+            Box::new(|n| "- a\n\n* b\n\n".repeat(n / 10)),
+        ),
+        (
+            "ordered lists side by side",
+            Box::new(|n| "1. a\n\n1) b\n\n".repeat(n / 12)),
+        ),
+        // rules
+        ("rules", Box::new(|n| "---\n\n".repeat(n / 5))),
+        (
+            "rules in tight items",
+            Box::new(|n| "- a\n  ***\n- ***\n".repeat(n / 16)),
+        ),
+        // tables aligned
+        (
+            "a pipe table of many rows",
+            Box::new(|n| "| a | b |\n|---|--:|\n".to_owned() + &"| 1 | 22 |\n".repeat(n / 11)),
+        ),
+        (
+            "a wide pipe table",
+            Box::new(|n| {
+                "|a".repeat(n / 6)
+                    + "|\n"
+                    + &"|-".repeat(n / 6)
+                    + "|\n"
+                    + &"|b".repeat(n / 6)
+                    + "|\n"
+            }),
+        ),
+        ("a spanning grid cell of pipes", Box::new(spanning)),
+        // plain YAML
+        (
+            "a metadata block of many keys",
+            Box::new(|n| {
+                let mut s = String::from("---\n");
+                for i in 0..n / 16 {
+                    s.push_str(&format!("k{i}: v {i}\n"));
+                }
+                s + "---\n\nx\n"
+            }),
+        ),
+        // divs, definitions, line blocks
+        (
+            "divs of one class",
+            Box::new(|n| "::: note\nx\n:::\n\n".repeat(n / 16)),
+        ),
+        (
+            "definitions",
+            Box::new(|n| "a\n: b\n\n  c\n\n".repeat(n / 12)),
+        ),
+        (
+            "indented line blocks",
+            Box::new(|n| "|    x\n".repeat(n / 7)),
+        ),
+    ];
+    let mut bad = Vec::new();
+    for format in ["pfm", "commonmark_x"] {
+        let ext = pandadown::Extensions::from_format(format).unwrap();
+        let opts = pandadown::Options::new(ext);
+        let write_time = |input: &str| {
+            let doc = pandadown::parse(input, ext);
+            let wrapped = pandadown::WriteOptions::default();
+            (0..3)
+                .map(|_| {
+                    let t = Instant::now();
+                    std::hint::black_box(pandadown::to_markdown(&doc, ext));
+                    std::hint::black_box(pandadown::to_markdown_with(&doc, ext, &wrapped));
+                    for t in pandadown::table::tables(input, &opts) {
+                        std::hint::black_box(t.to_grid());
+                        std::hint::black_box(t.to_pipe().ok());
+                    }
+                    t.elapsed().as_secs_f64()
+                })
+                .fold(f64::MAX, f64::min)
+        };
+        for (name, make) in &cases {
+            let (small, big) = (make(20_000), make(160_000));
+            let (t1, t8) = (write_time(&small), write_time(&big));
+            eprintln!("{name} ({format}): {t1:.4}s -> {t8:.4}s");
+            if t8 > 24.0 * t1 + 0.002 {
+                bad.push(format!("{name} ({format}): {t1:.4}s -> {t8:.4}s"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "superlinear writer style: {bad:#?}");
+}

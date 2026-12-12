@@ -382,6 +382,10 @@ pub(crate) fn text_width(lines: &[String]) -> usize {
 
 /// How wide a line of a cell is, after the space before it.
 pub(crate) fn line_width(l: &str) -> usize {
+    // (printable ASCII, nearly every cell: a column each)
+    if l.bytes().all(|b| (0x20..0x7f).contains(&b)) {
+        return l.len();
+    }
     match l.chars().next() {
         Some(c) if char_width(c) == 0 => columns(l) - 1,
         _ => columns(l),

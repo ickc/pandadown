@@ -1042,7 +1042,9 @@ impl Writer {
 
     fn header(&mut self, h: &panir::Header) -> String {
         // an identifier the reader would make from the text is left out
+        // (not in a note: see `generated_identifiers`)
         let generated = !self.in_meta
+            && self.note_depth == 0
             && !h.attr.identifier.is_empty()
             && self.omit_ids.contains(h.attr.identifier.as_str());
         let attr = if generated {
@@ -3012,10 +3014,13 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
     let mut heads = Vec::new();
     flow(&doc.blocks, &mut heads);
     // every heading, and every identifier, anywhere in the blocks
-    struct All<'a>(usize, HashMap<&'a str, usize>);
+    // (`.2`: the inlines walked too, for the notes in them; pfm needs not:
+    // a note is written after all the text, so a heading in it, written
+    // with its identifier, changes none made before it)
+    struct All<'a>(usize, HashMap<&'a str, usize>, bool);
     impl<'a> All<'a> {
         fn attr(&mut self, a: &'a Attr) {
-            if !a.identifier.is_empty() {
+            if self.2 && !a.identifier.is_empty() {
                 *self.1.entry(a.identifier.as_str()).or_default() += 1;
             }
         }
@@ -3072,7 +3077,12 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
             }
         }
     }
+    // (only the notes in inlines: the reader counts the identifiers of
+    // blocks alone)
     fn walk_inlines<'a>(all: &mut All<'a>, xs: &'a [Inline]) {
+        if !all.2 {
+            return;
+        }
         for x in xs {
             match x {
                 Inline::Emph(c)
@@ -3084,25 +3094,15 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
                 | Inline::SmallCaps(c) => walk_inlines(all, c),
                 Inline::Quoted(q) => walk_inlines(all, &q.content),
                 Inline::Cite(c) => walk_inlines(all, &c.content),
-                Inline::Code(c) => all.attr(&c.attr),
-                Inline::Link(l) => {
-                    all.attr(&l.attr);
-                    walk_inlines(all, &l.content);
-                }
-                Inline::Image(i) => {
-                    all.attr(&i.attr);
-                    walk_inlines(all, &i.content);
-                }
-                Inline::Span(s) => {
-                    all.attr(&s.attr);
-                    walk_inlines(all, &s.content);
-                }
+                Inline::Link(l) => walk_inlines(all, &l.content),
+                Inline::Image(i) => walk_inlines(all, &i.content),
+                Inline::Span(s) => walk_inlines(all, &s.content),
                 Inline::Note(bs) => walk_blocks(all, bs),
                 _ => {}
             }
         }
     }
-    let mut all = All(0, HashMap::new());
+    let mut all = All(0, HashMap::new(), gfm);
     walk_blocks(&mut all, &doc.blocks);
     if all.0 != heads.len() {
         return none;

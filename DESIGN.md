@@ -322,7 +322,7 @@ writing and reading back more than the writer already did:
   span in the heading) the identifier is written; where a heading is not
   in the text's flow (in a note, a table, a caption), all are. In
   commonmark-hs's scheme (the others), only an identifier that is its
-  base, that no other element has, and that no heading before made, is
+  base, that no other block has (the reader counts blocks' alone), and that no heading before made, is
   left out (so repeats keep theirs: `{#a-1}`). Text ending in `}` keeps
   its identifier (pandoc's markdown would read attributes there);
 - emoji: a look ahead of at most 48 characters (the longest alias is 41)

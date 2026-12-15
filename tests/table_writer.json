@@ -1,0 +1,7134 @@
+{
+ "pandoc": "pandoc 3.14",
+ "cases": [
+  {
+   "name": "plain",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "aligned",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignLeft"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignRight"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignCenter"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "left"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "right"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "centre"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "default"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">left</th>\n<th style=\"text-align: right;\">right</th>\n<th style=\"text-align: center;\">centre</th>\n<th>default</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1</td>\n<td style=\"text-align: right;\">2</td>\n<td style=\"text-align: center;\">3</td>\n<td>4</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| left | right | centre | default |\n|:-----|------:|:------:|---------|\n| 1    |     2 |   3    | 4       |\n",
+    "gfm": "| left | right | centre | default |\n|:-----|------:|:------:|---------|\n| 1    |     2 |   3    | 4       |\n",
+    "gfm-raw_html": "| left | right | centre | default |\n|:-----|------:|:------:|---------|\n| 1    |     2 |   3    | 4       |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "grid-widths",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table style=\"width:22%;\">\n<colgroup>\n<col style=\"width: 11%\" />\n<col style=\"width: 11%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "wide",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\nx x x x x x</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a | b |\n|----|----|\n| x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x | 2 |\n",
+    "gfm": "| a | b |\n|----|----|\n| x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x | 2 |\n",
+    "gfm-raw_html": "| a | b |\n|----|----|\n| x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x | 2 |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "pipes-in-cells",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "|"
+               },
+               {
+                "t": "Space"
+               },
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Code",
+                "c": [
+                 [
+                  "",
+                  [],
+                  []
+                 ],
+                 "x|y"
+                ]
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "|"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "c"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a | b</th>\n<th><code>x|y</code></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>|</td>\n<td>c</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a \\| b | `x|y` |\n|--------|-------|\n| \\|     | c     |\n",
+    "gfm": "| a \\| b | `x|y` |\n|--------|-------|\n| \\|     | c     |\n",
+    "gfm-raw_html": "| a \\| b | `x|y` |\n|--------|-------|\n| \\|     | c     |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "caption",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "The"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "caption,"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "emphasised"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<caption>The caption, <em>emphasised</em></caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n\nThe caption, *emphasised*\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n\nThe caption, *emphasised*\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n\nThe caption, *emphasised*\n",
+    "commonmark-raw_html": "[TABLE]\n\nThe caption, *emphasised*\n"
+   }
+  },
+  {
+   "name": "caption-blocks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "one"
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<caption><p>one</p>\n<p>two</p></caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   |\n|-----|\n| x   |\n\none\\\ntwo\n",
+    "gfm": "| a   |\n|-----|\n| x   |\n\none\\\ntwo\n",
+    "gfm-raw_html": "| a   |\n|-----|\n| x   |\n\none\\\ntwo\n",
+    "commonmark-raw_html": "[TABLE]\n\none\\\ntwo\n"
+   }
+  },
+  {
+   "name": "soft-break",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "SoftBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "y"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "p"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table style=\"width:16%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 8%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x y</td>\n<td>p</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| x y | p   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| x y | p   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| x y | p   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "para-cells",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              },
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "y"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "p"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table style=\"width:16%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 8%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>x</p>\n<p>y</p></td>\n<td><p>p</p></td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table style=\"width:16%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 8%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>x</p>\n<p>y</p></td>\n<td><p>p</p></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table style=\"width:16%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 8%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>x</p>\n<p>y</p></td>\n<td><p>p</p></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "line-break",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                },
+                {
+                 "t": "LineBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "line-break-nested",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 1.0
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Emph",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "y"
+                  },
+                  {
+                   "t": "LineBreak"
+                  },
+                  {
+                   "t": "Str",
+                   "c": "z"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x <em>y<br />\nz</em></td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x <em>y<br />\nz</em></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<colgroup>\n<col style=\"width: 100%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x <em>y<br />\nz</em></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "two-paragraphs",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              },
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>1</p>\n<p>x</p></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>1</p>\n<p>x</p></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>1</p>\n<p>x</p></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "list-in-cell",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "1"
+                   }
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "2"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>1</li>\n<li>2</li>\n</ul></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>1</li>\n<li>2</li>\n</ul></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>1</li>\n<li>2</li>\n</ul></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "code-blank-lines",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "CodeBlock",
+               "c": [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                "\n\na\n\nb\n\n\n\nc\n  \nd\n"
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<tbody>\n<tr>\n<td><pre><code>\n&#10;a\n&#10;b\n&#10;\n&#10;c\n  &#10;d\n</code></pre></td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<tbody>\n<tr>\n<td><pre><code>\n&#10;a\n&#10;b\n&#10;\n&#10;c\n  &#10;d\n</code></pre></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<tbody>\n<tr>\n<td><pre><code>\n&#10;a\n&#10;b\n&#10;\n&#10;c\n  &#10;d\n</code></pre></td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "colspan",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             2,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td colspan=\"2\">1</td>\n</tr>\n<tr>\n<td>3</td>\n<td>4</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td colspan=\"2\">1</td>\n</tr>\n<tr>\n<td>3</td>\n<td>4</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td colspan=\"2\">1</td>\n</tr>\n<tr>\n<td>3</td>\n<td>4</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   |     |\n| 3   | 4   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "rowspan",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             2,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td rowspan=\"2\">1</td>\n<td>2</td>\n</tr>\n<tr>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td rowspan=\"2\">1</td>\n<td>2</td>\n</tr>\n<tr>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td rowspan=\"2\">1</td>\n<td>2</td>\n</tr>\n<tr>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n|     | 3   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "two-header-rows",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "d"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "footer",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "f"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "g"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>f</td>\n<td>g</td>\n</tr>\n</tfoot>\n&#10;</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| f   | g   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| f   | g   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| f   | g   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "two-bodies",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>3</td>\n<td>4</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| 3   | 4   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| 3   | 4   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| 3   | 4   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "no-header",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "|     |     |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "|     |     |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "|     |     |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "table-id",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "t",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table id=\"t\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "cell-class",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [
+               "x"
+              ],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td class=\"x\">1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "row-head",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         1,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>1</th>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| 1   | 2   |\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "everything-lost",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "t",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Cap"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "d"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         1,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [
+               "x"
+              ],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "4"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "f"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "g"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table id=\"t\">\n<caption>Cap</caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<th>3</th>\n<td class=\"x\">4</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>f</td>\n<td>g</td>\n</tr>\n</tfoot>\n&#10;</table>\n",
+    "commonmark_x": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n| 3   | 4   |\n| f   | g   |\n\nCap {#t}\n",
+    "gfm": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n| 3   | 4   |\n| f   | g   |\n\nCap {#t}\n",
+    "gfm-raw_html": "| a   | b   |\n|-----|-----|\n| c   | d   |\n| 1   | 2   |\n| 3   | 4   |\n| f   | g   |\n\nCap {#t}\n",
+    "commonmark-raw_html": "[TABLE]\n\nCap {#t}\n"
+   }
+  },
+  {
+   "name": "html-everything",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "t",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Cap"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Emph",
+            "c": [
+             {
+              "t": "Str",
+              "c": "x"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.5
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "d"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                },
+                {
+                 "t": "LineBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "x"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "f"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "g"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "after"
+       }
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table id=\"t\" class=\"c\">\n<caption>Cap <em>x</em></caption>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>f</td>\n<td>g</td>\n</tr>\n</tfoot>\n&#10;</table>\n\nafter\n",
+    "commonmark_x": "<table id=\"t\" class=\"c\">\n<caption>Cap <em>x</em></caption>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>f</td>\n<td>g</td>\n</tr>\n</tfoot>\n&#10;</table>\n\nafter\n",
+    "gfm": "<table id=\"t\" class=\"c\">\n<caption>Cap <em>x</em></caption>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1<br />\nx</td>\n<td>2</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>f</td>\n<td>g</td>\n</tr>\n</tfoot>\n&#10;</table>\n\nafter\n",
+    "gfm-raw_html": "[TABLE]\n\nCap *x* {#t .c}\n\nafter\n",
+    "commonmark-raw_html": "[TABLE]\n\nCap *x* {#t .c}\n\nafter\n"
+   }
+  },
+  {
+   "name": "notes-in-html",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Before"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "zero"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1388888888888889
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.05555555555555555
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "BulletList",
+               "c": [
+                [
+                 {
+                  "t": "Plain",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "x"
+                   },
+                   {
+                    "t": "Note",
+                    "c": [
+                     {
+                      "t": "Para",
+                      "c": [
+                       {
+                        "t": "Str",
+                        "c": "one"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "After"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "Before[1].\n\n<table style=\"width:19%;\">\n<colgroup>\n<col style=\"width: 13%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></li>\n</ul></td>\n<td><p>2</p></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n\nAfter[2].\n\n[1] zero\n\n[2] two\n",
+    "commonmark_x": "Before[^1].\n\n<table style=\"width:19%;\">\n<colgroup>\n<col style=\"width: 13%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></li>\n</ul></td>\n<td><p>2</p></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n\nAfter[^2].\n\n[^1]: zero\n\n[^2]: two\n",
+    "gfm": "Before[^1].\n\n<table style=\"width:19%;\">\n<colgroup>\n<col style=\"width: 13%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><ul>\n<li>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></li>\n</ul></td>\n<td><p>2</p></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n\nAfter[^2].\n\n[^1]: zero\n\n[^2]: two\n",
+    "gfm-raw_html": "Before[^1].\n\n[TABLE]\n\nAfter[^2].\n\n[^1]: zero\n\n[^2]: two\n",
+    "commonmark-raw_html": "Before[1].\n\n[TABLE]\n\nAfter[2].\n\n[1] zero\n\n[2] two\n"
+   }
+  },
+  {
+   "name": "note-in-pipe",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Note",
+                 "c": [
+                  {
+                   "t": "Para",
+                   "c": [
+                    {
+                     "t": "Str",
+                     "c": "one"
+                    }
+                   ]
+                  },
+                  {
+                   "t": "Para",
+                   "c": [
+                    {
+                     "t": "Str",
+                     "c": "two"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "p"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></td>\n<td>p</td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one</p>\n<p>two<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
+    "commonmark_x": "| a     | b   |\n|-------|-----|\n| x[^1] | p   |\n\n[^1]: one\n\n    two\n",
+    "gfm": "| a     | b   |\n|-------|-----|\n| x[^1] | p   |\n\n[^1]: one\n\n    two\n",
+    "gfm-raw_html": "| a     | b   |\n|-------|-----|\n| x[^1] | p   |\n\n[^1]: one\n\n    two\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "note-with-line-break",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "x"
+                },
+                {
+                 "t": "Note",
+                 "c": [
+                  {
+                   "t": "Para",
+                   "c": [
+                    {
+                     "t": "Str",
+                     "c": "a"
+                    },
+                    {
+                     "t": "LineBreak"
+                    },
+                    {
+                     "t": "Str",
+                     "c": "b"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a<br />\nb<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
+    "commonmark_x": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a<br />\nb<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
+    "gfm": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\"\nrole=\"doc-noteref\"><sup>1</sup></a></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\"\nrole=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a<br />\nb<a href=\"#fnref1\" class=\"footnote-back\"\nrole=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
+    "gfm-raw_html": "[TABLE]\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  },
+  {
+   "name": "in-list",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "one"
+          }
+         ]
+        },
+        {
+         "t": "Table",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           null,
+           []
+          ],
+          [
+           [
+            {
+             "t": "AlignDefault"
+            },
+            {
+             "t": "ColWidth",
+             "c": 0.09722222222222222
+            }
+           ],
+           [
+            {
+             "t": "AlignDefault"
+            },
+            {
+             "t": "ColWidth",
+             "c": 0.08333333333333333
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              [
+               [
+                "",
+                [],
+                []
+               ],
+               {
+                "t": "AlignDefault"
+               },
+               1,
+               1,
+               [
+                {
+                 "t": "Para",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "a"
+                  }
+                 ]
+                }
+               ]
+              ],
+              [
+               [
+                "",
+                [],
+                []
+               ],
+               {
+                "t": "AlignDefault"
+               },
+               1,
+               1,
+               [
+                {
+                 "t": "Para",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "b"
+                  }
+                 ]
+                }
+               ]
+              ]
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            0,
+            [],
+            [
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              [
+               [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                {
+                 "t": "AlignDefault"
+                },
+                1,
+                1,
+                [
+                 {
+                  "t": "BulletList",
+                  "c": [
+                   [
+                    {
+                     "t": "Plain",
+                     "c": [
+                      {
+                       "t": "Str",
+                       "c": "x"
+                      }
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ],
+               [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                {
+                 "t": "AlignDefault"
+                },
+                1,
+                1,
+                [
+                 {
+                  "t": "Para",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "2"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           []
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "two"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "- one\n\n  <table style=\"width:18%;\">\n  <colgroup>\n  <col style=\"width: 9%\" />\n  <col style=\"width: 8%\" />\n  </colgroup>\n  <thead>\n  <tr>\n  <th><p>a</p></th>\n  <th><p>b</p></th>\n  </tr>\n  </thead>\n  <tbody>\n  <tr>\n  <td><ul>\n  <li>x</li>\n  </ul></td>\n  <td><p>2</p></td>\n  </tr>\n  </tbody>\n  </table>\n\n- two\n",
+    "commonmark_x": "- one\n\n  <table style=\"width:18%;\">\n  <colgroup>\n  <col style=\"width: 9%\" />\n  <col style=\"width: 8%\" />\n  </colgroup>\n  <thead>\n  <tr>\n  <th><p>a</p></th>\n  <th><p>b</p></th>\n  </tr>\n  </thead>\n  <tbody>\n  <tr>\n  <td><ul>\n  <li>x</li>\n  </ul></td>\n  <td><p>2</p></td>\n  </tr>\n  </tbody>\n  </table>\n\n- two\n",
+    "gfm": "- one\n\n  <table style=\"width:18%;\">\n  <colgroup>\n  <col style=\"width: 9%\" />\n  <col style=\"width: 8%\" />\n  </colgroup>\n  <thead>\n  <tr>\n  <th><p>a</p></th>\n  <th><p>b</p></th>\n  </tr>\n  </thead>\n  <tbody>\n  <tr>\n  <td><ul>\n  <li>x</li>\n  </ul></td>\n  <td><p>2</p></td>\n  </tr>\n  </tbody>\n  </table>\n\n- two\n",
+    "gfm-raw_html": "- one\n\n  [TABLE]\n\n- two\n",
+    "commonmark-raw_html": "- one\n\n  [TABLE]\n\n- two\n"
+   }
+  },
+  {
+   "name": "in-tight-list",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "one"
+          }
+         ]
+        },
+        {
+         "t": "Table",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           null,
+           []
+          ],
+          [
+           [
+            {
+             "t": "AlignDefault"
+            },
+            {
+             "t": "ColWidthDefault"
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            0,
+            [],
+            [
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              [
+               [
+                [
+                 "",
+                 [],
+                 []
+                ],
+                {
+                 "t": "AlignDefault"
+                },
+                1,
+                1,
+                [
+                 {
+                  "t": "Para",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "a"
+                   }
+                  ]
+                 },
+                 {
+                  "t": "Para",
+                  "c": [
+                   {
+                    "t": "Str",
+                    "c": "b"
+                   }
+                  ]
+                 }
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           []
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "two"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "- one\n  <table>\n  <tbody>\n  <tr>\n  <td><p>a</p>\n  <p>b</p></td>\n  </tr>\n  </tbody>\n  </table>\n- two\n",
+    "commonmark_x": "- one\n  <table>\n  <tbody>\n  <tr>\n  <td><p>a</p>\n  <p>b</p></td>\n  </tr>\n  </tbody>\n  </table>\n- two\n",
+    "gfm": "- one\n  <table>\n  <tbody>\n  <tr>\n  <td><p>a</p>\n  <p>b</p></td>\n  </tr>\n  </tbody>\n  </table>\n- two\n",
+    "gfm-raw_html": "- one\n  [TABLE]\n- two\n",
+    "commonmark-raw_html": "- one\n  [TABLE]\n- two\n"
+   }
+  },
+  {
+   "name": "in-quote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Table",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          null,
+          []
+         ],
+         [
+          [
+           {
+            "t": "AlignDefault"
+           },
+           {
+            "t": "ColWidth",
+            "c": 0.09722222222222222
+           }
+          ],
+          [
+           {
+            "t": "AlignDefault"
+           },
+           {
+            "t": "ColWidth",
+            "c": 0.08333333333333333
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              {
+               "t": "AlignDefault"
+              },
+              1,
+              1,
+              [
+               {
+                "t": "Plain",
+                "c": [
+                 {
+                  "t": "Str",
+                  "c": "a"
+                 }
+                ]
+               }
+              ]
+             ],
+             [
+              [
+               "",
+               [],
+               []
+              ],
+              {
+               "t": "AlignDefault"
+              },
+              1,
+              1,
+              [
+               {
+                "t": "Plain",
+                "c": [
+                 {
+                  "t": "Str",
+                  "c": "b"
+                 }
+                ]
+               }
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           0,
+           [],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              [
+               [
+                "",
+                [],
+                []
+               ],
+               {
+                "t": "AlignDefault"
+               },
+               1,
+               1,
+               [
+                {
+                 "t": "Plain",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "1"
+                  },
+                  {
+                   "t": "LineBreak"
+                  },
+                  {
+                   "t": "Str",
+                   "c": "x"
+                  }
+                 ]
+                }
+               ]
+              ],
+              [
+               [
+                "",
+                [],
+                []
+               ],
+               {
+                "t": "AlignDefault"
+               },
+               1,
+               1,
+               [
+                {
+                 "t": "Plain",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "2"
+                  }
+                 ]
+                }
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          []
+         ]
+        ]
+       },
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "after"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "> <table style=\"width:18%;\">\n> <colgroup>\n> <col style=\"width: 9%\" />\n> <col style=\"width: 8%\" />\n> </colgroup>\n> <thead>\n> <tr>\n> <th>a</th>\n> <th>b</th>\n> </tr>\n> </thead>\n> <tbody>\n> <tr>\n> <td>1<br />\n> x</td>\n> <td>2</td>\n> </tr>\n> </tbody>\n> </table>\n>\n> after\n",
+    "commonmark_x": "> <table style=\"width:18%;\">\n> <colgroup>\n> <col style=\"width: 9%\" />\n> <col style=\"width: 8%\" />\n> </colgroup>\n> <thead>\n> <tr>\n> <th>a</th>\n> <th>b</th>\n> </tr>\n> </thead>\n> <tbody>\n> <tr>\n> <td>1<br />\n> x</td>\n> <td>2</td>\n> </tr>\n> </tbody>\n> </table>\n>\n> after\n",
+    "gfm": "> <table style=\"width:18%;\">\n> <colgroup>\n> <col style=\"width: 9%\" />\n> <col style=\"width: 8%\" />\n> </colgroup>\n> <thead>\n> <tr>\n> <th>a</th>\n> <th>b</th>\n> </tr>\n> </thead>\n> <tbody>\n> <tr>\n> <td>1<br />\n> x</td>\n> <td>2</td>\n> </tr>\n> </tbody>\n> </table>\n>\n> after\n",
+    "gfm-raw_html": "> [TABLE]\n>\n> after\n",
+    "commonmark-raw_html": "> [TABLE]\n>\n> after\n"
+   }
+  },
+  {
+   "name": "between-paragraphs",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "before"
+       }
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "a"
+                },
+                {
+                 "t": "LineBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "b"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Plain",
+      "c": [
+       {
+        "t": "Str",
+        "c": "after"
+       }
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "before\n\n<table>\n<tbody>\n<tr>\n<td>a<br />\nb</td>\n</tr>\n</tbody>\n</table>\n\nafter\n",
+    "commonmark_x": "before\n\n<table>\n<tbody>\n<tr>\n<td>a<br />\nb</td>\n</tr>\n</tbody>\n</table>\n\nafter\n",
+    "gfm": "before\n\n<table>\n<tbody>\n<tr>\n<td>a<br />\nb</td>\n</tr>\n</tbody>\n</table>\n\nafter\n",
+    "gfm-raw_html": "before\n\n[TABLE]\n\nafter\n",
+    "commonmark-raw_html": "before\n\n[TABLE]\n\nafter\n"
+   }
+  },
+  {
+   "name": "no-rows",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "pandoc": {
+    "commonmark": "<table>\n&#10;</table>\n",
+    "commonmark_x": "|     |     |\n|-----|-----|\n",
+    "gfm": "|     |     |\n|-----|-----|\n",
+    "gfm-raw_html": "|     |     |\n|-----|-----|\n",
+    "commonmark-raw_html": "[TABLE]\n"
+   }
+  }
+ ]
+}

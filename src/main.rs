@@ -41,15 +41,29 @@ enum Output {
 }
 
 impl Output {
-    fn parse(to: &str) -> Option<Output> {
+    /// The output `-t` names, or why there is none (`None`: no format of
+    /// that name).
+    fn parse(to: &str) -> Result<Output, Option<String>> {
+        use pandadown::{Extension, FormatError};
         match to {
-            "html" | "html5" => Some(Output::Html),
-            "json" => Some(Output::Json),
-            "spans" => Some(Output::Spans),
-            "taskpaper" => Some(Output::Taskpaper),
-            _ => pandadown::Extensions::from_format(to)
-                .ok()
-                .map(Output::Markdown),
+            "html" | "html5" => Ok(Output::Html),
+            "json" => Ok(Output::Json),
+            "spans" => Ok(Output::Spans),
+            "taskpaper" => Ok(Output::Taskpaper),
+            _ => match pandadown::Extensions::from_format(to) {
+                // (pfm writes a grid table where a pipe table won't do:
+                // without one it could not write those tables)
+                Ok(e) if e.is_pfm() && !e.has(Extension::GridTables) => Err(Some(format!(
+                    "-t {to}: pfm writes grid tables where a pipe table won't do, so it \
+                     cannot be without them; -t gfm or -t commonmark_x write tables without \
+                     grid tables"
+                ))),
+                Ok(e) => Ok(Output::Markdown(e)),
+                Err(e @ (FormatError::Unsupported(_) | FormatError::UnknownExtension(_))) => {
+                    Err(Some(e.to_string()))
+                }
+                Err(_) => Err(None),
+            },
         }
     }
 }
@@ -123,8 +137,13 @@ fn main() -> ExitCode {
             _ => files.push(a),
         }
     }
-    let Some(output) = Output::parse(&to) else {
-        return unknown_output(&to);
+    let output = match Output::parse(&to) {
+        Ok(o) => o,
+        Err(None) => return unknown_output(&to),
+        Err(Some(why)) => {
+            eprintln!("pandadown: {why}");
+            return ExitCode::from(2);
+        }
     };
     let mut texts = Vec::new();
     let stdin_only = files.is_empty();

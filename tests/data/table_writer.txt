@@ -1,0 +1,178 @@
+# Tables through the CommonMark flavours' markdown writers
+# (tests/table_writer.rs; DESIGN.md, "Tables in the CommonMark flavours"):
+# each case is a line `== name KIND` and a document, KIND `markdown` (read
+# by `pandoc -f markdown`), `html` (`pandoc -f html`) or `native` (pandoc's
+# native blocks). scripts/gen_table_writer.py writes pandoc's AST for each,
+# and what pandoc's commonmark, commonmark_x, gfm, gfm-raw_html and
+# commonmark-raw_html writers make of it, to tests/table_writer.json.
+
+== plain markdown
+| a | b |
+|---|---|
+| 1 | 2 |
+
+== aligned markdown
+| left | right | centre | default |
+|:-----|------:|:------:|---------|
+| 1    | 2     | 3      | 4       |
+
+== grid-widths markdown
++-------+-------+
+| a     | b     |
++=======+=======+
+| 1     | 2     |
++-------+-------+
+
+== wide markdown
+| a | b |
+|---|---|
+| x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x | 2 |
+
+== pipes-in-cells markdown
+| a \| b | `x|y` |
+|--------|-------|
+| \|     | c     |
+
+== caption markdown
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: The caption, *emphasised*
+
+== caption-blocks native
+[ Table ("",[],[]) (Caption Nothing [Para [Str "one"], Para [Str "two"]]) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "a"]]]]) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "x"]]]]] (TableFoot ("",[],[]) [])
+]
+
+== soft-break markdown
++-----+-----+
+| a   | b   |
++=====+=====+
+| x   | p   |
+| y   |     |
++-----+-----+
+
+== para-cells markdown
++-----+-----+
+| a   | b   |
++=====+=====+
+| x   | p   |
+|     |     |
+| y   |     |
++-----+-----+
+
+== line-break html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1<br>x</td><td>2</td></tr></tbody></table>
+
+== line-break-nested html
+<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>x <em>y<br>z</em></td></tr></tbody></table>
+
+== two-paragraphs html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td><p>1</p><p>x</p></td><td>2</td></tr></tbody></table>
+
+== list-in-cell html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td><ul><li>1</li><li>2</li></ul></td><td>2</td></tr></tbody></table>
+
+== code-blank-lines native
+[ Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [CodeBlock ("",[],[]) "\n\na\n\nb\n\n\n\nc\n  \nd\n"]]]] (TableFoot ("",[],[]) [])
+]
+
+== colspan html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td colspan=2>1</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>
+
+== rowspan html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td rowspan=2>1</td><td>2</td></tr><tr><td>3</td></tr></tbody></table>
+
+== two-header-rows html
+<table><thead><tr><th>a</th><th>b</th></tr><tr><th>c</th><th>d</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>
+
+== footer html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table>
+
+== two-bodies html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody><tbody><tr><td>3</td><td>4</td></tr></tbody></table>
+
+== no-header html
+<table><tbody><tr><td>1</td><td>2</td></tr></tbody></table>
+
+== table-id html
+<table id=t><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>
+
+== cell-class html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td class=x>1</td><td>2</td></tr></tbody></table>
+
+== row-head html
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><th>1</th><td>2</td></tr></tbody></table>
+
+== everything-lost html
+<table id=t><caption>Cap</caption><thead><tr><th>a</th><th>b</th></tr><tr><th>c</th><th>d</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody><tbody><tr><th>3</th><td class=x>4</td></tr></tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table>
+
+== html-everything html
+<table id=t class=c><caption>Cap <em>x</em></caption><thead><tr><th>a</th><th>b</th></tr><tr><th>c</th><th>d</th></tr></thead><tbody><tr><td>1<br>x</td><td>2</td></tr></tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table><p>after</p>
+
+== notes-in-html markdown
+Before[^0].
+
++---------+---+
+| a       | b |
++=========+===+
+| - x[^1] | 2 |
++---------+---+
+
+After[^2].
+
+[^0]: zero
+[^1]: one
+[^2]: two
+
+== note-in-pipe markdown
+| a     | b |
+|-------|---|
+| x[^1] | p |
+
+[^1]: one
+
+    two
+
+== note-with-line-break markdown
+| a     |
+|-------|
+| x[^1] |
+
+[^1]: a\
+    b
+
+== in-list markdown
+- one
+
+  +------+-----+
+  | a    | b   |
+  +======+=====+
+  | - x  | 2   |
+  +------+-----+
+
+- two
+
+== in-tight-list native
+[ BulletList [[Plain [Str "one"], Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Para [Str "a"], Para [Str "b"]]]]] (TableFoot ("",[],[]) [])], [Plain [Str "two"]]]
+]
+
+== in-quote markdown
+> +------+-----+
+> | a    | b   |
+> +======+=====+
+> | 1\   | 2   |
+> | x    |     |
+> +------+-----+
+>
+> after
+
+== between-paragraphs native
+[ Para [Str "before"]
+, Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "a", LineBreak, Str "b"]]]]] (TableFoot ("",[],[]) [])
+, Plain [Str "after"]
+]
+
+== no-rows native
+[ Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault),(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [] (TableFoot ("",[],[]) [])
+]

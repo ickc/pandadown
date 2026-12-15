@@ -163,3 +163,37 @@ fn taskpaper() {
          4..9 tag done \"@done\"\n    4..9 tag_name done \"@done\"\n"
     );
 }
+
+/// `-t`'s errors: an extension pfm does not read gives the reader's
+/// message; pfm without grid tables is refused (it writes a grid table
+/// where a pipe table won't do), but read.
+#[test]
+fn output_format_errors() {
+    for (to, says) in [
+        (
+            "pfm+multiline_tables",
+            "convert those tables to pipe or grid tables",
+        ),
+        (
+            "pfm+simple_tables",
+            "convert those tables to pipe or grid tables",
+        ),
+        ("gfm+nonsense", "unknown extension \"nonsense\""),
+        ("nonsense", "unknown output format nonsense"),
+        (
+            "pfm-grid_tables",
+            "-t gfm or -t commonmark_x write tables without",
+        ),
+    ] {
+        let o = pandadown(&["-t", to], "x\n");
+        assert_eq!(o.status.code(), Some(2), "{to}");
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert!(err.contains(says), "{to}: {err}");
+    }
+    let o = pandadown(&["-f", "pfm-grid_tables", "-t", "gfm"], "x\n");
+    assert_eq!(stdout(&o), "x\n");
+    assert_eq!(
+        stdout(&pandadown(&["-t", "pfm-multiline_tables"], "x\n")),
+        "x\n"
+    );
+}

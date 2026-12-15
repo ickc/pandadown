@@ -235,8 +235,9 @@ read back with the same extensions, it gives the same AST.
     the written text is a fixed point, and **pandoc itself** reads it back
     to the same AST.
 - **Not representable**: some ASTs the reader can't produce (a `Str`
-  holding a space, `Underline`, `LineBlock`, captions on tables) are
-  written as near as the format allows.
+  holding a space, `Underline`, `LineBlock`) are written as near as the
+  format allows; tables a pipe table can't show, in "Tables in the
+  CommonMark flavours" below.
 
 ### Wrapping (2026-10-17)
 
@@ -355,6 +356,82 @@ model, a row added and a column centred, the writer leaves the model's
 table as it is, where the model keeps no column wider than its cells
 need: it keeps a column as wide as its source drew it, so that an edit
 moves no other column, a width the AST does not have).
+
+### Tables in the CommonMark flavours (2026-12-15)
+
+What pandoc 3.14's commonmark, commonmark_x and gfm writers do with a
+table, found by running them (`scripts/gen_table_writer.py`; pandoc's
+code not read), and what pandadown does (`fn table` and `table_html` in
+`src/markdown.rs`; pfm's tables, above, are another matter). Kolen's
+decisions of 2026-12-15.
+
+- **A pipe table** when every cell is one line of inlines (nothing, or
+  one `Plain` or `Para` with no `LineBreak`; soft breaks are written as
+  spaces) and no cell spans rows or columns (`fits_pipe`), even where
+  structure is lost: the head's later rows, the bodies' head rows and the
+  foot become body rows, row heads and attributes of cells, rows, bodies
+  are dropped, several bodies run together, and the caption is a
+  paragraph after the table. commonmark_x writes the table's attributes
+  before it (`{#id}`, which it reads back as the table's; pandoc drops
+  them, or writes them after the caption's text, which reads back as
+  text: upstream issue 25).
+- **An HTML table** otherwise, where raw_html is on (and every table, in
+  `commonmark`, which has no pipe tables): the HTML writer's text for the
+  table, its notes in a footnote section of their own after it, numbered
+  from 1 (pandoc's), and the line ending of each blank line (spaces and
+  tabs or none) written `&#10;`, so that the text stays one HTML block (a
+  code block in a cell has blank lines). It reads back as one raw HTML
+  block, as pandoc's does, and is written back as it is. Its text is
+  pandoc's but for where lines break: pandoc's HTML writer fills at 72
+  columns, pandadown's keeps the AST's soft breaks ("The HTML writer on
+  any AST").
+- **Without raw_html** pandoc writes `[TABLE]` for a table that needs
+  HTML, losing it. pandadown writes the pipe table, flattened: each cell
+  in its column, a merged cell's other places empty (where pandoc's
+  writer puts them for spans it does flatten), a cell's blocks' inlines
+  on one line (code blocks as code), line breaks as spaces. **Without
+  pipe_tables either** (`commonmark-raw_html`), that table's text as a
+  paragraph (unaligned: the spaces would not read back), which keeps the
+  cells' text.
+- Deliberately unlike pandoc, besides `[TABLE]` and `{#id}`: a `|` in
+  code in a cell is escaped (pandoc's text is no table, upstream issue
+  24); a line break in a note in a cell keeps the pipe table (pandoc
+  writes HTML; the note is written after the table, the row is one line);
+  a caption of several blocks is those blocks (pandoc joins them into one
+  paragraph with line breaks).
+- A pipe table, or its text, needs a blank line before and after it
+  (and its caption is a paragraph after it), an HTML table one after it:
+  a tight list whose item has such a table and another block is written
+  loose (read back, it would be loose: the text is then a fixed point).
+- Fixed before: a line break in a cell split the row, and soft breaks
+  did too (`--wrap preserve`); the head's later rows and the caption were
+  dropped; a `|` in text in a cell was escaped twice (`\\|`); a row
+  span's later rows had their cells one column left (the row was filled
+  at its end); a pipe table after a paragraph in a tight item ran into
+  it. Without pipe_tables a `|` at a line's start is no longer escaped
+  (it means nothing there).
+
+The command refuses **`-t pfm-grid_tables`**: pfm writes a grid table
+where a pipe table won't do, so it cannot write without them; `-t gfm`
+and `-t commonmark_x` write tables without grid tables (above). Reading
+(`-f pfm-grid_tables`) stays allowed, and the library's pfm writer
+(`to_markdown*`) ignores grid_tables being off.
+
+Tested (`tests/table_writer.rs`): 35 shapes (`tests/data/table_writer.txt`)
+in commonmark, commonmark_x, gfm, gfm-raw_html and commonmark-raw_html
+against pandoc's outputs, committed once (`tests/table_writer.json`):
+the same kind of table, an HTML table's text the same but for line
+breaks, a pipe table the same AST read back; the deliberate differences
+(11 of the 175 pairs of a shape and a flavour) listed and pinned.
+Every output is a fixed point, preserved and wrapped (20 columns); so
+are 2,000 random tables (the table model's generator:
+merged cells, cells of blocks, heads, bodies and feet; 100,000 checked
+once, 318,192 writes, none failing) in every flavour where they are
+representable (raw HTML needs raw_html, notes footnotes, math
+tex_math_dollars: not a table's matter). Linear
+(`linear_time_writer_tables`: six inputs at 20 KB and 160 KB, among them
+a table of many rows written as HTML, in the five flavours, preserved and
+wrapped).
 
 ## Extensions
 
@@ -2215,6 +2292,31 @@ reproduction each, to report (Kolen decides when).
    `<ul class="incremental" class="task-list">`. Fix: one `class`.
    pandadown writes `class="incremental example"` and
    `class="incremental task-list"`.
+
+24. **pandoc's CommonMark writers: a `|` in code in a pipe table's cell
+   is not escaped** (pandoc 3.14; found 2026-12-15). commonmark-hs splits
+   a row's cells before it reads code, so the text is no table:
+
+   ```
+   $ printf '| a | `x\\|y` |\n|---|---|\n| 1 | 2 |\n' | pandoc -f gfm -t gfm | pandoc -f gfm -t native
+   ```
+
+   writes `` | a   | `x|y` | `` (three cells over a divider of two), which
+   reads back as a paragraph. Fix: escape every `|` of a cell's text, in
+   code too, as pandadown does (`` `x\|y` ``).
+
+25. **pandoc's CommonMark writers: a table's attributes after its
+   caption's text** (pandoc 3.14; found 2026-12-15). A table written as a
+   pipe table, with a caption and an identifier, gets
+   `Cap {#t}` after it, in gfm and commonmark_x alike; neither reads the
+   `{#t}` as anything but text:
+
+   ```
+   $ printf '<table id=t><caption>Cap</caption><tr><th>a</th></tr><tr><td>1</td></tr></table>' | pandoc -f html -t gfm
+   ```
+
+   Fix: leave them out (gfm), or write them before the table
+   (commonmark_x reads `{#t}` there as the table's), as pandadown does.
 
 
 ## Math: MathJax now, an editor later (2026-10-02)

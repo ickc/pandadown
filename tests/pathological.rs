@@ -388,3 +388,91 @@ fn linear_time_writer_style() {
     }
     assert!(bad.is_empty(), "superlinear writer style: {bad:#?}");
 }
+
+/// Tables through the CommonMark flavours' writers (DESIGN.md, "Tables in
+/// the CommonMark flavours"): pfm's grid tables, read and written as HTML
+/// (gfm, commonmark_x, commonmark), flattened into a pipe table
+/// (gfm-raw_html) and as text (commonmark-raw_html), preserved and wrapped.
+#[test]
+#[ignore]
+fn linear_time_writer_tables() {
+    type Make = Box<dyn Fn(usize) -> String>;
+    let cases: Vec<(&str, Make)> = vec![
+        (
+            "a grid table of many rows with line breaks",
+            Box::new(|n| {
+                "+----+----+\n| a  | b  |\n+====+====+\n".to_owned()
+                    + &"| 1\\ | 2  |\n| x  |    |\n+----+----+\n".repeat(n / 36)
+            }),
+        ),
+        (
+            "a grid table of many rows spanning two",
+            Box::new(|n| {
+                "+----+----+\n| a  | b  |\n+====+====+\n".to_owned()
+                    + &"| 1  | 2  |\n+    +----+\n|    | 3  |\n+----+----+\n".repeat(n / 48)
+            }),
+        ),
+        (
+            "a wide grid table with a merged cell",
+            Box::new(|n| {
+                let k = (n / 8).max(2);
+                format!(
+                    "{b}{h}|\n{b}| x{s}|\n+{d}+\n",
+                    b = "+-".repeat(k) + "+\n",
+                    h = "|a".repeat(k),
+                    s = " ".repeat(2 * k - 3),
+                    d = "-".repeat(2 * k - 1)
+                )
+            }),
+        ),
+        (
+            "a cell of code of blank lines",
+            Box::new(|n| {
+                format!(
+                    "+------+\n| a    |\n+======+\n| ```  |\n| x    |\n{}| ```  |\n+------+\n",
+                    "|      |\n| x    |\n".repeat(n / 18)
+                )
+            }),
+        ),
+        (
+            "tables in tight items",
+            Box::new(|n| "- a\n\n  | b |\n  |---|\n  | c |\n- d\n".repeat(n / 30)),
+        ),
+        (
+            "a pipe table of many rows",
+            Box::new(|n| "| a | b |\n|---|--:|\n".to_owned() + &"| 1 | 22 |\n".repeat(n / 11)),
+        ),
+    ];
+    let pfm = pandadown::Extensions::from_format("pfm").unwrap();
+    let mut bad = Vec::new();
+    for format in [
+        "gfm",
+        "commonmark_x",
+        "commonmark",
+        "gfm-raw_html",
+        "commonmark-raw_html",
+    ] {
+        let ext = pandadown::Extensions::from_format(format).unwrap();
+        let write_time = |input: &str| {
+            let doc = pandadown::parse(input, pfm);
+            let wrapped = pandadown::WriteOptions::default();
+            (0..3)
+                .map(|_| {
+                    let t = Instant::now();
+                    std::hint::black_box(pandadown::to_markdown(&doc, ext));
+                    std::hint::black_box(pandadown::to_markdown_with(&doc, ext, &wrapped));
+                    t.elapsed().as_secs_f64()
+                })
+                .fold(f64::MAX, f64::min)
+        };
+        for (name, make) in &cases {
+            let (small, big) = (make(20_000), make(160_000));
+            let (t1, t8) = (write_time(&small), write_time(&big));
+            eprintln!("{name} ({format}): {t1:.4}s -> {t8:.4}s");
+            if t8 > 24.0 * t1 + 0.002 {
+                bad.push(format!("{name} ({format}): {t1:.4}s -> {t8:.4}s"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "superlinear writer tables: {bad:#?}");
+}

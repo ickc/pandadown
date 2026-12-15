@@ -46,6 +46,13 @@ impl Default for WriteOptions {
 /// Write a document as markdown (CommonMark with these extensions), its
 /// soft breaks as line endings (`Wrap::Preserve`): reading it back gives
 /// the same AST.
+///
+/// Tables: pfm writes a grid table where a pipe table won't do, whether
+/// grid_tables is on or not (the command refuses `-t pfm-grid_tables`).
+/// The CommonMark flavours write what a pipe table can't show as an HTML
+/// table, with raw_html (as pandoc's writers do; it reads back as raw
+/// HTML), and without it as a pipe table that loses what it can't show
+/// (without pipe_tables, as that table's text).
 pub fn to_markdown(doc: &Pandoc, ext: Extensions) -> String {
     let opts = WriteOptions {
         wrap: Wrap::Preserve,
@@ -654,13 +661,30 @@ impl Writer {
 
     /// Blocks, separated by blank lines (or, `tight`, by line endings).
     fn blocks(&mut self, bs: &[Block], tight: bool) -> String {
+        // tables written as HTML are raw HTML blocks here (what comes
+        // before and after them is laid out as for one)
+        let html: Vec<Option<Block>> =
+            if !self.ext.is_pfm() && bs.iter().any(|b| matches!(b, Block::Table(_))) {
+                bs.iter()
+                    .map(|b| self.table_html(b).map(|r| Block::RawBlock(Box::new(r))))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+        let at = |i: usize| -> Option<&Block> {
+            match html.get(i) {
+                Some(Some(r)) => Some(r),
+                _ => bs.get(i),
+            }
+        };
         let mut out = String::new();
         let mut prev: Option<&Block> = None;
         let mut bullet_alt = false;
         // the block before was a div written as HTML tags (its `</div>`
         // goes on to a blank line)
         let mut div_html_before = false;
-        for (i, b) in bs.iter().enumerate() {
+        for i in 0..bs.len() {
+            let Some(b) = at(i) else { break };
             // two bullet lists in a row: different bullets keep them apart
             // (a list with attributes, in the div that holds them, is
             // written as a list after a line of attributes)
@@ -673,7 +697,7 @@ impl Writer {
             // raw HTML indented after a list: the list's items indented more
             let saved = self.list_pad;
             if matches!(b, Block::BulletList(_) | Block::OrderedList(_))
-                && let Some(Block::RawBlock(r)) = bs.get(i + 1)
+                && let Some(Block::RawBlock(r)) = at(i + 1)
             {
                 let lead = r.text.len() - r.text.trim_start_matches(' ').len();
                 if lead > 0 && self.raw_bare(r) {
@@ -890,7 +914,7 @@ impl Writer {
             }
             Block::OrderedList(l) => {
                 let a = &l.list_attributes;
-                let tight = is_tight(&l.content);
+                let tight = self.list_tight(&l.content);
                 self.lone_loose = !tight && matches!(l.content.as_slice(), [i] if i.len() == 1);
                 let pad = self.list_pad;
                 let mut out = String::new();
@@ -932,7 +956,7 @@ impl Writer {
                 out
             }
             Block::BulletList(items) => {
-                let tight = is_tight(items);
+                let tight = self.list_tight(items);
                 self.lone_loose = !tight && matches!(items.as_slice(), [i] if i.len() == 1);
                 let bullet = if bullet_alt { "*" } else { "-" };
                 let pad = self.list_pad;
@@ -987,10 +1011,25 @@ impl Writer {
             // `---` (Prettier's); `___` where `---` would read otherwise
             // (`rule_after_marker`, and in `blocks` after a line of text)
             Block::HorizontalRule => "---".into(),
+            // (written as HTML where `blocks` finds it; here only as a
+            // wrapper div's one block)
             Block::Table(t) => {
+                if let Some(r) = self.table_html(b) {
+                    return self.block(&Block::RawBlock(Box::new(r)), bullet_alt);
+                }
                 self.in_table += 1;
-                let s = self.table(t);
+                let mut s = self.table(t);
                 self.in_table -= 1;
+                // the CommonMark flavours: the caption's blocks after the
+                // table, outside it (pandoc's writer joins several into one
+                // paragraph, with line breaks)
+                if !self.ext.is_pfm() {
+                    let caption = self.blocks(&t.caption.content, false);
+                    if !caption.is_empty() {
+                        s.push_str("\n\n");
+                        s.push_str(&caption);
+                    }
+                }
                 s
             }
             Block::Figure(f) => {
@@ -1304,37 +1343,148 @@ impl Writer {
         if self.ext.is_pfm() {
             return self.pfm_table(t);
         }
-        let row = |w: &mut Writer, cells: &[panir::Cell]| -> Vec<String> {
-            cells
+        // A pipe table, flattened where it holds more than one can say
+        // (pandoc's way): the head's later rows, the bodies' head rows and
+        // the foot as body rows; cells' attributes, alignments and row
+        // heads dropped; a merged cell one cell, its other places empty;
+        // a cell's line breaks as spaces, its blocks' inlines on one line.
+        let n = match t.col_specs.len() {
+            0 => t
+                .head
+                .rows
                 .iter()
-                .map(|c| {
-                    let s = match c.content.as_slice() {
-                        [] => String::new(),
-                        [Block::Plain(xs)] | [Block::Para(xs)] => w.block_inlines(xs),
-                        bs => w.blocks(bs, true).replace('\n', " "),
-                    };
-                    s.replace('|', "\\|")
-                })
-                .collect()
+                .chain(t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body)))
+                .chain(&t.foot.rows)
+                .map(|r| r.cells.iter().map(|c| c.col_span.max(1) as usize).sum())
+                .max()
+                .unwrap_or(0),
+            n => n,
         };
         let mut rows = Vec::new();
-        rows.push(match t.head.rows.first() {
-            Some(r) => row(self, &r.cells),
-            None => vec![String::new(); t.col_specs.len()],
-        });
+        lay_out(t.head.rows.iter(), n, &mut rows);
+        if t.head.rows.is_empty() {
+            rows.push(vec![std::borrow::Cow::Borrowed(&[][..]); n]);
+        }
         for body in &t.bodies {
-            for r in body.head.iter().chain(&body.body) {
-                rows.push(row(self, &r.cells));
-            }
+            lay_out(body.head.iter().chain(&body.body), n, &mut rows);
         }
-        for r in &t.foot.rows {
-            rows.push(row(self, &r.cells));
+        lay_out(t.foot.rows.iter(), n, &mut rows);
+        if !self.ext.has(Extension::PipeTables) {
+            return self.table_as_text(t, &rows);
         }
+        let rows: Vec<Vec<String>> = rows
+            .iter()
+            .map(|r| {
+                r.iter()
+                    .map(|xs| self.block_inlines(xs).replace('|', "\\|"))
+                    .collect()
+            })
+            .collect();
         let mut out = aligned_pipe(t, &rows);
         if !attr_is_empty(&t.attr) && self.attrs_ok(Extension::TableAttributes) {
             out = format!("{}\n{out}", attr_text(&t.attr));
         }
         out
+    }
+
+    /// Without pipe_tables (and raw_html): the flattened pipe table as a
+    /// paragraph's text, which keeps the cells' text (read back, it is that
+    /// paragraph, written again the same). Its lines are not aligned: the
+    /// spaces would not read back.
+    fn table_as_text(
+        &mut self,
+        t: &panir::Table,
+        rows: &[Vec<std::borrow::Cow<'_, [Inline]>>],
+    ) -> String {
+        let n = match t.col_specs.len() {
+            0 => rows.iter().map(Vec::len).max().unwrap_or(0),
+            n => n,
+        };
+        let bar = || Inline::Str("|".into());
+        // (wrapped, a paragraph's lines are filled: the rows too, else
+        // the text read back would be written otherwise)
+        let preserve = self.wrap == Wrap::Preserve;
+        let br = || {
+            if preserve {
+                Inline::SoftBreak
+            } else {
+                Inline::Space
+            }
+        };
+        let mut xs = Vec::new();
+        for (i, r) in rows.iter().enumerate() {
+            if i > 0 {
+                xs.push(br());
+            }
+            xs.push(bar());
+            for k in 0..n {
+                xs.push(Inline::Space);
+                if let Some(c) = r.get(k).filter(|c| !c.is_empty()) {
+                    xs.extend(c.iter().cloned());
+                    xs.push(Inline::Space);
+                }
+                xs.push(bar());
+            }
+            if i == 0 {
+                let mut line = String::from("|");
+                for k in 0..n {
+                    line.push_str(match t.col_specs.get(k).map(|c| c.alignment) {
+                        Some(Alignment::AlignLeft) => ":---|",
+                        Some(Alignment::AlignRight) => "---:|",
+                        Some(Alignment::AlignCenter) => ":---:|",
+                        _ => "---|",
+                    });
+                }
+                xs.push(br());
+                xs.push(Inline::Str(line.into()));
+            }
+        }
+        self.fill_next = self.wrap == Wrap::Auto;
+        self.block_inlines(&tidy_spaces(xs))
+    }
+
+    /// Is the table written as HTML (`table_html`)?
+    fn table_is_html(&self, t: &panir::Table) -> bool {
+        !self.ext.is_pfm()
+            && self.ext.has(Extension::RawHtml)
+            && !(self.ext.has(Extension::PipeTables) && fits_pipe(t))
+    }
+
+    /// Is a list written tight? As the AST says; but in the CommonMark
+    /// flavours a pipe table (or its text) needs a blank line before and
+    /// after it, and an HTML table one after it, which makes the list
+    /// loose when read back: an item with such a table and another block
+    /// makes it loose from the start (so that the text written is a fixed
+    /// point).
+    fn list_tight(&self, items: &[Vec<Block>]) -> bool {
+        is_tight(items)
+            && (self.ext.is_pfm()
+                || !items.iter().any(|i| {
+                    i.iter().enumerate().any(|(k, b)| match b {
+                        Block::Table(t) if self.table_is_html(t) => k + 1 < i.len(),
+                        // (its caption is a paragraph after it)
+                        Block::Table(t) => i.len() > 1 || !t.caption.content.is_empty(),
+                        _ => false,
+                    })
+                }))
+    }
+
+    /// The CommonMark flavours (not pfm): a table that a pipe table cannot
+    /// show, or any table without pipe_tables, as pandoc's writers do it,
+    /// where raw_html is on: an HTML block, the HTML writer's text for it
+    /// (its notes in a section of its own, after it), each blank line's
+    /// line ending written `&#10;` (so that the block goes on).
+    fn table_html(&self, b: &Block) -> Option<panir::RawBlock> {
+        match b {
+            Block::Table(t) if self.table_is_html(t) => {}
+            _ => return None,
+        }
+        let mut w = crate::html::Writer::new();
+        w.top_blocks(std::slice::from_ref(b));
+        Some(panir::RawBlock {
+            format: "html".into(),
+            text: html_without_blank_lines(&w.finish()).into(),
+        })
     }
 
     /// pfm: a pipe table, if it reads back as the table; else a grid
@@ -2602,7 +2752,13 @@ impl Writer {
             '`' => true,
             '[' => self.bracket_depth > 0 || self.bracket_may_mean(rest, after),
             ']' => self.bracket_depth > 0,
-            '|' => line_start || self.in_table > 0,
+            // (a table's or a line block's; CommonMark without
+            // pipe_tables reads a `|` as text: a table written there is
+            // text, which then writes back the same)
+            // (in the CommonMark flavours' pipe tables every `|` of a
+            // cell's text is escaped after, code's and links' too)
+            '|' if self.ext.is_pfm() => line_start || self.in_table > 0,
+            '|' => line_start && self.in_table == 0 && has(Extension::PipeTables),
             // attributes: after code, a link, an image, a span or other
             // attributes, at a heading's end, or a line's start
             '{' => prev.is_none_or(|p| p.is_whitespace() || "`])}".contains(p)),
@@ -3228,6 +3384,244 @@ fn bare_class(a: &Attr) -> Option<&str> {
         }
         _ => None,
     }
+}
+
+/// Can a pipe table show this table, as pandoc's CommonMark writers
+/// decide (found by running it, DESIGN.md "Tables in the CommonMark
+/// flavours")? Every cell one line of inlines (nothing, or one `Plain` or
+/// `Para` with no line break), none merged. What a pipe table loses
+/// otherwise (later head rows, the foot, bodies, attributes, the caption)
+/// does not count.
+fn fits_pipe(t: &panir::Table) -> bool {
+    let rows = t
+        .head
+        .rows
+        .iter()
+        .chain(t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body)))
+        .chain(&t.foot.rows);
+    for r in rows {
+        for c in &r.cells {
+            if c.row_span > 1 || c.col_span > 1 {
+                return false;
+            }
+            match c.content.as_slice() {
+                [] => {}
+                [Block::Plain(xs)] | [Block::Para(xs)] if !has_line_break(xs) => {}
+                _ => return false,
+            }
+        }
+    }
+    true
+}
+
+/// Is there a line break in these inlines, at any depth but in notes (a
+/// note's text is written apart, after the table)? (pandoc's writers look
+/// in notes too.)
+fn has_line_break(xs: &[Inline]) -> bool {
+    has_inline(xs, |x| matches!(x, Inline::LineBreak))
+}
+
+/// A line break or a soft break, at any depth but in notes.
+fn has_breaks(xs: &[Inline]) -> bool {
+    has_inline(xs, |x| matches!(x, Inline::LineBreak | Inline::SoftBreak))
+}
+
+fn has_inline(xs: &[Inline], f: fn(&Inline) -> bool) -> bool {
+    struct V(bool, fn(&Inline) -> bool);
+    impl panir::Visit for V {
+        fn visit_inline(&mut self, x: &Inline) {
+            if self.0 || matches!(x, Inline::Note(_)) {
+                return;
+            }
+            if (self.1)(x) {
+                self.0 = true;
+            } else {
+                panir::walk_inline_ref(self, x);
+            }
+        }
+    }
+    let mut v = V(false, f);
+    panir::Visit::visit_inlines(&mut v, xs);
+    v.0
+}
+
+/// Line breaks and soft breaks as spaces, but in notes: a pipe table's
+/// cell is one line.
+struct BreaksAsSpaces;
+
+impl panir::VisitMut for BreaksAsSpaces {
+    fn visit_inline(&mut self, x: &mut Inline) {
+        match x {
+            Inline::Note(_) => {}
+            Inline::LineBreak | Inline::SoftBreak => *x = Inline::Space,
+            _ => panir::walk_inline(self, x),
+        }
+    }
+}
+
+/// A flattened table's rows: each row's cells in its columns, a merged
+/// cell's other places empty (as pandoc's writers lay them out); a row
+/// short of `n` cells is filled later, cells past `n` dropped.
+fn lay_out<'a>(
+    rows: impl Iterator<Item = &'a panir::Row>,
+    n: usize,
+    out: &mut Vec<Vec<std::borrow::Cow<'a, [Inline]>>>,
+) {
+    let empty = || std::borrow::Cow::Borrowed(&[][..]);
+    // how many rows below each column's cell still covers
+    let mut pending = vec![0usize; n];
+    for r in rows {
+        let covered: Vec<bool> = pending.iter().map(|&p| p > 0).collect();
+        for p in &mut pending {
+            *p = p.saturating_sub(1);
+        }
+        let mut line = Vec::with_capacity(n);
+        let mut cells = r.cells.iter();
+        let mut col = 0;
+        while col < n {
+            if covered[col] {
+                line.push(empty());
+                col += 1;
+                continue;
+            }
+            let Some(c) = cells.next() else { break };
+            line.push(cell_line(c));
+            let span = (c.col_span.max(1) as usize).min(n - col);
+            for p in &mut pending[col..col + span] {
+                *p = c.row_span.max(1) as usize - 1;
+            }
+            line.extend((1..span).map(|_| empty()));
+            col += span;
+        }
+        out.push(line);
+    }
+}
+
+/// A cell's content as one line of inlines: a `Plain`'s or a `Para`'s
+/// (borrowed, if it has no breaks), else its blocks' inlines one after
+/// another; line breaks and soft breaks as spaces.
+fn cell_line(c: &panir::Cell) -> std::borrow::Cow<'_, [Inline]> {
+    let mut xs = match c.content.as_slice() {
+        [] => return std::borrow::Cow::Borrowed(&[]),
+        [Block::Plain(xs)] | [Block::Para(xs)] if !has_breaks(xs) => {
+            return std::borrow::Cow::Borrowed(xs);
+        }
+        [Block::Plain(xs)] | [Block::Para(xs)] => xs.clone(),
+        bs => {
+            let mut out = Vec::new();
+            blocks_inlines(bs, &mut out);
+            out
+        }
+    };
+    panir::VisitMut::visit_inlines(&mut BreaksAsSpaces, &mut xs);
+    std::borrow::Cow::Owned(tidy_spaces(xs))
+}
+
+/// The inlines of blocks, one block's after another's with a space
+/// between: a code block as code, raw blocks as raw inlines, containers'
+/// blocks in turn (a flattened table's cell).
+fn blocks_inlines(bs: &[Block], out: &mut Vec<Inline>) {
+    let push = |out: &mut Vec<Inline>, xs: &[Inline]| {
+        if !xs.is_empty() {
+            if !out.is_empty() {
+                out.push(Inline::Space);
+            }
+            out.extend(xs.iter().cloned());
+        }
+    };
+    for b in bs {
+        match b {
+            Block::Plain(xs) | Block::Para(xs) => push(out, xs),
+            Block::Header(h) => push(out, &h.content),
+            Block::LineBlock(lines) => lines.iter().for_each(|l| push(out, l)),
+            Block::CodeBlock(c) => {
+                let text = c.text.trim_end_matches('\n').replace('\n', " ");
+                push(
+                    out,
+                    &[Inline::Code(Box::new(panir::Code {
+                        attr: Attr::default(),
+                        text: text.into(),
+                    }))],
+                );
+            }
+            Block::RawBlock(r) => {
+                let text = r.text.trim_end_matches('\n').replace('\n', " ");
+                push(
+                    out,
+                    &[Inline::RawInline(Box::new(panir::RawInline {
+                        format: r.format.clone(),
+                        text: text.into(),
+                    }))],
+                );
+            }
+            Block::BlockQuote(bs) => blocks_inlines(bs, out),
+            Block::Div(d) => blocks_inlines(&d.content, out),
+            Block::BulletList(items) => items.iter().for_each(|i| blocks_inlines(i, out)),
+            Block::OrderedList(l) => l.content.iter().for_each(|i| blocks_inlines(i, out)),
+            Block::DefinitionList(items) => {
+                for (term, defs) in items {
+                    push(out, term);
+                    defs.iter().for_each(|d| blocks_inlines(d, out));
+                }
+            }
+            Block::Figure(f) => {
+                blocks_inlines(&f.content, out);
+                blocks_inlines(&f.caption.content, out);
+            }
+            Block::Table(t) => {
+                blocks_inlines(&t.caption.content, out);
+                let rows = t
+                    .head
+                    .rows
+                    .iter()
+                    .chain(t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body)))
+                    .chain(&t.foot.rows);
+                for r in rows {
+                    r.cells.iter().for_each(|c| blocks_inlines(&c.content, out));
+                }
+            }
+            Block::HorizontalRule => {}
+        }
+    }
+}
+
+/// No space at either end, nor two in a row (as the reader reads text).
+fn tidy_spaces(xs: Vec<Inline>) -> Vec<Inline> {
+    let mut out: Vec<Inline> = Vec::with_capacity(xs.len());
+    for x in xs {
+        if matches!(x, Inline::Space) && matches!(out.last(), None | Some(Inline::Space)) {
+            continue;
+        }
+        out.push(x);
+    }
+    if matches!(out.last(), Some(Inline::Space)) {
+        out.pop();
+    }
+    out
+}
+
+/// HTML written as one HTML block: the line ending of each blank line (a
+/// line of spaces and tabs, or none) written `&#10;` instead, so that
+/// the block (which a blank line ends) goes on; as pandoc's CommonMark
+/// writers do (an entity where a line ending was: the same text in HTML).
+fn html_without_blank_lines(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    // (the line so far is at its start: after a line ending kept)
+    let mut at_start = true;
+    for line in html.split_inclusive('\n') {
+        let blank = line
+            .strip_suffix('\n')
+            .is_some_and(|l| l.bytes().all(|b| b == b' ' || b == b'\t'));
+        if blank && at_start {
+            out.push_str(&line[..line.len() - 1]);
+            out.push_str("&#10;");
+            at_start = false;
+        } else {
+            out.push_str(line);
+            at_start = line.ends_with('\n');
+        }
+    }
+    out
 }
 
 /// A pipe table of these rows (the header first), aligned as the table

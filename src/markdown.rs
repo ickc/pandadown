@@ -1490,7 +1490,9 @@ impl Writer {
     /// pfm: a pipe table, if it reads back as the table; else a grid
     /// table. Then the caption, with the table's attributes; with
     /// table_width_attributes, its widths and row header columns are among
-    /// them, and the table is drawn without.
+    /// them, and the table is drawn without. With table_syntax, a table
+    /// whose `table-syntax` is `grid` is a grid table, and that attribute
+    /// is never written.
     fn pfm_table(&mut self, t: &panir::Table) -> String {
         let notes = self.notes.len();
         let drawn = if self.ext.has(Extension::TableWidthAttributes) {
@@ -1508,7 +1510,9 @@ impl Writer {
         } else {
             std::borrow::Cow::Borrowed(t)
         };
-        if let Some(pipe) = self.pfm_pipe(&drawn) {
+        // table_syntax: a table read from a grid table stays one
+        let grid = self.ext.has(Extension::TableSyntax) && crate::table_attrs::is_grid(t);
+        if let Some(pipe) = (!grid).then(|| self.pfm_pipe(&drawn)).flatten() {
             let text = format!("{pipe}{}", self.table_caption(t));
             if self.table_reads_back(&text, t, notes) {
                 return text;
@@ -1537,6 +1541,10 @@ impl Writer {
             bs => (self.blocks(bs, true).replace('\n', " "), String::new()),
         };
         let mut attr = t.attr.clone();
+        if self.ext.has(Extension::TableSyntax) {
+            attr.attributes
+                .retain(|(k, _)| k != crate::table_attrs::TABLE_SYNTAX);
+        }
         if self.ext.has(Extension::TableWidthAttributes) {
             use crate::table_attrs::{
                 BODY_HEADS, ROW_HEADS, WIDTHS, format_body_heads, format_row_heads, format_widths,
@@ -1593,7 +1601,7 @@ impl Writer {
             || !body.head.is_empty()
             || body.row_head_columns != 0
             || t.head.rows.len() > 1
-            || (t.head.rows.is_empty() && body.body.is_empty())
+            || t.col_specs.is_empty()
         {
             return None;
         }
@@ -1779,19 +1787,27 @@ impl Writer {
     }
 
     /// Does `text` read back as the table (notes' contents and citations'
-    /// note numbers aside)?
+    /// note numbers aside; with table_syntax, its `table-syntax` aside: a
+    /// table from elsewhere, with none, written as a pipe table reads back
+    /// as one marked `pipe`)?
     fn table_reads_back(&self, text: &str, t: &panir::Table, notes: usize) -> bool {
         let mut text = text.to_owned();
         for k in notes + 1..=self.notes.len() {
             text.push_str(&format!("\n\n[^{k}]: x"));
         }
-        let doc = crate::parse_with(
-            &text,
-            &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
-        );
+        let ext = self
+            .ext
+            .without(Extension::YamlMetadataBlock)
+            .without(Extension::TableSyntax);
+        let doc = crate::parse_with(&text, &reread_options(ext));
         match doc.blocks.as_slice() {
             [Block::Table(u)] => {
-                let mut a = Block::Table(Box::new(t.clone()));
+                let mut t = t.clone();
+                if self.ext.has(Extension::TableSyntax) {
+                    // (and a table in its caption, with table_captions_x)
+                    crate::table_attrs::unmark(&mut t);
+                }
+                let mut a = Block::Table(Box::new(t));
                 let mut b = Block::Table(u.clone());
                 normalize_notes(&mut a);
                 normalize_notes(&mut b);

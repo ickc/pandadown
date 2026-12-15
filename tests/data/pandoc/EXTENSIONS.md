@@ -3,7 +3,8 @@
 pandoc 3.12's `markdown` has 74 extensions, 47 on by default; pfm has the
 same names and defaults, but for tables: simple and multiline tables are
 not read (off, and refused on), and pfm adds its own
-table_width_attributes, grid_tables_x, table_captions_x and smart_x (on). Each one is of one kind:
+table_width_attributes, grid_tables_x, table_captions_x and smart_x (on),
+and table_syntax (off). Each one is of one kind:
 
 - **new**: syntax CommonMark and commonmark_x lack. It gets a full spec,
   `EXT.md` in this directory.
@@ -32,6 +33,7 @@ Within a kind, the order is the order of work.
 | grid_tables_x | + | pfm | the rest of the table AST in grid tables: bodies (lines of `=`), and `{...}` for the head, bodies, foot, rows and cells, and a cell's own alignment (`align=center`); read (spec) |
 | table_captions_x | + | pfm | a short caption (`short-caption="..."`) and captions of several blocks (indented after a `:` caption); read (spec) |
 | smart_x | + | pfm | with smart, an unmatched quote after a digit is a prime (`33"` `33″`, `5'11"`, `3.5'`), not `'` before a letter; off: smart's, as pandoc's markdown; read (spec) |
+| table_syntax | - | pfm | each pipe or grid table's syntax as its last attribute, `table-syntax=pipe` or `table-syntax=grid`; the pfm writer keeps a `grid` table a grid table and never writes the attribute (DESIGN.md, "The source's table syntax"); tested (`tests/table_syntax.rs`) |
 | line_blocks | + | new | lines that begin with a pipe and a space; read (spec) |
 | example_lists | + | new | `(@)`, `(@label)`, and `(@label)` references; read (spec) |
 | raw_tex | + | new | `RawInline`/`RawBlock "tex"`; math environments to display math in HTML; read (spec) |

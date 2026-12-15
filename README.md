@@ -130,7 +130,10 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   (pfm's own grid_tables_x, table_captions_x and smart_x; a worked
   example of all of it: [`docs/examples/fancy-table.md`](docs/examples/fancy-table.md)). The pfm writer
   (`-t pfm`) writes text that pfm reads back the same, and pandoc too with
-  pfm's own extensions off (STATUS.md).
+  pfm's own extensions off (STATUS.md). pfm's own table_syntax (off by
+  default; for a formatter) records each table's syntax as an attribute,
+  `table-syntax=pipe` or `grid`, and the writer then keeps a grid table a
+  grid table (DESIGN.md, "The source's table syntax").
 - **TaskPaper** (`pandadown::taskpaper`, `-f taskpaper`, `-t taskpaper`;
   [`docs/taskpaper.md`](docs/taskpaper.md)): the dialect of Kolen's Zed
   extension, as a model with spans for an editor, a reader to pandoc's

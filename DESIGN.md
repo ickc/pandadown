@@ -304,7 +304,7 @@ construct exists:
 | thematic breaks | `---`; `___` first after a marker (`- ---` is a rule) and next to a line of text with no blank line (`---` under text underlines it, and before text could open a metadata block) | Prettier's |
 | lists side by side | the bullet alternates `-` and `*`; where no marker keeps two lists apart (pfm's bullet lists: pandoc's markdown reads any bullets as one list; ordered lists of one delimiter), a reference definition that nothing uses (`[_]: #`) | pandoc's own `<!-- -->` is a raw HTML block: an extra block in the AST |
 | ordered lists | `1. first`, numbered from the list's start, its delimiter; pfm's lists of no style of their own `#.` (what reads back as that) | pandoc's and Prettier's, but for what the AST needs |
-| tables | pipe tables aligned (each column as wide as its widest cell, a space each side); grid tables with the table model's widths: both drawn by `write_table`'s code, shared with the table model, so that the model and the writer leave each other's tables as they are | an editor's table editor and Format Document never rewrite each other's tables |
+| tables | pipe tables aligned (each column as wide as its widest cell, a space each side); grid tables with the table model's widths: both drawn by `write_table`'s code, shared with the table model, so that the model and the writer leave each other's tables as they are; with pfm's table_syntax, a table read from a grid table stays a grid table ("The source's table syntax", below) | an editor's table editor and Format Document never rewrite each other's tables |
 | divs | `::: note` for one class alone that is a word; braces otherwise | pandoc's |
 | definition lists | `: Definition`, later lines at column 2 | pandoc's; pfm and pandoc read it the same, a definition's later paragraphs, lists, code and quotes included (the test inputs; checked on probes) |
 | line blocks | a line's leading no-break spaces as spaces (`\|   with indent`) | as typed: the reader makes them no-break spaces |
@@ -433,9 +433,80 @@ tex_math_dollars: not a table's matter). Linear
 a table of many rows written as HTML, in the five flavours, preserved and
 wrapped).
 
+### The source's table syntax (2026-12-15)
+
+**Why.** The writer's style writes a table that fits a pipe table as one
+(above). An editor's table helpers write a new table as a grid table (a
+person's choice: grid tables hold what pipe tables cannot), so Format
+Document and the helpers rewrote each other's tables: Insert Table, then
+Format Document, gave a pipe table, which the helpers then offered to
+make a grid table again. **Kolen's, 2026-12-15:** an extension with which
+the reader records each table's source syntax in the AST and the
+markdown writer respects it; a formatter turns it on, a typical user
+does not, so the record never shows.
+
+**The extension: `table_syntax`**, pfm's own (the CommonMark flavours
+refuse it, as they refuse pfm's other own extensions), **off by
+default**.
+
+- **Reading**, with it on: every pipe or grid table gets
+  `("table-syntax", "pipe")` or `("table-syntax", "grid")` as the last of
+  its attributes (after the caption's, and after table_width_attributes
+  took its own off), in a grid table's cells and in a caption's blocks
+  too. An author's own `table-syntax` in the caption's `{...}` is
+  replaced (the source's syntax is the fact; keeping both would read
+  back differently, since the writer never writes it). Off: nothing
+  changes, and a `table-syntax` in a caption is an ordinary attribute.
+- **Writing (pfm)**, with it on: a table whose `table-syntax` is `grid`
+  (the first such attribute, as pandoc looks an attribute up) is a grid
+  table, never tried as a pipe table; `pipe`, none or any other value, as
+  without (a pipe table where it reads back, else a grid table). The
+  attribute itself is never written, whatever its value. Whether a pipe
+  table reads back is decided with the extension off in the reading and
+  the attribute taken off the table (and the tables in its caption): a
+  table from elsewhere, with none, written as a pipe table would read
+  back marked `pipe`, and is the same table. Off: as before (the
+  attribute, if any, is written in the caption like any other).
+- With it on in both: the text is a fixed point and reads back to the
+  same AST, the attribute included. A table marked `pipe` that no longer
+  fits a pipe table (an edit gave a cell two paragraphs) is written as a
+  grid table, and read back is marked `grid` from then on.
+- **The name** (Kolen's): `table-syntax`, its values pandoc's four table
+  formats' names (`grid`, `pipe`, `simple`, `multiline`; pfm reads only
+  the first two). An attribute in the table's `Attr`, as pandoc's
+  `sourcepos` extension records `data-pos`, so that it can be proposed
+  to pandoc as it is. The HTML writer writes it as any attribute
+  (`data-table-syntax`), but only a reader with the extension on puts it
+  there.
+- Unchanged: the table model (`src/table.rs`, which reads and writes
+  tables by their source, not their attributes), source spans, the HTML
+  writer, the CommonMark flavours' writers (an AST read with the
+  extension and written as commonmark_x keeps the attribute, as any).
+- Fixed on the way: a table with columns but no rows (`|   |   |` over
+  `|---|---|`, a header of empty cells, which reads as none) was written
+  as a grid table, though the pipe table reads back the same, in pfm and
+  in pandoc: now a pipe table. With the extension it was the one case
+  where a pipe table's mark changed on a round trip (found by the random
+  documents below).
+
+Tested (`tests/table_syntax.rs`): the marks (pipe, grid, a grid or pipe
+table in a grid table's cell, tables in a list and a quote; with a
+caption's attributes, widths, a short caption, grid_tables_x's row and
+cell attributes; an author's own attribute, on and off); a grid table
+that fits a pipe table stays grid with the extension and becomes pipe
+without; the attribute never written (`grid`, `pipe`, `simple`,
+`multiline`, empty, another value, two of them); every test input read
+as pfm: the same AST as without but for the attribute, and each of the
+2,834 of 2,852 that round-trip without it round-trips with it, AST and
+text; random documents (2,000 by default; 100,000 once: 99,228 that
+round-trip without, all with); random grid tables (the table model's
+generator: 74,889 of 100,000 once) written as grid tables, the same AST,
+a fixed point, and read without the extension, written with it as
+without. `linear_time_writer*` unchanged.
+
 ## Extensions
 
-`Extensions` is a 128-bit set (81 names) and a dialect flag (pfm or
+`Extensions` is a 128-bit set (82 names) and a dialect flag (pfm or
 CommonMark); `Extensions::from_format("commonmark_x-smart")` (or
 `"commonmark_x-smart".parse()`) parses pandoc's syntax, and sets can be
 constants (`Extensions::GFM.with(Extension::Smart)` is a `const fn`). Each extension is a branch at the point it acts (a

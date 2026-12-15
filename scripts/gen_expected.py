@@ -168,7 +168,7 @@ def pfm_cases():
 
 
 # pfm's own extensions, which pandoc doesn't have
-PFM_OWN = r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x)"
+PFM_OWN = r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax)"
 
 
 def oracle_format(fmt: str) -> str:

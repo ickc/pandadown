@@ -4,8 +4,15 @@ use std::fmt;
 
 /// An extension, as pandoc names it: one of the 30 of pandoc's commonmark
 /// readers, or of the 74 of its markdown reader (pfm's), plus pfm's own
-/// `table_width_attributes`, `grid_tables_x`, `table_captions_x` and
-/// `smart_x`.
+/// `table_width_attributes`, `grid_tables_x`, `table_captions_x`,
+/// `smart_x` (on by default) and `table_syntax` (off).
+///
+/// `table_syntax` (pfm only, off by default; DESIGN.md, "The source's
+/// table syntax"): the reader gives each pipe or grid table the attribute
+/// `table-syntax=pipe` or `table-syntax=grid` (as pandoc's sourcepos gives
+/// `data-pos`), and the pfm writer keeps a `grid` table a grid table where
+/// it would fit a pipe table; it never writes the attribute. A formatter
+/// turns it on in both, so that a table keeps the syntax it was typed in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum Extension {
@@ -81,6 +88,7 @@ pub enum Extension {
     TableAttributes,
     TableCaptions,
     TableCaptionsX,
+    TableSyntax,
     TableWidthAttributes,
     TaskLists,
     TexMathDollars,
@@ -95,7 +103,7 @@ pub enum Extension {
 use Extension::*;
 
 /// (extension, name, a commonmark extension, a markdown (pfm) extension)
-const ALL: [(Extension, &str, bool, bool); 81] = [
+const ALL: [(Extension, &str, bool, bool); 82] = [
     (Abbreviations, "abbreviations", false, true),
     (Alerts, "alerts", true, true),
     (AllSymbolsEscapable, "all_symbols_escapable", false, true),
@@ -193,6 +201,7 @@ const ALL: [(Extension, &str, bool, bool); 81] = [
     (TableAttributes, "table_attributes", false, true),
     (TableCaptions, "table_captions", false, true),
     (TableCaptionsX, "table_captions_x", false, true),
+    (TableSyntax, "table_syntax", false, true),
     (TableWidthAttributes, "table_width_attributes", false, true),
     (TaskLists, "task_lists", true, true),
     (TexMathDollars, "tex_math_dollars", true, true),
@@ -325,7 +334,8 @@ impl Extensions {
     /// for tables: simple and multiline ones aren't read, widths come from
     /// a `widths` attribute (table_width_attributes), and grid tables and
     /// captions hold the rest of the table AST (grid_tables_x,
-    /// table_captions_x); smart_x makes primes after digits.
+    /// table_captions_x); smart_x makes primes after digits. pfm's own
+    /// table_syntax is off.
     pub const PFM: Extensions = Extensions::of(&[
         AllSymbolsEscapable,
         AutoIdentifiers,
@@ -424,7 +434,7 @@ impl Extensions {
     /// Parse a pandoc format with extensions: `commonmark`, `commonmark_x`,
     /// `gfm` or `pfm`, each followed by any number of `+ext` or `-ext`. As
     /// pandoc, a format refuses an extension it doesn't have (`pfm` has
-    /// markdown's 74 and its own 4, the others commonmark's 30). Also
+    /// markdown's 74 and its own 5, the others commonmark's 30). Also
     /// `"gfm+smart".parse::<Extensions>()`.
     pub fn from_format(format: &str) -> Result<Extensions, FormatError> {
         let end = format.find(['+', '-']).unwrap_or(format.len());
@@ -544,7 +554,7 @@ mod tests {
         assert!(Extensions::from_format("pfm+attributes").is_err());
         let p = Extensions::from_format("pfm-citations+mark").unwrap();
         assert!(p.is_pfm() && !p.has(Citations) && p.has(Mark) && p.has(Smart));
-        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 78);
+        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 79);
         assert_eq!(Extension::all().filter(|e| e.for_commonmark()).count(), 30);
         assert_eq!(Extensions::PFM.iter().count(), 49);
         assert!(Extensions::from_format("pfm-simple_tables-multiline_tables").is_ok());
@@ -554,6 +564,15 @@ mod tests {
         );
         assert!(Extensions::from_format("commonmark+table_width_attributes").is_err());
         assert!(Extensions::from_format("commonmark_x+grid_tables_x").is_err());
+        // table_syntax: pfm's, off by default
+        assert!(!Extensions::PFM.has(TableSyntax));
+        assert!(
+            Extensions::from_format("pfm+table_syntax")
+                .unwrap()
+                .has(TableSyntax)
+        );
+        assert!(Extensions::from_format("commonmark_x+table_syntax").is_err());
+        assert!(Extensions::from_format("gfm+table_syntax").is_err());
         for e in Extension::all() {
             assert_eq!(Extension::from_name(e.name()), Some(e));
             assert_eq!(e.to_string().parse::<Extension>(), Ok(e));

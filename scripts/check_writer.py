@@ -81,7 +81,7 @@ def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
         return (name, text, written or "", "pandadown failed")
     again = run([str(PANDADOWN), "-f", fmt, "-t", fmt, *LAYOUT], written)
     d2 = blocks(run([str(PANDADOWN), "-f", fmt, "-t", "json", *LAYOUT[2:]], written))
-    exts = re.sub(r"[+-](grid_tables_x|table_captions_x|smart_x)", "", fmt[len("pfm"):])
+    exts = re.sub(r"[+-](grid_tables_x|table_captions_x|smart_x|table_syntax)", "", fmt[len("pfm"):])
     off = "pfm" + exts + "-grid_tables_x-table_captions_x-smart_x"
     written_off = run([str(PANDADOWN), "-f", fmt, "-t", off, *LAYOUT], text) or ""
     d_off = blocks(run([str(PANDADOWN), "-f", off, "-t", "json", *LAYOUT[2:]], written_off))

@@ -18,6 +18,48 @@ pub(crate) const ROW_HEADS: &str = "row-heads";
 /// The attribute that holds the bodies' head rows.
 pub(crate) const BODY_HEADS: &str = "body-heads";
 
+/// table_syntax (pfm): the attribute that records the syntax a table was
+/// read from, `pipe` or `grid` (pandoc's four formats' names: `simple`
+/// and `multiline` too, which pfm does not read).
+pub(crate) const TABLE_SYNTAX: &str = "table-syntax";
+
+/// table_syntax: the table was read from `syntax`. The attribute goes last;
+/// an author's own `table-syntax` is replaced (the source's syntax is the
+/// fact, and the writer never writes the attribute).
+pub(crate) fn mark_syntax(t: &mut Table, syntax: &str) {
+    t.attr.attributes.retain(|(k, _)| k != TABLE_SYNTAX);
+    t.attr.attributes.push((TABLE_SYNTAX.into(), syntax.into()));
+}
+
+/// table_syntax: the table, and the tables in it (in its cells and its
+/// caption), with no `table-syntax`.
+pub(crate) fn unmark(t: &mut Table) {
+    struct V;
+    impl panir::VisitMut for V {
+        fn visit_block(&mut self, b: &mut panir::Block) {
+            if let panir::Block::Table(t) = b {
+                t.attr.attributes.retain(|(k, _)| k != TABLE_SYNTAX);
+            }
+            panir::walk_block(self, b);
+        }
+    }
+    let mut b = panir::Block::Table(Box::new(std::mem::take(t)));
+    panir::VisitMut::visit_block(&mut V, &mut b);
+    if let panir::Block::Table(u) = b {
+        *t = *u;
+    }
+}
+
+/// table_syntax: was the table read from a grid table (its first
+/// `table-syntax` attribute, as pandoc looks one up)?
+pub(crate) fn is_grid(t: &Table) -> bool {
+    t.attr
+        .attributes
+        .iter()
+        .find(|(k, _)| k == TABLE_SYNTAX)
+        .is_some_and(|(_, v)| v == "grid")
+}
+
 /// The largest denominator tried for a width written as a fraction.
 const MAX_DENOMINATOR: u32 = 1000;
 

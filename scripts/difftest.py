@@ -143,7 +143,7 @@ def compare(
         # random documents; real ones are read as written, with them)
         if random_doc and not re.search(r"[+-](grid_tables_x|table_captions_x|smart_x)", exts):
             fmt = fmt + "-grid_tables_x-table_captions_x-smart_x"
-        oracle = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x)", "", exts)
+        oracle = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax)", "", exts)
         if "-table_width_attributes" not in exts:
             same = lambda a, b: without_widths(a) == without_widths(b)  # noqa: E731
     want = run(["pandoc", "-f", oracle, "-t", "json"], text)

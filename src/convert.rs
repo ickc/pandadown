@@ -1600,13 +1600,21 @@ impl Converter<'_> {
     }
 
     /// A table's caption and its attributes; then, with
-    /// table_width_attributes, its widths and row header columns from them.
+    /// table_width_attributes, its widths and row header columns from them;
+    /// with table_syntax, the syntax it was read from, last.
     fn finish_table(&self, n: usize, b: &mut Block) {
         self.add_caption(n, b);
-        if let Block::Table(t) = b
-            && self.ext.has(Extension::TableWidthAttributes)
-        {
-            crate::table_attrs::apply(t);
+        if let Block::Table(t) = b {
+            if self.ext.has(Extension::TableWidthAttributes) {
+                crate::table_attrs::apply(t);
+            }
+            if self.ext.has(Extension::TableSyntax) {
+                let syntax = match self.tree.nodes[n].kind {
+                    Kind::GridTable { .. } => "grid",
+                    _ => "pipe",
+                };
+                crate::table_attrs::mark_syntax(t, syntax);
+            }
         }
     }
 

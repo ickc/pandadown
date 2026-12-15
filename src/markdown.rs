@@ -1450,18 +1450,22 @@ impl Writer {
             && !(self.ext.has(Extension::PipeTables) && fits_pipe(t))
     }
 
-    /// Is a list written tight? As the AST says; but the CommonMark
-    /// flavours' pipe table (or its text) needs a blank line before and
-    /// after it, which makes the list loose when read back: an item with
-    /// one and another block makes it loose from the start (so that the
-    /// text written is a fixed point).
+    /// Is a list written tight? As the AST says; but in the CommonMark
+    /// flavours a pipe table (or its text) needs a blank line before and
+    /// after it, and an HTML table one after it, which makes the list
+    /// loose when read back: an item with such a table and another block
+    /// makes it loose from the start (so that the text written is a fixed
+    /// point).
     fn list_tight(&self, items: &[Vec<Block>]) -> bool {
         is_tight(items)
             && (self.ext.is_pfm()
                 || !items.iter().any(|i| {
-                    i.len() > 1
-                        && i.iter()
-                            .any(|b| matches!(b, Block::Table(t) if !self.table_is_html(t)))
+                    i.iter().enumerate().any(|(k, b)| match b {
+                        Block::Table(t) if self.table_is_html(t) => k + 1 < i.len(),
+                        // (its caption is a paragraph after it)
+                        Block::Table(t) => i.len() > 1 || !t.caption.content.is_empty(),
+                        _ => false,
+                    })
                 }))
     }
 

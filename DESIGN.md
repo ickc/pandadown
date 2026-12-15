@@ -399,12 +399,17 @@ decisions of 2026-12-15.
   writes HTML; the note is written after the table, the row is one line);
   a caption of several blocks is those blocks (pandoc joins them into one
   paragraph with line breaks).
-- A pipe table, or its text, needs a blank line before and after it, so
-  a tight list with an item of a pipe table and another block is written
+- A pipe table, or its text, needs a blank line before and after it
+  (and its caption is a paragraph after it), an HTML table one after it:
+  a tight list whose item has such a table and another block is written
   loose (read back, it would be loose: the text is then a fixed point).
 - Fixed before: a line break in a cell split the row, and soft breaks
   did too (`--wrap preserve`); the head's later rows and the caption were
-  dropped; a `|` in text in a cell was escaped twice (`\\|`).
+  dropped; a `|` in text in a cell was escaped twice (`\\|`); a row
+  span's later rows had their cells one column left (the row was filled
+  at its end); a pipe table after a paragraph in a tight item ran into
+  it. Without pipe_tables a `|` at a line's start is no longer escaped
+  (it means nothing there).
 
 The command refuses **`-t pfm-grid_tables`**: pfm writes a grid table
 where a pipe table won't do, so it cannot write without them; `-t gfm`
@@ -412,13 +417,14 @@ and `-t commonmark_x` write tables without grid tables (above). Reading
 (`-f pfm-grid_tables`) stays allowed, and the library's pfm writer
 (`to_markdown*`) ignores grid_tables being off.
 
-Tested (`tests/table_writer.rs`): 33 shapes (`tests/data/table_writer.txt`)
+Tested (`tests/table_writer.rs`): 35 shapes (`tests/data/table_writer.txt`)
 in commonmark, commonmark_x, gfm, gfm-raw_html and commonmark-raw_html
 against pandoc's outputs, committed once (`tests/table_writer.json`):
 the same kind of table, an HTML table's text the same but for line
 breaks, a pipe table the same AST read back; the deliberate differences
-(11 of the 165 pairs of a shape and a flavour) listed and pinned. Every output is a fixed point, preserved and wrapped
-(20 columns); so are 2,000 random tables (the table model's generator:
+(11 of the 175 pairs of a shape and a flavour) listed and pinned.
+Every output is a fixed point, preserved and wrapped (20 columns); so
+are 2,000 random tables (the table model's generator:
 merged cells, cells of blocks, heads, bodies and feet; 100,000 checked
 once, 318,192 writes, none failing) in every flavour where they are
 representable (raw HTML needs raw_html, notes footnotes, math

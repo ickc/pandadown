@@ -176,3 +176,11 @@ After[^2].
 == no-rows native
 [ Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault),(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [] (TableFoot ("",[],[]) [])
 ]
+
+== in-tight-list-html-then-text native
+[ BulletList [[Plain [Str "one"], Table ("",[],[]) (Caption Nothing []) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "a", LineBreak, Str "b"]]]]] (TableFoot ("",[],[]) []), Plain [Str "after"]], [Plain [Str "two"]]]
+]
+
+== in-tight-list-caption native
+[ BulletList [[Table ("",[],[]) (Caption Nothing [Plain [Str "cap"]]) [(AlignDefault,ColWidthDefault)] (TableHead ("",[],[]) []) [TableBody ("",[],[]) (RowHeadColumns 0) [] [Row ("",[],[]) [Cell ("",[],[]) AlignDefault (RowSpan 1) (ColSpan 1) [Plain [Str "a"]]]]] (TableFoot ("",[],[]) [])], [Plain [Str "two"]]]
+]

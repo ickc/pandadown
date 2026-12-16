@@ -2,7 +2,7 @@
 
 What works now, against which pandoc, and what comes next for the library.
 Reasons are in DESIGN.md; how the code works, ARCHITECTURE.md. Last
-updated 2026-12-15.
+updated 2026-12-16.
 
 pandadown is at 0.1.0: its Rust API and its command may still change in
 any release. It is not on crates.io. The oracle is **pandoc 3.14**
@@ -23,12 +23,14 @@ markdown.)
 | also | east_asian_line_breaks, rebase_relative_paths (all 30 extensions but sourcepos, which is not supported on purpose) |
 | HTML writer | all 2568 cases, from pandoc's AST; on any AST (`scripts/check_html.py`): 0 unrecorded differences on 75,000 random documents (panir's fuzzer), the 941 outputs of a filter collection ([panir-filters](https://github.com/ickc/panir-filters)), 28 documents of other readers and the private corpus's 1096 readable files (2026-11-21); 31 small cases in `tests/html_writer.rs` (DESIGN.md "The HTML writer on any AST") |
 | real documents | pandoc's MANUAL, changelog, docs: identical AST and HTML in all three formats |
-| differential test | against pandoc 3.14, 90,000 random documents: only the deliberate deviations (DESIGN.md, "Deliberate deviations from pandoc"); against commonmark.js, the reference implementation, 100,000: 1 differs, commonmark.js's own (`scripts/cmjs_check.py`) |
+| deviations | one register, `DEVIATIONS.md` (2026-12-16): 47 entries (one withdrawn), each with what pandadown and pandoc read, why and its examples; `tests/deviations.rs` (`register`) checks it against the specs' `example deviation`s, its own cases and `known_failures.txt`, both ways |
+| CommonMark as pfm | `tests/pfm_vs_commonmark.rs` (2026-12-16): CommonMark's 652 examples, 37 regressions and 23 extension specs (918 cases) read as pfm: 185 differ from CommonMark's reading, each listed with its written rule (143 only in markdown's AST, 42 by pfm's dialect rules); 4 of them also show a bug (#61, #62) |
+| differential test | against pandoc 3.14, 90,000 random documents: only the deliberate deviations (`DEVIATIONS.md`); against commonmark.js, the reference implementation, 100,000: 1 differs, commonmark.js's own (`scripts/cmjs_check.py`) |
 | safety | `forbid(unsafe_code)`; no panic, no stack overflow (1 MiB stack, optimized); no output out of proportion to the input (what references and YAML's aliases add is bounded) |
 | time | linear on 118 pathological inputs (DESIGN.md "Linear time, again" and "The review"), and on the same inputs in pfm (`linear_time_pfm`) and through the writer; about 40 MB/s to HTML in commonmark, 30–35 in the others; 36–39× pandoc; against Rust's parsers: `bench/` |
 | memory | `markdown_to_html` and `markdown_to_json` (the latter byte-identical to pandoc's): 10–14× the input (pandoc: about 125×); a whole AST (`parse`): about 23× (panir's boxed variants and `Text`) |
 | JavaScript | `js/pandadown.mjs`: the wasm32-wasip1 command (1.2 MB optimized for size, 2.0 MB as the release profile builds it, its debug sections stripped; a browser needs them stripped) with its own WASI; Node, browsers; same output as native, same speed |
-| `pfm` | `-f pfm`: markdown's 74 extension names and defaults, all read but 6 out of scope (simple and multiline tables among them, decided); pfm's own table_width_attributes (widths, row header columns and bodies' head rows as the caption's attributes), grid_tables_x (the rest of the table AST in grid tables), table_captions_x (short captions, captions of several blocks) and, off by default, table_syntax (since 2026-12-15: each table's syntax as `table-syntax=pipe` or `grid`, and the writer keeps a grid table a grid table; for a formatter; DESIGN.md, "The source's table syntax"); 284 spec examples over 40 specs. The private corpus (2026-11-13): 920 of 1131 files give pandoc 3.14's blocks exactly, tables apart from widths (`scripts/difftest.py --formats pfm`); the rest are CommonMark's syntax and HTML blocks, on purpose (DESIGN.md, open questions 7 and 8). A worked example (2026-11-27): `docs/examples/fancy-table.md`, two tables (MDN's planets, CC0, and a made-up programme) that use all of pandoc's table AST, modelled on pantable's fancy-table example; read to a recorded AST, and through the pfm writer back to it (`tests/examples.rs`) |
+| `pfm` | `-f pfm`: markdown's 74 extension names and defaults, all read but 6 out of scope (simple and multiline tables among them, decided); pfm's own table_width_attributes (widths, row header columns and bodies' head rows as the caption's attributes), grid_tables_x (the rest of the table AST in grid tables), table_captions_x (short captions, captions of several blocks) and, off by default, table_syntax (since 2026-12-15: each table's syntax as `table-syntax=pipe` or `grid`, and the writer keeps a grid table a grid table; for a formatter; DESIGN.md, "The source's table syntax"); 292 spec examples over 41 specs. The private corpus (2026-11-13): 920 of 1131 files give pandoc 3.14's blocks exactly, tables apart from widths (`scripts/difftest.py --formats pfm`); the rest are CommonMark's syntax and HTML blocks, on purpose (DESIGN.md, open questions 7 and 8). A worked example (2026-11-27): `docs/examples/fancy-table.md`, two tables (MDN's planets, CC0, and a made-up programme) that use all of pandoc's table AST, modelled on pantable's fancy-table example; read to a recorded AST, and through the pfm writer back to it (`tests/examples.rs`) |
 | pfm writer | `-t pfm` (`-t pfm-grid_tables` refused since 2026-12-15: pfm writes grid tables where a pipe table won't do): its text reads back to the same AST in pfm, and in pandoc with pfm's own grid_tables_x and table_captions_x off, apart from tables' widths. Spec inputs: 263 of 284 read back the same by pfm and pandoc (`scripts/check_writer.py`; most of the rest are tables read with pandoc's widths, which are not written back, decided); pandoc's own test tables (`examples/table_roundtrip`): 164 of 206 read back the same, the rest markdown's limits; the private corpus (2026-11-13): all in pfm, 1066 of 1131 in both; random pfm documents: 129 of 20,000 fail (`--ignored`; most are example references) |
 | source map | `markdown_to_html_blocks`: `markdown_to_html`'s HTML in pieces, each top-level block's with its first and last line (the end piece, footnotes, none); joined, the same HTML on every test input and 200,000 random documents; against pandoc 3.14's sourcepos, on the test inputs and 20,000 random documents (20,047 documents, 41,254 blocks), every difference is one of five kinds of pandoc's (DESIGN.md, "Source positions"); `markdown_to_html` no slower (instructions within noise), the pieces about 1% more |
 | source spans | `source_spans` (`-t spans`): where each piece of syntax is in the input, as byte ranges of the input as given (through tabs, NFC, a byte order mark, NUL, line endings): elements (headings, emphasis, code, links and their text, destination and title, a wikilink's text and page on the two sides of its `|`, math, raw HTML and TeX, quotes, list items, divs, notes, citations, tables' parts, rows and cells, definitions, metadata...) and their markers; a grid table's inside too (2026-11-27): its parts, rows, borders, and each cell's text read as a document of its own, an element over several of a cell's lines a span on each (`Span::continued`, `continues`). In order, nested or apart; the same constructs as the AST, kind by kind, on every test input, 1,000,000 random documents and 50,000 random grid tables, but for differences each said and tested (DESIGN.md, "Source spans", has the table); against pandoc 3.14's sourcepos, on the test inputs and 20,000 random documents (20,047 documents, 31,221 elements), every difference is one of six kinds; the other entry points no slower (instructions within noise); the spans themselves cost less than `parse` (0.8–0.9×); some kinds alone (`source_spans_where`, 2026-12-03): the same spans filtered, the others held one block at a time (a note of 13 MB of links in paragraphs: 134 MB where all spans took 481) |
@@ -53,7 +55,7 @@ markdown.)
 - HTML: math methods other than MathJax, syntax highlighting,
   `--standalone`.
 - Where pandoc and CommonMark's spec disagree, the spec: the deliberate
-  deviations (DESIGN.md).
+  deviations (`DEVIATIONS.md`).
 
 ## Known differences and limits
 
@@ -64,6 +66,10 @@ markdown.)
   reference definition on its unterminated last line; citations' note
   numbers after an undefined note's reference and in notes in notes
   (accepted: DESIGN.md).
+- Reader bugs found by reading CommonMark's spec as pfm (2026-12-16):
+  `* * *` after a list item's paragraph is read as empty nested items
+  (#61); a line ending right before a link title's closing quote is a
+  space (#62).
 - From the clean room, not matched yet: an escaped or entity `;` still
   separates authors and citations; a braced citation key is read for at
   most 1 KB; a line block's continuation after an empty line; some rarer

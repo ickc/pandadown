@@ -1,0 +1,541 @@
+# Where pandadown reads otherwise than pandoc
+
+pandadown reads as pandoc 3.14 does, AST for AST, but in the places
+below. Each is here once, with a number that stays (other text cites
+them), what pandadown reads, what pandoc reads, why, and its examples.
+`tests/deviations.rs` (`register`) checks this file both ways: every
+example marked as a deviation in the tests names an entry here, and
+every entry has an example, which its "Examples" line lists.
+
+**Why** is one of:
+
+- **The reading rule** (DESIGN.md, "Which reading wins"; Kolen,
+  2026-10-16): CommonMark's spec and commonmark-hs's extension specs
+  first; for syntax they lack, pandoc's syntax read CommonMark's way;
+  pandoc's markdown exactly only where the first two leave a question
+  open; linear time over all. Its level is named: "the spec", "CommonMark's
+  way", "linear time".
+- **A decision**: whose and when ("Kolen, 2026-10-02").
+- **Known, accepted**: not on purpose, but not worth matching (the
+  reason given).
+
+**Examples** are spec examples by their test id (`pfm.core:20` is the
+20th example of `tests/data/pandoc/core.md`; its third section is input
+that pandoc reads as pandadown reads the first, so the expected output
+is still pandoc's), a case in `tests/deviations.rs`, or a conformance
+case listed in `tests/known_failures.txt`.
+
+Not here:
+
+- **pfm's own extensions**: `table_width_attributes`, `grid_tables_x`,
+  `table_captions_x`, `smart_x` and `table_syntax`. pandoc has no reading
+  of them, so nothing to deviate from. Their spec examples whose AST no
+  markdown gives are marked `example deviation native` with the
+  extension's name instead of a number.
+- **Where pfm reads as pandoc's markdown and CommonMark does not**: those
+  are pfm's rules (`tests/data/pandoc/core.md`, the dialect extensions'
+  specs), and `tests/pfm_vs_commonmark.txt` lists every CommonMark spec
+  case they change.
+- **The HTML writer** on ASTs pandoc's writer gets wrong (DESIGN.md, "The
+  HTML writer on any AST", `tests/html_writer_known.txt`), but for the
+  macro definitions of 35, a choice about pfm's own documents.
+- **Citations' note numbers**, which a later change decides (DESIGN.md,
+  "Citations: implemented").
+- **Bugs**: pandadown's issues labelled `bug`, each with its closing
+  condition.
+
+Entries 1 to 22 hold for the CommonMark family (`commonmark`,
+`commonmark_x`, `gfm`) and, where pfm reads the same syntax, for pfm;
+entries 23 on are pfm's.
+
+## 1. Withdrawn: a thematic break is not a list item
+
+- **Formats:** commonmark_x (fancy_lists).
+- **pandadown:** `* * *` is a thematic break, not three nested items.
+- **pandoc:** the same since 3.14 (commonmark 0.3.2, jgm/commonmark-hs#180).
+- **Why:** the spec.
+- **Examples:** none needed: the conformance cases hold it.
+
+## 2. A list item that ends in indented code, then a blank line, makes the list loose
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `1.     e`, a blank line, `   p`: a loose list.
+- **pandoc:** commonmark-hs gives the blank line to the code block and
+  strips it, so the items do not look separated: a tight list.
+- **Why:** the spec (items separated by a blank line make the list loose;
+  cmark and commonmark.js agree); Kolen, 2026-10-01 (follow the spec).
+- **Examples:** `tests/deviations.rs`.
+
+## 3. Nesting is capped
+
+- **Formats:** all.
+- **pandadown:** 128 levels of blocks and 128 of inlines; deeper container
+  markers are text, deeper emphasis and links flat.
+- **pandoc:** no cap.
+- **Why:** linear time and a bounded stack: walking, writing, serializing
+  or dropping the AST recurses, and without a cap a 100,000-deep input
+  crashes any consumer. No real document comes near it. Kolen, 2026-10-01
+  (a constant until someone needs another value).
+- **Examples:** `tests/deviations.rs` (`nesting_is_capped`).
+
+## 4. A link label of only a no-break space is a label
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `[ ]: /u` (a no-break space between the brackets)
+  defines a label.
+- **pandoc:** commonmark-hs refuses any Unicode whitespace.
+- **Why:** the spec (a label needs one character that is not a space, tab
+  or line ending).
+- **Examples:** `tests/deviations.rs`.
+
+## 5. A lone carriage return ends a line
+
+- **Formats:** all.
+- **pandadown:** `# a`, a carriage return, `# b`: two headings. Tabs are
+  expanded from the start of each line so ended.
+- **pandoc:** the command drops every `\r` before its reader sees the
+  text, so it is one heading, `a# b`. (`\r\n` reads the same either way.)
+- **Why:** the spec, commonmark-hs as a library, and pandadown agree;
+  Kolen, 2026-12-16 (confirmed: as now). DESIGN.md, "Deliberate
+  deviations from pandoc", 5.
+- **Examples:** `tests/deviations.rs`.
+
+## 6. An HTML block of the seventh kind does not interrupt a paragraph, a lazy one neither
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `- o` then `<a href="">`: the tag is the item's lazy
+  paragraph line (cmark and commonmark.js: "maybe lazy").
+- **pandoc:** commonmark-hs starts an HTML block after the list.
+- **Why:** the spec (DESIGN.md, "Upstream issues", 10).
+- **Examples:** `tests/deviations.rs`.
+
+## 7. A declaration needs no whitespace after its name
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `<!b>` and `<!a~$>` are raw HTML.
+- **pandoc:** text: commonmark-hs wants whitespace after the name (the
+  older spec's rule).
+- **Why:** the spec 0.31.2 (issue #14; DESIGN.md, "Upstream issues", 7).
+- **Examples:** `tests/deviations.rs`.
+
+## 8. Spaces, tabs and one line ending may come before an inline link's `)`
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `[a](b )` and `[](a` then `)` on the next line are links.
+- **pandoc:** commonmark-hs takes that whitespace only where a title
+  follows: text.
+- **Why:** the spec (issue #15; DESIGN.md, "Upstream issues", 8).
+- **Examples:** `tests/deviations.rs`.
+
+## 9. The rule of three, and what a failed closer leaves, go by the runs' lengths
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `a****r***a` is `a*<em><strong>r</strong></em>a`, as
+  commonmark.js; smart quotes are matched the same way.
+- **pandoc:** 3.14 gives `a**<strong>r</strong>*a` (3.10.2 read it as the
+  spec: a regression).
+- **Why:** the spec's algorithm (DESIGN.md, "Deliberate deviations from
+  pandoc", 9; "Upstream issues", 9).
+- **Examples:** `tests/deviations.rs`.
+
+## 10. Flanking goes by CommonMark's character classes
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** Unicode whitespace is Zs, tab, line feed, form feed and
+  carriage return; punctuation is the general categories P and S; so a
+  zero-width joiner or a private-use character beside a `*` is neither.
+- **pandoc:** any character that is no letter, digit, mark or space is
+  punctuation, which stops emphasis inside words in Persian and the Indic
+  scripts.
+- **Why:** the spec's words (a vertical tab is no whitespace, where
+  commonmark.js takes JavaScript's `\s`); DESIGN.md, "Upstream issues", 11.
+- **Examples:** `tests/deviations.rs`.
+
+## 11. An HTML block ends on its first line if its end is there
+
+- **Formats:** CommonMark family, pfm.
+- **pandadown:** `<!-->`, `<!--->` and `<?>` are blocks of one line.
+- **pandoc:** commonmark-hs reads the lines after them into the block.
+- **Why:** the spec ("the line contains the string"); DESIGN.md,
+  "Upstream issues", 12.
+- **Examples:** `tests/deviations.rs`.
+
+## 12. A fenced div's closing fence closes the innermost div that the line reaches
+
+- **Formats:** commonmark_x, pfm.
+- **pandadown:** after `::: a` and `> ::: b`, the line `:::` closes `a`
+  (the block quote and `b` end first, as every container ends); a `:::`
+  that would close a div it does not reach is no lazy line.
+- **pandoc:** commonmark-extensions holds the fence for the inner div and
+  closes nothing: `:::` is text in `a`.
+- **Why:** the spec's containers (DESIGN.md, "Deliberate deviations from
+  pandoc", 12; "Upstream issues", 13).
+- **Examples:** `tests/deviations.rs`.
+
+## 13. An empty definition does not end the list item it is in
+
+- **Formats:** commonmark_x, pfm.
+- **pandadown:** after `- d`, a blank line and `  :`, the line `  b` goes
+  on in the item; a blank line between a term and its definition does not
+  make the list around them loose.
+- **pandoc:** commonmark-extensions ends the whole list there.
+- **Why:** the spec's containers (issue #16; DESIGN.md, "Upstream
+  issues", 14).
+- **Examples:** `tests/deviations.rs`.
+
+## 14. A link label holds no brackets, whatever was defined
+
+- **Formats:** commonmark_x (implicit_header_references), pfm.
+- **pandadown:** `# [Foo]` defines no label `[foo]` with brackets, so
+  `![[foo]]` is no reference to it.
+- **pandoc:** commonmark-extensions makes the heading's text a label as
+  written and then finds it for `![[foo]]`.
+- **Why:** the spec (no unescaped brackets in a label; issue #17;
+  DESIGN.md, "Upstream issues", 15).
+- **Examples:** `tests/deviations.rs`.
+
+## 15. A heading in a footnote is a heading
+
+- **Formats:** commonmark_x, gfm (footnotes), pfm.
+- **pandadown:** it gets its identifier and is an implicit reference, as
+  in pandoc's markdown.
+- **pandoc:** commonmark-hs keeps footnotes' blocks apart, so its
+  identifiers pass them by.
+- **Why:** the spec's reading of a heading, and pandoc's own markdown
+  (DESIGN.md, "Upstream issues", 16).
+- **Examples:** `tests/deviations.rs`.
+
+## 16. What references copy into a document is bounded
+
+- **Formats:** all.
+- **pandadown:** what references add (a footnote's blocks, a definition's
+  destination, title and attributes, copied to each place that refers to
+  them) is at most 16 times the document's size and 100 KB always; past
+  that a reference stays text, as in cmark.
+- **pandoc:** no bound: n references to n bytes are n² bytes.
+- **Why:** linear time and memory; Kolen, 2026-11-13. No real document of
+  1,700 measured comes near it (DESIGN.md, "Deliberate deviations from
+  pandoc", 16).
+- **Examples:** `tests/deviations.rs`
+  (`references_add_no_more_than_the_document_allows`).
+
+## 17. pfm with fancy_lists off: `#.` is no marker, `1)` is one
+
+- **Formats:** pfm.
+- **pandadown:** `#.` is text and `1)` an item. The list's numbering is
+  the writer's (`DefaultStyle`, `DefaultDelim`) and, with startnum off, it
+  starts at 1: that much is pandoc's.
+- **pandoc:** reads `#.` with fancy_lists off all the same (its manual
+  gives `#` to fancy_lists) and only `1.`, not `1)`.
+- **Why:** pandoc's manual, and CommonMark's markers (DESIGN.md,
+  "Upstream issues", 18).
+- **Examples:** `tests/deviations.rs`.
+
+## 18. YAML that pandoc refuses is no metadata block
+
+- **Formats:** all, with yaml_metadata_block.
+- **pandadown:** a block pandoc's YAML reader refuses (a key twice, a
+  core tag whose value does not fit it, `!!bool yes`, more than 100,000
+  nodes from aliases) is no metadata: the lines are read as markdown.
+- **pandoc:** fails, and reads no document.
+- **Why:** known, accepted: a reader that always gives a document; the
+  YAML reader is pandoc's in what it accepts (DESIGN.md, "pandoc 3.13").
+- **Examples:** `tests/deviations.rs` (and `yaml_aliases_are_bounded`).
+
+## 19. Smart quotes after raw HTML that straddles a link destination
+
+- **Formats:** commonmark_x (smart).
+- **pandadown:** the quotes pair as the text reads.
+- **pandoc:** commonmark-hs reads the text after such a raw HTML token
+  again, in pieces, and its quotes then do not pair.
+- **Why:** known, accepted: an artefact of commonmark-hs's architecture,
+  in one regression case.
+- **Examples:** regression.commonmark_x:34 (`tests/known_failures.txt`).
+
+## 20. A metadata value's last line is ended by the end of the value
+
+- **Formats:** all, with yaml_metadata_block.
+- **pandadown:** `a: "# h"` is a heading's text, `b: "-"` an empty item,
+  `c: "***"` a thematic break, as the spec ends a line by a line ending or
+  the end of the file.
+- **pandoc:** reads them so since 3.14 (commonmark 0.3.2,
+  jgm/commonmark-hs#179); before, commonmark-hs took the end of its input
+  for no line ending.
+- **Why:** the spec; Kolen, 2026-12-16 (confirmed: as now). DESIGN.md,
+  "Upstream issues", 5.
+- **Examples:** `tests/deviations.rs` (`a_metadata_value_ends_where_the_spec_says`).
+
+## 21. A list marker's letter is one of `a` to `z`
+
+- **Formats:** commonmark_x (fancy_lists), pfm.
+- **pandadown:** `é) x` is a paragraph.
+- **pandoc:** commonmark-extensions takes any lower-case letter: an
+  ordered list numbered 137.
+- **Why:** pandoc's manual and pandoc's markdown (DESIGN.md, "Upstream
+  issues", 3).
+- **Examples:** `tests/deviations.rs`.
+
+## 22. Block attributes before a line indented by one to three spaces
+
+- **Formats:** commonmark_x.
+- **pandadown:** `{#id}` then ` x`: the attributes go to the paragraph,
+  as without the spaces.
+- **pandoc:** commonmark-hs fails the whole document.
+- **Why:** the spec (indentation of up to three spaces does not matter;
+  DESIGN.md, "Upstream issues", 6).
+- **Examples:** `tests/deviations.rs`.
+
+## 23. pfm reads CommonMark's syntax
+
+- **Formats:** pfm.
+- **pandadown:** where pandoc's markdown has a syntax of its own for what
+  CommonMark also reads, pfm reads CommonMark's: emphasis by its flanking
+  rules (`**Time: **overnight` is no strong emphasis), an ATX heading
+  indented by up to three spaces, a bullet of another character starting
+  a new list, a block quote's list going on in lazy lines, a setext
+  underline that is no lazy line.
+- **pandoc:** its markdown's own rules (on CommonMark's 652 examples, it
+  reads 219 otherwise).
+- **Why:** the reading rule (the spec); Kolen, 2026-10-02 (DESIGN.md,
+  "Open questions", 8: keep CommonMark's, the sources get fixed).
+- **Examples:** pfm.core:51.
+
+## 24. HTML blocks are CommonMark's
+
+- **Formats:** pfm.
+- **pandadown:** a block-level tag starts an HTML block that ends at a
+  blank line (CommonMark's kinds); markdown next to a `<div>` tag is in
+  the raw block. markdown_in_html_blocks is accepted and does nothing.
+- **pandoc:** reads markdown between matched tags.
+- **Why:** Kolen, 2026-10-02 (DESIGN.md, "Open questions", 7: matched tags
+  only, no markdown next to them; new writing uses `:::`).
+- **Examples:** pfm.native_divs:7.
+
+## 25. Simple and multiline tables are not read
+
+- **Formats:** pfm.
+- **pandadown:** a line of dashes under text is a setext underline or a
+  thematic break, as in CommonMark; `+simple_tables` and
+  `+multiline_tables` are refused.
+- **pandoc:** reads them, on by default.
+- **Why:** Kolen, 2026-10-02 (DESIGN.md, "Tables"): pandoc's writer is
+  their main source, and `pandoc -t
+  markdown-simple_tables-multiline_tables` rewrites them as pipe or grid
+  tables.
+- **Examples:** `tests/deviations.rs`.
+
+## 26. A YAML metadata block only at the top
+
+- **Formats:** pfm.
+- **pandadown:** a `---` block after the document's first line is a
+  thematic break and what follows.
+- **pandoc:** its markdown reads a metadata block anywhere.
+- **Why:** commonmark_x's reading of the extension, which pfm keeps
+  (`tests/data/pandoc/EXTENSIONS.md` records markdown's); no spec decides
+  it and no decision is recorded yet, so it is Kolen's to confirm.
+- **Examples:** `tests/deviations.rs`.
+
+## 27. A link destination with spaces needs angle brackets
+
+- **Formats:** pfm.
+- **pandadown:** `[a](my file.pdf)` is text; `[a](<my file.pdf>)` a link.
+- **pandoc:** its markdown reads the first as a link too.
+- **Why:** the reading rule (the spec); Kolen, 2026-10-02 (DESIGN.md,
+  "Citations: implemented").
+- **Examples:** pfm.core:20.
+
+## 28. A reference definition whose label is a citation key is a definition
+
+- **Formats:** pfm.
+- **pandadown:** `[@a]: /u` defines `[@a]`.
+- **pandoc:** reads a citation and text.
+- **Why:** the reading rule (the spec reads definitions before any
+  inline); Kolen, 2026-10-02.
+- **Examples:** pfm.citations:40.
+
+## 29. Attributes as CommonMark's attributes spec writes them
+
+- **Formats:** pfm.
+- **pandadown:** groups may follow each other (`[t]{}{.x}`), attributes
+  are separated by whitespace, and a bare value reads entities.
+- **pandoc:** one group, no whitespace needed between attributes, no
+  entity in a bare value.
+- **Why:** the reading rule (the spec: `tests/data/ext/attributes.md`).
+- **Examples:** pfm.core:8.
+
+## 30. A heading's attributes come after a space, before a closing sequence
+
+- **Formats:** pfm.
+- **pandadown:** `# a{#x}` has no attributes; `# e {#y} ##` has.
+- **pandoc:** needs no space before them unless an inline would take the
+  `{`, and reads none before a closing sequence of `#`.
+- **Why:** the reading rule (the spec: `tests/data/ext/attributes.md`).
+- **Examples:** pfm.core:9.
+
+## 31. A line ending just before a span's `]` stays
+
+- **Formats:** pfm.
+- **pandadown:** `[a` then `]{.x}`: the span ends with a soft break.
+- **pandoc:** reads a span's text on its own (since 3.12.1), so that line
+  ending meets the end of the text and gives nothing.
+- **Why:** CommonMark's way (a quirk not copied; DESIGN.md, "Upstream
+  issues", 2).
+- **Examples:** pfm.core:3.
+
+## 32. A div's closing fence closes the code block it cuts short
+
+- **Formats:** pfm.
+- **pandadown:** in a div, an unclosed fenced code block ends with the
+  div at its `:::`, as CommonMark ends a block with its container.
+- **pandoc:** reads no code block then.
+- **Why:** the reading rule (CommonMark's containers).
+- **Examples:** pfm.core:32.
+
+## 33. A character of no width in a grid table goes with the one before it
+
+- **Formats:** pfm.
+- **pandadown:** a combining mark or vowel sign belongs to the character
+  before it, so a `|` after it is a border.
+- **pandoc:** gridtables puts it with the character after, which hides a
+  border right after a mark.
+- **Why:** Unicode's combining marks follow their base (DESIGN.md,
+  "Upstream issues", 1).
+- **Examples:** pfm.grid_tables:7.
+
+## 34. An inline note after a superscript's opener
+
+- **Formats:** pfm.
+- **pandadown:** `H^2^[n]` is `H`, an unmatched `^`, `2` and a note: the
+  `^[` is read with the brackets, before emphasis.
+- **pandoc:** reads the superscript from its first `^`, so `[n]` is text.
+- **Why:** CommonMark's way (brackets before delimiters).
+- **Examples:** pfm.inline_notes:17.
+
+## 35. Macro definitions are given to MathJax in HTML
+
+- **Formats:** pfm (latex_macros), the HTML writer on any AST.
+- **pandadown:** a raw TeX block or inline of only definitions is written
+  as inline math for MathJax, which shows nothing, so that `$\R$` renders.
+  The AST is pandoc's (`-latex_macros`: nothing expanded).
+- **pandoc:** drops raw TeX from HTML.
+- **Why:** Kolen, 2026-10-02 (math is left to its renderer).
+- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.raw_tex:16.
+
+## 36. A run of backticks in a pipe table's row is a code span or text, whole
+
+- **Formats:** pfm.
+- **pandadown:** `| ``x | y` |`: two cells, ` ``x ` and `` y` ``.
+- **pandoc:** the later backticks of a run that opens nothing may open a
+  shorter span, which then holds the pipe.
+- **Why:** the reading rule (CommonMark's code spans).
+- **Examples:** pfm.pipe_tables:7, `tests/deviations.rs`.
+
+## 37. Raw TeX does not split a paragraph
+
+- **Formats:** pfm.
+- **pandadown:** an environment that is not math, or a command pandoc
+  knows as a block (`\section`, `\item`), in a paragraph's text is raw
+  TeX in the text.
+- **pandoc:** splits the paragraph there, and ends a raw block after such
+  a command with text after it on the line.
+- **Why:** CommonMark's way (blocks first).
+- **Examples:** pfm.raw_tex:21, pfm.raw_tex:22.
+
+## 38. A raw TeX group does not cross a blank line
+
+- **Formats:** pfm.
+- **pandadown:** a blank line ends the paragraph first; the group does not
+  close.
+- **pandoc:** reads the group over the blank line, so the paragraph goes
+  on.
+- **Why:** CommonMark's way (blocks first).
+- **Examples:** pfm.raw_tex:23.
+
+## 39. Dashes as CommonMark's smart spec splits them
+
+- **Formats:** pfm (smart).
+- **pandadown:** `----` is two en dashes, `-------` an em dash and two en
+  dashes.
+- **pandoc:** greedy: `----` is an em dash and a hyphen.
+- **Why:** the reading rule (the spec: `tests/data/ext/smart.md`).
+- **Examples:** pfm.smart:1.
+
+## 40. A single quote may open right after emphasis
+
+- **Formats:** pfm (smart).
+- **pandadown:** `*c*'d'` quotes `d`, by the delimiter rules, as
+  commonmark.js.
+- **pandoc:** opens no single quote there (as right after a word).
+- **Why:** the reading rule (the spec).
+- **Examples:** pfm.smart:3.
+
+## 41. Spaces inside superscript and subscript
+
+- **Formats:** pfm (superscript, subscript; not with
+  short_subsuperscripts).
+- **pandadown:** `^a b^` is a superscript.
+- **pandoc:** no spaces between the delimiters in its markdown.
+- **Why:** the reading rule (commonmark-hs's superscript and subscript
+  specs); the writer writes them with no-break spaces for pandoc (Kolen,
+  2026-10-16).
+- **Examples:** pfm.superscript:2.
+
+## 42. An escaped bracket starts no task box
+
+- **Formats:** pfm (task_lists).
+- **pandadown:** `- \[ ] a` is an item of text `[ ] a`.
+- **pandoc:** reads the box from the parsed text, where the escape is
+  gone, and shows one.
+- **Why:** CommonMark's way (an escaped bracket is text).
+- **Examples:** pfm.task_lists:2.
+
+## 43. Dollar math by commonmark-hs's syntax
+
+- **Formats:** pfm (tex_math_dollars).
+- **pandadown:** a `$$` that does not begin its line opens no fence, so
+  blocks start in the math as in any paragraph; inline math whose text
+  ends in a line ending (`$a%`, then `$` on the next line) is none.
+- **pandoc:** its markdown reads display math from a `$$` anywhere, and
+  that inline math.
+- **Why:** the reading rule (commonmark-hs's math spec); Kolen, 2026-10-02
+  (DESIGN.md, "Open questions", 8).
+- **Examples:** pfm.tex_math_dollars:4, `tests/deviations.rs`.
+
+## 44. Backslash math is read before brackets
+
+- **Formats:** pfm (tex_math_single_backslash, tex_math_double_backslash).
+- **pandadown:** `a [\(b] c\) d` holds math, as CommonMark reads code
+  spans before brackets.
+- **pandoc:** the `]` closes the bracket first, and there is no math.
+- **Why:** the reading rule (CommonMark's way; DESIGN.md, "Backslash
+  math").
+- **Examples:** `tests/deviations.rs`.
+
+## 45. Mark closes by CommonMark's delimiter rules
+
+- **Formats:** pfm (mark).
+- **pandadown:** `==a == b==` is a mark around `a == b`: a `==` with
+  spaces on both sides neither opens nor closes.
+- **pandoc:** reads no mark there.
+- **Why:** the reading rule (CommonMark's way).
+- **Examples:** pfm.mark:3.
+
+## 46. A title block's inlines see no reference definitions
+
+- **Formats:** pfm (pandoc_title_block).
+- **pandadown:** `% [a]` with `[a]: /u` below is the title `[a]`, text.
+- **pandoc:** the title holds a link.
+- **Why:** known, accepted: the title block is read before the document
+  (DESIGN.md, "Title block"), and only a link by reference in a title
+  shows it.
+- **Examples:** pfm.pandoc_title_block:9.
+
+## 47. Bare URIs as commonmark-hs's autolinks extension finds them
+
+- **Formats:** pfm (autolink_bare_uris).
+- **pandadown:** `www.` and a domain is a link (to `http://...`), with
+  GitHub's rules for where it ends; the classes `uri` and `email` are
+  markdown's.
+- **pandoc:** its markdown takes a scheme or an email address only.
+- **Why:** the reading rule (the spec: `tests/data/ext/autolinks.md`).
+- **Examples:** pfm.autolink_bare_uris:2.

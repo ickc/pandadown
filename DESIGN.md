@@ -522,8 +522,40 @@ switchable extensions might cost too much; they don't.
   - HTML from pandadown's AST equals pandoc's (end to end).
 
   `tests/known_failures.txt` lists the cases that may fail, each with a
-  reason (`deviation` or `todo`). Anything else failing fails the test, and
-  so does a listed case that passes, so the list only shrinks.
+  reason (`deviation N`, an entry of `DEVIATIONS.md`, or `todo`). Anything
+  else failing fails the test, and so does a listed case that passes, so
+  the list only shrinks.
+- `tests/pfm_vs_commonmark.rs` (2026-12-16): CommonMark's spec (652
+  examples), commonmark-hs's regressions (37) and its 23 extension specs
+  (229 cases, each in its `commonmark+X` format) read **as pfm**, against
+  CommonMark's reading (pandoc's AST for the case). pfm's first authority
+  is those specs ("Which reading wins"), but until then they ran only as
+  `commonmark`, `commonmark_x` and `gfm`, and nothing tied a difference
+  to its rule. The extensions are aligned to the case (pfm's `same` and
+  `dialect` rules on, as they are pfm's core; its `new` and own ones off;
+  a `cmx` one on if the case's format has it; commonmark's `attributes`
+  as markdown's four), so what differs is pfm's reading of shared syntax.
+  Every case that differs is a line of `tests/pfm_vs_commonmark.txt` with
+  its reasons, from a vocabulary its header defines once, each a rule
+  written down with an example (a section of `core.md`, a dialect
+  extension's spec, ...) or an open issue; as `known_failures.txt`, an
+  unlisted difference fails, and so does a listed case that no longer
+  differs. First run: 185 of 918 differ (spec 124 of 652, regressions 18
+  of 37, extensions 43 of 229): 143 only in markdown's AST (49 a raw HTML
+  block's final line ending, 31 an autolink's class, 28 a list's numbering
+  style with fancy_lists off, 14 percent-encoded destinations, 14 `Plain`
+  or `Para`...); 42 by syntax, each a dialect rule of pfm's (29 a block
+  that may not interrupt a paragraph, 12 commonmark's attributes, which
+  are not pfm's, then escapes, a backslash at the end, pipe tables, task
+  boxes). Four cases also show a bug, filed and listed with its number:
+  #61 (a thematic break's line read as empty nested items, 1 case) and
+  #62 (a line ending before a title's closing quote, 3). The
+  rules that were not yet written with an example were added: attributes
+  only where markdown puts them (`core.md`), a `\|` in code in a pipe
+  table, a task box before a line ending, the classes of bare URIs
+  (`autolink_bare_uris.md`).
+- `tests/deviations.rs` (`register`): `DEVIATIONS.md` against the tests,
+  both ways ("Deliberate deviations from pandoc" below).
 - `scripts/difftest.py`: random documents, spliced from every test input and
   from characters markdown cares about, run through pandoc and pandadown, AST
   against AST; with `--real DIR`, real files. Results on 2026-10-01:
@@ -566,145 +598,76 @@ switchable extensions might cost too much; they don't.
 
 The reader matches pandoc's AST except where pandoc (commonmark-hs) contradicts
 the CommonMark spec or its own documentation. Kolen said not to be
-bug-for-bug compatible, so pandadown follows the spec there:
+bug-for-bug compatible, so pandadown follows the spec there.
 
-1. ~~**A thematic break is not a list item**~~ (fancy_lists, so
-   commonmark_x): pandoc's too since 3.14 (commonmark 0.3.2, below).
-2. **A list item ending in an indented code block, then a blank line, makes
-   the list loose.** commonmark-hs gives the blank line to the code block
-   (and strips it), so the items don't look separated and the list comes out
-   tight. The spec says items separated by a blank line make the list loose
-   (no spec example covers it; cmark and commonmark.js agree with pandadown).
-3. **Nesting is capped**: 128 levels of blocks, 128 of inlines. Deeper
-   container markers are text, and deeper emphasis and links are flat. The
-   AST is a tree of `Vec`s, and walking, writing, serializing or dropping it
-   recurses. Without a cap, a 100,000-deep input crashes any consumer. No
-   real document comes near the cap.
+Every place where pandadown reads otherwise than pandoc, on purpose or
+accepted, is an entry of **`DEVIATIONS.md`** (2026-12-16), once, with a
+number that stays, what each reads, why (the reading rule's level, or a
+decision and its date) and its examples. It replaced the list that was
+here (entries 1 to 17 keep their numbers; pfm's, spread over "Phase 3"
+and the specs, were numbered after them) so that one place says it and a
+test holds it: `tests/deviations.rs` (`register`) fails on an `example
+deviation` of the specs, a case of `tests/deviations.rs` or a `deviation
+N` line of `tests/known_failures.txt` that names no entry, and on an
+entry without an example (or whose "Examples" line lists other ones).
+pfm's own extensions are no entries (pandoc has no reading of them):
+their examples name the extension (`example deviation native
+grid_tables_x`). The marker syntax is `example deviation [html|native]
+WHAT`, `WHAT` the entry's number or the extension (`scripts/gen_expected.py`).
 
-4. **A link label of only a non-breaking space is a label** (`[ ]: /u`,
-   found 2026-10-16). The spec asks for one character that is not a
-   space, tab or line ending; commonmark-hs refuses any Unicode
-   whitespace. No test covers it.
-5. **A lone carriage return ends a line** (found 2026-11-06). The pandoc
-   command drops every `\r` before its reader sees the text (`T.filter
-   (/='\r')` on each input), so for it `# a\r# b` is one heading, `a# b`;
-   CommonMark's spec, commonmark-hs and pandadown end a line there (two
-   headings). `\r\n` reads the same either way. Tabs are expanded from
-   the start of each line as pandadown ends lines, lone `\r`s included.
-   A byte order mark, which the command also drops from each file, is
-   dropped by pandadown too (it was read as text: `\ufeff# Hi` was a
-   paragraph).
+The longer reasons stay here, by the register's numbers:
 
-6. **An HTML block that begins with any other tag (the spec's seventh
-   kind) does not interrupt a paragraph, a lazy one neither** (found
-   2026-11-12, against commonmark.js). `- o` then `<a href="">` on the
-   next line: the tag is the item's paragraph's lazy continuation (cmark
-   and commonmark.js: "maybe lazy"); commonmark-hs starts an HTML block
-   after the list. So for a block quote's paragraph.
-7. **A declaration needs no whitespace after its name** (`<!b>`, issue
-   #14): spec 0.31.2 has "the string `<!`, an ASCII letter, zero or more
-   characters not including the character `>`, and the character `>`";
-   commonmark-hs wants whitespace after the name (the older spec's rule)
-   and reads `<!b>` and `<!a~$>` as text.
-8. **Spaces, tabs and up to one line ending may come before an inline
-   link's `)`** (`[a](b )`, `[](a` then `)` on the next line; issue #15).
-   The spec lets the link's parts be "separated by spaces, tabs, and up
-   to one line ending"; commonmark-hs takes that whitespace only where a
-   title follows it, so `[a](b )` is text for pandoc.
-9. **The rule of three, and what a failed closer leaves, go by the
-   delimiter runs' lengths.** The spec's algorithm keeps, for each kind
-   of closer (its character, whether it also opens, its run's length
-   modulo 3), how far down no opener is worth trying. commonmark-hs keeps
-   that by what is *left* of the run, and gives a matched element its
-   opener's place, so a closer partly used stops at another closer's
-   mark: `a****r***a` is `a**<strong>r</strong>*a` for pandoc 3.14
-   (3.10.2 read it as the spec: a regression), and
-   `a*<em><strong>r</strong></em>a` for pandadown and commonmark.js;
-   `q**y a* b **c***` likewise. Smart quotes are matched by the same
-   algorithm: `""~"-""/` nests two quotations.
-10. **Flanking goes by CommonMark's character classes**: Unicode
-   whitespace is Zs, tab, line feed, form feed and carriage return;
-   Unicode punctuation is the general categories P and S; any other
-   character is neither. commonmark-hs takes every character that is no
-   letter, digit, mark or space for punctuation, so a zero-width joiner
-   or non-joiner (inside words in Persian and the Indic scripts), a soft
-   hyphen or a private-use character beside a `*` stops emphasis:
-   `a*` ZWJ `b*` is `a<em>` ZWJ `b</em>`. (A vertical tab is no
-   whitespace in the spec's list; commonmark.js, whose whitespace is
-   JavaScript's `\s`, takes it for one: there pandadown follows the
-   spec's words, not the reference implementation.)
-11. **An HTML block ends on its first line if its end is there**:
-   `<!-->`, `<!--->` and `<?>` hold `-->` and `?>` (the spec: "the line
-   contains the string"); commonmark-hs reads the lines after them into
-   the block too.
-12. **A fenced div's closing fence closes the innermost open div that
-   the line reaches**, through the containers it goes on in (a block
-   quote's `>`, an item's indentation), as every CommonMark container
-   ends. commonmark-hs holds the fence for any open div inside the one
-   it could close, one in a block quote that the line has left too, and
-   then closes nothing: after `::: a`, `> ::: b`, the line `:::` is
-   text in `a`. And a `:::` that would close a div it does not reach is
-   no lazy continuation of a paragraph in that div (with the container's
-   marker it would not be paragraph text): it is a paragraph after the
-   container.
-13. **An empty definition does not end the list item it is in** (issue
-   #16): after `- d`, a blank line and `  :`, the line `  b` goes on in
-   the item, as it does in a block quote or a fenced div (in pandoc
-   too). commonmark-hs ends the whole list there. Nor does the blank
-   line between a term and its definition make the list around them
-   loose (`- r`, `- o`, a blank line, `  : d`: the item holds one block,
-   the definition list; tight for pandoc's markdown too, loose for
-   commonmark-hs).
-14. **A link label holds no brackets, whatever was defined** (issue #17):
-   implicit_heading_references makes a heading's text a label as it is
-   written, so `# [Foo]` defines `[foo]`, brackets and all, which
-   commonmark-hs then finds for `![[foo]]` (its shortcut reference's
-   label is the text between the brackets, unchecked). The spec: no
-   unescaped brackets in a label.
-15. **A heading in a footnote is a heading**: it gets its automatic
-   identifier and is an implicit reference (as in pandoc's markdown).
-   commonmark-hs keeps footnotes' blocks apart from the document's, so
-   its identifiers pass them by.
+Deviation 5: **A lone carriage return ends a line** (found 2026-11-06). The pandoc
+command drops every `\r` before its reader sees the text (`T.filter
+(/='\r')` on each input), so for it `# a\r# b` is one heading, `a# b`;
+CommonMark's spec, commonmark-hs and pandadown end a line there (two
+headings). `\r\n` reads the same either way. Tabs are expanded from
+the start of each line as pandadown ends lines, lone `\r`s included.
+A byte order mark, which the command also drops from each file, is
+dropped by pandadown too (it was read as text: `\ufeff# Hi` was a
+paragraph). Kept as it is: Kolen, 2026-12-16 (ickc/pandadown#12).
 
-16. **What references copy into a document is bounded** (Kolen,
-   2026-11-13). pandoc's AST has no reference: a footnote's blocks, and a
-   reference definition's destination, title and attributes, are copied
-   to each place that refers to them, and the AST is pandoc's (panir).
-   What references add is at most **16 times the document's size, and
-   100 KB always** (`inline::Expansion`); past that a reference is not
-   one, and stays text (`[^a]`, `[a]`), as in cmark, whose bound is the
-   document's size or 100 KB. No option sets it (as
-   the nesting cap: a constant until someone needs another value): in
-   1,700 real documents (the private corpus's 1131, pandoc's manual, changelog and
-   docs, the 583 READMEs and changelogs of the crates in cargo's
-   registry; 17 MB) references add 0.5% to 4.5% overall and at most
-   0.56 times a document (a changelog whose every issue number is a
-   reference link); a reference used once copies what the document
-   already holds, so only a text made of little but repeated references
-   to long definitions comes near, and at 16 times it needs labels a
-   sixteenth of their destinations' length. None of those documents
-   reads differently.
-17. **pfm with fancy_lists off**: `#.` is no list marker (pandoc's manual
-   gives `#` to fancy_lists; pandoc reads `#.` with it off all the same:
-   Upstream issues 18), and `1)` is one (CommonMark's; pandoc's markdown
-   then reads only `1.`). What pandoc does there on purpose pfm does:
-   the list's numbering is the writer's (`DefaultStyle`, `DefaultDelim`:
-   the marker's shape is not kept), and with startnum off it starts at 1.
+Deviation 9: **The rule of three, and what a failed closer leaves, go by the
+delimiter runs' lengths.** The spec's algorithm keeps, for each kind
+of closer (its character, whether it also opens, its run's length
+modulo 3), how far down no opener is worth trying. commonmark-hs keeps
+that by what is *left* of the run, and gives a matched element its
+opener's place, so a closer partly used stops at another closer's
+mark: `a****r***a` is `a**<strong>r</strong>*a` for pandoc 3.14
+(3.10.2 read it as the spec: a regression), and
+`a*<em><strong>r</strong></em>a` for pandadown and commonmark.js;
+`q**y a* b **c***` likewise. Smart quotes are matched by the same
+algorithm: `""~"-""/` nests two quotations.
 
-(Task lists in commonmark_x were a deviation too, until pandoc 3.12.1
-made them work.)
+Deviation 12: **A fenced div's closing fence closes the innermost open div that
+the line reaches**, through the containers it goes on in (a block
+quote's `>`, an item's indentation), as every CommonMark container
+ends. commonmark-hs holds the fence for any open div inside the one
+it could close, one in a block quote that the line has left too, and
+then closes nothing: after `::: a`, `> ::: b`, the line `:::` is
+text in `a`. And a `:::` that would close a div it does not reach is
+no lazy continuation of a paragraph in that div (with the container's
+marker it would not be paragraph text): it is a paragraph after the
+container.
 
-Most deviations above have a case in `tests/deviations.rs`
-(`spec_over_pandoc`).
-
-Two known differences aren't deliberate, but aren't worth fixing:
-
-- When raw HTML straddles the end of a link destination, commonmark-hs
-  re-chunks the text after it, and smart quotes then pair differently
-  (regression.md 34). It's an artifact of its architecture.
-- Invalid YAML front matter: pandoc fails; pandadown reads the block as
-  markdown. Since pandoc 3.13 that includes duplicate keys and a core
-  tag's value that doesn't fit it (`!!bool yes`): "pandoc 3.13" below.
+Deviation 16: **What references copy into a document is bounded** (Kolen,
+2026-11-13). pandoc's AST has no reference: a footnote's blocks, and a
+reference definition's destination, title and attributes, are copied
+to each place that refers to them, and the AST is pandoc's (panir).
+What references add is at most **16 times the document's size, and
+100 KB always** (`inline::Expansion`); past that a reference is not
+one, and stays text (`[^a]`, `[a]`), as in cmark, whose bound is the
+document's size or 100 KB. No option sets it (as
+the nesting cap: a constant until someone needs another value): in
+1,700 real documents (the private corpus's 1131, pandoc's manual, changelog and
+docs, the 583 READMEs and changelogs of the crates in cargo's
+registry; 17 MB) references add 0.5% to 4.5% overall and at most
+0.56 times a document (a changelog whose every issue number is a
+reference link); a reference used once copies what the document
+already holds, so only a text made of little but repeated references
+to long definitions comes near, and at 16 times it needs labels a
+sixteenth of their destinations' length. None of those documents
+reads differently.
 
 ## Safety
 
@@ -2113,7 +2076,10 @@ reproduction each, to report (Kolen decides when).
    starts on one to four lines), 1,418 differ, all but 12 (deviation 1)
    for this. Fix: `void lineEnd <|> eof` wherever a line ending is looked
    for (the fences and setext underlines have it), and no paragraph start
-   at the end of the input.
+   at the end of the input. pandadown's reading is kept (Kolen,
+   2026-12-16; DEVIATIONS.md, 20); with pandoc 3.14 the only metadata
+   values left that differ (12 of 2,400 generated, 2026-12-16) are
+   deviation 6's (an HTML block of the seventh kind after a lazy line).
 
 6. **commonmark-hs's block attributes: a line indented by one to three
    spaces after them fails the whole parse** (commonmark 0.3.1 and

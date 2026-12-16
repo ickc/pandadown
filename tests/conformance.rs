@@ -139,7 +139,7 @@ fn conformance() {
     if std::env::var("PANDADOWN_UPDATE_KNOWN").is_ok() {
         let mut s = String::from(
             "# Cases where pandadown differs from pandoc, and why (see tests/conformance.rs).\n\
-             # \"deviation\": on purpose (DESIGN.md); \"todo\": not done yet.\n",
+             # \"deviation N\": on purpose or accepted (DEVIATIONS.md, entry N); \"todo\": not done yet.\n",
         );
         let kept = known.iter().filter(|id| absent(id));
         for f in failures.iter().chain(kept).collect::<BTreeSet<_>>() {

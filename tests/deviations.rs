@@ -1,9 +1,18 @@
 //! What the conformance cases (pandoc's own output) cannot hold: the
-//! places where pandadown reads CommonMark's spec and pandoc does not
-//! (DESIGN.md, "Deliberate deviations from pandoc", by number), and
-//! readings that were wrong and now are pandoc's (the review of 2026-11,
-//! DESIGN.md "The review"). The HTML is pandadown's; where the spec decides,
-//! commonmark.js 0.31.2 reads the same.
+//! places where pandadown reads otherwise than pandoc on purpose, each a
+//! case of an entry of `DEVIATIONS.md` (by its number), and readings that
+//! were wrong and now are pandoc's (`as_pandoc`: the review of 2026-11,
+//! DESIGN.md "The review"). The HTML is pandadown's; where the spec
+//! decides, commonmark.js 0.31.2 reads the same.
+//!
+//! `register` checks `DEVIATIONS.md` both ways: every `example deviation`
+//! of pfm's specs, every case of `SPEC_OVER_PANDOC`, every test of
+//! `OTHER_TESTS` and every `deviation N` line of `known_failures.txt`
+//! names an entry, and every entry (but a withdrawn one) has an example,
+//! which its "Examples" line lists.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 
 use pandadown::{Extensions, Options, markdown_to_html};
 
@@ -26,117 +35,213 @@ fn check(cases: &[(&str, &str, &str)]) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// CommonMark's spec, where commonmark-hs (pandoc) reads otherwise.
+/// (the entry of DEVIATIONS.md, format, input, pandadown's HTML)
+const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
+    // an item that ends in indented code, then a blank line: loose
+    (
+        2,
+        "commonmark",
+        "1.     e\n\n   p\n",
+        "<ol type=\"1\">\n<li><pre><code>e</code></pre>\n<p>p</p></li>\n</ol>\n",
+    ),
+    // a label of a no-break space is a label
+    (
+        4,
+        "commonmark",
+        "[\u{a0}]: /u\n\n[\u{a0}]\n",
+        "<p><a href=\"/u\">\u{a0}</a></p>\n",
+    ),
+    // a lone carriage return ends a line
+    (5, "commonmark", "# a\r# b\n", "<h1>a</h1>\n<h1>b</h1>\n"),
+    // an HTML block of any other tag (the seventh kind) does not
+    // interrupt a paragraph, a lazy one neither
+    (
+        6,
+        "commonmark",
+        "- o\n<a f=\"\">\n",
+        "<ul>\n<li>o\n<a f=\"\"></li>\n</ul>\n",
+    ),
+    (
+        6,
+        "commonmark",
+        "> o\n</ins>\nfoo\n",
+        "<blockquote>\n<p>o\n</ins>\nfoo</p>\n</blockquote>\n",
+    ),
+    // (one that may interrupt a paragraph still does)
+    (
+        6,
+        "commonmark",
+        "> a\n<div>\n",
+        "<blockquote>\n<p>a</p>\n</blockquote>\n<div>\n",
+    ),
+    // a declaration needs no whitespace after its name
+    (7, "commonmark", "x <!b>\n", "<p>x <!b></p>\n"),
+    (7, "commonmark_x", "<!a~$> y\n", "<!a~$> y\n"),
+    // spaces, tabs and one line ending before an inline link's `)`
+    (8, "commonmark", "[a](b )\n", "<p><a href=\"b\">a</a></p>\n"),
+    (8, "gfm", "[](a\n)\n", "<p><a href=\"a\"></a></p>\n"),
+    (
+        8,
+        "commonmark",
+        "[a](<b> )\n",
+        "<p><a href=\"b\">a</a></p>\n",
+    ),
+    // the rule of three asks about the runs' lengths, and a closer
+    // partly used is still its run
+    (
+        9,
+        "commonmark",
+        "a****r***a\n",
+        "<p>a*<em><strong>r</strong></em>a</p>\n",
+    ),
+    (
+        9,
+        "commonmark",
+        "q**y a* b **c***\n",
+        "<p>q*<em>y a* b <strong>c</strong></em></p>\n",
+    ),
+    (
+        9,
+        "commonmark+smart",
+        "\"\"~\"-\"\"/\n",
+        "<p>““~“-””/</p>\n",
+    ),
+    // flanking by Unicode's classes: a zero-width joiner and a
+    // private-use character are no punctuation, a vertical tab no
+    // whitespace
+    (
+        10,
+        "commonmark",
+        "a*\u{200d}b*\n",
+        "<p>a<em>\u{200d}b</em></p>\n",
+    ),
+    (
+        10,
+        "commonmark",
+        "a*\u{e000}b*\n",
+        "<p>a<em>\u{e000}b</em></p>\n",
+    ),
+    // (the spec's words: commonmark.js takes JavaScript's `\s` for
+    // whitespace, a vertical tab too, and reads no emphasis here)
+    (10, "commonmark", "*\u{b}a*\n", "<p><em>\u{b}a</em></p>\n"),
+    // an HTML block ends on its first line if the end is there
+    (
+        11,
+        "commonmark",
+        "<!-->\n*a*\n",
+        "<!-->\n\n<p><em>a</em></p>\n",
+    ),
+    (11, "commonmark", "<?>\n*a*\n", "<?>\n\n<p><em>a</em></p>\n"),
+    // a closing fence is the innermost div's that the line reaches, and
+    // no lazy line of a paragraph in a div it does not
+    (
+        12,
+        "commonmark_x",
+        "::: a\n> ::: b\n:::\nx\n",
+        "<div class=\"a\">\n<blockquote>\n<div class=\"b\">\n\n</div>\n</blockquote>\n</div>\n<p>x</p>\n",
+    ),
+    (
+        12,
+        "commonmark_x",
+        "- ::: a\n  b\n:::\n",
+        "<ul>\n<li><div class=\"a\">\n<p>b</p>\n</div></li>\n</ul>\n<p>:::</p>\n",
+    ),
+    // an empty definition does not end the list item it is in
+    (
+        13,
+        "commonmark_x",
+        "- d\n\n  :\n  b\n",
+        "<ul>\n<li><dl>\n<dt>d</dt>\n<dd>\n\n</dd>\n</dl>\nb</li>\n</ul>\n",
+    ),
+    // a link label holds no brackets, a heading's reference too
+    (
+        14,
+        "commonmark_x",
+        "![[foo]]\n# [Foo]\n[foo]:l\n",
+        "<p>![<a href=\"l\">foo</a>]</p>\n<h1 id=\"foo\"><a href=\"l\">Foo</a></h1>\n",
+    ),
+    // a heading in a footnote is a heading: an identifier, and a
+    // reference to it
+    (
+        15,
+        "commonmark_x",
+        "[o] x[^1]\n\n[^1]:\n    # o\n",
+        "<p><a href=\"#o\">o</a> x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n\
+         <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
+         <li id=\"fn1\"><h1 id=\"o\">o</h1>\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n",
+    ),
+    // pfm with fancy_lists off: `#` is that extension's marker (pandoc's
+    // manual; pandoc reads `#.` even so), and `1)` is CommonMark's
+    (17, "pfm-fancy_lists", "#. a\n", "<p>#. a</p>\n"),
+    (17, "pfm-fancy_lists", "1) a\n", "<ol>\n<li>a</li>\n</ol>\n"),
+    // YAML that pandoc refuses (a key twice) is no metadata block: the
+    // document is read without it
+    (
+        18,
+        "commonmark_x",
+        "---\na: 1\na: 2\n---\n\nx\n",
+        "<hr />\n<h2 id=\"a-1-a-2\">a: 1\na: 2</h2>\n<p>x</p>\n",
+    ),
+    (
+        18,
+        "pfm",
+        "---\na: 1\na: 2\n---\n\nx\n",
+        "<hr />\n<h2 id=\"a-1-a-2\">a: 1\na: 2</h2>\n<p>x</p>\n",
+    ),
+    // a list marker's letter is one of `a`-`z`
+    (21, "commonmark_x", "é) x\n", "<p>é) x</p>\n"),
+    // a line indented by one to three spaces after block attributes
+    (22, "commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
+    // pfm: no simple table (a line of dashes is a thematic break, or a
+    // setext underline)
+    (
+        25,
+        "pfm",
+        "a   b\n--- ---\n1   2\n",
+        "<p>a b\n— —\n1 2</p>\n",
+    ),
+    // pfm: a YAML block only at the top
+    (
+        26,
+        "pfm",
+        "text\n\n---\na: b\n---\n",
+        "<p>text</p>\n<hr />\n<h2 id=\"a-b\">a: b</h2>\n",
+    ),
+    // pfm: a row's backtick run is a code span or text, whole
+    (
+        36,
+        "pfm",
+        "| a | b |\n|---|---|\n| ``x | y` |\n",
+        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n",
+    ),
+    // pfm: inline math whose text ends in a line ending is none
+    (43, "pfm", "$a%\n$ b\n", "<p>$a%\n$ b</p>\n"),
+    // pfm: backslash math is read before brackets
+    (
+        44,
+        "pfm+tex_math_single_backslash",
+        "a [\\(b] c\\) d\n",
+        "<p>a [<span class=\"math inline\">\\(b] c\\)</span> d</p>\n",
+    ),
+];
+
+/// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of
+/// DEVIATIONS.md they show.
+const OTHER_TESTS: &[(u32, &str)] = &[
+    (3, "nesting_is_capped"),
+    (16, "references_add_no_more_than_the_document_allows"),
+    (18, "yaml_aliases_are_bounded"),
+    (20, "a_metadata_value_ends_where_the_spec_says"),
+];
+
+/// pandadown's reading where pandoc's is otherwise (DEVIATIONS.md).
 #[test]
 fn spec_over_pandoc() {
-    check(&[
-        // 2: an item that ends in indented code, then a blank line: loose
-        (
-            "commonmark",
-            "1.     e\n\n   p\n",
-            "<ol type=\"1\">\n<li><pre><code>e</code></pre>\n<p>p</p></li>\n</ol>\n",
-        ),
-        // 6: an HTML block of any other tag (the seventh kind) does not
-        // interrupt a paragraph, a lazy one neither
-        (
-            "commonmark",
-            "- o\n<a f=\"\">\n",
-            "<ul>\n<li>o\n<a f=\"\"></li>\n</ul>\n",
-        ),
-        (
-            "commonmark",
-            "> o\n</ins>\nfoo\n",
-            "<blockquote>\n<p>o\n</ins>\nfoo</p>\n</blockquote>\n",
-        ),
-        // (one that may interrupt a paragraph still does)
-        (
-            "commonmark",
-            "> a\n<div>\n",
-            "<blockquote>\n<p>a</p>\n</blockquote>\n<div>\n",
-        ),
-        // 7: a declaration needs no whitespace after its name
-        ("commonmark", "x <!b>\n", "<p>x <!b></p>\n"),
-        ("commonmark_x", "<!a~$> y\n", "<!a~$> y\n"),
-        // 8: spaces, tabs and one line ending before an inline link's `)`
-        ("commonmark", "[a](b )\n", "<p><a href=\"b\">a</a></p>\n"),
-        ("gfm", "[](a\n)\n", "<p><a href=\"a\"></a></p>\n"),
-        ("commonmark", "[a](<b> )\n", "<p><a href=\"b\">a</a></p>\n"),
-        // 9: the rule of three asks about the runs' lengths, and a closer
-        // partly used is still its run
-        (
-            "commonmark",
-            "a****r***a\n",
-            "<p>a*<em><strong>r</strong></em>a</p>\n",
-        ),
-        (
-            "commonmark",
-            "q**y a* b **c***\n",
-            "<p>q*<em>y a* b <strong>c</strong></em></p>\n",
-        ),
-        ("commonmark+smart", "\"\"~\"-\"\"/\n", "<p>““~“-””/</p>\n"),
-        // 10: flanking by Unicode's classes: a zero-width joiner and a
-        // private-use character are no punctuation, a vertical tab no
-        // whitespace
-        (
-            "commonmark",
-            "a*\u{200d}b*\n",
-            "<p>a<em>\u{200d}b</em></p>\n",
-        ),
-        (
-            "commonmark",
-            "a*\u{e000}b*\n",
-            "<p>a<em>\u{e000}b</em></p>\n",
-        ),
-        // (the spec's words: commonmark.js takes JavaScript's `\s` for
-        // whitespace, a vertical tab too, and reads no emphasis here)
-        ("commonmark", "*\u{b}a*\n", "<p><em>\u{b}a</em></p>\n"),
-        // 11: an HTML block ends on its first line if the end is there
-        ("commonmark", "<!-->\n*a*\n", "<!-->\n\n<p><em>a</em></p>\n"),
-        ("commonmark", "<?>\n*a*\n", "<?>\n\n<p><em>a</em></p>\n"),
-        // 12: a closing fence is the innermost div's that the line
-        // reaches, and no lazy line of a paragraph in a div it does not
-        (
-            "commonmark_x",
-            "::: a\n> ::: b\n:::\nx\n",
-            "<div class=\"a\">\n<blockquote>\n<div class=\"b\">\n\n</div>\n</blockquote>\n</div>\n<p>x</p>\n",
-        ),
-        (
-            "commonmark_x",
-            "- ::: a\n  b\n:::\n",
-            "<ul>\n<li><div class=\"a\">\n<p>b</p>\n</div></li>\n</ul>\n<p>:::</p>\n",
-        ),
-        // 13: an empty definition does not end the list item it is in
-        (
-            "commonmark_x",
-            "- d\n\n  :\n  b\n",
-            "<ul>\n<li><dl>\n<dt>d</dt>\n<dd>\n\n</dd>\n</dl>\nb</li>\n</ul>\n",
-        ),
-        // 14: a link label holds no brackets, a heading's reference too
-        (
-            "commonmark_x",
-            "![[foo]]\n# [Foo]\n[foo]:l\n",
-            "<p>![<a href=\"l\">foo</a>]</p>\n<h1 id=\"foo\"><a href=\"l\">Foo</a></h1>\n",
-        ),
-        // 15: a heading in a footnote is a heading: an identifier, and a
-        // reference to it
-        (
-            "commonmark_x",
-            "[o] x[^1]\n\n[^1]:\n    # o\n",
-            "<p><a href=\"#o\">o</a> x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n\
-             <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
-             <li id=\"fn1\"><h1 id=\"o\">o</h1>\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n",
-        ),
-        // pfm with fancy_lists off: `#` is that extension's marker (pandoc's
-        // manual; pandoc reads `#.` even so), and `1)` is CommonMark's
-        ("pfm-fancy_lists", "#. a\n", "<p>#. a</p>\n"),
-        ("pfm-fancy_lists", "1) a\n", "<ol>\n<li>a</li>\n</ol>\n"),
-        // pfm: a row's backtick run is a code span or text, whole
-        (
-            "pfm",
-            "| a | b |\n|---|---|\n| ``x | y` |\n",
-            "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n",
-        ),
-    ]);
+    let cases: Vec<_> = SPEC_OVER_PANDOC
+        .iter()
+        .map(|&(_, f, i, w)| (f, i, w))
+        .collect();
+    check(&cases);
 }
 
 /// Readings that were not pandoc's, with no spec to say otherwise.
@@ -324,4 +429,190 @@ fn yaml_aliases_are_bounded() {
     };
     assert!(!parse(&uses(9090), Extensions::COMMONMARK_X).meta.is_empty());
     assert!(parse(&uses(9091), Extensions::COMMONMARK_X).meta.is_empty());
+}
+
+/// Nesting is capped (128 levels of blocks, 128 of inlines): deeper
+/// container markers are text.
+#[test]
+fn nesting_is_capped() {
+    let out = html(&format!("{}a\n", "> ".repeat(200)), "commonmark");
+    let quotes = out.matches("<blockquote>").count();
+    assert!((100..=128).contains(&quotes), "{quotes} block quotes");
+    assert!(out.contains("&gt; &gt; a</p>"), "the rest is text");
+}
+
+/// A metadata value's last line is ended by the end of the value, as
+/// CommonMark's spec ends a line by the end of the file (Kolen,
+/// 2026-12-16; pandoc 3.14 reads it so too).
+#[test]
+fn a_metadata_value_ends_where_the_spec_says() {
+    use pandadown::parse;
+    let doc = parse(
+        "---\na: \"# h\"\nb: \"-\"\nc: \"***\"\n---\n",
+        Extensions::COMMONMARK_X,
+    );
+    let meta = serde_json::to_value(&doc).unwrap()["meta"].clone();
+    assert_eq!(
+        meta,
+        serde_json::json!({
+            "a": {"t": "MetaInlines", "c": [{"t": "Str", "c": "h"}]},
+            "b": {"t": "MetaInlines", "c": []},
+            "c": {"t": "MetaInlines", "c": []},
+        })
+    );
+}
+
+/// pfm's own extensions: pandoc has no reading of them, so an example of
+/// theirs that pandoc cannot give names the extension, not an entry.
+const PFM_OWN: &[&str] = &[
+    "table_width_attributes",
+    "grid_tables_x",
+    "table_captions_x",
+    "smart_x",
+    "table_syntax",
+];
+
+/// The ids in an entry's "Examples" line: `pfm.core:12`,
+/// `regression.commonmark_x:34`.
+fn example_ids(line: &str) -> BTreeSet<String> {
+    line.split(|c: char| !(c.is_ascii_alphanumeric() || "_.:".contains(c)))
+        .map(|w| w.trim_end_matches(['.', ':']))
+        .filter(|w| {
+            w.split_once(':').is_some_and(|(suite, n)| {
+                suite.contains('.') && !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())
+            })
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn register() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(root.join("DEVIATIONS.md")).unwrap();
+    // number -> (withdrawn, its Examples line)
+    let mut entries: BTreeMap<u32, (bool, String)> = BTreeMap::new();
+    let mut current = None;
+    for line in text.lines() {
+        if let Some(head) = line.strip_prefix("## ") {
+            current = head
+                .split_once(". ")
+                .and_then(|(n, title)| Some((n.parse::<u32>().ok()?, title)))
+                .map(|(n, title)| {
+                    let withdrawn = title.starts_with("Withdrawn");
+                    assert!(
+                        entries.insert(n, (withdrawn, String::new())).is_none(),
+                        "entry {n} twice"
+                    );
+                    n
+                });
+        } else if let (Some(n), Some(ex)) = (current, line.strip_prefix("- **Examples:**")) {
+            entries.get_mut(&n).unwrap().1 = ex.to_owned();
+        }
+    }
+    let mut errors = Vec::new();
+    let named = |n: u32, by: &str, errors: &mut Vec<String>| match entries.get(&n) {
+        None => errors.push(format!("{by}: no entry {n}")),
+        Some((true, _)) => errors.push(format!("{by}: entry {n} is withdrawn")),
+        Some(_) => {}
+    };
+
+    // the specs' `example deviation [html|native] WHAT`
+    let mut spec_ids: BTreeMap<u32, BTreeSet<String>> = BTreeMap::new();
+    let fence = "`".repeat(32);
+    let mut specs: Vec<_> = std::fs::read_dir(root.join("tests/data/pandoc"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "md"))
+        .collect();
+    specs.sort();
+    for path in specs {
+        let stem = path.file_stem().unwrap().to_string_lossy().into_owned();
+        let mut n = 0;
+        for line in std::fs::read_to_string(&path).unwrap().lines() {
+            let Some(marker) = line.strip_prefix(&format!("{fence} example")) else {
+                continue;
+            };
+            n += 1;
+            let Some(rest) = marker.strip_prefix(" deviation") else {
+                continue;
+            };
+            let id = format!("pfm.{stem}:{n}");
+            let what = rest
+                .split_whitespace()
+                .find(|w| !matches!(*w, "html" | "native"))
+                .unwrap_or("");
+            match what.parse::<u32>() {
+                Ok(k) => {
+                    named(k, &id, &mut errors);
+                    spec_ids.entry(k).or_default().insert(id);
+                }
+                Err(_) if PFM_OWN.contains(&what) => {}
+                Err(_) => errors.push(format!(
+                    "{id}: a deviation names an entry or pfm's own extension, not {what:?}"
+                )),
+            }
+        }
+    }
+    // tests/known_failures.txt: `id:kind  # deviation N: ...`
+    let known = std::fs::read_to_string(root.join("tests/known_failures.txt")).unwrap();
+    for line in known.lines().filter(|l| !l.starts_with('#')) {
+        let Some((id, why)) = line.split_once('#') else {
+            continue;
+        };
+        let Some(k) = why.trim().strip_prefix("deviation ") else {
+            continue;
+        };
+        let k: u32 = k
+            .split(|c: char| !c.is_ascii_digit())
+            .next()
+            .and_then(|d| d.parse().ok())
+            .unwrap_or_else(|| panic!("known_failures.txt: {line}"));
+        let id = id.trim();
+        let case = id.rsplit_once(':').map_or(id, |(case, _kind)| case);
+        named(k, case, &mut errors);
+        spec_ids.entry(k).or_default().insert(case.to_owned());
+    }
+    // this file's cases and tests
+    let source = include_str!("deviations.rs");
+    let mut here = BTreeSet::new();
+    for &(k, format, input, _) in SPEC_OVER_PANDOC {
+        named(
+            k,
+            &format!("SPEC_OVER_PANDOC {format} {input:?}"),
+            &mut errors,
+        );
+        here.insert(k);
+    }
+    for &(k, test) in OTHER_TESTS {
+        assert!(source.contains(&format!("fn {test}(")), "no test {test}");
+        named(k, test, &mut errors);
+        here.insert(k);
+    }
+
+    // every entry has its examples, and lists them
+    for (k, (withdrawn, examples)) in &entries {
+        if *withdrawn {
+            continue;
+        }
+        let listed = example_ids(examples);
+        let found = spec_ids.get(k).cloned().unwrap_or_default();
+        if listed != found {
+            errors.push(format!(
+                "entry {k}: its Examples line lists {listed:?}, the tests have {found:?}"
+            ));
+        }
+        let says_here = examples.contains("deviations.rs");
+        if says_here != here.contains(k) {
+            errors.push(format!(
+                "entry {k}: its Examples line {} tests/deviations.rs, which {} a case of it",
+                if says_here { "names" } else { "does not name" },
+                if here.contains(k) { "has" } else { "has no" },
+            ));
+        }
+        if found.is_empty() && !here.contains(k) {
+            errors.push(format!("entry {k}: no example"));
+        }
+    }
+    assert!(errors.is_empty(), "DEVIATIONS.md:\n{}", errors.join("\n"));
 }

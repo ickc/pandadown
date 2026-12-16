@@ -190,9 +190,9 @@ fn commonmark_read_as_pfm() {
                 continue;
             }
             n += 1;
-            let showing = show.as_deref().is_some_and(|p| {
-                id == p || (id.starts_with(p) && id[p.len()..].starts_with(':'))
-            });
+            let showing = show
+                .as_deref()
+                .is_some_and(|p| id == p || (id.starts_with(p) && id[p.len()..].starts_with(':')));
             if showing {
                 eprintln!("== {id} ({})\n{}", format_of(ext), case.markdown);
                 eprintln!(

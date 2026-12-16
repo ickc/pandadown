@@ -102,8 +102,11 @@ fn blocks_json(doc: &Pandoc) -> String {
     if doc.meta.is_empty() {
         serde_json::to_string(&doc.blocks).unwrap()
     } else {
-        serde_json::to_string(&serde_json::json!({ "meta": doc.meta, "blocks": doc.blocks }))
-            .unwrap()
+        format!(
+            "{{\"meta\":{},\"blocks\":{}}}",
+            serde_json::to_string(&doc.meta).unwrap(),
+            serde_json::to_string(&doc.blocks).unwrap()
+        )
     }
 }
 
@@ -221,8 +224,7 @@ fn render(path: &Path, problems: &mut Vec<String>) -> (String, Vec<Example>) {
                 problems.push(format!("{at}: {f}: writing again changes the text"));
             }
         }
-        if i.cannot.is_some() && !i.pandoc && results.iter().all(|(_, r)| r.reads_back.is_none())
-        {
+        if i.cannot.is_some() && !i.pandoc && results.iter().all(|(_, r)| r.reads_back.is_none()) {
             problems.push(format!(
                 "{at}: marked `cannot`, but every flavour reads it back as it was"
             ));
@@ -308,7 +310,10 @@ fn cannot_entries() -> BTreeSet<u32> {
             assert!(entries.insert(n), "DESIGN.md: cannot-write entry {n} twice");
         }
     }
-    assert!(!entries.is_empty(), "DESIGN.md: no \"What the writer cannot write\"");
+    assert!(
+        !entries.is_empty(),
+        "DESIGN.md: no \"What the writer cannot write\""
+    );
     entries
 }
 
@@ -345,7 +350,10 @@ fn writer_spec() {
     let entries = cannot_entries();
     for (n, ats) in &named {
         if !entries.contains(n) {
-            problems.push(format!("{}: names cannot-write entry {n}, which DESIGN.md has not", ats[0]));
+            problems.push(format!(
+                "{}: names cannot-write entry {n}, which DESIGN.md has not",
+                ats[0]
+            ));
         }
     }
     for n in &entries {

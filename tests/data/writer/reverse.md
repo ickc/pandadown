@@ -192,7 +192,7 @@ B.  b
 An HTML block left open at the end (a comment with no `-->`) keeps the
 empty last line a final line ending makes:
 
-```````````````````````````````` example flavours=commonmark_x,gfm issue=9006
+```````````````````````````````` example flavours=commonmark_x,gfm issue=73
 a
 
 <!-- open
@@ -212,7 +212,7 @@ a
 
 and is written after the notes, which it would take:
 
-```````````````````````````````` example flavours=commonmark_x issue=9006
+```````````````````````````````` example flavours=commonmark_x issue=73
 a[^1]
 
 [^1]: n

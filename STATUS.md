@@ -42,6 +42,7 @@ markdown.)
 | markdown writer | `to_markdown`: all 2568 CommonMark test inputs round-trip (AST and text); 2000 random documents (at 1,000,000: 3 fail, which CommonMark cannot write: DESIGN.md "The markdown writer"); pandoc's docs: fixed point, and pandoc reads it back the same. Tables (2026-12-15, DESIGN.md "Tables in the CommonMark flavours"): as pandoc's writers, a pipe table where one can show the table, else an HTML table (raw_html; its text pandoc's but for line breaks); without raw_html a flattened pipe table (pandoc: `[TABLE]`). 35 shapes in five flavours against pandoc's outputs (11 of 175 pairs differ on purpose, pinned), all fixed points; 100,000 random tables, 318,192 writes, all fixed points (2,000 in the tests); linear |
 | wrapping | `to_markdown_with` and `--wrap auto\|none\|preserve`, `--columns`: pandoc's defaults (`auto`, 72) for the command; a fixed point (DESIGN.md "Wrapping"); every round-tripping test input, wrapped at 20 and 72, and 20,000 random documents of each kind read back the same. Wrapped: about 20% more time and 30% more memory than unwrapped |
 | writer's style | 2026-12-11 (DESIGN.md, "The writer's style"): a formatter's choices where the AST leaves one, in every flavour: plain YAML (quoted only where YAML needs it), identifiers the reader would make left out, a `:` escaped only before an emoji's alias, `---` rules, aligned pipe tables and grid tables drawn by the table model's own code (each leaves the other's as it is, tested both ways), `::: word` divs, pandoc's `: ` definitions, line blocks' indentation as spaces. Each rule linear (`linear_time_writer_style`: 17 inputs at two sizes, pfm and commonmark_x); the round trips, `check_writer.py` and the CommonMark family against pandoc at their numbers; the writer 0–5% slower (pfm and commonmark_x on text with wide tables, which aligned are larger: 19% more text written and read back; gfm within noise), linear. Reading metadata of many keys was quadratic (keys compared pairwise): fixed |
+| writer's spec | 2026-12-16 (DESIGN.md, "The writer's spec"): the text written, pinned byte for byte, in `tests/data/writer/` (`tests/writer_spec.rs`): 122 examples in 8 files (escaping 32, pfm 26, style 20, cannot 15, reverse 14, tables 6, wrapping 5, faults 4), each written in pfm and commonmark_x (gfm and commonmark shown where they write otherwise), each read back and written again; a row of the style table, an escaping rule, a rule run in reverse, a pfm addition each. What the writer cannot write is a closed list of 16, each with its example, checked both ways. 8 faults found and pinned, filed (#68 to #75), with #60 and four known before. A change of style: `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`, and the diff |
 | provenance | pandoc's source code was read in pfm's first days (2026-10-01 to 10-17). The 27 sites written then were written again in a clean room (2026-11-22); the lists of names that came from pandoc's source are made again by scripts from public candidates asked of pandoc; pandoc's own tests are fetched when the tests run, never committed. The account and its limits: DESIGN.md, "Prior art", "The clean room of 2026-11" and "The lists and the test data, made clean"; `cleanroom/` |
 | licence | GPL-2.0-or-later (`LICENSE.md`); the BSD and MIT notices of what it takes from others in `THIRD-PARTY-NOTICES.md` |
 | CI | on every push to `main` and every pull request: the tests on Linux, macOS and Windows; on Linux also linear time, the Lua reader through pandoc, clippy and fmt, the minimum Rust (1.97), wasm32 and JavaScript. `scripts/ci-local` runs the Linux jobs locally |
@@ -75,10 +76,15 @@ markdown.)
   most 1 KB; a line block's continuation after an empty line; some rarer
   raw TeX commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font
   declarations).
-- The pfm writer: what markdown cannot hold (DESIGN.md, "The pfm writer":
-  an inline HTML tag split over lines, example references, `Para` or
-  `Plain` in table cells and one-paragraph captions...); a note in a title
-  in the metadata is not written as a fixed point.
+- What the writer cannot write: a closed list of 16 (DESIGN.md, "What
+  the writer cannot write"), each pinned with what it reads back to.
+- Writer faults, pinned in `tests/data/writer/` (marked with the issue):
+  #68 to #75 (needless escapes in gfm, commonmark and commonmark_x, a
+  backslash before a space sending a pfm block to the generous fallback,
+  smart's characters written as Unicode, a final line ending too many or
+  missing, notes in notes, raw TeX before a letter) and #60; known
+  before: a note whose only content is an image, a note in a title in
+  the metadata, raw TeX that took a line ending (`faults.md`).
 - The CommonMark flavours' tables: a pipe table loses what it can't
   show (later head rows, the foot, bodies, attributes, row heads; the
   caption is a paragraph after it), as pandoc's; an HTML table reads back

@@ -172,7 +172,7 @@ a
 `{` is escaped where attributes could start: at a line's start, after a
 space, or after code, a link, an image, a span or attributes:
 
-```````````````````````````````` example issue=9001
+```````````````````````````````` example issue=68
 a {b} c{d} `e`\{f} [g](/h)\{i}
 . pfm commonmark_x
 a \{b} c{d} `e`\{f} [g](/h)\{i}
@@ -225,7 +225,7 @@ A `-` before `@` likewise (an author-suppressed citation):
 
 With smart, quotes, two hyphens and three dots are escaped:
 
-```````````````````````````````` example issue=9004
+```````````````````````````````` example issue=71
 \"q\" and \'r\' and \-\- and \.\.\. and it's
 . pfm commonmark_x
 \"q\" and \'r\' and \-\- and \.\.. and it’s
@@ -244,7 +244,7 @@ its `.` is escaped (pandoc's markdown would add the no-break space):
 e.g\. text
 ````````````````````````````````
 
-```````````````````````````````` example issue=9002
+```````````````````````````````` example issue=69
 e.g. text and Mr. Smith
 . pfm gfm commonmark
 e.g. text and Mr. Smith
@@ -347,7 +347,7 @@ In pfm a backslash before a space is a no-break space, so the minimal
 text does not read back and the block is written generously (every
 ASCII punctuation character but `, ; ? % /` escaped: the `:` here):
 
-```````````````````````````````` example issue=9003
+```````````````````````````````` example issue=70
 a \\ b and C:\\dir
 . pfm
 a \\ b and C\:\\dir

@@ -1,0 +1,396 @@
+## What the pfm writer adds
+
+DESIGN.md, "The pfm writer" (Phase 3): what pfm's writer does beyond
+commonmark_x's. Its text must read back to the same AST in pfm and in
+pandoc's markdown. commonmark_x is shown where it has the construct too.
+The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
+
+### Citations
+
+A citation is written as its source text where that reads back as the
+same citation:
+
+```````````````````````````````` example flavours=pfm
+[see @a, p. 1; -@b] and @c [p. 2] and [@d]
+. pfm
+[see @a, p. 1; -@b] and @c [p. 2] and [@d]
+````````````````````````````````
+
+Else it is built from the citations, as pandoc's writer does (`@{key}`
+where the key needs braces). Such an AST comes from elsewhere (a filter):
+pfm's reader puts the source text in a citation, so it reads back with
+that text, and the block, which then never reads back the same, is
+written generously:
+
+```````````````````````````````` example json flavours=pfm cannot=15
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p.\u00a01"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"elsewhere"}]]}]}]
+. pfm
+[x @{a.b.}, p\.&#xA0;1; -@c]
+. reads back
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 1"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x"},{"t":"Space"},{"t":"Str","c":"@{a.b.},"},{"t":"Space"},{"t":"Str","c":"p\\.&#xA0;1;"},{"t":"Space"},{"t":"Str","c":"-@c]"}]]}]}]
+````````````````````````````````
+
+A `;` in a prefix or suffix is escaped; pfm's reader still splits the
+citations there (a known fault of the reader, for a later fix):
+
+```````````````````````````````` example json flavours=pfm cannot=15 t6
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[{"t":"Str","c":"x;"},{"t":"Space"},{"t":"Str","c":"y"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"elsewhere"}]]}]}]
+. pfm
+[x\; y @a]
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"[x;"},{"t":"Space"},{"t":"Str","c":"y"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"AuthorInText"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"@a"}]]},{"t":"Str","c":"]"}]}]
+. written again
+\[x; y @a]
+````````````````````````````````
+
+### Raw TeX
+
+As it is where it reads back: first in a paragraph, or a command:
+
+```````````````````````````````` example flavours=pfm
+\foo{x} a \bar{y} b
+
+\begin{x}
+a
+\end{x}
+. pfm
+\foo{x} a \bar{y} b
+
+\begin{x}
+a
+\end{x}
+````````````````````````````````
+
+A command right before a letter is written as it is, and reads back as
+a longer command:
+
+```````````````````````````````` example flavours=pfm issue=75
+a `\foo`{=tex}c
+. pfm
+a \fooc
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"RawInline","c":["tex","\\fooc"]}]}]
+````````````````````````````````
+
+An environment that is not math, mid-paragraph, in a raw code span:
+
+```````````````````````````````` example flavours=pfm
+a \begin{x}b\end{x} c
+. pfm
+a `\begin{x}b\end{x}`{=tex} c
+````````````````````````````````
+
+### Raw HTML
+
+An HTML block in a `{=html}` fence (pandoc's markdown reads Markdown in
+HTML blocks):
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+<div>
+*a*
+</div>
+. pfm
+```{=html}
+<div>
+*a*
+</div>
+```
+. commonmark_x
+<div>
+*a*
+</div>
+````````````````````````````````
+
+A `<span>` or `<div>` tag, or a `<script>`-like one, inline, in a raw
+code span (pandoc's markdown would read a span, a div, a script's text):
+
+```````````````````````````````` example flavours=pfm
+a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
+. pfm
+a [b]{} and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
+````````````````````````````````
+
+A raw HTML line after a paragraph's first is indented where it would
+start an HTML block (`reverse.md`); a `<div>` that interrupted a
+paragraph (which is then `Plain`) is written right after it:
+
+```````````````````````````````` example flavours=pfm
+a
+<b>b</b>
+
+c
+<div>
+. pfm
+a
+<b>b</b>
+
+c
+<div>
+
+</div>
+````````````````````````````````
+
+### Line blocks
+
+```````````````````````````````` example flavours=pfm
+| a *b*
+|   c
+| d
+  e
+. pfm
+| a *b*
+|   c
+| d e
+````````````````````````````````
+
+### Example lists
+
+```````````````````````````````` example flavours=pfm
+(@) a
+(@b) b
+. pfm
+(@) a
+(@) b
+````````````````````````````````
+
+### Spans
+
+`[...]{}`, spaces at the text's ends included (pandoc's markdown keeps
+them since 3.12.1):
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+[a]{.b} and <span class="c"> d </span>
+. pfm
+[a]{.b} and [ d ]{.c}
+. commonmark_x
+[a]{.b} and <span class="c"> d </span>
+````````````````````````````````
+
+### Divs
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+::: {#a .b c="d"}
+e
+:::
+
+<div class="f">
+g
+</div>
+. pfm
+::: {#a .b c="d"}
+e
+:::
+
+```{=html}
+<div class="f">
+g
+</div>
+```
+. commonmark_x
+::: {#a .b c="d"}
+e
+:::
+
+<div class="f">
+g
+</div>
+````````````````````````````````
+
+### Autolinks
+
+With their classes:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+<http://a.b> and <me@a.b> and https://c.d
+. pfm commonmark_x
+<http://a.b> and <me@a.b> and https://c.d
+````````````````````````````````
+
+### Attributes
+
+On headings, code, links, images and tables, as each reads them;
+`class="..."` and `id="..."` where `.class` or `#id` would not read:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+# A {#x .y z="1"}
+
+`code`{.c} and [link](/u){#l} and ![image](i.png){width=50%} and
+[x]{class="1a" id="2b"}
+
+```{.python #p}
+a
+```
+. pfm commonmark_x
+# A {#x .y z="1"}
+
+`code`{.c} and [link](/u){#l} and ![image](i.png){width="50%"} and
+[x]{#2b class="1a"}
+
+```python {#p}
+a
+```
+````````````````````````````````
+
+### Notes
+
+At the end, as definitions; inline (`^[...]`) in a note, after a
+superscript, with a space or line ending at an end of its text, or when
+empty:
+
+```````````````````````````````` example flavours=pfm issue=74
+a^[b] and c^d^^[e] and f[^1]
+
+[^1]: g^[h]
+. pfm
+a[^1] and c^d^^[e] and f^[g[^2]]
+
+[^1]: b
+
+[^2]: h
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm issue=74
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Space"},{"t":"Str","c":"b"}]}]},{"t":"Str","c":"c"},{"t":"Note","c":[]},{"t":"Str","c":"d"},{"t":"Note","c":[{"t":"Para","c":[]}]}]}]
+. pfm
+a^[ b]c[^1]d^[]
+
+[^1]: 
+````````````````````````````````
+
+### Figures
+
+The caption is the image's text, its description `alt`, the figure's
+attributes the image's:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+![A caption](a.png){#fig:a width=50%}
+. pfm commonmark_x
+![A caption](a.png){#fig:a width="50%"}
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"Figure","c":[["fig",[],[]],[null,[{"t":"Plain","c":[{"t":"Str","c":"Caption"}]}]],[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"Caption"}],["a.png",""]]}]}]]}]
+. pfm
+![Caption](a.png){#fig}
+````````````````````````````````
+
+### Code languages
+
+A fenced code block's language as a word only where pandoc's renaming
+leaves it:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+``` python
+a
+```
+
+```{.bash .x}
+c
+```
+. pfm
+```python
+a
+```
+
+```bash {.x}
+c
+```
+. commonmark_x
+```python
+a
+```
+
+```x {.bash}
+c
+```
+````````````````````````````````
+
+pandoc's markdown reads `c++` as `cpp`, so a `c++` from elsewhere is
+written as a class:
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"CodeBlock","c":[["",["c++"],[]],"a"]}]
+. pfm
+```{class="c++"}
+a
+```
+````````````````````````````````
+
+### Title block lookalikes
+
+A `%` first is escaped (it would open a title block):
+
+```````````````````````````````` example flavours=pfm
+\% a
+. pfm
+\% a
+````````````````````````````````
+
+With mmd_title_block, a blank line first where the first line would
+read as `Key: value`:
+
+```````````````````````````````` example json flavours=pfm+mmd_title_block
+[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a:"},{"t":"Space"},{"t":"Str","c":"b"}]}]]}]
+. pfm+mmd_title_block
+
+- a: b
+````````````````````````````````
+
+### Small rules
+
+A backslash for a break that ends a block (pandoc's markdown reads
+nothing there), `` ` ` `` for an empty code span (the CommonMark
+flavours' readers make neither):
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"LineBreak"}]},{"t":"Para","c":[{"t":"Code","c":[["",[],[]],""]},{"t":"Space"},{"t":"Str","c":"b"}]}]
+. pfm
+a\
+
+` ` b
+````````````````````````````````
+
+A blank line before headings and block quotes (pandoc's markdown needs
+one), in a tight item too:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- ```
+  x
+  ```
+  # b
+- ```
+  y
+  ```
+  > q
+. pfm
+- ```
+  x
+  ```
+
+  # b
+- ```
+  y
+  ```
+
+  > q
+. commonmark_x
+- ```
+  x
+  ```
+  # b
+- ```
+  y
+  ```
+  > q
+````````````````````````````````
+
+Emphasis with the other character inside first (`***x***` is read
+differently by pfm and pandoc's markdown):
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+***a*** and ***b* c**
+. pfm
+*__a__* and **_b_ c**
+. commonmark_x
+***a*** and ***b* c**
+````````````````````````````````

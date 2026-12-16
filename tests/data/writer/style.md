@@ -8,7 +8,7 @@ make. The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
 
 Plain YAML, keys in the AST's order (sorted, as pandoc's):
 
-```````````````````````````````` example flavours=pfm,commonmark_x issue=9005
+```````````````````````````````` example flavours=pfm,commonmark_x issue=72
 ---
 title: A sample
 author: [A, B]

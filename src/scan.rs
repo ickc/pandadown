@@ -187,29 +187,10 @@ pub(crate) fn unescape(s: &str) -> String {
     out
 }
 
-/// A link title's text: backslash escapes and entities resolved; in
-/// pandoc's markdown (`md`), a line ending with the spaces and tabs
-/// around it is one space (CommonMark keeps the line ending).
-pub(crate) fn title_text(raw: &str, md: bool) -> String {
-    let t = unescape(raw);
-    if !md || !t.contains('\n') {
-        return t;
-    }
-    let mut out = String::with_capacity(t.len());
-    for (i, line) in t.split('\n').enumerate() {
-        if i > 0 {
-            while out.ends_with([' ', '\t', '\r']) {
-                out.pop();
-            }
-            out.push(' ');
-        }
-        out.push_str(if i > 0 {
-            line.trim_start_matches([' ', '\t'])
-        } else {
-            line
-        });
-    }
-    out
+/// A link title's text: backslash escapes and entities resolved (its
+/// line endings kept, as CommonMark's and commonmark_x's).
+pub(crate) fn title_text(raw: &str) -> String {
+    unescape(raw)
 }
 
 /// A link label normalized for matching: case folded, internal whitespace

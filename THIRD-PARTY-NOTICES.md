@@ -287,7 +287,7 @@ SOFTWARE.
 
 ## The Unicode Character Database
 
-By Unicode, Inc.. In pandadown: the word and space character ranges (`src/unicode.rs`, generated). The same licence covers the Unicode CLDR (Common Locale Data Repository), whose English sentence-break suppressions are among the candidates of `src/abbreviations_table.rs` (below).
+By Unicode, Inc.. In pandadown: the word and space character ranges (`src/unicode.rs`, generated).
 
 ```
 UNICODE LICENSE V3
@@ -374,10 +374,13 @@ Kolen Cheung), as is its test data (below).
 
 ## Public lists behind the generated tables
 
-Four tables are lists of names, each name asked of pandoc (run as a
-program) and kept if pandoc treats it so: `src/abbreviations_table.rs`,
-`src/html_attrs_table.rs`, `src/block_tags_table.rs` and
-`src/tex_commands.rs`. The candidates were read from the documents
+Three tables are lists of names, each name asked of pandoc (run as a
+program) and kept if pandoc treats it so: `src/html_attrs_table.rs`,
+`src/block_tags_table.rs` and `src/tex_commands.rs` (a fourth, of
+abbreviations, went on 2026-12-16 with its sources: the Unicode CLDR,
+pragmatic_segmenter, Wikipedia's list of Latin abbreviations, the
+Citation Style Language's locales and the U.S. GPO Style Manual).
+The candidates were read from the documents
 below (each table's header gives the exact addresses and the day they
 were fetched); no text of them is in pandadown, only the names that
 pandoc confirmed. Where a document's licence asks for attribution, it is
@@ -402,17 +405,6 @@ given here.
   documentation for any purpose and without fee is hereby granted in
   perpetuity, provided that the above copyright notice and this
   paragraph appear in all copies."
-- **Unicode CLDR** (above, Unicode License v3).
-- **pragmatic_segmenter** by Kevin S. Dias (MIT, © 2015 Kevin S. Dias),
-  its list of English abbreviations.
-- **Wikipedia, "List of Latin abbreviations"** (revision 1378902106),
-  by its contributors, under CC BY-SA 4.0
-  (https://creativecommons.org/licenses/by-sa/4.0/).
-- **Citation Style Language locales** (en-US, en-GB, v0.0.107), by the
-  CSL project's contributors, under CC BY-SA 3.0
-  (https://creativecommons.org/licenses/by-sa/3.0/).
-- **U.S. GPO Style Manual** (2016), chapter 9: a work of the U.S.
-  Government, in the public domain.
 - **KaTeX** (MIT, © Khan Academy and other contributors), its table of
   supported functions; **MathJax** documentation (Apache-2.0, © The
   MathJax Consortium), its list of TeX commands and environments.

@@ -1510,7 +1510,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         let mut title = String::new();
         if k > j {
             if let Some((ts, te, tend)) = scan::scan_link_title(b, k) {
-                title = scan::title_text(&self.s[ts..te], false);
+                title = scan::title_text(&self.s[ts..te]);
                 parts.title = Some((k, tend));
                 j = skip_ws(b, tend);
             } else {

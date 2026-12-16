@@ -368,10 +368,7 @@ fn reading() {
         "| a      | b \\| c |\n|:-------|-------:|\n| `x\\|y` | *e*    |"
     );
     let p = one("| a | b |\n|---|---|\n| `x|y` | *e* |\n");
-    assert_eq!(
-        layout(&p)[2..],
-        [(1, 0, 1, 1, "`x"), (1, 1, 1, 1, "y`")]
-    );
+    assert_eq!(layout(&p)[2..], [(1, 0, 1, 1, "`x"), (1, 1, 1, 1, "y`")]);
 }
 
 /// Where a pipe table's cell would begin a block in a grid table's, a

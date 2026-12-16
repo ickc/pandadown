@@ -100,7 +100,6 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         bracket_depth: 0,
         in_table: 0,
         in_pipe: false,
-        before_attrs: false,
         indent_lines: false,
         force_generous: false,
         headings: heading_labels(doc),
@@ -319,8 +318,6 @@ struct Writer {
     /// pfm: in a pipe table's cell, where a `|` in code or math ends the
     /// cell too, unless escaped (as in commonmark_x)
     in_pipe: bool,
-    /// in a heading with attributes after its text
-    before_attrs: bool,
     /// the later lines of raw HTML and of titles are indented four
     /// spaces: where one would start a block (the reader drops a
     /// paragraph line's indentation). Tried when nothing else reads back.
@@ -1119,23 +1116,19 @@ impl Writer {
         } else {
             String::new()
         };
-        // (attributes after the text: an abbreviation's `.` there keeps
-        // its backslash, see `needs_escape`)
-        self.before_attrs = !attrs.is_empty();
         let mut text = self.block_inlines(&h.content);
-        self.before_attrs = false;
         // text ending in `}` with no attributes after it: pandoc's markdown
         // would read attributes there; the identifier is written
         if generated && attrs.is_empty() && text.ends_with('}') {
             attrs = format!(" {}", attr_text(&h.attr));
-            self.before_attrs = true;
             text = self.block_inlines(&h.content);
-            self.before_attrs = false;
         }
         // with all_symbols_escapable, ` {` after a break's backslash would
         // be a no-break space: no attributes, if they are the identifier
         // the reader makes
-        if self.ext.has(Extension::AllSymbolsEscapable) && matches!(h.content.last(), Some(Inline::LineBreak)) {
+        if self.ext.has(Extension::AllSymbolsEscapable)
+            && matches!(h.content.last(), Some(Inline::LineBreak))
+        {
             let alone = crate::parse_with(
                 &format!("{} {text}", "#".repeat(h.level.clamp(1, 6) as usize)),
                 &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
@@ -1153,9 +1146,7 @@ impl Writer {
             // does not read back, its text escaped generously
             if !attrs.is_empty() && !self.force_generous && !self.heading_reads_back(&written, h) {
                 self.force_generous = true;
-                self.before_attrs = true;
                 let text = self.block_inlines(&h.content);
-                self.before_attrs = false;
                 self.force_generous = false;
                 return format!("{text}{attrs}\n{underline}");
             }
@@ -3752,7 +3743,8 @@ impl panir::VisitMut for Spaces {
 /// marker (`-`, `>`, `#`, `|`, `:`, a list's `1.`, a fence, a tag...),
 /// nor raw TeX; a word, or text that only opens inlines.
 fn starts_nothing(w: &str) -> bool {
-    // (a word's own spaces: after an abbreviation, a no-break space's)
+    // (a word's own spaces: a no-break space's, as pandoc's markdown puts
+    // after an abbreviation)
     let w = w.split(' ').next().unwrap_or(w);
     let b = w.as_bytes();
     let Some(&c) = b.first() else {
@@ -4274,7 +4266,9 @@ fn braces_are_text(rest: &[char]) -> bool {
     let Some(end) = rest.iter().position(|&c| c == '}') else {
         return false;
     };
-    let s: String = std::iter::once('{').chain(rest[..=end].iter().copied()).collect();
+    let s: String = std::iter::once('{')
+        .chain(rest[..=end].iter().copied())
+        .collect();
     !s.contains(['"', '\'', '\\'])
         && crate::attrs::parse_attributes(&s, 0).is_none()
         && crate::attrs::parse_raw_attribute(&s, 0).is_none()

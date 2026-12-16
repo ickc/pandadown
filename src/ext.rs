@@ -330,12 +330,18 @@ impl Extensions {
         YamlMetadataBlock,
     ]);
 
-    /// `pfm`: pandoc's `markdown` on CommonMark, with markdown's defaults, but
-    /// for tables: simple and multiline ones aren't read, widths come from
-    /// a `widths` attribute (table_width_attributes), and grid tables and
-    /// captions hold the rest of the table AST (grid_tables_x,
-    /// table_captions_x); smart_x makes primes after digits. pfm's own
-    /// table_syntax is off.
+    /// `pfm`: pandoc's `commonmark_x` (its defaults: alerts, attributes,
+    /// emoji, task lists...) plus pandoc's `markdown`'s extensions that
+    /// commonmark_x lacks, with markdown's defaults for them (citations, raw
+    /// TeX, grid tables, line blocks, example lists, native divs and spans,
+    /// implicit figures, pandoc's identifiers...); the dialect is
+    /// commonmark_x's (lists_without_preceding_blankline on,
+    /// blank_before_header, blank_before_blockquote and
+    /// all_symbols_escapable off: switches back to markdown's). Tables:
+    /// simple and multiline ones aren't read, widths come from a `widths`
+    /// attribute (table_width_attributes), and grid tables and captions hold
+    /// the rest of the table AST (grid_tables_x, table_captions_x); smart_x
+    /// makes primes after digits. pfm's own table_syntax is off.
     pub const PFM: Extensions = Extensions::of(&[
         Alerts,
         Attributes,

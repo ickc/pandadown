@@ -130,6 +130,10 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
             let k = ((2 * n) as f64).sqrt() as usize;
             "| a |\n|---|\n| ".to_owned() + &(1..k).map(|i| "`".repeat(i) + " ").collect::<String>() + "|"
         })),
+        // commonmark_x's attributes, on in pfm since 2026-12-16, where they
+        // meet pfm's own syntax
+        ("attributes after raw TeX, citations and math (pfm)", "pfm", Box::new(|n| "\\x{a}{.b [@c]{.d $e${.f ".repeat(n / 4))),
+        ("attributes after table captions, unclosed (pfm)", "pfm", Box::new(|n| "| a |\n|---|\n\n: c {.d \n\n".repeat(n / 24))),
         ("braces in a code block's info string", "pfm", Box::new(|n| "```x".to_owned() + &"{a=b".repeat(n / 4) + " !}\nc\n```")),
         ("classes", "commonmark_x", Box::new(|n| "::: {".to_owned() + &(0..n / 8).map(|i| format!(".c{i} ")).collect::<String>() + "}\nx\n:::")),
         ("attribute lines before a paragraph", "commonmark_x", Box::new(|n| (0..n / 8).map(|i| format!("{{.c{i}}}\n")).collect::<String>() + "x")),

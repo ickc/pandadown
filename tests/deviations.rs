@@ -203,7 +203,12 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "<blockquote>\n<div class=\"line-block\">a</div>\n</blockquote>\n<p>b</p>\n",
     ),
     // pfm: nor does a raw TeX block in a list item
-    (53, "pfm", "- \\x\nb\n", "<ul>\n<li></li>\n</ul>\n<p>b</p>\n"),
+    (
+        53,
+        "pfm",
+        "- \\x\nb\n",
+        "<ul>\n<li></li>\n</ul>\n<p>b</p>\n",
+    ),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
     (

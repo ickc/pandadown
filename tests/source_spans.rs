@@ -776,7 +776,13 @@ fn code_agrees(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String
         let mut raw = text[ticks[0].range.end..ticks[1].range.start]
             .split('\n')
             .enumerate()
-            .map(|(i, l)| if i == 0 { l } else { l.trim_start_matches([' ', '\t']) })
+            .map(|(i, l)| {
+                if i == 0 {
+                    l
+                } else {
+                    l.trim_start_matches([' ', '\t'])
+                }
+            })
             .collect::<Vec<_>>()
             .join(" ");
         // (CommonMark's tables take `\|`'s backslash before reading a cell)

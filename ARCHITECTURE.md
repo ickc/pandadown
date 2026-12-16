@@ -43,7 +43,7 @@ own; the block tree is internal and never leaves the crate.
 | `spans.rs` | 770 | the source spans: their kinds, what the parsers record into, the map from the prepared text back to the input, a grid table cell's spans cut at its lines, the spans put in order |
 | `main.rs` | 200 | the `pandadown` command |
 | `ext.rs` | 570 | `Extension` (81 names), `Extensions` (a 128-bit set and a dialect flag), format strings |
-| `block.rs` | 2730 | block structure: lines in, a tree of blocks out (CommonMark's algorithm, commonmark-hs's extensions, pfm's dialect rules) |
+| `block.rs` | 2730 | block structure: lines in, a tree of blocks out (CommonMark's algorithm, commonmark-hs's extensions, markdown's dialect switches) |
 | `convert.rs` | 1700 | the block tree to pandoc's blocks: identifiers, heading references, captions, lists, tables; the post-passes |
 | `inline.rs` | 2620 | inlines: tokens with delimiter and bracket stacks, then a tree; links, emphasis, math, autolinks, notes, spans, raw TeX |
 | `builder.rs` | 170 | pandoc's `Builder` rules: how adjacent inlines meld (`Str`+`Str`, `Space`+`SoftBreak`...) |
@@ -61,7 +61,7 @@ own; the block tree is internal and never leaves the crate.
 | `table.rs` | 1300 | the table model (`pandadown::table`): tables read as cells with their source text, written back as grid or pipe tables; operations |
 | `widths.rs` | 70 | characters' display widths (doclayout's) |
 | `taskpaper/` | 4600 | TaskPaper (`pandadown::taskpaper`, below): `mod.rs` the model, `spans.rs`, `pandoc.rs` the reader and writer, `query.rs` TaskPaper 3's queries, `date.rs` dates without a clock, `edit.rs` the edits |
-| generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `abbreviations_table.rs`, `html_attrs_table.rs`, `block_tags_table.rs` (see "Generated tables") |
+| generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `html_attrs_table.rs`, `block_tags_table.rs` (see "Generated tables") |
 
 Who uses whom (generated tables left out):
 
@@ -134,11 +134,11 @@ flowchart TD
   converter, each node's next sibling and, after the parse, each
   top-level node's last line that is not blank (`end_lines`, for the
   source map: DESIGN.md, "Source positions").
-- **pfm's dialect** is a few branches: what may interrupt a paragraph
-  (`in_md_paragraph`), a paragraph's continuation lines keeping their
-  indentation, `$$` holding lines open as math, a div's closing fence
-  held by a code block that closes later (`ends_ahead`, the one place
-  the block parser looks ahead for an end), `#` list markers.
+- **pfm's dialect** is commonmark_x's since 2026-12-16 (DESIGN.md, "Which
+  reading wins: pfm on commonmark_x's base"); what is left of markdown's
+  is markdown's four dialect switches, off but for
+  lists_without_preceding_blankline (what may interrupt a paragraph,
+  `in_md_paragraph`), and `#` list markers.
 - **Fragments** (`Options::fragments`): the lines between them are
   skipped; at a fragment's end the parser does what a text's end does
   (an empty line, every block closed) and adds a `PartEnd` node, which
@@ -366,10 +366,10 @@ sizes). The ways the code keeps it, which new code must keep too:
 
 | technique | examples |
 |---|---|
-| **a budget**: a scan that may fail is charged to a budget proportional to the text; spent, the construct is not read | raw TeX blocks and groups (`tex_budget`), backslash math (`tex_math::BackslashMath`), `$` math that finds no closer (`dollar_budget`), citations' brackets read again (`cite_budget`), grid tables' look-ahead (`table_budget`), their grid's area, pfm's look-ahead for the end of a block that holds a div's fence (`ahead_budget`), and tracing (a step budget), attributes tried inside a value (`final_attributes`) |
+| **a budget**: a scan that may fail is charged to a budget proportional to the text; spent, the construct is not read | raw TeX blocks and groups (`tex_budget`), backslash math (`tex_math::BackslashMath`), `$` math that finds no closer (`dollar_budget`), citations' brackets read again (`cite_budget`), grid tables' look-ahead (`table_budget`), their grid's area, and tracing (a step budget), attributes tried inside a value (`final_attributes`) |
 | **remember a failed search**: if a search from `i` fails, so does any search from inside what it read | HTML comments, CDATA... (`HtmlScanCache`), backticks (`backtick_runs`; a pipe table row's), wikilinks' `]` (`next_close`), domains and email names (`no_domain`, `no_email_before`) |
 | **keep what a search would find** | each node's next sibling and last child that is not a footnote (`next_sibling`, `last_block`), the bracket stacks' reach (`OpenBracket::reach`), the next space (`next_space`), how far a paragraph's reference definitions were read (`refdef_cache`) |
-| **one pass, in place** | where a pass takes inlines out of a list (abbreviations, east_asian_line_breaks): read at one index, kept at another, never `remove` in a loop |
+| **one pass, in place** | where a pass takes inlines out of a list (east_asian_line_breaks): read at one index, kept at another, never `remove` in a loop |
 | **bottoms** | emphasis: per closer kind, the openers below a failed closer are not tried again (`openers_bottom`, as the spec) |
 | **caps** | nesting (128 blocks, 128 inlines), YAML (64), grid table cells in cells (8) |
 | **bounded output** | what the output holds that the input does not spell out: what references copy (a note's blocks, a definition's destination: `inline::Expansion`, 16 times the document and 100 KB, then a reference is text), the cells that fill a pipe table's short rows (200,000), what YAML's aliases add (100,000 nodes and characters, pandoc's limit) |
@@ -395,7 +395,7 @@ after changing a parser.
 | source spans | `tests/source_spans.rs`, `scripts/check_spans.py` | `source_spans` well formed and true to the AST kind by kind, `source_spans_where` the same filtered, on every test input and random documents; the markers' properties; the input's offsets through every change the reader makes; the rules, pinned; against pandoc's sourcepos, every difference of a known kind |
 | table model | `tests/table_model.rs` (pandoc's test tables and the private corpus: ignored tests), `fuzz/fuzz_targets/table.rs` | every table read and written back as a grid (and a pipe) table: the same AST, a fixed point, a cell's change its own; the operations' rules; random tables and operations; the writer's tables written back by the model byte for byte, and the model's left as they are by the writer |
 | robustness | `tests/robustness.rs` | deep nesting of every kind, odd bytes: no panic, no stack overflow in 1 MiB |
-| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 118 inputs at n and 8n (and since 2026-12-11 a metadata block of many keys), in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`); the writer's style, 17 in pfm and commonmark_x (`linear_time_writer_style`); tables in the CommonMark flavours, 6 in five flavours (`linear_time_writer_tables`) |
+| linear time | `tests/pathological.rs` (`--ignored`, release), `examples/superlinear.rs` | 124 inputs at n and 8n (and since 2026-12-11 a metadata block of many keys), in their format and in pfm, through the writer, the source map and the source spans; a random search for more; TaskPaper's 12 (`linear_time_taskpaper`); the writer's style, 17 in pfm and commonmark_x (`linear_time_writer_style`); tables in the CommonMark flavours, 6 in five flavours (`linear_time_writer_tables`) |
 | TaskPaper | `tests/taskpaper.rs`, `src/taskpaper/*.rs`, `fuzz/fuzz_targets/taskpaper.rs` | the grammar's 25 corpus cases (the same tree); the reader and writer round-trip on the corpus, the demo and 20,000 random outlines; spans, HTML pieces, queries against the model; birch's query and date tests; the edits |
 | the command | `tests/cli.rs`, `tests/rebase.rs` | `-f json`, errors (`-t`'s too), byte order marks, rebase_relative_paths |
 | units | `src/*.rs` | extensions, melding, YAML, tables, sorted generated tables |
@@ -422,7 +422,6 @@ binary-searched, and a unit test checks that each is sorted):
 | `widths_table.rs` | doclayout's `unicodeWidth.inc` | `scripts/gen_widths.py` |
 | `schemes.rs` | the URI schemes rebase_relative_paths leaves alone (commonmark-extensions) | — |
 | `tex_commands.rs` | pandoc's LaTeX reader, asked about each command and environment of public LaTeX, KaTeX and MathJax documentation | `scripts/gen_tex_commands.py` |
-| `abbreviations_table.rs` | pandoc's markdown (smart), asked about each word of public lists of abbreviations | `scripts/gen_abbreviations.py` |
 | `html_attrs_table.rs` | pandoc's HTML writer, asked about each attribute of public indexes (HTML, ARIA, RDFa, SVG, MathML) | `scripts/gen_html_attrs.py` |
 | `block_tags_table.rs` | pandoc's markdown, asked about each element of public vocabularies (HTML, SVG, MathML, DocBook, EPUB, XML) | `scripts/gen_block_tags.py` |
 | `media_table.rs` | pandoc's HTML writer, asked for each extension of `/etc/mime.types` (video, audio or embedded) | `scripts/gen_media.py` |

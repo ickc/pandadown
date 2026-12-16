@@ -3322,7 +3322,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
     };
     let url = scan::unescape(&s[ds..de]);
     let title = title
-        .map(|(a, b)| scan::title_text(&s[a..b], false))
+        .map(|(a, b)| scan::title_text(&s[a..b]))
         .unwrap_or_default();
     Some((
         label,

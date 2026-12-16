@@ -384,11 +384,7 @@ fn random_tables() {
             bad.push(format!("{grid}-- unlike without\n{theirs}"));
         }
         let back = pandadown::parse(&theirs, on());
-        let syntax = if grid_first(&theirs) {
-            "grid"
-        } else {
-            "pipe"
-        };
+        let syntax = if grid_first(&theirs) { "grid" } else { "pipe" };
         if unmarked(back.clone()) != plain
             || syntaxes(&back).first().map(|s| s.as_slice()) != Some(&[syntax.to_owned()][..])
         {

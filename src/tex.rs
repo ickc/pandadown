@@ -444,8 +444,9 @@ impl<'a> Tex<'a> {
             }
             return match self.argument(k, is(ARG_ANY, name)) {
                 Some(e) => Some(e),
-                // (with the whitespace read in looking for it: `\b*⏎^`)
-                None if is(ARG_OPTIONAL, name) => Some(a),
+                // (with the spaces read in looking for it, not a line
+                // ending: `\b ⏎^` is `\b ` and a soft break, as pandoc's)
+                None if is(ARG_OPTIONAL, name) => Some(self.skip_spaces(k)),
                 None => None,
             };
         }

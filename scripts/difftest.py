@@ -12,7 +12,10 @@ compared with pandoc's markdown (`-latex_macros`), and with
 table_width_attributes on, tables apart from their widths. With --neutral,
 a pfm document is compared only if it is dialect-neutral (pandoc's markdown
 and commonmark read it the same, as for the specs: gen_expected.neutral),
-so that what differs is pfm's, not CommonMark's syntax.
+so that what differs is pfm's, not CommonMark's syntax. With --classify,
+each difference is sorted into the classes that explain it
+(scripts/diffclass.py: DEVIATIONS.md's entries, pfm's rules, filed bugs),
+the counts printed, and only the unexplained ones fail.
 """
 
 from __future__ import annotations
@@ -162,6 +165,7 @@ def main() -> None:
     ap.add_argument("--real", nargs="*", default=[])
     ap.add_argument("--formats", default=",".join(FORMATS))
     ap.add_argument("--neutral", action="store_true")
+    ap.add_argument("--classify", action="store_true")
     args = ap.parse_args()
     formats = args.formats.split(",")
     subprocess.run(["cargo", "build", "--release", "-q"], cwd=ROOT, check=True)
@@ -193,6 +197,25 @@ def main() -> None:
         (out / f"{i:04}.{fmt}.pandoc.json").write_text(want)
         (out / f"{i:04}.{fmt}.pandadown.json").write_text(got)
     print(f"{len(bad)} of {len(jobs)} differ; see {out}")
+    if args.classify:
+        from diffclass import NAMES, classify
+
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            classes = list(pool.map(lambda r: classify(r[1], r[0]), bad))
+        counts: dict[str, int] = {}
+        lines = []
+        for i, (found, ok) in enumerate(classes):
+            key = " + ".join(found + ([] if ok else ["unexplained"]))
+            counts[key] = counts.get(key, 0) + 1
+            lines.append(f"{i:04} {key}")
+        (out / "classes.txt").write_text("\n".join(lines) + "\n")
+        for key, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+            print(f"{n:5}  {key}")
+        for c in sorted({c for found, _ in classes for c in found}, key=lambda c: (len(c), c)):
+            print(f"  {c}: {NAMES.get(c, c)}")
+        unexplained = sum(1 for _, ok in classes if not ok)
+        print(f"{unexplained} unexplained; see {out / 'classes.txt'}")
+        sys.exit(1 if unexplained else 0)
     sys.exit(1 if bad else 0)
 
 

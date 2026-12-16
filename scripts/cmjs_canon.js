@@ -1,5 +1,6 @@
 // stdin: a JSON array of markdown documents; stdout: a JSON array of their
-// commonmark.js trees in a common form (see cmjs_check.py).
+// commonmark.js trees in a common form (see cmjs_check.py). With --smart,
+// commonmark.js's smart punctuation (quotes, dashes, ellipses).
 const { Parser } = require("commonmark");
 
 function inlines(node) {
@@ -50,6 +51,6 @@ process.stdin.setEncoding("utf8");
 process.stdin.on("data", (d) => (input += d));
 process.stdin.on("end", () => {
   const docs = JSON.parse(input);
-  const parser = new Parser();
+  const parser = new Parser({ smart: process.argv.includes("--smart") });
   process.stdout.write(JSON.stringify(docs.map((d) => blocks(parser.parse(d), false))));
 });

@@ -1111,7 +1111,9 @@ impl Writer {
                 self.image_kvs(&i.attr.attributes);
                 match media {
                     Media::Image => {
-                        if !i.content.is_empty() {
+                        // (an `alt` attribute is the image's alt: written
+                        // with the others)
+                        if !i.content.is_empty() && alt_attribute(i).is_none() {
                             self.attr_value("alt", &inline_text(&i.content));
                         }
                         self.s(" />");
@@ -1386,11 +1388,24 @@ fn figure_caption_is_alt(f: &panir::Figure) -> bool {
     };
     match f.content.as_slice() {
         [Block::Plain(xs)] | [Block::Para(xs)] => match xs.as_slice() {
-            [Inline::Image(i)] => inline_text(&i.content) == cap,
+            [Inline::Image(i)] => match alt_attribute(i) {
+                Some(alt) => alt == cap,
+                None => inline_text(&i.content) == cap,
+            },
             _ => false,
         },
         _ => false,
     }
+}
+
+/// An image's `alt` attribute, which pandoc's HTML writer takes for its
+/// alt instead of its description.
+fn alt_attribute(i: &panir::Image) -> Option<&str> {
+    i.attr
+        .attributes
+        .iter()
+        .find(|(k, _)| k.as_str() == "alt")
+        .map(|(_, v)| v.as_str())
 }
 
 /// The plain text of inlines, as pandoc gives it for an image's `alt`

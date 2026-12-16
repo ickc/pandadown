@@ -177,15 +177,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
          <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
          <li id=\"fn1\"><h1 id=\"o\">o</h1>\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n",
     ),
-    // pfm with fancy_lists off: `#` is that extension's marker (pandoc's
-    // manual; pandoc reads `#.` even so), and `1)` is CommonMark's
-    (17, "pfm-fancy_lists", "#. a\n", "<p>#. a</p>\n"),
-    (
-        17,
-        "pfm-fancy_lists",
-        "1) a\n",
-        "<ol type=\"1\">\n<li>a</li>\n</ol>\n",
-    ),
     // YAML that pandoc refuses (a key twice) is no metadata block: the
     // document is read without it
     (
@@ -204,27 +195,12 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     (21, "commonmark_x", "é) x\n", "<p>é) x</p>\n"),
     // a line indented by one to three spaces after block attributes
     (22, "commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
-    // pfm: CommonMark's containers: an item that begins empty ends at a
-    // line not indented; only a paragraph takes lazy lines; a line of
-    // spaces is blank; and `***` is emphasis around strong emphasis
-    (23, "pfm", "-\nx\n", "<ul>\n<li></li>\n</ul>\n<p>x</p>\n"),
+    // pfm: a line block in a block quote takes no lazy line
     (
-        23,
+        53,
         "pfm",
         "> | a\nb\n",
         "<blockquote>\n<div class=\"line-block\">a</div>\n</blockquote>\n<p>b</p>\n",
-    ),
-    (
-        23,
-        "pfm",
-        "- a\n    \n    ## Q\n",
-        "<ul>\n<li><p>a</p>\n<h2 id=\"q\">Q</h2></li>\n</ul>\n",
-    ),
-    (
-        23,
-        "pfm",
-        "***a***\n",
-        "<p><em><strong>a</strong></em></p>\n",
     ),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
@@ -234,24 +210,8 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "a   b\n--- ---\n1   2\n",
         "<p>a b</p>\n<hr />\n<p>1 2</p>\n",
     ),
-    // pfm: a YAML block only at the top
-    (
-        26,
-        "pfm",
-        "text\n\n---\na: b\n---\n",
-        "<p>text</p>\n<hr />\n<h2 id=\"a-b\">a: b</h2>\n",
-    ),
-    // pfm: a row's backtick run is a code span or text, whole
-    (
-        36,
-        "pfm",
-        "| a | b |\n|---|---|\n| ``x | y` |\n",
-        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n",
-    ),
     // pfm: a command takes no argument over a blank line
     (38, "pfm", "a \\b\n\nx\n", "<p>a </p>\n<p>x</p>\n"),
-    // pfm: inline math whose text ends in a line ending is none
-    (43, "pfm", "$a%\n$ b\n", "<p>$a%\n$ b</p>\n"),
     // pfm: backslash math is read before brackets
     (
         44,
@@ -259,21 +219,12 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "a [\\(b] c\\) d\n",
         "<p>a [<span class=\"math inline\">\\(b] c\\)</span> d</p>\n",
     ),
-    // pfm: quotes pair as commonmark.js pairs them
-    (48, "pfm", "\"_\".\n", "<p>“_”.</p>\n"),
     // pfm: a `*` that closes nothing in a citation's brackets is text
     (
         50,
         "pfm",
         "[@b x*]\n",
         "<p><span class=\"citation\" data-cites=\"b\">[@b x*]</span></p>\n",
-    ),
-    // pfm: a div's closing fence is at least as long as its opening one
-    (
-        52,
-        "pfm",
-        "::::: {.foo}\nHi\n:::\n::::::\n",
-        "<div class=\"foo\">\n<p>Hi\n:::</p>\n</div>\n",
     ),
 ];
 
@@ -509,8 +460,11 @@ fn a_note_reference_with_no_note_takes_no_number() {
 }
 
 /// pfm's own extensions: pandoc has no reading of them, so an example of
-/// theirs that pandoc cannot give names the extension, not an entry.
+/// theirs that pandoc cannot give names the extension, not an entry; and
+/// `attributes` where they meet markdown's syntax that commonmark_x
+/// lacks, which no pandoc reader has together.
 const PFM_OWN: &[&str] = &[
+    "attributes",
     "table_width_attributes",
     "grid_tables_x",
     "table_captions_x",

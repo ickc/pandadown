@@ -1,0 +1,1471 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "oracle": "markdown",
+   "example": 1,
+   "line": 26,
+   "section": "Inlines",
+   "markdown": "[@a]{.c} and @a{.d}\n",
+   "as": "[@a]{.c} and [@a]{.d wrapper=\"1\"}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "d"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "a",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 2,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"c\"><span class=\"citation\" data-cites=\"a\">@a</span></span> and <span class=\"d\" data-wrapper=\"1\"><span class=\"citation\" data-cites=\"a\">@a</span></span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 37,
+   "section": "Inlines",
+   "markdown": "\\textbf{a}{.c} and \\foo{.c}\n",
+   "as": "[\\textbf{a}]{.c wrapper=\"1\"} and \\foo{.c}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "RawInline",
+           "c": [
+            "tex",
+            "\\textbf{a}"
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo{.c}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"c\" data-wrapper=\"1\"></span> and </p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 48,
+   "section": "Inlines",
+   "markdown": "<span>a</span>{.c} and <span class=\"x\">b</span>{#i}\n",
+   "as": "<span class=\"c\">a</span> and <span id=\"i\" class=\"x\">b</span>\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"c\">a</span> and <span id=\"i\" class=\"x\">b</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 4,
+   "line": 59,
+   "section": "Inlines",
+   "markdown": "$x${.c} and `y`{=html}{#r} and a[^1]{.n} and *e*{.c}{#i} and H~2~{.s}O\n\n[^1]: note\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "InlineMath"
+            },
+            "x"
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "r",
+          [],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "RawInline",
+           "c": [
+            "html",
+            "y"
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "n"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Note",
+           "c": [
+            {
+             "t": "Para",
+             "c": [
+              {
+               "t": "Str",
+               "c": "note"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "e"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "s"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Subscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "2"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "O"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"c\" data-wrapper=\"1\"><span class=\"math inline\">\\(x\\)</span></span> and <span id=\"r\" data-wrapper=\"1\">y</span> and a<span class=\"n\" data-wrapper=\"1\"><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></span> and <span id=\"i\" class=\"c\" data-wrapper=\"1\"><em>e</em></span> and H<span class=\"s\" data-wrapper=\"1\"><sub>2</sub></span>O</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 76,
+   "section": "Inlines",
+   "markdown": "b^[c]{.d}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b^"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "d"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>b^<span class=\"d\">c</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 84,
+   "section": "Inlines",
+   "markdown": "% A title{.c}\n% Author\n\ntext\n",
+   "as": "% A [title]{.c wrapper=\"1\"}\n% Author\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Author"
+         }
+        ]
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "A"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "title"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 104,
+   "section": "Blocks",
+   "markdown": "{.c}\n| a line\n| block\n\n{#e}\n\\begin{center}\na\n\\end{center}\n",
+   "as": "::: {.c wrapper=\"1\"}\n| a line\n| block\n:::\n\n::: {#e wrapper=\"1\"}\n\\begin{center}\na\n\\end{center}\n:::\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "c"
+        ],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "LineBlock",
+         "c": [
+          [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "line"
+           }
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "block"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "e",
+        [],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "RawBlock",
+         "c": [
+          "tex",
+          "\\begin{center}\na\n\\end{center}"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\" class=\"c\">a line<br />\nblock</div>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 132,
+   "section": "Blocks",
+   "markdown": "{.c}\n+---+\n| a |\n+---+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "a"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table class=\"c\">\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 9,
+   "line": 170,
+   "section": "Blocks",
+   "markdown": "{.c}\n| a |\n|---|\n| 1 |\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table class=\"c\">\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 10,
+   "line": 197,
+   "section": "Tables' captions",
+   "markdown": "| a |\n|---|\n| 1 |\n\n: caption {#t .c}\n\n| b |\n|---|\n| 2 |\n\n: {#u}\n\n| c |\n|---|\n| 3 |\n\n: a caption\nover lines\n{#v}\n\n# Next\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "t",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "caption"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "u",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "v",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "caption"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "over"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "lines"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "3"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "next",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Next"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table id=\"t\" class=\"c\">\n<caption>caption</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n<table id=\"u\">\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n<table id=\"v\">\n<caption>a caption\nover lines</caption>\n<thead>\n<tr>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n<h1 id=\"next\">Next</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 11,
+   "line": 267,
+   "section": "Headings",
+   "markdown": "# A b {.c}\n\n{#x}\n# C\n\n{.d}\n# E f\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-b",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "b"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "C"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "e-f",
+        [
+         "d"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "E"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "f"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 class=\"c\" id=\"a-b\">A b</h1>\n<h1 id=\"x\">C</h1>\n<h1 class=\"d\" id=\"e-f\">E f</h1>\n"
+  }
+ ]
+}

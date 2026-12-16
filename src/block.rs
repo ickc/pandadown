@@ -1794,11 +1794,20 @@ impl<'a> Parser<'a> {
             return Start::Container;
         }
 
-        // attributes for the next block
+        // attributes for the next block; but a caption's are the table's
+        // (table_attributes): on its first line, or on a line of their own
+        // after its paragraph's text, lazy too
+        let in_caption = |p: &Self| {
+            (matches!(p.nodes[container].kind, Kind::Caption { .. })
+                && p.last_child(container).is_none())
+                || (matches!(p.nodes[p.tip].kind, Kind::Paragraph)
+                    && matches!(p.nodes[p.nodes[p.tip].parent].kind, Kind::Caption { .. }))
+        };
         if !self.indented
             && c == Some(b'{')
             && ext.has(Extension::Attributes)
             && !in_paragraph
+            && !in_caption(self)
             && let Some(a) = attribute_line(self.line, nn)
         {
             self.close_unmatched_blocks();
@@ -2127,12 +2136,12 @@ impl<'a> Parser<'a> {
                 };
                 let (ty, len) = fancy_marker(&b[nn..], parent.as_ref(), self.ext.is_pfm())?;
                 // a paragraph is interrupted only by a list that starts at
-                // 1: `1.`
+                // 1: `1.`, or pandoc's `#.`
                 let first = matches!(
                     ty,
                     ListType::Ordered {
                         start: 1,
-                        style: NumStyle::Decimal,
+                        style: NumStyle::Decimal | NumStyle::Default,
                         ..
                     }
                 );

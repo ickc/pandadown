@@ -61,7 +61,7 @@ Within a kind, the order is the order of work.
 | definition_lists | + | cmx | markdown's is looser: lazy lines, compact and loose items |
 | footnotes | + | cmx | |
 | pipe_tables | + | cmx | markdown: long rows give relative widths (pfm does, without table_width_attributes) |
-| fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML, raw TeX or `$$` math in the div is that block's text; pfm does (spec `core.md`) |
+| fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML, raw TeX or `$$` math in the div is that block's text; pfm does (spec `core.md`); any fence of three colons closes a div, where pfm, as commonmark-hs's spec, needs one at least as long as the opening (DEVIATIONS.md, 52) |
 | bracketed_spans | + | cmx | markdown: classes `smallcaps`, `ul`, `underline` make `SmallCaps`, `Underline`; pfm does |
 | fancy_lists | + | cmx | markdown: `#.` items (read: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces; off, an ordered list's style and delimiter are the writer's (`DefaultStyle`, `DefaultDelim`), as markdown's (`#.` no marker and `1)` one: DEVIATIONS.md, 17) |
 | task_lists | + | cmx | markdown: the box read after parsing, in any list; pfm does, but an escaped `\[` is text, as CommonMark (deviation) |

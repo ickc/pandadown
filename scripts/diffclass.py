@@ -1,11 +1,14 @@
 """Sort a document that pfm and pandoc's markdown read differently into the
 classes that explain it: entries of DEVIATIONS.md, pfm's rules, or filed
 bugs. Each class is checked, not guessed: it takes its own part of the
-difference away (a source rewrite, or an extension off on both sides),
-and holds only if what pfm read there is what its authority reads
-(CommonMark's spec, through commonmark.js, where it decides). The steps
-run in order on what the last left; the document is explained when the
-two readings agree. What is left is "unexplained".
+difference away (a source rewrite that pfm reads the same, or an
+extension off on both sides) and holds only where what pfm read there is
+what its rule says (commonmark.js, or commonmark_x, where CommonMark
+decides; the spec's dashes; the issue's reproduction). The steps run in
+order on what the last left; the document is explained when the two
+readings agree. What is left is "unexplained". A long document is cut
+into the runs of top-level blocks the readings differ in, each classified
+alone (`classify_pieces`).
 
     from diffclass import classify
     classify(text, fmt)  # -> (["39", "48"], True), or ([...], False)
@@ -37,18 +40,26 @@ NAMES = {
     "7": "DEVIATIONS 7: a declaration needs no whitespace after its name",
     "14": "DEVIATIONS 14: a link label holds no brackets",
     "23": "DEVIATIONS 23: pfm reads CommonMark's syntax",
-    "25": "DEVIATIONS 25: simple and multiline tables are not read",
-    "39": "DEVIATIONS 39: dashes as CommonMark's smart spec splits them",
-    "38": "DEVIATIONS 38: raw TeX does not cross a blank line",
-    "49": "DEVIATIONS 49: a note reference with no note takes no note number",
     "24": "DEVIATIONS 24: HTML blocks are CommonMark's",
+    "25": "DEVIATIONS 25: simple and multiline tables are not read",
     "33": "DEVIATIONS 33: a character of no width in a grid table goes with the one before it",
+    "38": "DEVIATIONS 38: raw TeX does not cross a blank line",
+    "39": "DEVIATIONS 39: dashes as CommonMark's smart spec splits them",
+    "41": "DEVIATIONS 41: spaces inside superscript and subscript",
     "46": "DEVIATIONS 46: a title block's inlines see no reference definitions",
-    "50": "DEVIATIONS 50: a `*` that closes nothing in a citation's brackets is text",
-    "R": "issue R: an ambiguous letter after a list is a letter, not a roman numeral",
-    "D": "issue D: a list marker below a definition is a lazy line",
     "48": "DEVIATIONS 48: quotes pair by CommonMark's delimiter rules",
-    "Q": "issue Q: pfm's smart quotes are not commonmark.js's",
+    "49": "DEVIATIONS 49: a note reference with no note takes no note number",
+    "50": "DEVIATIONS 50: a `*` that closes nothing in a citation's brackets is text",
+    "51": "DEVIATIONS 51: an inline HTML comment does not cross a blank line",
+    "52": "DEVIATIONS 52: a div's closing fence is at least as long as its opening one",
+    "grid_tables_x": "pfm's own grid_tables_x",
+    "smart_x": "pfm's own smart_x (primes)",
+    "table_captions_x": "pfm's own table_captions_x",
+    "table_syntax": "pfm's own table_syntax",
+    "#59": "issue #59: `p. 222` is an ordered list in pfm",
+    "#64": "issue #64: pfm's smart quotes are not commonmark.js's",
+    "#65": "issue #65: a list marker below a definition is a lazy line",
+    "#66": "issue #66: `(i)` after another list is a letter, not a roman numeral",
     "cm": "CommonMark's reading (commonmark.js), no entry named",
 }
 
@@ -166,6 +177,26 @@ def rewrite_each(text: str, pattern, repl, keep) -> str:
     return text
 
 
+OWN = ["smart_x", "grid_tables_x", "table_captions_x", "table_syntax"]
+
+
+def own_extensions(state):
+    """pfm's own extensions (pandoc has no reading of them; Kolen,
+    2026-10-16 and after): each that is on and changes pfm's reading,
+    turned off."""
+    text, f, o = state
+    names = []
+    for e in OWN:
+        if f"-{e}" in f:
+            continue
+        g = f + f"-{e}"
+        r = pfm(text, g)
+        if r is not None and r != pfm(text, f):
+            names.append(e)
+            f = g
+    return (names, (text, f, o)) if names else None
+
+
 def split_dashes(n: int) -> str:
     """A run of n hyphens as CommonMark's smart spec splits it."""
     if n % 3 == 0:
@@ -192,14 +223,14 @@ def dashes(state):
 
 def smart(state):
     """With smart off on both sides they agree: then 48 if pfm's quotes
-    are commonmark.js's, else the issue of pfm's quotes ("Q")."""
+    are commonmark.js's, else the issue of pfm's quotes, #64."""
     text, f, o = state
     if not same(pfm(text, f + "-smart"), pandoc(text, o + "-smart")):
         return None
     off = (text, f + "-smart", o + "-smart")
     if quotes_of(unquote(pfm(text, f))) == cm_quotes(cmjs(text, True)):
         return ["48"], off
-    return ["Q"], off
+    return ["#64"], off
 
 
 def simple_tables(state):
@@ -226,6 +257,7 @@ def raws(x, kind: str, fmt: str, out=None) -> list[str]:
 TAG_AFTER_TEXT = re.compile(r"\S[^\n]*\n[ \t]*</?[A-Za-z]")
 
 
+BLANK_LINE = re.compile(r"\n[ \t]*\n")
 DECLARATION = re.compile(r"^<![A-Za-z]+[^\sA-Za-z]")
 
 
@@ -235,8 +267,10 @@ def raw_html(state):
     a tag's line right after a line of text, where pfm (as the spec, for a
     tag of the seventh kind) reads the tag in the paragraph; 7, a
     declaration with no whitespace after its name, raw HTML to pfm; 24, a
-    line of a tag that is no block-level one, an HTML block to pfm (as the
-    spec's seventh kind) and a paragraph's raw inline to pandoc."""
+    pfm's HTML block (CommonMark's kinds, to a blank line) holds what
+    pandoc's markdown reads as raw HTML otherwise (a tag that is no
+    block-level one in a paragraph, matched tags with markdown between);
+    51, pandoc's inline comment goes over a blank line."""
     text, f, o = state
     a, b = pfm(text, f), pandoc(text, o)
     inline = set(raws(a, "RawInline", "html"))
@@ -249,16 +283,46 @@ def raw_html(state):
     theirs = raws(b, "RawInline", "html") + raws(b, "RawBlock", "html")
     if any(DECLARATION.match(x) and x not in theirs for x in mine):
         names.append("7")
-    their_inline = set(raws(b, "RawInline", "html"))
-    if any(x.strip() in their_inline for x in raws(a, "RawBlock", "html")):
+    mine_blocks = raws(a, "RawBlock", "html")
+    if any(y.strip() in x for x in mine_blocks for y in raws(b, "RawInline", "html")) or any(
+        y.strip() in x and y != x for x in mine_blocks for y in raws(b, "RawBlock", "html")
+    ):
         names.append("24")
+    if any(x.startswith("<!--") and BLANK_LINE.search(x) for x in raws(b, "RawInline", "html")):
+        names.append("51")
     if not names:
         return None
     off = "-raw_html-native_spans"
     return names, (text, f + off, o + off)
 
 
-BLANK_LINE = re.compile(r"\n[ \t]*\n")
+def nodes(x, kind: str, out=None) -> list:
+    """Every node of type `kind`."""
+    if out is None:
+        out = []
+    if isinstance(x, list):
+        for e in x:
+            nodes(e, kind, out)
+    elif isinstance(x, dict):
+        if x.get("t") == kind:
+            out.append(x)
+        for v in x.values():
+            nodes(v, kind, out)
+    return out
+
+
+def spaced_scripts(state):
+    """41: superscript and subscript hold spaces in pfm (commonmark-hs's
+    specs), not in pandoc's markdown: a superscript or subscript of pfm's
+    has a space, and both off on both sides takes the difference away."""
+    text, f, o = state
+    a = pfm(text, f)
+    if not any(
+        any(e.get("t") == "Space" for e in x["c"]) for k in ("Superscript", "Subscript") for x in nodes(a, k)
+    ):
+        return None
+    off = "-superscript-subscript"
+    return ["41"], (text, f + off, o + off)
 
 
 def tex_over_blank_lines(state):
@@ -288,7 +352,7 @@ LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
 
 
 def definition_lazy(state):
-    """D (an issue): a list marker's line below a definition, outside it,
+    """#65 (an issue): a list marker's line below a definition, outside it,
     is a lazy line in pfm; pandoc's markdown and commonmark_x end the
     definition and start a list. A blank line before each such line, where
     pandoc reads the same, gives pfm's reading pandoc's."""
@@ -297,7 +361,7 @@ def definition_lazy(state):
         return None
     want = pandoc(text, o)
     t = rewrite_each(text, LIST_LINE, lambda m: "\n" + m.group(), lambda t: pandoc(t, o) == want)
-    return (["D"], (t, f, o)) if t != text else None
+    return (["#65"], (t, f, o)) if t != text else None
 
 
 BRACKETED_LABEL = re.compile(r"(?m)^ {0,3}\[(?=[^\n]*\[[^\n]*\]:)")
@@ -390,7 +454,7 @@ def without_list_styles(x):
 
 
 def roman_letters(state):
-    """R (an issue): a marker that is a letter or a roman numeral (`i`,
+    """#66 (an issue): a marker that is a letter or a roman numeral (`i`,
     `v`, `x`...) and continues no list is a letter to pfm after another
     list, a numeral to pandoc's markdown. Checked: the lists' styles taken
     out, the readings agree, and each list that differs is such a one."""
@@ -404,7 +468,7 @@ def roman_letters(state):
         x[1].replace("Alpha", "Roman") == y[1] and ROMAN.get(letter(x[0]).lower()) == y[0] for x, y in pairs
     ):
         return None
-    return ["R"], None
+    return ["#66"], None
 
 
 def title_block(state):
@@ -445,6 +509,20 @@ def strs(x, out=None) -> list[str]:
         for v in x.values():
             strs(v, out)
     return out
+
+
+PAGE = re.compile(r"(?m)^([ \t>*+-]*)p\. (?=\d)")
+
+
+def page_numbers(state):
+    """#59 (an issue): `p. 222` at a line's start is an ordered list in
+    pfm, a paragraph in pandoc's markdown. Each written `p\\. 222`, which
+    pandoc reads the same (smart's no-break space aside)."""
+    text, f, o = state
+    t = PAGE.sub(lambda m: m.group(1) + "p\\. ", text)
+    if t == text or not same(pandoc(t, o + "-smart"), pandoc(text, o + "-smart")):
+        return None
+    return ["#59"], (t, f, o)
 
 
 def trimmed(blocks):
@@ -490,20 +568,55 @@ CM_ENTRIES = [
 ]
 
 
+# Where pfm reads as commonmark_x and pandoc's markdown does not: the
+# entries for commonmark-hs's extension specs, by a pattern; else 23.
+CMX_ENTRIES = [
+    # a div's closing fence shorter than its opening one
+    ("52", re.compile(r"(?m)^ {0,3}::::")),
+]
+
+
 def commonmark(state):
     """Where CommonMark decides: pfm reads as commonmark.js and pandoc's
-    markdown does not; named by the register's entry, "cm" if none."""
+    markdown does not. 23 if commonmark-hs (`pandoc -f commonmark`) reads
+    so too; else one of commonmark-hs's deviations, named by the register's
+    entry, "cm" if none. Where commonmark.js has no node for what the
+    document holds: pfm reads as commonmark_x (commonmark-hs with the
+    extensions, its specs), named by the entry for the extension's spec,
+    else 23."""
     text, f, o = state
-    if not as_cmjs(text, pfm(text, f), "-smart" not in f):
-        return None
-    names = [n for n, pat in CM_ENTRIES if pat.search(text)]
-    return names or ["cm"], None
+    smart = "-smart" not in f
+    mine = pfm(text, f)
+    if as_cmjs(text, mine, smart):
+        if as_cmjs(text, pandoc(text, "commonmark" + ("+smart" if smart else "")), smart):
+            return ["23"], None  # commonmark-hs reads it so too
+        names = [n for n, pat in CM_ENTRIES if pat.search(text)]
+        return names or ["cm"], None
+    if mine == pandoc(text, "commonmark_x" + ("" if smart else "-smart")):
+        names = [n for n, pat in CMX_ENTRIES if pat.search(text)]
+        return names or ["23"], None
+    return None
+
+
+TRIPLE = re.compile(r"\*\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*\*")
+
+
+def triple_emphasis(state):
+    """23: `***a***` is emphasis around strong emphasis in CommonMark,
+    strong around emphasis in pandoc's markdown. Each written `*__a__*`
+    (pfm reads the same)."""
+    text, f, o = state
+    want = pfm(text, f)
+    t = rewrite_each(text, TRIPLE, lambda m: "*__" + m.group(1) + "__*", lambda t: pfm(t, f) == want)
+    return (["23"], (t, f, o)) if t != text else None
 
 
 STEPS = [
+    own_extensions,
     dashes,
     simple_tables,
     raw_html,
+    spaced_scripts,
     tex_over_blank_lines,
     undefined_notes,
     definition_lazy,
@@ -513,6 +626,8 @@ STEPS = [
     title_block,
     grid_marks,
     roman_letters,
+    page_numbers,
+    triple_emphasis,
     smart,
     commonmark,
 ]
@@ -521,23 +636,76 @@ STEPS = [
 def classify(text: str, fmt: str) -> tuple[list[str], bool]:
     """The classes that explain the difference, and whether they explain
     all of it."""
+    found, ok, _ = explain(text, fmt)
+    return found, ok
+
+
+def explain(text: str, fmt: str):
+    """classify's classes, whether they explain all, and the state left."""
     state = (text, fmt, oracle_of(fmt))
     before = pfm(text, fmt), pandoc(text, state[2])
     if same(*before):
-        return [], True
+        return [], True, state
     found = []
     for step in STEPS:
         r = step(state)
         if r is None:
             continue
         names, new = r
-        if new is None:  # explains all that is left
-            return found + names, True
+        if new is None:  # explains all that is left ("cm": no entry named)
+            return found + names, "cm" not in names, state
         after = pfm(new[0], new[1]), pandoc(new[0], new[2])
         if after == before:
             continue  # took nothing away
         state, before = new, after
         found += names
         if same(*after):
-            return found, True
-    return found, False
+            return found, True, state
+    return found, False, state
+
+
+BLOCKS = ROOT / "target" / "release" / "examples" / "blocks"
+
+
+def lines_of_blocks(text: str, fmt: str) -> list:
+    """pfm's top-level blocks' first and last lines (`examples/blocks`)."""
+    p = subprocess.run([str(BLOCKS)], input=(json.dumps([fmt, text]) + "\n").encode(), capture_output=True, check=True)
+    return [r for r in json.loads(p.stdout) if r is not None]
+
+
+def classify_pieces(text: str, fmt: str) -> tuple[list[str], bool]:
+    """For a long document: classify, and where that leaves some of it
+    unexplained, each run of top-level blocks that the two readings differ
+    in, by its own lines, alone (`cargo build --release --example
+    blocks`). Explained if every piece is; a piece that reads the same
+    alone (it needs the rest of the document) is unexplained."""
+    found, ok, (t, f, o) = explain(text, fmt)
+    if ok:
+        return found, ok
+    import difflib
+
+    a, b = pfm(t, f), pandoc(t, o)
+    if a is None or b is None or a["meta"] != b["meta"]:
+        return found, False
+    ab = [json.dumps(without_widths(x)) for x in a["blocks"]]
+    bb = [json.dumps(without_widths(x)) for x in b["blocks"]]
+    spans = lines_of_blocks(t, f)
+    if len(spans) != len(ab):
+        return found, False
+    lines = t.split("\n")
+    ok = True
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ab, bb, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        # pfm's blocks i1..i2, and one more on each side where pfm has none
+        lo, hi = max(i1 - (i1 == i2), 0), min(max(i2, i1 + 1), len(spans))
+        if lo >= hi:
+            ok = False
+            continue
+        piece = "\n".join(lines[spans[lo][0] - 1 : spans[hi - 1][1]]) + "\n"
+        more, piece_ok, _ = explain(piece, f)
+        found += [c for c in more if c not in found]
+        if not more and piece_ok:
+            piece_ok = False  # the same alone: it needs the rest
+        ok = ok and piece_ok
+    return found, ok

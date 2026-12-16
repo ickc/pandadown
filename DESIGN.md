@@ -573,6 +573,32 @@ switchable extensions might cost too much; they don't.
     markdown, 6 of 24 and 51 of 216 (CommonMark's syntax and HTML blocks).
     The same documents differ, and pandadown's output on them is the same,
     before and after the review's changes.
+- `scripts/difftest.py --formats pfm --neutral --classify` (2026-12-16):
+  each random document that pfm and pandoc's markdown read differently is
+  sorted into classes (`scripts/diffclass.py`): DEVIATIONS.md's entries,
+  pfm's own extensions, the open bugs. A class is checked, not guessed
+  from a pattern: it takes its own part of the difference away, and holds
+  only where pfm's reading there is what its rule says. The ways:
+  - a source rewrite that pfm reads the same and that makes pandoc read
+    as pfm, written as the rule says: a run of hyphens as the spec's
+    dashes (39), `***a***` as `*__a__*` (23), a reference with no note
+    escaped (49), a `*` in a citation's brackets escaped (50), a blank
+    line before a line pfm does not take lazily (23) or pandoc does not
+    (#65), `p\. 2` (#59);
+  - an extension off on both sides where the readings show the entry's
+    case: smart, once pfm's quotes, in order, are commonmark.js's (48;
+    else #64); raw HTML (6, 7, 24, 51), raw TeX with a blank line in
+    pandoc's (38), superscript and subscript with a space in pfm's (41),
+    simple tables in pandoc only (25), the title block (46), pfm's own
+    extensions;
+  - what is left read as CommonMark: pfm's AST equals commonmark.js's
+    (`scripts/cmjs_canon.js`, in `cmjs_check.py`'s common form), or
+    commonmark_x's where commonmark.js has no node for it (23; 52 for a
+    div's fence; 6 where commonmark-hs reads otherwise).
+  The steps run in order on what the last left; what is left at the end
+  is unexplained and fails. A real document is cut into the runs of
+  top-level blocks the two readings differ in (`examples/blocks`), each
+  classified alone. Results: DEVIATIONS.md, "Random and real documents".
 - Big documents: the 12 MB changelog (pandoc's ×10) and the MANUAL give
   byte-identical HTML to pandoc's in all three formats.
 - `scripts/check_html.py` and `tests/html_writer.rs`: the HTML writer on

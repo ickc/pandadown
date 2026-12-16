@@ -160,6 +160,13 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "![[foo]]\n# [Foo]\n[foo]:l\n",
         "<p>![<a href=\"l\">foo</a>]</p>\n<h1 id=\"foo\"><a href=\"l\">Foo</a></h1>\n",
     ),
+    // pfm: a definition whose label holds brackets is text
+    (
+        14,
+        "pfm",
+        "[[[foo]]]: /url\n\n[[[foo]]]\n",
+        "<p>[[[foo]]]: /url</p>\n<p>[[[foo]]]</p>\n",
+    ),
     // a heading in a footnote is a heading: an identifier, and a
     // reference to it
     (
@@ -192,6 +199,23 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     (21, "commonmark_x", "é) x\n", "<p>é) x</p>\n"),
     // a line indented by one to three spaces after block attributes
     (22, "commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
+    // pfm: CommonMark's containers: an item that begins empty ends at a
+    // line not indented; only a paragraph takes lazy lines; a line of
+    // spaces is blank; and `***` is emphasis around strong emphasis
+    (23, "pfm", "-\nx\n", "<ul>\n<li></li>\n</ul>\n<p>x</p>\n"),
+    (
+        23,
+        "pfm",
+        "> | a\nb\n",
+        "<blockquote>\n<div class=\"line-block\">a</div>\n</blockquote>\n<p>b</p>\n",
+    ),
+    (
+        23,
+        "pfm",
+        "- a\n    \n    ## Q\n",
+        "<ul>\n<li><p>a</p>\n<h2 id=\"q\">Q</h2></li>\n</ul>\n",
+    ),
+    (23, "pfm", "***a***\n", "<p><em><strong>a</strong></em></p>\n"),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
     (
@@ -214,6 +238,8 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "| a | b |\n|---|---|\n| ``x | y` |\n",
         "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n",
     ),
+    // pfm: a command takes no argument over a blank line
+    (38, "pfm", "a \\b\n\nx\n", "<p>a </p>\n<p>x</p>\n"),
     // pfm: inline math whose text ends in a line ending is none
     (43, "pfm", "$a%\n$ b\n", "<p>$a%\n$ b</p>\n"),
     // pfm: backslash math is read before brackets
@@ -222,6 +248,29 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "pfm+tex_math_single_backslash",
         "a [\\(b] c\\) d\n",
         "<p>a [<span class=\"math inline\">\\(b] c\\)</span> d</p>\n",
+    ),
+    // pfm: quotes pair as commonmark.js pairs them
+    (48, "pfm", "\"_\".\n", "<p>“_”.</p>\n"),
+    // pfm: a `*` that closes nothing in a citation's brackets is text
+    (
+        50,
+        "pfm",
+        "[@b x*]\n",
+        "<p><span class=\"citation\" data-cites=\"b\">[@b x*]</span></p>\n",
+    ),
+    // pfm: an inline comment does not cross a blank line
+    (
+        51,
+        "pfm",
+        "a\n<!-- b\n\nc -->\n",
+        "<p>a\n&lt;!– b</p>\n<p>c –&gt;</p>\n",
+    ),
+    // pfm: a div's closing fence is at least as long as its opening one
+    (
+        52,
+        "pfm",
+        "::::: {.foo}\nHi\n:::\n::::::\n",
+        "<div class=\"foo\">\n<p>Hi\n:::</p>\n</div>\n",
     ),
 ];
 
@@ -232,6 +281,7 @@ const OTHER_TESTS: &[(u32, &str)] = &[
     (16, "references_add_no_more_than_the_document_allows"),
     (18, "yaml_aliases_are_bounded"),
     (20, "a_metadata_value_ends_where_the_spec_says"),
+    (49, "a_note_reference_with_no_note_takes_no_number"),
 ];
 
 /// pandadown's reading where pandoc's is otherwise (DEVIATIONS.md).
@@ -460,6 +510,23 @@ fn a_metadata_value_ends_where_the_spec_says() {
             "c": {"t": "MetaInlines", "c": []},
         })
     );
+}
+
+/// A note reference with no note is text, and takes no citation's note
+/// number (pandoc counts it: `@f` would be 3).
+#[test]
+fn a_note_reference_with_no_note_takes_no_number() {
+    use pandadown::parse;
+    let doc = parse("@a [^1] @f\n", Extensions::PFM);
+    let json = serde_json::to_value(&doc).unwrap();
+    let numbers: Vec<_> = json["blocks"][0]["c"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|x| x["t"] == "Cite")
+        .map(|x| x["c"][0][0]["citationNoteNum"].clone())
+        .collect();
+    assert_eq!(numbers, [serde_json::json!(1), serde_json::json!(2)]);
 }
 
 /// pfm's own extensions: pandoc has no reading of them, so an example of

@@ -119,5 +119,9 @@ function Reader(input, opts)
     '--tab-stop', tostring(opts.tab_stop),
     '--columns', tostring(opts.columns),
   }
-  return pandoc.read(pandoc.pipe(pandadown, args, tostring(input)), 'json')
+  -- pandoc ends each source with a line ending and then adds one more,
+  -- which a fenced code block left open would keep as a blank line: the
+  -- last one is taken off
+  local text = tostring(input):gsub('\n\n$', '\n')
+  return pandoc.read(pandoc.pipe(pandadown, args, text), 'json')
 end

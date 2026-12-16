@@ -590,6 +590,35 @@
     ]
    },
    "html": "<p>x</p>\n"
+  },
+  {
+   "example": 9,
+   "line": 104,
+   "section": "More title blocks",
+   "markdown": "% [a]\n\n[a]: /u\n",
+   "as": "% \\[a\\]\n\n[a]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a]"
+       }
+      ]
+     }
+    },
+    "blocks": []
+   },
+   "html": "\n"
   }
  ]
 }

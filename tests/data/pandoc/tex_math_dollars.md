@@ -60,7 +60,7 @@ A `$$` that does not begin its line opens no fence, so blocks start in
 the math as in any paragraph; pandoc's markdown reads display math
 there: a deviation.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native 43
 Hence $$
 x
 =

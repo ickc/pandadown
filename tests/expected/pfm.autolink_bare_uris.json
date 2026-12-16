@@ -1,0 +1,177 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "example": 1,
+   "line": 10,
+   "section": "Bare URIs (extension)",
+   "markdown": "See http://example.com/a, or write to foo@bar.baz.\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "uri"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://example.com/a"
+          }
+         ],
+         [
+          "http://example.com/a",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ","
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "or"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "write"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "to"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "email"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "foo@bar.baz"
+          }
+         ],
+         [
+          "mailto:foo@bar.baz",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>See <a href=\"http://example.com/a\" class=\"uri\">http://example.com/a</a>, or write to <a href=\"mailto:foo@bar.baz\" class=\"email\">foo@bar.baz</a>.</p>\n"
+  },
+  {
+   "example": 2,
+   "line": 21,
+   "section": "Bare URIs (extension)",
+   "markdown": "Visit www.commonmark.org.\n",
+   "as": "Visit [www.commonmark.org](http://www.commonmark.org){.uri}.\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Visit"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [
+           "uri"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "www.commonmark.org"
+          }
+         ],
+         [
+          "http://www.commonmark.org",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Visit <a href=\"http://www.commonmark.org\" class=\"uri\">www.commonmark.org</a>.</p>\n"
+  }
+ ]
+}

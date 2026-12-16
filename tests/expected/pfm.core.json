@@ -258,7 +258,7 @@
   },
   {
    "example": 3,
-   "line": 41,
+   "line": 42,
    "section": "Link text",
    "markdown": "[a\n]{.x} and [b \n]{.x} and [\nc]{.x}\n",
    "as": "[a\n ]{.x} and [b\n ]{.x} and [\nc]{.x}\n",
@@ -366,7 +366,7 @@
   },
   {
    "example": 4,
-   "line": 61,
+   "line": 62,
    "section": "Link text",
    "markdown": "![ a figure ](/i.png)\n",
    "format": "pfm",
@@ -450,7 +450,7 @@
   },
   {
    "example": 5,
-   "line": 77,
+   "line": 78,
    "section": "Attributes",
    "markdown": "# h {}\n\n## {#e .c}\n\n`c`{} [a](b){} ![i](x){ } [s]{}\n\n[u]{class=\"a b\" id=\"1a\"} [v]{.44-1} [w]{#_x .c1.d} [x]{k='v w'}\n\n``` {}\ncode\n```\n",
    "format": "pfm",
@@ -668,7 +668,88 @@
   },
   {
    "example": 6,
-   "line": 103,
+   "line": 106,
+   "section": "Attributes",
+   "markdown": "{#foo .special}\nbar\n\n*hi*{.underline} `hi` {.c}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "{#foo"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".special}"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "bar"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "hi"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{.underline}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "hi"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "{.c}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>{#foo .special}\nbar</p>\n<p><em>hi</em>{.underline} <code>hi</code> {.c}</p>\n"
+  },
+  {
+   "example": 7,
+   "line": 123,
    "section": "Attributes",
    "markdown": "[a]{k=\"x \\\"y\\\" \\\\ \\$ \\q &amp;\"} [b]{k=x\"y\\}z} [c]{k= .c}\n[d]{k='x\ny'} [f]{é=1} [h]{_k=2} [g]{- .c}\n\n```{k=\"x\\\"y\"}\ncode\n```\n",
    "format": "pfm",
@@ -855,8 +936,8 @@
    "html": "<p><span data-k=\"x &quot;y&quot; \\ $ \\q &amp;\">a</span> <span data-k=\"x&quot;y}z\">b</span> <span class=\"c\" data-k=\"\">c</span>\n<span data-k=\"x y\">d</span> <span data-é=\"1\">f</span> [h]{_k=2} <span class=\"unnumbered c\">g</span></p>\n<pre data-k=\"x&quot;y\"><code>code</code></pre>\n"
   },
   {
-   "example": 7,
-   "line": 123,
+   "example": 8,
+   "line": 143,
    "section": "Attributes",
    "markdown": "[t]{}{.x} [b]{k=z&amp;} [e]{.c#i}\n",
    "as": "[t]{.x} [b]{k=\"z&\"} [e]\\{.c#i}\n",
@@ -929,8 +1010,8 @@
    "html": "<p><span class=\"x\">t</span> <span data-k=\"z&amp;\">b</span> [e]{.c#i}</p>\n"
   },
   {
-   "example": 8,
-   "line": 137,
+   "example": 9,
+   "line": 157,
    "section": "Attributes",
    "markdown": "# a{#x}\n\n# b`c`{.d}\n\n# e {#y} ##\n\ng{#w}\n===\n",
    "as": "# a\\{#x}\n\n# b`c`{.d}\n\n# e {#y}\n\ng\\{#w}\n===\n",
@@ -1030,8 +1111,8 @@
    "html": "<h1 id=\"ax\">a{#x}</h1>\n<h1 id=\"bc\">b<code class=\"d\">c</code></h1>\n<h1 id=\"y\">e</h1>\n<h1 id=\"gw\">g{#w}</h1>\n"
   },
   {
-   "example": 9,
-   "line": 165,
+   "example": 10,
+   "line": 185,
    "section": "Attributes",
    "markdown": "# A[^Ref] b^[c]\n\n[^Ref]: x\n",
    "format": "pfm",
@@ -1101,8 +1182,8 @@
    "html": "<h1 id=\"aref-b\">A<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> b<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></h1>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>x<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>c<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 10,
-   "line": 184,
+   "example": 11,
+   "line": 204,
    "section": "Attributes",
    "markdown": "a\n\n \n\nb\n\n|   |\n|---|\n| x |\n\n:  c \n\n| a\n|  \n| b\n",
    "format": "pfm",
@@ -1298,8 +1379,8 @@
    "html": "<p>a</p>\n<p> </p>\n<p>b</p>\n<table>\n<caption> c </caption>\n<thead>\n<tr>\n<th> </th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<div class=\"line-block\">a<br />\n <br />\nb</div>\n"
   },
   {
-   "example": 11,
-   "line": 227,
+   "example": 12,
+   "line": 247,
    "section": "A backslash at the end",
    "markdown": "# h\\\n\nd\\\n\n> e\\\n\n| f\\\n",
    "format": "pfm",
@@ -1377,8 +1458,8 @@
    "html": "<h1 id=\"h\">h<br />\n</h1>\n<p>d<br />\n</p>\n<blockquote>\n<p>e<br />\n</p>\n</blockquote>\n<div class=\"line-block\">f\\</div>\n"
   },
   {
-   "example": 12,
-   "line": 253,
+   "example": 13,
+   "line": 273,
    "section": "Code spans",
    "markdown": "` \\x `{=tex} `  c  ` ` d` `a\nb`{=tex}\n",
    "format": "pfm",
@@ -1446,8 +1527,8 @@
    "html": "<p> <code>c</code> <code>d</code> </p>\n"
   },
   {
-   "example": 13,
-   "line": 266,
+   "example": 14,
+   "line": 286,
    "section": "Fenced code's language",
    "markdown": "```C++\nx\n```\n\n```Python {.a}\ny\n```\n\n``` objective-c\nz\n```\n",
    "format": "pfm",
@@ -1505,8 +1586,8 @@
    "html": "<pre class=\"c++\"><code>x</code></pre>\n<pre class=\"python a\"><code>y</code></pre>\n<pre class=\"objectivec\"><code>z</code></pre>\n"
   },
   {
-   "example": 14,
-   "line": 289,
+   "example": 15,
+   "line": 309,
    "section": "Raw blocks",
    "markdown": "```{=html}\n<!-- a -->\n```\n",
    "format": "pfm",
@@ -1531,8 +1612,8 @@
    "html": "<!-- a -->\n"
   },
   {
-   "example": 15,
-   "line": 302,
+   "example": 16,
+   "line": 322,
    "section": "Entities",
    "markdown": "a&#32;b &#32;c e&amp;f\n",
    "format": "pfm",
@@ -1573,8 +1654,8 @@
    "html": "<p>a b  c e&amp;f</p>\n"
   },
   {
-   "example": 16,
-   "line": 314,
+   "example": 17,
+   "line": 334,
    "section": "After emphasis",
    "markdown": "*e*@f\n",
    "format": "pfm",
@@ -1610,8 +1691,8 @@
    "html": "<p><em>e</em>@f</p>\n"
   },
   {
-   "example": 17,
-   "line": 323,
+   "example": 18,
+   "line": 343,
    "section": "After emphasis",
    "markdown": "*a* b*@key\n",
    "format": "pfm",
@@ -1673,8 +1754,8 @@
    "html": "<p><em>a</em> b*<span class=\"citation\" data-cites=\"key\">@key</span></p>\n"
   },
   {
-   "example": 18,
-   "line": 336,
+   "example": 19,
+   "line": 356,
    "section": "Link destinations",
    "markdown": "[a](<my file.pdf>) [b](x\\|y&lt;) ![c](<a b.png>) [d]\n\n[d]: <p q{}.pdf>\n",
    "format": "pfm",
@@ -1786,8 +1867,8 @@
    "html": "<p><a href=\"my%20file.pdf\">a</a> <a href=\"x%7Cy%3C\">b</a> <img src=\"a%20b.png\" alt=\"c\" /> <a href=\"p%20q%7B%7D.pdf\">d</a></p>\n"
   },
   {
-   "example": 19,
-   "line": 350,
+   "example": 20,
+   "line": 370,
    "section": "Deviation: spaces without angle brackets",
    "markdown": "[a](my file.pdf)\n",
    "as": "\\[a\\](my file.pdf)\n",
@@ -1822,8 +1903,8 @@
    "html": "<p>[a](my file.pdf)</p>\n"
   },
   {
-   "example": 20,
-   "line": 361,
+   "example": 21,
+   "line": 381,
    "section": "Deviation: spaces without angle brackets",
    "markdown": "[a](/u \"one\n  two\") and [b]\n\n[b]: /v 'three  \nfour'\n",
    "format": "pfm",
@@ -1896,8 +1977,8 @@
    "html": "<p><a href=\"/u\" title=\"one two\">a</a> and <a href=\"/v\" title=\"three four\">b</a></p>\n"
   },
   {
-   "example": 21,
-   "line": 377,
+   "example": 22,
+   "line": 397,
    "section": "Indentation",
    "markdown": "a `b\n   c` \\foo{d\n   e} f\n   g\n",
    "format": "pfm",
@@ -1962,8 +2043,8 @@
    "html": "<p>a <code>b    c</code>  f\ng</p>\n"
   },
   {
-   "example": 22,
-   "line": 391,
+   "example": 23,
+   "line": 411,
    "section": "Raw HTML",
    "markdown": "<!-- a comment -->\n\ntext\n",
    "format": "pfm",
@@ -1997,8 +2078,8 @@
    "html": "<!-- a comment -->\n<p>text</p>\n"
   },
   {
-   "example": 23,
-   "line": 408,
+   "example": 24,
+   "line": 428,
    "section": "Raw HTML",
    "markdown": "`<noscript>`{=html}b`</noscript>`{=html} c\n\nx `<P>`{=html}b`</P>`{=html} `<note>`{=html}c`<note/>`{=html} `<video>`{=html}\n",
    "format": "pfm",
@@ -2107,8 +2188,8 @@
    "html": "<p><noscript>b</noscript> c</p>\n<p>x <P>b</P> <note>c<note/> <video></p>\n"
   },
   {
-   "example": 24,
-   "line": 427,
+   "example": 25,
+   "line": 447,
    "section": "Interrupting a paragraph",
    "markdown": "text\n- not a list\n***\n::: not a div\n> not a quote\n```\ncode\n```\n\n- a\n  - a sublist\n- and an item\n",
    "format": "pfm",
@@ -2301,8 +2382,8 @@
    "html": "<p>text\n- not a list\n***\n::: not a div\n&gt; not a quote</p>\n<pre><code>code</code></pre>\n<ul>\n<li>a\n<ul>\n<li>a sublist</li>\n</ul></li>\n<li>and an item</li>\n</ul>\n"
   },
   {
-   "example": 25,
-   "line": 461,
+   "example": 26,
+   "line": 481,
    "section": "Interrupting a paragraph",
    "markdown": "[a]: /u\n- list\n\n[b]: /v\n***\n\n- item\n| not a line block\n",
    "format": "pfm",
@@ -2390,8 +2471,8 @@
    "html": "<ul>\n<li>list</li>\n</ul>\n<hr />\n<ul>\n<li>item\n| not a line block</li>\n</ul>\n"
   },
   {
-   "example": 26,
-   "line": 484,
+   "example": 27,
+   "line": 504,
    "section": "Interrupting a paragraph",
    "markdown": "1.  a\n\n    > q\nlazy\n1.  b\n\n- c\n\n  ::: d\n  x\n  - y\n  :::\n",
    "format": "pfm",
@@ -2523,8 +2604,8 @@
    "html": "<ol type=\"1\">\n<li><p>a</p>\n<blockquote>\n<p>q\nlazy</p>\n</blockquote></li>\n<li><p>b</p></li>\n</ol>\n<ul>\n<li><p>c</p>\n<div class=\"d\">\nx\n<ul>\n<li>y</li>\n</ul>\n</div></li>\n</ul>\n"
   },
   {
-   "example": 27,
-   "line": 522,
+   "example": 28,
+   "line": 542,
    "section": "Interrupting a paragraph",
    "markdown": "text\n[^1]: is a reference.\n\n[^1]: one\n[^2]: two\n\nand[^2]\n",
    "format": "pfm",
@@ -2616,8 +2697,8 @@
    "html": "<p>text\n<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>: is a reference.</p>\n<p>and<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>two<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 28,
-   "line": 546,
+   "example": 29,
+   "line": 566,
    "section": "Interrupting a paragraph",
    "markdown": "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
    "format": "pfm",
@@ -2711,8 +2792,8 @@
    "html": "<ol type=\"1\">\n<li>In:\n<ol type=\"a\">\n<li>each</li>\n<li>for</li>\n</ol></li>\n<li>The</li>\n</ol>\n"
   },
   {
-   "example": 29,
-   "line": 572,
+   "example": 30,
+   "line": 592,
    "section": "A div's closing fence in code",
    "markdown": "::: note\n```markdown\n::: {.panel}\ntext\n:::\n```\n:::\n\nafter\n",
    "format": "pfm",
@@ -2766,8 +2847,8 @@
    "html": "<div class=\"note\">\n<pre class=\"markdown\"><code>::: {.panel}\ntext\n:::</code></pre>\n</div>\n<p>after</p>\n"
   },
   {
-   "example": 30,
-   "line": 591,
+   "example": 31,
+   "line": 611,
    "section": "A div's closing fence in code",
    "markdown": "::: a\n<!--\n:::\n-->\n$$\n:::\n$$\n:::\n",
    "format": "pfm",
@@ -2820,8 +2901,8 @@
    "html": "<div class=\"a\">\n<!--\n:::\n-->\n<p><span class=\"math display\">\\[:::\\]</span></p>\n</div>\n"
   },
   {
-   "example": 31,
-   "line": 613,
+   "example": 32,
+   "line": 633,
    "section": "A div's closing fence in code",
    "markdown": "::: a\n```\n:::\n\nafter\n",
    "as": "::: a\n```\n```\n:::\n\nafter\n",
@@ -2874,8 +2955,8 @@
    "html": "<div class=\"a\">\n<pre><code></code></pre>\n</div>\n<p>after</p>\n"
   },
   {
-   "example": 32,
-   "line": 643,
+   "example": 33,
+   "line": 663,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n    - b\n\n- c\n",
    "format": "pfm",
@@ -2936,8 +3017,8 @@
    "html": "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul></li>\n<li>c</li>\n</ul>\n"
   },
   {
-   "example": 33,
-   "line": 658,
+   "example": 34,
+   "line": 678,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n- b\n\n- c\n\ntext\n<div>\n",
    "format": "pfm",
@@ -3013,8 +3094,8 @@
    "html": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n<li><p>c</p></li>\n</ul>\ntext\n<div>\n\n</div>\n"
   },
   {
-   "example": 34,
-   "line": 683,
+   "example": 35,
+   "line": 703,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "T\n\n: d1,\n:   d2\n\nx\n",
    "format": "pfm",
@@ -3078,8 +3159,8 @@
    "html": "<dl>\n<dt>T</dt>\n<dd>\nd1,\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n"
   },
   {
-   "example": 35,
-   "line": 707,
+   "example": 36,
+   "line": 727,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a  \n- b\\\n- c\n",
    "format": "pfm",
@@ -3141,8 +3222,8 @@
    "html": "<ul>\n<li>a<br />\n</li>\n<li>b<br />\n</li>\n<li>c</li>\n</ul>\n"
   },
   {
-   "example": 36,
-   "line": 730,
+   "example": 37,
+   "line": 750,
    "section": "Metadata values",
    "markdown": "---\na: 1. Unpacking the blowup\nb: \"- x\"\nc: \"# h\"\nd: \"% t\"\ne: \"> q\"\nf: \"1. x\\n2. y\"\ng: |\n  1. z\n---\n\ntext\n",
    "format": "pfm",
@@ -3312,8 +3393,8 @@
    "html": "<p>text</p>\n"
   },
   {
-   "example": 37,
-   "line": 753,
+   "example": 38,
+   "line": 773,
    "section": "Metadata values",
    "markdown": "---\na: [yes, no, on, off, y, n, Yes, true, False, TRUE]\nb: [.5, -.5e-1, 5., +.inf, -.Inf, .nan, 0o17, 0x1F, 017, 1_000, 0b1]\nc: [!!bool 'true', !!int '07', !!float 1, !!null '', !local true, ! 1]\nyes: 1\n1.0: 2\n~: 3\n0x1F: 4\n'null': 5\n---\n\ntext\n",
    "format": "pfm",
@@ -3614,8 +3695,8 @@
    "html": "<p>text</p>\n"
   },
   {
-   "example": 38,
-   "line": 778,
+   "example": 39,
+   "line": 798,
    "section": "Identifiers made unique",
    "markdown": "# A\n\n# A\n\n# A {#a-1}\n\n# A\n",
    "format": "pfm",
@@ -3701,8 +3782,8 @@
    "html": "<h1 id=\"a\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-2\">A</h1>\n"
   },
   {
-   "example": 39,
-   "line": 793,
+   "example": 40,
+   "line": 813,
    "section": "Identifiers made unique",
    "markdown": "# x {#x-1}\n\n# x\n\n# x\n",
    "format": "pfm",
@@ -3771,8 +3852,8 @@
    "html": "<h1 id=\"x-1\">x</h1>\n<h1 id=\"x\">x</h1>\n<h1 id=\"x-2\">x</h1>\n"
   },
   {
-   "example": 40,
-   "line": 805,
+   "example": 41,
+   "line": 825,
    "section": "Identifiers made unique",
    "markdown": "# 1. Intro\n\n# !!!\n\n## !!!\n\n# section\n",
    "format": "pfm",
@@ -3865,8 +3946,8 @@
    "html": "<h1 id=\"intro\">1. Intro</h1>\n<h1 id=\"section\">!!!</h1>\n<h2 id=\"section-1\">!!!</h2>\n<h1 id=\"section-2\">section</h1>\n"
   },
   {
-   "example": 41,
-   "line": 827,
+   "example": 42,
+   "line": 847,
    "section": "Metadata strings",
    "markdown": "---\na: \"one line\"\nb: |\n  two\n\n  paras\nc:\n  - \"- item\"\n  - \"# h\"\nd: \"*e*\\n\\nf\"\n---\n\nt\n",
    "format": "pfm",
@@ -3991,8 +4072,8 @@
    "html": "<p>t</p>\n"
   },
   {
-   "example": 42,
-   "line": 849,
+   "example": 43,
+   "line": 869,
    "section": "Note numbers and metadata",
    "markdown": "---\ntitle: x [@k2] ^[m]\n---\n\na[^1] [@k]\n\n[^1]: n\n",
    "format": "pfm",
@@ -4112,8 +4193,8 @@
    "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> <span class=\"citation\" data-cites=\"k\">[@k]</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 43,
-   "line": 869,
+   "example": 44,
+   "line": 889,
    "section": "Link destinations, percent-encoded",
    "markdown": "[a](<b c>) [d](e\"f) [g](h|i) [j](é{k})\n",
    "format": "pfm",
@@ -4225,8 +4306,8 @@
    "html": "<p><a href=\"b%20c\">a</a> <a href=\"e%22f\">d</a> <a href=\"h%7Ci\">g</a> <a href=\"é%7Bk%7D\">j</a></p>\n"
   },
   {
-   "example": 44,
-   "line": 877,
+   "example": 45,
+   "line": 897,
    "section": "Attribute values",
    "markdown": "# H {#id .c k=\"v a\" k2='x y' k3=bare -}\n",
    "format": "pfm",
@@ -4277,8 +4358,8 @@
    "html": "<h1 class=\"c unnumbered\" data-k=\"v a\" data-k2=\"x y\" data-k3=\"bare\" id=\"id\">H</h1>\n"
   },
   {
-   "example": 45,
-   "line": 883,
+   "example": 46,
+   "line": 903,
    "section": "Attribute values",
    "markdown": "[t]{k=\"a\\\"b &amp; c\" .1x}\n",
    "format": "pfm",
@@ -4340,8 +4421,8 @@
    "html": "<p>[t]{k=“a\"b &amp; c” .1x}</p>\n"
   },
   {
-   "example": 46,
-   "line": 889,
+   "example": 47,
+   "line": 909,
    "section": "Attribute values",
    "markdown": "[t]{1k=v}\n",
    "format": "pfm",
@@ -4368,8 +4449,8 @@
    "html": "<p>[t]{1k=v}</p>\n"
   },
   {
-   "example": 47,
-   "line": 895,
+   "example": 48,
+   "line": 915,
    "section": "Attribute values",
    "markdown": "[t]{k=\"a\nb\"}\n",
    "format": "pfm",
@@ -4413,8 +4494,8 @@
    "html": "<p><span data-k=\"a b\">t</span></p>\n"
   },
   {
-   "example": 48,
-   "line": 902,
+   "example": 49,
+   "line": 922,
    "section": "Attribute values",
    "markdown": "[t]{k=}\n",
    "format": "pfm",
@@ -4458,8 +4539,8 @@
    "html": "<p><span data-k=\"\">t</span></p>\n"
   },
   {
-   "example": 49,
-   "line": 908,
+   "example": 50,
+   "line": 928,
    "section": "Attribute values",
    "markdown": "[t]{k=a\\ b}\n",
    "format": "pfm",
@@ -4501,6 +4582,80 @@
     ]
    },
    "html": "<p><span data-k=\"a b\">t</span></p>\n"
+  },
+  {
+   "example": 51,
+   "line": 943,
+   "section": "CommonMark's syntax",
+   "markdown": "**Time: **overnight\n\n # Heading\n\n> foo\n---\n",
+   "as": "\\*\\*Time: \\*\\*overnight\n\n# Heading\n\n> foo\n> —\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "**Time:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "**overnight"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Heading"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "foo"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "—"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>**Time: **overnight</p>\n<h1 id=\"heading\">Heading</h1>\n<blockquote>\n<p>foo\n—</p>\n</blockquote>\n"
   }
  ]
 }

@@ -12,7 +12,7 @@ for that AST.
 short caption, read as inlines (pandoc's LaTeX writer gives it to
 `\caption[...]`).
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a | b |
 |---|---|
 | 1 | 2 |
@@ -103,7 +103,7 @@ short caption, read as inlines (pandoc's LaTeX writer gives it to
 ]
 ````````````````````````````````
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a |
 |---|
 | 1 |
@@ -168,7 +168,7 @@ definition's are (`definition_lists.md`): to the column of its text. Its
 paragraphs are then `Para`s. The table's attributes stay at the end of
 its first paragraph.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a | b |
 |---|---|
 | 1 | 2 |
@@ -279,7 +279,7 @@ After the table.
 A caption's first paragraph may be only attributes, or `{}`; the caption
 is then its other blocks.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a |
 |---|
 | 1 |
@@ -344,7 +344,7 @@ is then its other blocks.
 
 Blocks not indented are not the caption's:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a |
 |---|
 | 1 |
@@ -408,7 +408,7 @@ Not the caption.
 Only a `:` caption after its table has blocks; a `Table:` caption, or
 one before the table, is a paragraph, as in pandoc.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_captions_x
 | a |
 |---|
 | 1 |

@@ -412,7 +412,7 @@ x[^1] y[^1] @c
 A definition whose label is a key: CommonMark reads it as a definition,
 before any inline.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 28
 [@a]
 
 [@a]: /u

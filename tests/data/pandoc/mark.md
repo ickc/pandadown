@@ -14,3 +14,15 @@ a ==b *c*== d ==e= f== x==y==
 .
 <p><mark><em>a</em></mark> and a === b ===</p>
 ````````````````````````````````
+
+A `==` with spaces on both sides neither opens nor closes, so it is text
+inside a mark (DEVIATIONS.md, 45); pandoc reads it so as a span of class
+`mark`:
+
+```````````````````````````````` example deviation 45
+==a == b==
+.
+<p><mark>a == b</mark></p>
+.
+[a == b]{.mark}
+````````````````````````````````

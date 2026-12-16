@@ -15,7 +15,7 @@ dashes), as CommonMark's spec has it. pandoc's markdown reads a run
 greedily instead, `---` then `--` then a hyphen left over (`----` is
 `—-`): a deviation.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 39
 a--b a---b a----b a-----b a------b a-------b
 .
 <p>a–b a—b a––b a—–b a——b a—––b</p>
@@ -42,7 +42,7 @@ pandoc's markdown opens no single quote right after emphasis closes (as
 right after a word); by the delimiter rules, as in commonmark.js, one may
 open there: a deviation.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native 40
 *c*'d'
 .
 <p><em>c</em>‘d’</p>

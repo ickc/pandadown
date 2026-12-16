@@ -95,7 +95,7 @@ pandoc reads markdown right after a `<div>` tag, or right before
 line (DESIGN.md: markdown_in_html_blocks is out of scope). pandoc reads
 the raw block so when it is written with raw_attribute:
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 24
 <div class="x">
 **a**
 </div>

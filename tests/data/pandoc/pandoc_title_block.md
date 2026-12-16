@@ -95,3 +95,20 @@ x
 .
 <p>x</p>
 ````````````````````````````````
+
+A title's inlines are read before the document, so a link by reference in
+it is text, as if no definition were there (DEVIATIONS.md, 46); pandoc
+reads the title with the document's definitions. pandoc reads it so with
+the brackets escaped:
+
+```````````````````````````````` example deviation 46
+% [a]
+
+[a]: /u
+.
+
+.
+% \[a\]
+
+[a]: /u
+````````````````````````````````

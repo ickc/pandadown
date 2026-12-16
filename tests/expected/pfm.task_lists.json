@@ -448,7 +448,76 @@
   },
   {
    "example": 7,
-   "line": 94,
+   "line": 97,
+   "section": "After the box",
+   "markdown": "- [ ]\n  text\n- [x]\n\n  para\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "["
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "]"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☒"
+          }
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "para"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><p>[ ]\ntext</p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" /></label></p>\n<p>para</p></li>\n</ul>\n"
+  },
+  {
+   "example": 8,
+   "line": 116,
    "section": "In a definition",
    "markdown": "term\n:   [x] d\n\nterm 2\n\n:   [ ] e\n",
    "format": "pfm",

@@ -39,8 +39,8 @@ Not here:
 - **The HTML writer** on ASTs pandoc's writer gets wrong (DESIGN.md, "The
   HTML writer on any AST", `tests/html_writer_known.txt`), but for the
   macro definitions of 35, a choice about pfm's own documents.
-- **Citations' note numbers**, which a later change decides (DESIGN.md,
-  "Citations: implemented").
+- **Citations' note numbers** around an inline link, which a later change
+  decides (DESIGN.md, "Citations: implemented"); but 49.
 - **Bugs**: pandadown's issues labelled `bug`, each with its closing
   condition.
 
@@ -187,9 +187,11 @@ entries 23 on are pfm's.
 
 - **Formats:** commonmark_x (implicit_header_references), pfm.
 - **pandadown:** `# [Foo]` defines no label `[foo]` with brackets, so
-  `![[foo]]` is no reference to it.
+  `![[foo]]` is no reference to it. In pfm, `[[[foo]]]: /url` is no
+  reference definition either, but text.
 - **pandoc:** commonmark-extensions makes the heading's text a label as
-  written and then finds it for `![[foo]]`.
+  written and then finds it for `![[foo]]`; pandoc's markdown reads
+  `[[[foo]]]: /url` as the definition of `[[foo]]`.
 - **Why:** the spec (no unescaped brackets in a label; issue #17;
   DESIGN.md, "Upstream issues", 15).
 - **Examples:** `tests/deviations.rs`.
@@ -290,15 +292,19 @@ entries 23 on are pfm's.
 - **Formats:** pfm.
 - **pandadown:** where pandoc's markdown has a syntax of its own for what
   CommonMark also reads, pfm reads CommonMark's: emphasis by its flanking
-  rules (`**Time: **overnight` is no strong emphasis), an ATX heading
-  indented by up to three spaces, a bullet of another character starting
-  a new list, a block quote's list going on in lazy lines, a setext
-  underline that is no lazy line.
+  rules (`**Time: **overnight` is no strong emphasis; `***a***` is
+  emphasis around strong emphasis), an ATX heading indented by up to
+  three spaces, a bullet of another character starting a new list, a
+  block quote's list going on in lazy lines, a setext underline that is no
+  lazy line, CommonMark's containers (only a paragraph takes lazy lines,
+  so a line block in a block quote ends at a line without `>`; an item
+  that begins empty ends at a line that is not indented; a line of spaces
+  is blank), an unclosed fence that runs to the end of its container.
 - **pandoc:** its markdown's own rules (on CommonMark's 652 examples, it
   reads 219 otherwise).
 - **Why:** the reading rule (the spec); Kolen, 2026-10-02 (DESIGN.md,
   "Open questions", 8: keep CommonMark's, the sources get fixed).
-- **Examples:** pfm.core:51.
+- **Examples:** pfm.core:51, `tests/deviations.rs`.
 
 ## 24. HTML blocks are CommonMark's
 
@@ -330,9 +336,11 @@ entries 23 on are pfm's.
 - **pandadown:** a `---` block after the document's first line is a
   thematic break and what follows.
 - **pandoc:** its markdown reads a metadata block anywhere.
-- **Why:** commonmark_x's reading of the extension, which pfm keeps
-  (`tests/data/pandoc/EXTENSIONS.md` records markdown's); no spec decides
-  it and no decision is recorded yet, so it is Kolen's to confirm.
+- **Why:** decided by Claude under the reading rule, 2026-12-16, Kolen's
+  to overrule: commonmark_x's reading of the extension, which pfm keeps
+  (`tests/data/pandoc/EXTENSIONS.md` records markdown's); a `---` line in
+  prose never turns into metadata; none of the private corpus's 974 files
+  has a block below the top that pandoc reads.
 - **Examples:** `tests/deviations.rs`.
 
 ## 27. A link destination with spaces needs angle brackets
@@ -441,15 +449,16 @@ entries 23 on are pfm's.
 - **Why:** CommonMark's way (blocks first).
 - **Examples:** pfm.raw_tex:21, pfm.raw_tex:22.
 
-## 38. A raw TeX group does not cross a blank line
+## 38. Raw TeX does not cross a blank line
 
 - **Formats:** pfm.
-- **pandadown:** a blank line ends the paragraph first; the group does not
-  close.
-- **pandoc:** reads the group over the blank line, so the paragraph goes
-  on.
+- **pandadown:** a blank line ends the paragraph first; a group does not
+  close, and a command takes no argument after it (`a \b`, a blank line,
+  `x`: `\b` alone, then a paragraph).
+- **pandoc:** reads the group, or the command's argument, over the blank
+  line, so the paragraph goes on.
 - **Why:** CommonMark's way (blocks first).
-- **Examples:** pfm.raw_tex:23.
+- **Examples:** pfm.raw_tex:23, `tests/deviations.rs`.
 
 ## 39. Dashes as CommonMark's smart spec splits them
 
@@ -539,3 +548,91 @@ entries 23 on are pfm's.
 - **pandoc:** its markdown takes a scheme or an email address only.
 - **Why:** the reading rule (the spec: `tests/data/ext/autolinks.md`).
 - **Examples:** pfm.autolink_bare_uris:2.
+
+## 48. Quotes pair by CommonMark's delimiter rules
+
+- **Formats:** pfm (smart).
+- **pandadown:** quotes open and close as commonmark.js pairs them, by
+  the delimiter rules: `"_".` is `“_”.`. (40 is one case of it.)
+- **pandoc:** its markdown pairs quotes with its own parser: `“_“.`.
+- **Why:** the reading rule (the spec: `tests/data/ext/smart.md`, "the
+  same method ... as is used in emphasis parsing"; commonmark.js where
+  CommonMark's implementations differ, DESIGN.md "Upstream issues", 4).
+  Where pfm reads otherwise than commonmark.js it is ickc/pandadown#64.
+- **Examples:** `tests/deviations.rs`.
+
+## 49. A note reference with no note takes no note number
+
+- **Formats:** pfm (citations, footnotes).
+- **pandadown:** `[^1]` with no note `[^1]` is text and counts for no
+  citation's note number: in `@a [^1] @f`, `@f` is 2.
+- **pandoc:** counts it as a note, then reads it as text: `@f` is 3.
+- **Why:** decided by Claude under the reading rule, 2026-12-16, Kolen's
+  to overrule: note numbers count notes and citations in document order
+  (Kolen, 2026-12-16, for the numbers around inline links); text is no
+  note.
+- **Examples:** `tests/deviations.rs`
+  (`a_note_reference_with_no_note_takes_no_number`).
+
+## 50. A `*` that closes nothing in a citation's brackets is text
+
+- **Formats:** pfm (citations).
+- **pandadown:** `[@b x*]` is a citation, its suffix `x*`.
+- **pandoc:** with a `*` in some places of the suffix (`[@b*]`, `[@b x*]`,
+  `[@b *x]`, but not `[@b x* y]`) reads no citation in the brackets, only
+  `@b` in text.
+- **Why:** CommonMark's way (the brackets are matched first, as a link's;
+  a delimiter that closes nothing is text).
+- **Examples:** `tests/deviations.rs`.
+
+## 51. An inline HTML comment does not cross a blank line
+
+- **Formats:** pfm (raw_html).
+- **pandadown:** after a line of text, `<!-- b`, a blank line, `c -->` is
+  text in two paragraphs: a comment does not interrupt a paragraph
+  (`core.md`, "Interrupting a paragraph"), and the blank line ends the
+  paragraph before the comment can close.
+- **pandoc:** reads one raw inline comment over the blank line.
+- **Why:** CommonMark's way (blocks first). A comment of its own, after a
+  blank line, is an HTML block, as in CommonMark.
+- **Examples:** `tests/deviations.rs`.
+
+## 52. A div's closing fence is at least as long as its opening one
+
+- **Formats:** pfm (fenced_divs).
+- **pandadown:** after `::::: {.foo}`, a line `:::` is text in the div;
+  `::::::` closes it.
+- **pandoc:** its markdown closes a div with any fence of three colons or
+  more.
+- **Why:** the reading rule (the spec: `tests/data/ext/fenced_divs.md`).
+- **Examples:** `tests/deviations.rs`.
+
+## Random and real documents
+
+`scripts/difftest.py --formats pfm --neutral --classify` sorts every
+random document that pfm and pandoc's markdown read differently into the
+classes of `scripts/diffclass.py`, each checked (DESIGN.md,
+"Validation"): the entries above by number (6, 7, 14, 23, 24, 25, 33, 38,
+39, 41, 46, 48, 49, 50, 51, 52), pfm's own extensions, and the open bugs
+(#59, #64, #65, #66). What fits none is unexplained, and fails. On seeds
+1, 2 and 3 (3,000 documents each, 2026-12-16): 85, 77 and 87 differ:
+
+| class | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| 39 dashes | 27 | 19 | 25 |
+| 48 quotes as commonmark.js | 12 | 21 | 22 |
+| #64 quotes not commonmark.js's | 38 | 27 | 28 |
+| 6 a tag after a line of text | 4 | | 2 |
+| 38 raw TeX over a blank line | 1 | 1 | 2 |
+| 49 a note reference with no note | 1 | 2 | 1 |
+| 25 simple tables | 1 | 2 | |
+| #65 a list below a definition | 1 | 1 | 1 |
+| 23 CommonMark's syntax | | 2 | |
+| 7, 14 | | 1, 1 | |
+| 33, 24, 46, 50, #66 | | | 2, 1, 1, 1, 1 |
+| unexplained | 0 | 0 | 0 |
+
+The private corpus (974 files): 70 differ, in 23 (30 files), smart_x
+(14), 24 (13), 41 (7), #64 (6), 39 and 51 (3 each), 25, 48, 52 and #59
+(1 each), none unexplained (a file in each of its classes; 11 of them
+sorted by hand from their minimised pieces).

@@ -61,10 +61,6 @@ NAMES = {
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
     "table_syntax": "pfm's own table_syntax",
-    "#59": "issue #59: `p. 222` is an ordered list in pfm",
-    "#64": "issue #64: pfm's smart quotes are not commonmark.js's",
-    "#65": "issue #65: a list marker below a definition is a lazy line",
-    "#66": "issue #66: `(i)` after another list is a letter, not a roman numeral",
     "cm": "CommonMark's reading (commonmark.js), no entry named",
 }
 
@@ -220,8 +216,9 @@ def own_extensions(state):
 
 def smart(state):
     """With smart off on both sides they agree: then the dialect if pfm's
-    quotes are pandoc's commonmark_x's (quotes by the delimiter rules),
-    else the issue of pfm's quotes, #64."""
+    quotes are pandoc's commonmark_x's (quotes by the delimiter rules, as
+    commonmark-hs pairs them: #64 asked for commonmark.js's before pfm's
+    base was commonmark_x's); else nothing explains it."""
     text, f, o = state
     if not same(pfm(text, f + "-smart"), pandoc(text, o + "-smart")):
         return None
@@ -229,7 +226,7 @@ def smart(state):
     theirs = cmx(text, cmx_syntax(f))
     if theirs is not None and quotes_of(unquote(pfm(text, cmx_syntax(f)))) == quotes_of(unquote(theirs)):
         return ["dialect"], off
-    return ["#64"], off
+    return None
 
 
 def cmx_syntax(f: str) -> str:
@@ -445,19 +442,6 @@ def undefined_notes(state):
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
 
 
-def definition_lazy(state):
-    """#65 (an issue): a list marker's line below a definition, outside it,
-    is a lazy line in pfm; pandoc's markdown and commonmark_x end the
-    definition and start a list. A blank line before each such line, where
-    pandoc reads the same, gives pfm's reading pandoc's."""
-    text, f, o = state
-    if '"DefinitionList"' not in json.dumps(pfm(text, f)):
-        return None
-    want = pandoc(text, o)
-    t = rewrite_each(text, LIST_LINE, lambda m: "\n" + m.group(), lambda t: pandoc(t, o) == want)
-    return (["#65"], (t, f, o)) if t != text else None
-
-
 BRACKETED_LABEL = re.compile(r"(?m)^ {0,3}\[(?=[^\n]*\[[^\n]*\]:)")
 
 
@@ -557,10 +541,12 @@ def without_list_styles(x):
 
 
 def roman_letters(state):
-    """#66 (an issue): a marker that is a letter or a roman numeral (`i`,
-    `v`, `x`...) and continues no list is a letter to pfm after another
-    list, a numeral to pandoc's markdown. Checked: the lists' styles taken
-    out, the readings agree, and each list that differs is such a one."""
+    """The dialect: a marker that is a letter or a roman numeral (`i`,
+    `v`, `x`...) and continues no list is a letter after another list to
+    pfm, as to pandoc's commonmark_x, a numeral to pandoc's markdown
+    (#66, before pfm's base was commonmark_x's). Checked: the lists'
+    styles taken out, the readings agree, each list that differs is such
+    a one, and pfm's lists' styles are commonmark_x's."""
     text, f, o = state
     a, b = pfm(text, f), pandoc(text, o)
     if without_list_styles(a) != without_list_styles(b):
@@ -571,7 +557,11 @@ def roman_letters(state):
         x[1].replace("Alpha", "Roman") == y[1] and ROMAN.get(letter(x[0]).lower()) == y[0] for x, y in pairs
     ):
         return None
-    return ["#66"], None
+    c = cmx_syntax(f)
+    theirs = cmx(text, c)
+    if theirs is None or list_styles(pfm(text, c)) != list_styles(theirs):
+        return None
+    return ["dialect"], None
 
 
 def title_block(state):
@@ -618,14 +608,21 @@ PAGE = re.compile(r"(?m)^([ \t>*+-]*)p\. (?=\d)")
 
 
 def page_numbers(state):
-    """#59 (an issue): `p. 222` at a line's start is an ordered list in
-    pfm, a paragraph in pandoc's markdown. Each written `p\\. 222`, which
-    pandoc reads the same (smart's no-break space aside)."""
+    """The dialect: `p. 222` at a line's start is an ordered list in pfm,
+    as in pandoc's commonmark_x (fancy_lists), a paragraph in pandoc's
+    markdown (#59, before pfm's base was commonmark_x's). Each written
+    `p\\. 222`, which pandoc's markdown reads the same (smart's no-break
+    space aside), where commonmark_x reads each such line as pfm does."""
     text, f, o = state
     t = PAGE.sub(lambda m: m.group(1) + "p\\. ", text)
     if t == text or not same(pandoc(t, o + "-smart"), pandoc(text, o + "-smart")):
         return None
-    return ["#59"], (t, f, o)
+    c = cmx_syntax(f)
+    for m in re.finditer(r"(?m)^[ \t>*+-]*p\. \d.*$", text):
+        line = m.group().lstrip(" \t>*+-") + "\n"
+        if pfm(line, c) != cmx(line, c):
+            return None
+    return ["dialect"], (t, f, o)
 
 
 def trimmed(blocks):
@@ -955,7 +952,6 @@ STEPS = [
     spaced_scripts,
     tex_over_blank_lines,
     undefined_notes,
-    definition_lazy,
     labels_with_brackets,
     lazy_lines,
     cite_stars,

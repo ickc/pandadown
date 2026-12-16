@@ -747,9 +747,11 @@ classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
 entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53), pfm's
-own extensions, the open bugs (#59, #64, #65, #66) and one open fault
-not yet filed (`cell-ids`: a heading in a grid table's cell gets no
-identifier). What fits none is unexplained, and fails. On seeds 1, 2 and
+own extensions, and one open fault not yet filed (`cell-ids`: a heading
+in a grid table's cell gets no identifier). The issues that had classes
+(#59, #64, #65, #66) read as commonmark_x now: #65 as pandoc's markdown
+too, the others as commonmark_x's dialect. What fits none is
+unexplained, and fails. On seeds 1, 2 and
 3 (3,000 documents each, 2026-12-16, after the change of base): 27, 15
 and 24 differ (85, 77 and 87 before it, mostly dashes and quotes, now
 commonmark_x's):
@@ -778,8 +780,8 @@ differ each.
 The private corpus (974 files, 2026-12-16): 499 differ from pandoc's
 markdown (70 before the change of base), none unexplained and none
 sorted by hand (before it, 11 were): commonmark_x's AST conventions in
-304 files (293 of them nothing else), commonmark_x's dialect in 202 (167
-nothing else), smart_x 14, 53 8, #65 7, attributes 6, emoji 1, 25 1.
+303 files (293 of them nothing else), commonmark_x's dialect in 202 (172
+nothing else), smart_x 14, 53 7, attributes 6, emoji 1, 25 1.
 Between `main`'s build and this one, 488 files read otherwise: 325 only
 by the AST conventions, 63 in their inlines with the same block
 structure, and 100 in their block structure (all of the dialect: a list,

@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 7,
+   "line": 8,
    "section": "Blank before blockquote (extension)",
    "markdown": "text\n> not a quote\n\n- a\n  > nor this\n",
    "format": "pfm+blank_before_blockquote",

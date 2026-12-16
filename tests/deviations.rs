@@ -215,7 +215,12 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "- a\n    \n    ## Q\n",
         "<ul>\n<li><p>a</p>\n<h2 id=\"q\">Q</h2></li>\n</ul>\n",
     ),
-    (23, "pfm", "***a***\n", "<p><em><strong>a</strong></em></p>\n"),
+    (
+        23,
+        "pfm",
+        "***a***\n",
+        "<p><em><strong>a</strong></em></p>\n",
+    ),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
     (

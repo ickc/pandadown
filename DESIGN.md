@@ -575,14 +575,15 @@ pandoc's markdown does not.
 7. **Two code spans side by side** (`[Code "a", Code "b"]`; every
    flavour): their backticks would meet, and nothing between them reads
    as nothing (pandoc's writer writes `` `a``b` `` too, one span).
-8. **An image alone in a tight list's item that is not a figure** (pfm):
-   it reads as one (pandoc's markdown too).
+8. *Withdrawn* (2026-12-16): an image alone in a tight list's item read
+   as a figure; pfm makes a figure only from a paragraph now, as
+   commonmark_x does.
 9. **A heading over several lines** (pfm; pandoc only): written as a
    setext heading, which pfm reads as CommonMark does and pandoc's
    markdown reads only on one line.
-10. **Raw TeX over several lines first in a paragraph** (pfm): there it
-    would read as a raw block, so it is written in a raw code span, where
-    its line endings read as spaces.
+10. *Withdrawn* (2026-12-16): raw TeX over several lines first in a
+    paragraph is written in a raw code span, whose line endings pfm now
+    keeps, as commonmark_x does.
 11. **Display math that ends in a backslash** (pfm, commonmark_x): `$$a\$$`
     has no closer.
 12. **Emphasis inside emphasis that opens mid-word** (`o*b***b*o*`; the
@@ -593,9 +594,10 @@ pandoc's markdown does not.
     `&#10;` would be text; an empty paragraph is what is written.
 14. **A heading that begins with a line ending** (every flavour): the
     heading's text is trimmed.
-15. **An AST that no reader of the flavour makes**: a `Str` with a space,
-    `Underline` or a line block in the CommonMark flavours (pfm reads
-    them all), an empty task item's paragraph in a loose list
+15. **An AST that no reader of the flavour makes**: a `Str` with a
+    space, a break at a block's end, an empty code span (every flavour;
+    pfm since 2026-12-16), `Underline` or a line block in the CommonMark
+    flavours (pfm reads them), an empty task item's paragraph in a loose list
     (`reverse.md`), and in pfm a citation whose text is not its source
     text (the reader puts the source text there; the writer builds the
     text from the citations, as pandoc's writer does). The writer writes

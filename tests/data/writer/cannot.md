@@ -106,14 +106,15 @@ $\sim 120%$
 ```a``b```
 ````````````````````````````````
 
-### 8. An image alone in a tight list's item that is not a figure
+### 8. Withdrawn: an image alone in a tight list's item
 
-```````````````````````````````` example json flavours=pfm cannot=8
+pfm makes a figure only from a paragraph, as commonmark_x does
+(2026-12-16), so the item's `Plain` reads back as it was:
+
+```````````````````````````````` example json flavours=pfm
 [{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]
 . pfm
 - ![a](b.png)
-. reads back
-[{"t":"BulletList","c":[[{"t":"Figure","c":[["",[],[]],[null,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]],[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]]}]
 ````````````````````````````````
 
 ### 9. A heading over several lines
@@ -130,9 +131,12 @@ b
 ===
 ````````````````````````````````
 
-### 10. Raw TeX over several lines first in a paragraph
+### 10. Withdrawn: raw TeX over several lines first in a paragraph
 
-```````````````````````````````` example flavours=pfm cannot=10
+A raw code span keeps its line endings, as commonmark_x's does
+(2026-12-16), so the text reads back as it was:
+
+```````````````````````````````` example flavours=pfm
 \begin{x}
 a
 \end{x} b
@@ -140,10 +144,6 @@ a
 `\begin{x}
 a
 \end{x}`{=tex} b
-. reads back
-[{"t":"Para","c":[{"t":"RawInline","c":["tex","\\begin{x} a \\end{x}"]},{"t":"Space"},{"t":"Str","c":"b"}]}]
-. written again
-`\begin{x} a \end{x}`{=tex} b
 ````````````````````````````````
 
 ### 11. Display math that ends in a backslash
@@ -221,14 +221,21 @@ a
 
 ### 15. An AST that no reader of the flavour makes
 
-A `Str` with a space, `Underline` and a line block, which pfm reads (the
-first two from `&#32;` and `[u]{.underline}`) and the CommonMark
-flavours do not:
+A `Str` with a space, which no flavour reads (`&#32;` is a `Space`),
+`Underline` and a line block, which pfm reads (`<span
+class="underline">` and `|` lines) and the CommonMark flavours do not:
 
 ```````````````````````````````` example json cannot=15
 [{"t":"Para","c":[{"t":"Str","c":"a b"},{"t":"Space"},{"t":"Underline","c":[{"t":"Str","c":"u"}]}]},{"t":"LineBlock","c":[[{"t":"Str","c":"c"}],[{"t":"Str","c":"d"}]]}]
 . pfm
-a&#32;b [u]{.underline}
+a&#32;b <span class="underline">u</span>
+
+| c
+| d
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"},{"t":"Space"},{"t":"Underline","c":[{"t":"Str","c":"u"}]}]},{"t":"LineBlock","c":[[{"t":"Str","c":"c"}],[{"t":"Str","c":"d"}]]}]
+. written again
+a b <span class="underline">u</span>
 
 | c
 | d

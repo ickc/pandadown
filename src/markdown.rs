@@ -99,6 +99,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         inline_depth: 0,
         bracket_depth: 0,
         in_table: 0,
+        in_pipe: false,
         before_attrs: false,
         indent_lines: false,
         force_generous: false,
@@ -315,6 +316,9 @@ struct Writer {
     bracket_depth: usize,
     /// in a table, where `|` may end a cell
     in_table: usize,
+    /// pfm: in a pipe table's cell, where a `|` in code or math ends the
+    /// cell too, unless escaped (as in commonmark_x)
+    in_pipe: bool,
     /// in a heading with attributes after its text
     before_attrs: bool,
     /// the later lines of raw HTML and of titles are indented four
@@ -574,6 +578,22 @@ impl Writer {
         self.ext.has(Extension::Attributes) || self.ext.has(e)
     }
 
+    /// Are a block's attributes written as a line of attributes before it
+    /// (commonmark_x's `attributes`)? pfm writes them as a fenced div
+    /// where it can, which pandoc's markdown reads too.
+    fn attr_lines(&self) -> bool {
+        self.ext.has(Extension::Attributes)
+            && !(self.ext.is_pfm() && self.ext.has(Extension::FencedDivs))
+    }
+
+    /// Are an inline's attributes written after it (commonmark_x's
+    /// `attributes`)? pfm writes them as a bracketed span where it can,
+    /// which pandoc's markdown reads too.
+    fn attr_after_inline(&self) -> bool {
+        self.ext.has(Extension::Attributes)
+            && !(self.ext.is_pfm() && self.ext.has(Extension::BracketedSpans))
+    }
+
     /// Is the raw block written as it is (not in a raw attribute's fence)?
     fn raw_bare(&self, r: &panir::RawBlock) -> bool {
         let reads_back = || {
@@ -688,7 +708,7 @@ impl Writer {
             // two bullet lists in a row: different bullets keep them apart
             // (a list with attributes, in the div that holds them, is
             // written as a list after a line of attributes)
-            let wraps = self.ext.has(Extension::Attributes);
+            let wraps = self.attr_lines();
             if bullets(b, wraps) && prev.is_some_and(|p| bullets(p, wraps)) {
                 bullet_alt = !bullet_alt;
             } else if bullets(b, wraps) {
@@ -836,8 +856,7 @@ impl Writer {
             // left of one after a reference definition and attributes
             // (which a paragraph cannot keep)
             Block::Para(xs)
-                if matches!(xs.first(), None | Some(Inline::SoftBreak))
-                    && self.ext.has(Extension::Attributes) =>
+                if matches!(xs.first(), None | Some(Inline::SoftBreak)) && self.attr_lines() =>
             {
                 let rest = xs.get(1..).unwrap_or_default();
                 let mut out = String::from("[_]: #\n{.empty}");
@@ -891,8 +910,9 @@ impl Writer {
                 } else {
                     let fence = "`".repeat(3.max(longest_run(&r.text, '`') + 1));
                     let mut body = r.text.to_string();
-                    // (pfm reads the last line ending as none)
-                    if !body.is_empty() && (!body.ends_with('\n') || self.ext.is_pfm()) {
+                    // (pfm keeps the last line ending, as commonmark_x: a
+                    // text without one is written with one)
+                    if !body.is_empty() && !body.ends_with('\n') {
                         body.push('\n');
                     }
                     format!("{fence}{{={}}}\n{body}{fence}", r.format)
@@ -1112,9 +1132,10 @@ impl Writer {
             text = self.block_inlines(&h.content);
             self.before_attrs = false;
         }
-        // pfm: after a break's backslash, ` {` would be a no-break space:
-        // no attributes, if they are the identifier the reader makes
-        if self.ext.is_pfm() && matches!(h.content.last(), Some(Inline::LineBreak)) {
+        // with all_symbols_escapable, ` {` after a break's backslash would
+        // be a no-break space: no attributes, if they are the identifier
+        // the reader makes
+        if self.ext.has(Extension::AllSymbolsEscapable) && matches!(h.content.last(), Some(Inline::LineBreak)) {
             let alone = crate::parse_with(
                 &format!("{} {text}", "#".repeat(h.level.clamp(1, 6) as usize)),
                 &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
@@ -1206,21 +1227,32 @@ impl Writer {
         format!("{fence}{info}\n{body}{fence}")
     }
 
-    /// pfm: the first class is the language, written as a word if
-    /// pandoc's markdown reads it back the same (it lowercases, and
-    /// renames `c++` and `objective-c`); the rest in attributes.
+    /// pfm: the last class is the language (commonmark_x puts the
+    /// language after the attributes' classes), written as a word where
+    /// it is one; the rest in attributes. (pandoc's markdown lowercases
+    /// the language, renames `c++` and `objective-c`, and puts it first:
+    /// an AST convention.)
     fn pfm_code_block(&mut self, attr: &Attr, text: &str) -> String {
         let fence = "`".repeat(3.max(longest_run(text, '`') + 1));
         let mut rest = attr.clone();
         let mut info = String::new();
-        if let Some(lang) = attr.classes.first() {
+        if let Some(lang) = attr.classes.last() {
+            // (one with braces as it is, where it reads as no attributes
+            // and nothing follows it: commonmark_x takes it as the
+            // language then, as pandoc's markdown does)
+            let braces = lang.contains(['{', '}']);
             let word = !lang.is_empty()
-                && !lang.contains(|c: char| c.is_whitespace() || "`{}".contains(c))
-                && lang.to_lowercase() == **lang
-                && !matches!(lang.as_str(), "c++" | "objective-c");
+                && !lang.starts_with('=')
+                && !lang.contains(|c: char| c.is_whitespace() || c == '`')
+                && (!braces
+                    || attr.classes.len() == 1
+                        && attr.identifier.is_empty()
+                        && attr.attributes.is_empty()
+                        && crate::attrs::parse_attributes(lang, 0).is_none()
+                        && crate::attrs::parse_raw_attribute(lang, 0).is_none());
             if word {
                 info.push_str(lang);
-                rest.classes.remove(0);
+                rest.classes.pop();
             }
         }
         if !attr_is_empty(&rest) && self.attrs_ok(Extension::FencedCodeAttributes) {
@@ -1250,15 +1282,21 @@ impl Writer {
             return out;
         }
         // attributes on a block: an attribute line before it
-        if is_wrapper(&d.attr) && d.content.len() == 1 && self.ext.has(Extension::Attributes) {
+        if is_wrapper(&d.attr) && d.content.len() == 1 && self.attr_lines() {
             let inner = self.block(&d.content[0], bullet_alt);
             return format!("{}\n{inner}", attr_text(&without_wrapper(&d.attr)));
         }
         let body = self.blocks(&d.content, false);
+        // (pfm: a div without attributes as a native div; `::: {}` is a
+        // div of class `{}` in commonmark_x)
+        if attr_is_empty(&d.attr) && self.ext.is_pfm() && self.ext.has(Extension::NativeDivs) {
+            return match body.is_empty() {
+                true => "<div>\n\n</div>".to_owned(),
+                false => format!("<div>\n\n{body}\n\n</div>"),
+            };
+        }
         let fence = ":".repeat(3 + longest_fence_colons(&body));
-        let open = if attr_is_empty(&d.attr) && self.ext.is_pfm() {
-            format!("{fence} {{}}")
-        } else if attr_is_empty(&d.attr) {
+        let open = if attr_is_empty(&d.attr) {
             format!("{fence} {{.div}}")
         } else if let Some(class) = bare_class(&d.attr) {
             // one class alone: a word (pandoc's)
@@ -1279,8 +1317,12 @@ impl Writer {
 
     fn bullet_item(&mut self, bullet: &str, item: &[Block], tight: bool) -> String {
         // task lists: a box first
+        // (pfm: a box alone as its character, which reads as itself:
+        // commonmark_x reads `[ ]` alone as text where the list follows a
+        // paragraph's line)
         if self.ext.has(Extension::TaskLists)
             && let Some((checked, rest_first)) = task_item(item)
+            && !(self.ext.is_pfm() && rest_first.is_empty())
         {
             let mut item = item.to_vec();
             match &mut item[0] {
@@ -1293,10 +1335,8 @@ impl Writer {
                 if !item.is_empty() {
                     self.lone_loose = false;
                     // the rest of the box's line would be a paragraph
-                    // (in pfm, the box's own: a blank line)
                     let body = self.blocks(&item, tight);
-                    let gap = if self.ext.is_pfm() { "\n\n" } else { "\n" };
-                    return format!("{marker}{gap}{}", indent(&body, "  ", true));
+                    return format!("{marker}\n{}", indent(&body, "  ", true));
                 }
             }
             return self.item_with(&marker, 2, &item, tight);
@@ -1631,7 +1671,12 @@ impl Writer {
             for c in cells {
                 let text = match c.content.as_slice() {
                     [] => String::new(),
-                    [Block::Plain(xs)] | [Block::Para(xs)] => w.block_inlines(xs),
+                    [Block::Plain(xs)] | [Block::Para(xs)] => {
+                        w.in_pipe = true;
+                        let t = w.block_inlines(xs);
+                        w.in_pipe = false;
+                        t
+                    }
                     _ => return None,
                 };
                 if text.contains('\n') {
@@ -2070,11 +2115,6 @@ impl Writer {
                     }
                 }
             }
-            // pfm: a break at a block's end is a backslash there
-            if matches!(x, Inline::LineBreak) && next.is_none() && self.ext.is_pfm() {
-                out.push('\\');
-                continue;
-            }
             self.at_block_start = at_block_start;
             self.inline(x, prev, next, &mut out);
             self.at_block_start = false;
@@ -2259,9 +2299,17 @@ impl Writer {
                 } else {
                     "smallcaps"
                 };
-                out.push('[');
-                out.push_str(&self.inline_seq(xs));
-                out.push_str(&format!("]{{.{class}}}"));
+                // (pfm: a bracketed span of the class is a span, as in
+                // commonmark_x; a native span's is markdown's element)
+                if self.ext.is_pfm() && self.ext.has(Extension::NativeSpans) {
+                    out.push_str(&format!("<span class=\"{class}\">"));
+                    out.push_str(&self.inline_seq(xs));
+                    out.push_str("</span>");
+                } else {
+                    out.push('[');
+                    out.push_str(&self.inline_seq(xs));
+                    out.push_str(&format!("]{{.{class}}}"));
+                }
             }
             Inline::Strikeout(xs) => {
                 out.push_str("~~");
@@ -2291,9 +2339,8 @@ impl Writer {
             Inline::Cite(c) if self.ext.has(Extension::Citations) => self.cite(c, out),
             Inline::Cite(c) => out.push_str(&self.inline_seq(&c.content)),
             Inline::Code(c) => {
-                // (pfm trims a code span's spaces: one space is none)
-                if c.text.is_empty() && self.ext.is_pfm() {
-                    out.push_str("` `");
+                if self.in_pipe {
+                    out.push_str(&code_span(&c.text).replace('|', "\\|"));
                 } else {
                     out.push_str(&code_span(&c.text));
                 }
@@ -2301,6 +2348,7 @@ impl Writer {
                     out.push_str(&attr_text(&c.attr));
                 }
             }
+            Inline::Math(m) if self.in_pipe => out.push_str(&self.math(m).replace('|', "\\|")),
             Inline::Math(m) => out.push_str(&self.math(m)),
             Inline::RawInline(r) => {
                 // raw HTML as is, if it reads back as one piece of raw HTML
@@ -2363,7 +2411,11 @@ impl Writer {
                 } else if tex || html {
                     out.push_str(&r.text);
                 } else {
-                    out.push_str(&code_span(&r.text));
+                    // (pfm keeps a raw code span's spaces, as commonmark_x)
+                    match self.ext.is_pfm() {
+                        true => out.push_str(&raw_code_span(&r.text)),
+                        false => out.push_str(&code_span(&r.text)),
+                    }
                     out.push_str(&format!("{{={}}}", r.format));
                 }
             }
@@ -2392,11 +2444,14 @@ impl Writer {
             // there), and so the note it is in
             // (after a superscript, too: its `^` and a reference's `[^`
             // would open an inline note; and in pfm with a space at an end,
-            // which an entity would make part of a word)
+            // which an entity would make part of a word; and in pfm's
+            // metadata, where pandoc's markdown numbers an inline note's
+            // citations otherwise than a reference's)
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
                     && matches!(bs.as_slice(), [Block::Para(xs)]
                         if self.note_depth > 0
+                            || (self.ext.is_pfm() && self.in_meta)
                             || xs.iter().any(has_note)
                             || matches!(prev, Some(Inline::Superscript(_)))
                             || (self.ext.is_pfm() && edge_space(xs))) =>
@@ -2482,22 +2537,8 @@ impl Writer {
             }
             _ => None,
         };
-        // (pfm's autolinks have a class: `uri`, or `email` for `<a@b>`)
-        let autolink_attr = |text: &str| {
-            if !self.ext.is_pfm() {
-                return attr_is_empty(&l.attr);
-            }
-            let class = if l.target.url.strip_prefix("mailto:") == Some(text) {
-                "email"
-            } else {
-                "uri"
-            };
-            l.attr.identifier.is_empty()
-                && l.attr.attributes.is_empty()
-                && l.attr.classes == [class]
-        };
-        if let Some(text) = text.filter(|t| {
-            autolink_attr(t) && l.target.title.is_empty() && is_autolink_url(&l.target.url)
+        if let Some(text) = text.filter(|_| {
+            attr_is_empty(&l.attr) && l.target.title.is_empty() && is_autolink_url(&l.target.url)
         }) {
             out.push('<');
             out.push_str(text);
@@ -2569,10 +2610,18 @@ impl Writer {
         if is_wrapper(&s.attr)
             && matches!(s.content.as_slice(), [x] if prev.is_some()
                 || !matches!(x, Inline::Space | Inline::SoftBreak | Inline::LineBreak))
-            && self.ext.has(Extension::Attributes)
+            && self.attr_after_inline()
         {
             self.inline(&s.content[0], prev, None, out);
             out.push_str(&attr_text(&without_wrapper(&s.attr)));
+            return;
+        }
+        // (pfm: a span without attributes as a native span; `[x]{}` is
+        // no span in commonmark_x)
+        if attr_is_empty(&s.attr) && self.ext.is_pfm() && self.ext.has(Extension::NativeSpans) {
+            out.push_str("<span>");
+            out.push_str(&self.inline_seq(&s.content));
+            out.push_str("</span>");
             return;
         }
         if self.ext.has(Extension::BracketedSpans) && (!attr_is_empty(&s.attr) || self.ext.is_pfm())
@@ -2751,8 +2800,12 @@ impl Writer {
         // between spaces, a delimiter can neither open nor close
         let spaced = ws(prev) && ws(next);
         match c {
+            // (pfm, or all_symbols_escapable: before a space or a line
+            // ending too, which pandoc's markdown reads as a no-break
+            // space or a line break; pfm's text suits pandoc's markdown)
             '\\' => !next.is_some_and(|n| {
-                n.is_whitespace() || n.is_alphanumeric() && !has(Extension::RawTex)
+                n.is_whitespace() && !(self.ext.is_pfm() || has(Extension::AllSymbolsEscapable))
+                    || n.is_alphanumeric() && !has(Extension::RawTex)
             }),
             '`' => true,
             '[' => self.bracket_depth > 0 || self.bracket_may_mean(rest, after),
@@ -2765,7 +2818,10 @@ impl Writer {
             '|' if self.ext.is_pfm() => line_start || self.in_table > 0,
             '|' => line_start && self.in_table == 0 && has(Extension::PipeTables),
             // attributes: after code, a link, an image, a span or other
-            // attributes, at a heading's end, or a line's start
+            // attributes, at a heading's end, or a line's start; with
+            // commonmark_x's `attributes`, after anything, unless the
+            // braces in this text are plainly not attributes
+            '{' if has(Extension::Attributes) => !braces_are_text(rest),
             '{' => prev.is_none_or(|p| p.is_whitespace() || "`])}".contains(p)),
             '*' => !spaced,
             '_' => !spaced && !(alnum(prev) && alnum(next)),
@@ -4204,6 +4260,31 @@ fn code_span(text: &str) -> String {
         || text.ends_with('`')
         || (text.starts_with(' ') && text.ends_with(' ') && text.bytes().any(|c| c != b' '));
     if pad {
+        format!("{ticks} {text} {ticks}")
+    } else {
+        format!("{ticks}{text}{ticks}")
+    }
+}
+
+/// Whether `{` then `rest` (the text after it, up to the end of its
+/// `Str`) is plainly not attributes: it closes in the text and reads as
+/// neither attributes nor a raw attribute (a quote, which might hide the
+/// closer, is never taken as plain).
+fn braces_are_text(rest: &[char]) -> bool {
+    let Some(end) = rest.iter().position(|&c| c == '}') else {
+        return false;
+    };
+    let s: String = std::iter::once('{').chain(rest[..=end].iter().copied()).collect();
+    !s.contains(['"', '\'', '\\'])
+        && crate::attrs::parse_attributes(&s, 0).is_none()
+        && crate::attrs::parse_raw_attribute(&s, 0).is_none()
+}
+
+/// A raw code span (`{=format}` after it) in pfm, which keeps every
+/// space: padded only where a backtick is at an end.
+fn raw_code_span(text: &str) -> String {
+    let ticks = "`".repeat(longest_run(text, '`') + 1);
+    if text.starts_with('`') || text.ends_with('`') {
         format!("{ticks} {text} {ticks}")
     } else {
         format!("{ticks}{text}{ticks}")

@@ -38,7 +38,7 @@ indicator first, `: ` or ` #` inside, a number,
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 ---
-a: '- b'
+a: '& b'
 c: 'd: e'
 f: 'g #h'
 k: '12'
@@ -50,23 +50,9 @@ p: 'q#r'
 ---
 
 Text
-. pfm
+. pfm commonmark_x
 ---
-a: \- b
-c: "d: e"
-f: "g #h"
-k: "12"
-l: "null"
-m: "true"
-"n": "yes"
-o: "off"
-p: q#r
----
-
-Text
-. commonmark_x
----
-a: b
+a: "& b"
 c: "d: e"
 f: "g #h"
 k: "12"
@@ -172,11 +158,7 @@ line of text with no blank line between:
 
 - a
   ***
-. pfm
-- ___
-- a
-  \*\*\*
-. commonmark_x
+. pfm commonmark_x
 - ___
 
 - a

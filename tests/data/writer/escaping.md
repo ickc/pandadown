@@ -41,6 +41,8 @@ something (`x` or a space as a task box, `@` a citation, `^` a note):
 ```````````````````````````````` example
 \[a](b) \[a][b] \[a]\{b}
 . pfm commonmark_x
+\[a](b) \[a][b] \[a]{b}
+. gfm commonmark
 \[a](b) \[a][b] \[a]\{b}
 ````````````````````````````````
 
@@ -105,10 +107,7 @@ a
 ```````````````````````````````` example
 a
 \* b
-. pfm
-a
-* b
-. commonmark_x
+. pfm commonmark_x
 a
 \* b
 ````````````````````````````````
@@ -170,11 +169,15 @@ a
 ### Attributes
 
 `{` is escaped where attributes could start: at a line's start, after a
-space, or after code, a link, an image, a span or attributes:
+space, or after code, a link, an image, a span or attributes; with
+commonmark_x's `attributes` (pfm's too), after anything, unless what the
+braces hold in the text reads as no attributes (`{b}`):
 
 ```````````````````````````````` example issue=68
 a {b} c{d} `e`\{f} [g](/h)\{i}
 . pfm commonmark_x
+a {b} c{d} `e`{f} [g](/h){i}
+. gfm commonmark
 a \{b} c{d} `e`\{f} [g](/h)\{i}
 ````````````````````````````````
 
@@ -233,23 +236,13 @@ With smart, quotes, two hyphens and three dots are escaped:
 "q" and 'r' and -- and ... and it's
 ````````````````````````````````
 
-pfm reads an abbreviation followed by a space as the abbreviation and a
-no-break space (pandoc's markdown); the writer writes the no-break space
-as a space. Where the text has a space after the abbreviation instead,
-its `.` is escaped (pandoc's markdown would add the no-break space):
-
-```````````````````````````````` example json flavours=pfm
-[{"t":"Para","c":[{"t":"Str","c":"e.g."},{"t":"Space"},{"t":"Str","c":"text"}]}]
-. pfm
-e.g\. text
-````````````````````````````````
+No abbreviation's `.` is escaped: smart in pfm, as in commonmark_x,
+adds no no-break space after one (2026-12-16):
 
 ```````````````````````````````` example issue=69
 e.g. text and Mr. Smith
-. pfm gfm commonmark
+. pfm commonmark_x
 e.g. text and Mr. Smith
-. commonmark_x
-e.g\. text and Mr\. Smith
 ````````````````````````````````
 
 ### Dollars
@@ -313,10 +306,10 @@ A `:` is escaped only where it opens `:alias:` with a known alias:
 
 ```````````````````````````````` example
 \:smile: and :not_an_alias: and output: see and 12:30
-. pfm commonmark
-:smile: and :not_an_alias: and output: see and 12:30
-. commonmark_x
+. pfm commonmark_x
 \:smile: and :not_an_alias: and output: see and 12:30
+. commonmark
+:smile: and :not_an_alias: and output: see and 12:30
 ````````````````````````````````
 
 ### An image's `!`
@@ -343,14 +336,14 @@ A backslash is escaped unless a space or a letter or digit follows
 \\\* and C:\dir
 ````````````````````````````````
 
-In pfm a backslash before a space is a no-break space, so the minimal
-text does not read back and the block is written generously (every
-ASCII punctuation character but `, ; ? % /` escaped: the `:` here):
+A backslash before a space is a backslash in pfm, as in CommonMark
+(2026-12-16), but pandoc's markdown (and pfm with all_symbols_escapable)
+reads a no-break space there, so pfm escapes it, and nothing else:
 
 ```````````````````````````````` example issue=70
 a \\ b and C:\\dir
 . pfm
-a \\ b and C\:\\dir
+a \\ b and C:\\dir
 . commonmark_x
 a \ b and C:\dir
 ````````````````````````````````
@@ -370,13 +363,16 @@ a,b;c?d%e/f !g 'h' "i" a's
 ### Spaces
 
 Spaces at a block's edge are written `&#32;`, non-ASCII spaces as
-entities (they would not stop flanking). pfm reads `&#32;` as a space in
-the text, the CommonMark flavours as a `Space`:
+entities (they would not stop flanking). Every flavour reads `&#32;` as
+a `Space`, so a `Str` with a space is an AST no reader makes ("What the
+writer cannot write", 15):
 
-```````````````````````````````` example json flavours=pfm
+```````````````````````````````` example json flavours=pfm cannot=15
 [{"t":"Para","c":[{"t":"Str","c":" a\u00a0b\u2003c "}]}]
 . pfm
 &#32;a&#xA0;b&#x2003;c&#32;
+. reads back
+[{"t":"Para","c":[{"t":"Space"},{"t":"Str","c":"a b c"},{"t":"Space"}]}]
 ````````````````````````````````
 
 ```````````````````````````````` example

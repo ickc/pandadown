@@ -371,7 +371,8 @@ fn random_tables_fixed_point() {
     let mut checked = 0;
     for _ in 0..n {
         let t = random_table::random_table(&mut rng);
-        let grid = t.to_grid();
+        // (its prefix: a block quote's or an item's, before its first line)
+        let grid = format!("{}{}", t.prefix, t.to_grid());
         let doc = pandadown::parse(&grid, random_table::pfm());
         // (a table the generator draws wrong is a paragraph)
         if !has_table(&doc) {

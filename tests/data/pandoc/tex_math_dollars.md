@@ -1,20 +1,19 @@
 ## TeX math with dollars (extension)
 
 `tex_math_dollars` (on in pfm) reads `$...$` as inline math and
-`$$...$$` as display math, as commonmark_x does. A line that begins
-with `$$` and leaves it open is a fence, as for code: until the line that
-closes it, nothing starts a block there (CommonMark reads blocks first,
-so a line `=` would make a heading of the math above it; pandoc's
-markdown reads the math first, wherever its `$$` is). As in pandoc's
-markdown, its lines keep their indentation, and its text is trimmed of
-spaces and line endings at both ends (as pandoc 3.12.1 trims math). The expected outputs are `pandoc -f
-markdown-latex_macros`'s.
+`$$...$$` as display math, as commonmark_x does: the math is an inline
+of its paragraph, so blocks are read first and a line in it that starts
+a block starts it (a line `=` makes a heading of the lines above). Its
+text is as written, not trimmed. (pandoc's markdown reads the math
+first, wherever its `$$` is, keeps it from blocks, and trims its text;
+pfm reads commonmark_x's: DESIGN.md, "The AST conventions".) The
+expected outputs are `pandoc -f commonmark_x`'s.
 
 ```````````````````````````````` example checked
 text
 
 $$
-\begin{pmatrix}x\\y\end{pmatrix}
+x + y
 =
 - 1
 # 2
@@ -22,11 +21,16 @@ $$
 $$
 .
 <p>text</p>
-<p><span class="math display">\[\begin{pmatrix}x\\y\end{pmatrix}
-=
-- 1
-# 2
-&gt; 3\]</span></p>
+<h1 id="x-y">$$
+x + y</h1>
+<ul>
+<li>1</li>
+</ul>
+<h1 id="section">2</h1>
+<blockquote>
+<p>3
+$$</p>
+</blockquote>
 ````````````````````````````````
 
 ```````````````````````````````` example checked
@@ -37,11 +41,13 @@ $$
 $$
 .
 <p>a
-<span class="math display">\[x &amp;= y \\
-    &amp;= z\]</span></p>
+<span class="math display">\[
+x &amp;= y \\
+&amp;= z
+\]</span></p>
 ````````````````````````````````
 
-A blank line still ends the paragraph:
+A blank line ends the paragraph, and the math with it:
 
 ```````````````````````````````` example checked
 $$
@@ -56,11 +62,9 @@ x</p>
 $$</p>
 ````````````````````````````````
 
-A `$$` that does not begin its line opens no fence, so blocks start in
-the math as in any paragraph; pandoc's markdown reads display math
-there: a deviation.
+A `$$` that does not begin its line is read the same:
 
-```````````````````````````````` example deviation native 43
+```````````````````````````````` example checked
 Hence $$
 x
 =
@@ -69,11 +73,13 @@ y$$
 <h1 id="hence-x">Hence $$
 x</h1>
 <p>y$$</p>
+````````````````````````````````
+
+`$` math's text keeps its spaces, but may not begin with one (as
+commonmark-hs's math extension says):
+
+```````````````````````````````` example checked
+$ a$ and $a $ and $$ b $$
 .
-[ Header
-    1
-    ( "hence-x" , [] , [] )
-    [ Str "Hence" , Space , Str "$$" , SoftBreak , Str "x" ]
-, Para [ Str "y$$" ]
-]
+<p>$ a$ and $a $ and <span class="math display">\[ b \]</span></p>
 ````````````````````````````````

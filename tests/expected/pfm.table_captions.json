@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 11,
    "section": "Table captions (extension)",
@@ -229,6 +230,7 @@
    "html": "<table id=\"tbl-x\" class=\"c\" data-k=\"v\">\n<caption>The <em>caption</em></caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 35,
    "section": "Table captions (extension)",
@@ -420,6 +422,7 @@
    "html": "<table>\n<caption>Before the table</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n<p>: not this one</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 59,
    "section": "Table captions (extension)",
@@ -629,6 +632,7 @@
    "html": "<table>\n<caption>one</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<table>\n<caption>two</caption>\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 94,
    "section": "Table captions (extension)",

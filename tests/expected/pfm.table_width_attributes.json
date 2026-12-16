@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 24,
    "section": "No widths from the drawing",
@@ -284,6 +285,7 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a row that is wide enough to pass the seventy-two columns</td>\n<td>of pandoc’s reader</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 125,
    "section": "No widths from the drawing",
@@ -489,6 +491,7 @@
    "html": "<table>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>x</p></td>\n<td><ul>\n<li>a list</li>\n</ul></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 206,
    "section": "The `widths` attribute",
@@ -736,6 +739,7 @@
    "html": "<table style=\"width:58%;\">\n<colgroup>\n<col style=\"width: 33%\" />\n<col />\n<col style=\"width: 25%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n<td>z</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 300,
    "section": "The `widths` attribute",
@@ -941,6 +945,7 @@
    "html": "<table id=\"fruits\" class=\"wide\">\n<caption>Fruits</caption>\n<colgroup>\n<col style=\"width: 30%\" />\n<col style=\"width: 70%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 382,
    "section": "The `widths` attribute",
@@ -1141,6 +1146,7 @@
    "html": "<table data-widths=\"1/2\" data-note=\"kept\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 453,
    "section": "The `widths` attribute",
@@ -1337,6 +1343,7 @@
    "html": "<table data-widths=\"1/2 wide\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 530,
    "section": "Row header columns",
@@ -1670,6 +1677,7 @@
    "html": "<table>\n<caption>Planets</caption>\n<thead>\n<tr>\n<th>Planet</th>\n<th>Mass</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>Mercury</th>\n<td>0.33</td>\n<td>0</td>\n</tr>\n<tr>\n<th>Earth</th>\n<td>5.97</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 655,
    "section": "Bodies' head rows",
@@ -2029,6 +2037,7 @@
    "html": "<table>\n<caption>Planets</caption>\n<thead>\n<tr>\n<th>Planet</th>\n<th>Mass</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>Inner</th>\n<th></th>\n</tr>\n\n<tr>\n<td>Mercury</td>\n<td>0.33</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<th>Outer</th>\n<th></th>\n</tr>\n\n<tr>\n<td>Jupiter</td>\n<td>1898</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 796,
    "section": "Bodies' head rows",

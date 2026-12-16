@@ -1,29 +1,45 @@
 # pfm's extensions
 
-pandoc 3.12's `markdown` has 74 extensions, 47 on by default; pfm has the
-same names and defaults, but for tables: simple and multiline tables are
-not read (off, and refused on), and pfm adds its own
-table_width_attributes, grid_tables_x, table_captions_x and smart_x (on),
-and table_syntax (off). Each one is of one kind:
+pfm is commonmark_x as pandoc 3.14 reads it, plus pandoc's markdown's
+extensions that commonmark_x lacks (DESIGN.md, "Which reading wins";
+Kolen, 2026-12-16). It has the names of `markdown`'s 74 extensions and
+commonmark's `attributes`. Its defaults are markdown's, but where
+commonmark_x decides: the dialect is commonmark_x's (blank_before_header,
+blank_before_blockquote and all_symbols_escapable off,
+lists_without_preceding_blankline on), and commonmark_x's attributes,
+alerts and emoji are on. Simple and multiline tables are not read (off,
+and refused on); pfm adds its own table_width_attributes, grid_tables_x,
+table_captions_x and smart_x (on), and table_syntax (off). Each extension
+is of one kind:
 
-- **new**: syntax CommonMark and commonmark_x lack. It gets a full spec,
-  `EXT.md` in this directory.
-- **cmx**: pandadown already reads it, for commonmark_x (its spec is in
-  `../ext/`). pandoc's markdown may read it differently; that file records
-  where (the differences pfm keeps, as deviations).
-- **same**: CommonMark already does it. The entry says how, and checks it
-  against `pandoc -f markdown`.
-- **dialect**: a rule of pandoc's markdown that changes a CommonMark rule.
-  *applied*: pfm makes it on top of CommonMark; *inert*: accepted and does
-  nothing, with the reason.
+- **new**: syntax commonmark_x lacks, from pandoc's markdown. It gets a
+  full spec, `EXT.md` in this directory, whose expected outputs are
+  `pandoc -f markdown`'s on inputs that read alike in both (or marked
+  deviations).
+- **cmx**: commonmark_x's, read as commonmark_x reads it (its spec is in
+  `../ext/`). pandoc's markdown may read it otherwise: the note says how,
+  and the difference is one of the AST conventions or the dialect
+  (DESIGN.md, "The AST conventions"). A spec here, if any, takes `pandoc -f
+  commonmark_x` for its expected outputs.
+- **same**: CommonMark already does it. The entry says how; the expected
+  outputs are commonmark_x's.
+- **dialect**: a rule of pandoc's markdown that changes a CommonMark rule,
+  kept as a switch with commonmark_x's behaviour as pfm's default.
+  *applied*: on, pfm makes markdown's rule on top of CommonMark (so
+  `pfm+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable`
+  reads an old pandoc document's blocks as markdown does); *inert*:
+  accepted and does nothing, with the reason. Their specs take `pandoc -f
+  markdown`.
 - **out**: out of scope, with the reason. With it on, pfm reads as if it were
   off.
 - **pfm**: pfm's own, not pandoc's.
 
-commonmark's `attributes` is no pfm extension: pfm has markdown's four,
-header_attributes, fenced_code_attributes, inline_code_attributes and
-link_attributes (with bracketed_spans and fenced_divs), and attributes
-anywhere else, attribute blocks too, are text (`core.md`, "Attributes").
+markdown's four attribute names, header_attributes,
+fenced_code_attributes, inline_code_attributes and link_attributes, stay:
+with `attributes` off, they give markdown's narrow positions (headings,
+fenced code, code spans, links and images); with it on (pfm's default),
+attributes go on any inline and as a block attribute line, as commonmark_x
+reads them (`attributes.md`, where they meet pfm's own syntax).
 
 Within a kind, the order is the order of work.
 
@@ -58,32 +74,33 @@ Within a kind, the order is the order of work.
 | mmd_header_identifiers | - | new | `# Heading [id]`; read (spec) |
 | mmd_link_attributes | - | new | `key=value` after a reference definition; read (spec) |
 | spaced_reference_links | - | new | `[text] [ref]`, space between; read (spec) |
-| definition_lists | + | cmx | markdown's is looser: lazy lines, compact and loose items |
+| definition_lists | + | cmx | markdown's is looser: lazy lines, compact and loose items; pfm reads commonmark_x's (a term is a paragraph's last line) |
 | footnotes | + | cmx | |
-| pipe_tables | + | cmx | markdown: long rows give relative widths (pfm does, without table_width_attributes) |
-| fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML, raw TeX or `$$` math in the div is that block's text; pfm does (spec `core.md`); any fence of three colons closes a div, where pfm, as commonmark-hs's spec, needs one at least as long as the opening (DEVIATIONS.md, 52) |
-| bracketed_spans | + | cmx | markdown: classes `smallcaps`, `ul`, `underline` make `SmallCaps`, `Underline`; pfm does |
-| fancy_lists | + | cmx | markdown: `#.` items (read: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces; off, an ordered list's style and delimiter are the writer's (`DefaultStyle`, `DefaultDelim`), as markdown's (`#.` no marker and `1)` one: DEVIATIONS.md, 17) |
-| task_lists | + | cmx | markdown: the box read after parsing, in any list; pfm does, but an escaped `\[` is text, as CommonMark (deviation) |
-| header_attributes | + | cmx | commonmark_x's `attributes`, on headings |
-| fenced_code_attributes | + | cmx | `attributes`, on fenced code |
-| inline_code_attributes | + | cmx | `attributes`, on inline code |
-| link_attributes | + | cmx | `attributes`, on links and images |
-| implicit_figures | + | cmx | markdown: `alt` and `latex-placement` attributes; pfm does (spec) |
+| pipe_tables | + | cmx | markdown: long rows give relative widths, a `|` in code or math is the cell's, a header of empty cells is none; pfm: commonmark_x's (default widths unless table_width_attributes, every `|` not escaped splits) |
+| fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML or `$$` math in the div is that block's text, and a div does not interrupt a paragraph; pfm: commonmark_x's (the `:::` closes the div), but a raw TeX block, whose end is known, keeps it (spec `raw_tex.md`); any fence of three colons closes a div, where pfm, as commonmark-hs's spec, needs one at least as long as the opening (DEVIATIONS.md, 52) |
+| bracketed_spans | + | cmx | markdown: classes `smallcaps`, `ul`, `underline` make `SmallCaps`, `Underline`; pfm: a `Span`, as commonmark_x (native_spans' `<span>` still makes them) |
+| fancy_lists | + | cmx | markdown: `#.` items (pfm reads them, markdown's syntax commonmark_x lacks: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces; off, pfm reads CommonMark's lists, as commonmark_x |
+| task_lists | + | cmx | markdown: the box read after parsing, in any list and in definitions; pfm: commonmark_x's (list items only) |
+| attributes | + | cmx | commonmark_x's: on any inline (a wrapper span where the AST has no attributes) and as a block attribute line; where it meets pfm's own syntax: spec `attributes.md` |
+| header_attributes | + | cmx | `attributes`, on headings; off with `attributes`, markdown's narrow position |
+| fenced_code_attributes | + | cmx | `attributes`, on fenced code; off with `attributes`, markdown's narrow position |
+| inline_code_attributes | + | cmx | `attributes`, on inline code; off with `attributes`, markdown's narrow position |
+| link_attributes | + | cmx | `attributes`, on links and images; off with `attributes`, markdown's narrow position |
+| implicit_figures | + | cmx | on in pfm (markdown's default, off in commonmark_x); markdown: `alt` and `latex-placement` attributes go to the figure; pfm: commonmark_x's figure (they stay on the image; spec) |
 | implicit_header_references | + | cmx | |
 | raw_attribute | + | cmx | |
 | raw_html | + | cmx | |
-| smart | + | cmx | markdown: a non-breaking space after `Mr.`, `p.` and pandoc's other abbreviations (pfm does); an unmatched `"` is `”` unless it could open (pfm does, as commonmark.js; commonmark-hs's spec says `“`); no `'` opens right after emphasis, dashes greedy (`----` is `—-`): pfm follows CommonMark's spec (deviations, spec) |
+| smart | + | cmx | markdown: a non-breaking space after `Mr.`, `p.` and pandoc's other abbreviations (pfm does not, as commonmark_x); no `'` opens right after emphasis, dashes greedy (`----` is `—-`): pfm follows commonmark-hs's spec (deviations, spec) |
 | strikeout | + | cmx | |
 | subscript | + | cmx | |
 | superscript | + | cmx | markdown: no spaces inside (also subscript); pfm follows CommonMark's spec (spaces allowed; a deviation, spec), but not with short_subsuperscripts |
-| tex_math_dollars | + | cmx | markdown: display math over lines is not interrupted by blocks and keeps its indentation; pfm: a line beginning with `$$` is a fence (not interrupted; a `$$` mid-line is a deviation), indentation kept (spec) |
-| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top; pfm: at the top only (DEVIATIONS.md, 26) |
-| alerts | - | cmx | |
+| tex_math_dollars | + | cmx | markdown: display math over lines is not interrupted by blocks and keeps its indentation; `$` math's text trimmed; pfm: commonmark_x's (math is inline, in its paragraph) |
+| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top; pfm: at the top only, as commonmark_x (DEVIATIONS.md, 26) |
+| alerts | + | cmx | on in pfm, as commonmark_x |
 | ascii_identifiers | - | cmx | |
-| autolink_bare_uris | - | cmx | markdown: the links have the class `uri` or `email`, as autolinks (pfm does, spec); a scheme or an email address only, where pfm takes commonmark-hs's (`www.`...: DEVIATIONS.md, 47) |
+| autolink_bare_uris | - | cmx | markdown: the links have the class `uri` or `email`, as autolinks; a scheme or an email address only; pfm: commonmark_x's |
 | east_asian_line_breaks | - | cmx | |
-| emoji | - | cmx | |
+| emoji | + | cmx | on in pfm, as commonmark_x |
 | gfm_auto_identifiers | - | cmx | |
 | hard_line_breaks | - | cmx | |
 | rebase_relative_paths | - | cmx | |
@@ -91,15 +108,15 @@ Within a kind, the order is the order of work.
 | wikilinks_title_before_pipe | - | cmx | |
 | backtick_code_blocks | + | same | |
 | fenced_code_blocks | + | same | `~~~` fences |
-| escaped_line_breaks | + | same | backslash at the end of a line |
+| escaped_line_breaks | + | same | backslash at the end of a line (at a block's end, a backslash) |
 | intraword_underscores | + | same | CommonMark's flanking rules |
 | shortcut_reference_links | + | same | `[ref]` alone |
 | space_in_atx_header | + | same | `#heading` is not a heading |
-| startnum | + | same | an ordered list starts at its first number |
-| all_symbols_escapable | + | dialect | applied (spec): CommonMark escapes ASCII punctuation; pandoc also `\ ` (non-breaking space) and other non-alphanumerics |
-| blank_before_blockquote | + | dialect | applied (spec): a block quote cannot interrupt a paragraph |
-| blank_before_header | + | dialect | applied (spec): an ATX heading cannot interrupt a paragraph |
-| lists_without_preceding_blankline | - | dialect | applied (spec): when off, a list cannot interrupt a paragraph but a list item's |
+| startnum | + | same | an ordered list starts at its first number; off, at 1 |
+| all_symbols_escapable | - | dialect | applied (spec): CommonMark escapes ASCII punctuation; on, also `\ ` (non-breaking space) and other non-alphanumerics, as markdown |
+| blank_before_blockquote | - | dialect | applied (spec): on, a block quote cannot interrupt a paragraph |
+| blank_before_header | - | dialect | applied (spec): on, an ATX heading cannot interrupt a paragraph |
+| lists_without_preceding_blankline | + | dialect | applied (spec): off, a list cannot interrupt a paragraph but a list item's |
 | angle_brackets_escapable | - | dialect | inert: CommonMark already escapes `<` and `>` |
 | four_space_rule | - | dialect | inert: CommonMark's list indentation replaces it |
 | markdown_in_html_blocks | + | out | decided in DESIGN: CommonMark's HTML blocks instead |

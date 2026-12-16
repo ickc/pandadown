@@ -9,11 +9,12 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 10,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "text\n- a list\n",
-   "format": "pfm+lists_without_preceding_blankline",
+   "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,

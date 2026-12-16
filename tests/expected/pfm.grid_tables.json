@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 20,
    "section": "Grid tables (extension)",
@@ -444,6 +445,7 @@
    "html": "<table style=\"width:73%;\">\n<caption>Tools in the shed.</caption>\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>Tool</p></th>\n<th><p>Weight</p></th>\n<th><p>Uses</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>Hammer</p></td>\n<td><p>0.8 kg</p></td>\n<td><ul>\n<li>driving nails</li>\n<li>pulling nails</li>\n</ul></td>\n</tr>\n<tr>\n<td><p>Trowel</p></td>\n<td><p>0.3 kg</p></td>\n<td><ul>\n<li>planting bulbs</li>\n<li>mixing mortar</li>\n</ul></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 70,
    "section": "Grid tables (extension)",
@@ -814,6 +816,7 @@
    "html": "<table style=\"width:45%;\">\n<colgroup>\n<col style=\"width: 19%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 15%\" />\n</colgroup>\n<thead>\n<tr>\n<th colspan=\"2\">Reading</th>\n<th>Harbour</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td rowspan=\"3\">Tide height\n2020-2024</td>\n<td>low</td>\n<td>0.4 m</td>\n</tr>\n<tr>\n<td>mean</td>\n<td>2.5 m</td>\n</tr>\n<tr>\n<td>high</td>\n<td>4.9 m</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 114,
    "section": "Grid tables (extension)",
@@ -1553,6 +1556,7 @@
    "html": "<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: right;\">Right</th>\n<th style=\"text-align: left;\">Left</th>\n<th style=\"text-align: center;\">Centered</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: right;\">Hammer</td>\n<td style=\"text-align: left;\">0.8 kg</td>\n<td style=\"text-align: center;\">driving nails</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<tbody>\n<tr>\n<td style=\"text-align: right;\">Right</td>\n<td style=\"text-align: left;\">Left</td>\n<td style=\"text-align: center;\">Centered</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:73%;\">\n<colgroup>\n<col style=\"width: 22%\" />\n<col style=\"width: 22%\" />\n<col style=\"width: 29%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>Tool</p></th>\n<th><p>Weight</p></th>\n<th><p>Uses</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><p>Hammer</p></td>\n<td><p>0.8 kg</p></td>\n<td><ul>\n<li>driving nails</li>\n<li>pulling nails</li>\n</ul></td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td><p>Footer</p></td>\n<td></td>\n<td></td>\n</tr>\n</tfoot>\n\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 204,
    "section": "Grid tables (extension)",
@@ -1727,6 +1731,7 @@
    "html": "<table style=\"width:22%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 13%\" />\n</colgroup>\n<tbody>\n<tr>\n<td><a href=\"/u\">x</a></td>\n<td>y<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></td>\n</tr>\n</tbody>\n</table>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>A note.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 236,
    "section": "Grid tables (extension)",
@@ -2146,6 +2151,7 @@
    "html": "<table style=\"width:19%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 5%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<tbody>\n<tr>\n<td colspan=\"2\">1 and 2</td>\n<td>3</td>\n</tr>\n<tr>\n<td colspan=\"3\">4, 5, and 6</td>\n</tr>\n</tbody>\n</table>\n<table style=\"width:38%;\">\n<colgroup>\n<col style=\"width: 11%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 16%\" />\n</colgroup>\n<thead>\n<tr>\n<th colspan=\"2\" style=\"text-align: left;\">a</th>\n<th style=\"text-align: center;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1</td>\n<td style=\"text-align: right;\">2</td>\n<td style=\"text-align: center;\">3</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 291,
    "section": "Grid tables (extension)",
@@ -2504,6 +2510,7 @@
    "html": "<table style=\"width:27%;\">\n<colgroup>\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n<col style=\"width: 6%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th colspan=\"2\" style=\"text-align: center;\">b</th>\n<th style=\"text-align: right;\">c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1</td>\n<td colspan=\"2\" style=\"text-align: center;\">2</td>\n<td style=\"text-align: right;\">3</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\">4</td>\n<td style=\"text-align: center;\">5</td>\n<td style=\"text-align: center;\">6</td>\n<td style=\"text-align: right;\">7</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 336,
    "section": "Grid tables (extension)",

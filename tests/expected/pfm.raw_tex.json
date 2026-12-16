@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 19,
    "section": "Commands in text",
@@ -96,6 +97,7 @@
    "html": "<p>a b and c and \nd</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 30,
    "section": "Commands in text",
@@ -197,6 +199,7 @@
    "html": "<p>a  {z} and b and [1][2]\n[3]{x} c</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 41,
    "section": "Commands in text",
@@ -281,6 +284,7 @@
    "html": "<p>a  b  <em>c  d</em></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 51,
    "section": "Commands in text",
@@ -337,6 +341,7 @@
    "html": "<p>a \\foo{%x} b \\foo{x c</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 57,
    "section": "Commands in text",
@@ -386,6 +391,7 @@
    "html": "<p>a [x c</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 67,
    "section": "Commands in text",
@@ -473,6 +479,7 @@
    "html": "<p>a {y} {z} {v}  b</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 75,
    "section": "Commands in text",
@@ -552,6 +559,7 @@
    "html": "<p>a  b  c  d</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 83,
    "section": "Commands in text",
@@ -597,6 +605,7 @@
    "html": "<p>a  b</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 91,
    "section": "Commands in text",
@@ -665,6 +674,7 @@
    "html": "<p>a <span class=\"citation\" data-cites=\"bar\">@bar</span> b</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 10,
    "line": 99,
    "section": "Commands in text",
@@ -714,6 +724,7 @@
    "html": "<p><code>\\foo{x}</code> and \\foo{x}</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 11,
    "line": 111,
    "section": "Environments in text",
@@ -759,6 +770,7 @@
    "html": "<p>a <span class=\"math display\">\\[\\begin{align}\nx &amp;= y\n\\end{align}\\]</span>\nb</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 12,
    "line": 125,
    "section": "Environments in text",
@@ -815,6 +827,7 @@
    "html": "<p>a \\end{x} b \\begin{y} c</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 13,
    "line": 133,
    "section": "Environments in text",
@@ -874,6 +887,7 @@
    "html": "<p>see <span class=\"math inline\">\\(\\eqref{eq:1}\\)</span> and <span class=\"math inline\">\\(\\ref{fig:a}\\)</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 14,
    "line": 145,
    "section": "Blocks",
@@ -916,6 +930,7 @@
    "html": "<p>text</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 15,
    "line": 159,
    "section": "Blocks",
@@ -982,6 +997,7 @@
    "html": "<p>text</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 16,
    "line": 173,
    "section": "Blocks",
@@ -1009,6 +1025,7 @@
    "html": "<span class=\"math inline\">\\(\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\\)</span>\n"
   },
   {
+   "oracle": "markdown",
    "example": 17,
    "line": 198,
    "section": "Blocks",
@@ -1044,6 +1061,7 @@
    "html": "<p>z</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 18,
    "line": 212,
    "section": "Blocks",
@@ -1075,6 +1093,7 @@
    "html": "<p><span class=\"math display\">\\[\\begin{equation}\nx = y\n\\end{equation}\\]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 19,
    "line": 224,
    "section": "Blocks",
@@ -1138,6 +1157,7 @@
    "html": "<blockquote>\n<p>text</p>\n</blockquote>\n<ul>\n<li>text</li>\n</ul>\n"
   },
   {
+   "oracle": "markdown",
    "example": 20,
    "line": 242,
    "section": "Blocks",
@@ -1199,6 +1219,7 @@
    "html": "<p>text\n</p>\n<pre><code>\\FloatBarrier</code></pre>\n"
   },
   {
+   "oracle": "markdown",
    "example": 21,
    "line": 263,
    "section": "Deviations",
@@ -1245,6 +1266,7 @@
    "html": "<p>a  b</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 22,
    "line": 271,
    "section": "Deviations",
@@ -1284,6 +1306,7 @@
    "html": "<p> text</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 23,
    "line": 283,
    "section": "Deviations",
@@ -1336,6 +1359,7 @@
    "html": "<p>a \\foo{x</p>\n<p>y} b</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 24,
    "line": 299,
    "section": "Deviations",
@@ -1362,6 +1386,7 @@
    "html": "\n"
   },
   {
+   "oracle": "markdown",
    "example": 25,
    "line": 313,
    "section": "Deviations",
@@ -1425,6 +1450,7 @@
    "html": "<p>a s b, c</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 26,
    "line": 319,
    "section": "Deviations",
@@ -1542,6 +1568,7 @@
    "html": "<p>a    z  w v ~ u</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 27,
    "line": 332,
    "section": "Deviations",
@@ -1643,6 +1670,7 @@
    "html": "<p>a x] y z] w  v u</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 28,
    "line": 340,
    "section": "Math environments in HTML",
@@ -1674,6 +1702,7 @@
    "html": "<p><span class=\"math display\">\\[\\begin{align}\na &amp;= b\n\\end{align}\\]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 29,
    "line": 350,
    "section": "Math environments in HTML",
@@ -1712,6 +1741,7 @@
    "html": "<p><span class=\"math display\">\\[\\begin{align*}\na\n\\end{align*}\\]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 30,
    "line": 364,
    "section": "Math environments in HTML",

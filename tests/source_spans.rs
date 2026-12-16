@@ -754,8 +754,8 @@ fn markers_hold(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), Strin
 }
 
 /// The text of each code span, as the AST has it (CommonMark's: line
-/// endings as spaces, one space off each end if both have one), against
-/// the AST's, as multisets.
+/// endings as spaces, the next line's indentation gone, one space off each
+/// end if both have one), against the AST's, as multisets.
 fn code_agrees(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String> {
     use serde_json::Value;
     let mut ours = Vec::new();
@@ -771,7 +771,14 @@ fn code_agrees(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String
             .into_iter()
             .filter(|k| k.kind == SpanKind::CodeMarker)
             .collect();
-        let mut raw = text[ticks[0].range.end..ticks[1].range.start].replace('\n', " ");
+        // (a paragraph's lines lose their indentation before the inlines
+        // are read)
+        let mut raw = text[ticks[0].range.end..ticks[1].range.start]
+            .split('\n')
+            .enumerate()
+            .map(|(i, l)| if i == 0 { l } else { l.trim_start_matches([' ', '\t']) })
+            .collect::<Vec<_>>()
+            .join(" ");
         // (CommonMark's tables take `\|`'s backslash before reading a cell)
         if s.range.start < cell_end {
             raw = raw.replace("\\|", "|");

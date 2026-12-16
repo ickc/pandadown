@@ -10,18 +10,27 @@ email address, as in pandoc's markdown. The expected outputs are `pandoc
 ```````````````````````````````` example
 See http://example.com/a, or write to foo@bar.baz.
 .
-<p>See <a href="http://example.com/a" class="uri">http://example.com/a</a>, or write to <a href="mailto:foo@bar.baz" class="email">foo@bar.baz</a>.</p>
+<p>See <a href="http://example.com/a">http://example.com/a</a>, or write to <a href="mailto:foo@bar.baz">foo@bar.baz</a>.</p>
 ````````````````````````````````
 
-Which text is a link is commonmark-hs's extension's (DEVIATIONS.md, 47):
-`www.` and a domain is one, with `http://` before it in the destination;
-pandoc's markdown takes only a scheme and an email address. pandoc reads
-it so as a link with its class written out:
+Which text is a link is commonmark-hs's extension's: `www.` and a domain
+is one, with `http://` before it in the destination; pandoc's markdown
+takes only a scheme and an email address, and pandoc 3.14's commonmark_x
+puts the link inside a second one of class `uri` (DEVIATIONS.md, 47). pfm's AST:
 
-```````````````````````````````` example deviation 47
+```````````````````````````````` example deviation native 47
 Visit www.commonmark.org.
 .
-<p>Visit <a href="http://www.commonmark.org" class="uri">www.commonmark.org</a>.</p>
+<p>Visit <a href="http://www.commonmark.org">www.commonmark.org</a>.</p>
 .
-Visit [www.commonmark.org](http://www.commonmark.org){.uri}.
+[ Para
+    [ Str "Visit"
+    , Space
+    , Link
+        ( "" , [] , [] )
+        [ Str "www.commonmark.org" ]
+        ( "http://www.commonmark.org" , "" )
+    , Str "."
+    ]
+]
 ````````````````````````````````

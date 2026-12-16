@@ -9,8 +9,9 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 10,
+   "line": 11,
    "section": "Task lists (extension)",
    "markdown": "- [ ] a\n- [x] b\n- c\n\n1. [X] d\n2. [ ]\n3. [ ]e\n",
    "format": "pfm",
@@ -61,7 +62,12 @@
           }
          ]
         }
-       ],
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
        [
         {
          "t": "Plain",
@@ -94,7 +100,7 @@
           "c": [
            {
             "t": "Str",
-            "c": "☒"
+            "c": "[X]"
            },
            {
             "t": "Space"
@@ -112,7 +118,14 @@
           "c": [
            {
             "t": "Str",
-            "c": "☐"
+            "c": "["
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "]"
            }
           ]
          }
@@ -140,11 +153,12 @@
      }
     ]
    },
-   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li>c</li>\n</ul>\n<ol type=\"1\">\n<li><label><input type=\"checkbox\" checked=\"\" />d</label></li>\n<li><label><input type=\"checkbox\" /></label></li>\n<li>[ ]e</li>\n</ol>\n"
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n</ul>\n<ul>\n<li>c</li>\n</ul>\n<ol type=\"1\">\n<li>[X] d</li>\n<li>[ ]</li>\n<li>[ ]e</li>\n</ol>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 35,
+   "line": 36,
    "section": "Task lists (extension)",
    "markdown": "- \\[ ] a\n",
    "format": "pfm",
@@ -192,9 +206,10 @@
    "html": "<ul>\n<li>[ ] a</li>\n</ul>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 3,
-   "line": 47,
-   "section": "Boxes in any list",
+   "line": 46,
+   "section": "Boxes in ordered lists too",
    "markdown": "- [ ] a\n- [x] b\n- [X] c\n- [y] d\n",
    "format": "pfm",
    "ast": {
@@ -262,7 +277,12 @@
           }
          ]
         }
-       ],
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
        [
         {
          "t": "Plain",
@@ -285,12 +305,13 @@
      }
     ]
    },
-   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />c</label></li>\n<li>[y] d</li>\n</ul>\n"
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />c</label></li>\n</ul>\n<ul>\n<li>[y] d</li>\n</ul>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 4,
-   "line": 61,
-   "section": "Boxes in any list",
+   "line": 62,
+   "section": "Boxes in ordered lists too",
    "markdown": "1. [ ] a\n2. [x]b\n",
    "format": "pfm",
    "ast": {
@@ -321,7 +342,14 @@
           "c": [
            {
             "t": "Str",
-            "c": "☐"
+            "c": "["
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "]"
            },
            {
             "t": "Space"
@@ -349,12 +377,13 @@
      }
     ]
    },
-   "html": "<ol type=\"1\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li>[x]b</li>\n</ol>\n"
+   "html": "<ol type=\"1\">\n<li>[ ] a</li>\n<li>[x]b</li>\n</ol>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 5,
-   "line": 71,
-   "section": "Boxes in any list",
+   "line": 72,
+   "section": "Boxes in ordered lists too",
    "markdown": "- [ ]\n",
    "format": "pfm",
    "ast": {
@@ -387,9 +416,10 @@
    "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" /></label></li>\n</ul>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 6,
-   "line": 79,
-   "section": "Boxes in any list",
+   "line": 80,
+   "section": "Boxes in ordered lists too",
    "markdown": "- [ ] a\n\n- [x] b\n",
    "format": "pfm",
    "ast": {
@@ -447,8 +477,9 @@
    "html": "<ul class=\"task-list\">\n<li><p><label><input type=\"checkbox\" />a</label></p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" />b</label></p></li>\n</ul>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 7,
-   "line": 97,
+   "line": 95,
    "section": "After the box",
    "markdown": "- [ ]\n  text\n- [x]\n\n  para\n",
    "format": "pfm",
@@ -466,21 +497,14 @@
       "c": [
        [
         {
-         "t": "Para",
+         "t": "Plain",
          "c": [
           {
            "t": "Str",
-           "c": "["
+           "c": "☐"
           },
           {
            "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "]"
-          },
-          {
-           "t": "SoftBreak"
           },
           {
            "t": "Str",
@@ -491,17 +515,15 @@
        ],
        [
         {
-         "t": "Para",
+         "t": "Plain",
          "c": [
           {
            "t": "Str",
            "c": "☒"
-          }
-         ]
-        },
-        {
-         "t": "Para",
-         "c": [
+          },
+          {
+           "t": "Space"
+          },
           {
            "t": "Str",
            "c": "para"
@@ -513,11 +535,12 @@
      }
     ]
    },
-   "html": "<ul>\n<li><p>[ ]\ntext</p></li>\n<li><p><label><input type=\"checkbox\" checked=\"\" /></label></p>\n<p>para</p></li>\n</ul>\n"
+   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />text</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />para</label></li>\n</ul>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 8,
-   "line": 116,
+   "line": 112,
    "section": "In a definition",
    "markdown": "term\n:   [x] d\n\nterm 2\n\n:   [ ] e\n",
    "format": "pfm",
@@ -547,7 +570,7 @@
            "c": [
             {
              "t": "Str",
-             "c": "☒"
+             "c": "[x]"
             },
             {
              "t": "Space"
@@ -582,7 +605,14 @@
            "c": [
             {
              "t": "Str",
-             "c": "☐"
+             "c": "["
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "]"
             },
             {
              "t": "Space"
@@ -600,7 +630,7 @@
      }
     ]
    },
-   "html": "<dl>\n<dt>term</dt>\n<dd>\n☒ d\n</dd>\n<dt>term 2</dt>\n<dd>\n<p>☐ e</p>\n</dd>\n</dl>\n"
+   "html": "<dl>\n<dt>term</dt>\n<dd>\n[x] d\n</dd>\n<dt>term 2</dt>\n<dd>\n<p>[ ] e</p>\n</dd>\n</dl>\n"
   }
  ]
 }

@@ -847,33 +847,17 @@ Nor after a line of `-` or the bottom border:
 ]
 ````````````````````````````````
 
-A space or more comes before them:
+A space or more comes before them; with none, the line is no border, and
+pfm reads it as commonmark_x does (attributes on the `+` before them):
 
-```````````````````````````````` example deviation native grid_tables_x
+```````````````````````````````` example oracle=commonmark_x
 +---+---+{.x}
 | a | b |
 +---+---+
 .
-<p>+—+—+{.x}
+<p>+—+—<span class="x" data-wrapper="1">+</span>
 | a | b |
 +—+—+</p>
-.
-[ Para
-    [ Str "+\8212+\8212+{.x}"
-    , SoftBreak
-    , Str "|"
-    , Space
-    , Str "a"
-    , Space
-    , Str "|"
-    , Space
-    , Str "b"
-    , Space
-    , Str "|"
-    , SoftBreak
-    , Str "+\8212+\8212+"
-    ]
-]
 ````````````````````````````````
 
 ### A cell's attributes
@@ -1084,7 +1068,9 @@ Another value of `align` is an attribute:
 ````````````````````````````````
 
 Text after the attributes on the line, `{}`, or a line indented four
-spaces or more is the cell's text, as in pandoc:
+spaces or more is the cell's text, as in pandoc; that text is read as pfm
+reads text, so attributes at its start attach to nothing (as in
+commonmark_x) and `{}` is text:
 
 ```````````````````````````````` example deviation native grid_tables_x
 +-------------+-----+---------------+
@@ -1094,7 +1080,7 @@ spaces or more is the cell's text, as in pandoc:
 <table>
 <tbody>
 <tr>
-<td><p>{.x} text</p></td>
+<td><p> text</p></td>
 <td><p>{}</p></td>
 <td><pre><code>{.code}</code></pre></td>
 </tr>
@@ -1120,7 +1106,7 @@ spaces or more is the cell's text, as in pandoc:
                 AlignDefault
                 (RowSpan 1)
                 (ColSpan 1)
-                [ Para [ Str "{.x}" , Space , Str "text" ] ]
+                [ Para [ Space , Str "text" ] ]
             , Cell
                 ( "" , [] , [] )
                 AlignDefault
@@ -1140,7 +1126,8 @@ spaces or more is the cell's text, as in pandoc:
 ]
 ````````````````````````````````
 
-A second line of attributes is text:
+A second line of attributes is the cell's text, a block attribute line
+(as in commonmark_x) with no block after it:
 
 ```````````````````````````````` example deviation native grid_tables_x
 +--------+
@@ -1151,7 +1138,7 @@ A second line of attributes is text:
 <table>
 <tbody>
 <tr>
-<td class="a">{.b}</td>
+<td class="a"></td>
 </tr>
 </tbody>
 </table>
@@ -1172,7 +1159,7 @@ A second line of attributes is text:
                 AlignDefault
                 (RowSpan 1)
                 (ColSpan 1)
-                [ Plain [ Str "{.b}" ] ]
+                []
             ]
         ]
     ]

@@ -276,19 +276,20 @@ After the table.
 ]
 ````````````````````````````````
 
-A caption's first paragraph may be only attributes, or `{}`; the caption
-is then its other blocks.
+A caption's first paragraph may be only attributes (the table's: a
+caption's first line is no block attribute line); the caption is then
+its other blocks. (`{}` is no attributes, as in commonmark_x: text.)
 
 ```````````````````````````````` example deviation native table_captions_x
 | a |
 |---|
 | 1 |
 
-: {}
+: {#t}
 
   - a list
 .
-<table>
+<table id="t">
 <caption><ul>
 <li>a list</li>
 </ul></caption>
@@ -305,7 +306,7 @@ is then its other blocks.
 </table>
 .
 [ Table
-    ( "" , [] , [] )
+    ( "t" , [] , [] )
     (Caption
        Nothing
        [ BulletList [ [ Plain [ Str "a" , Space , Str "list" ] ] ]

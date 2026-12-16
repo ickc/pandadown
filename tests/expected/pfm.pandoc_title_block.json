@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 11,
    "section": "Pandoc title block (extension)",
@@ -105,6 +106,7 @@
    "html": "<p>Text.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 21,
    "section": "Pandoc title block (extension)",
@@ -189,6 +191,7 @@
    "html": "<p>x</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 32,
    "section": "Pandoc title block (extension)",
@@ -255,6 +258,7 @@
    "html": "<p>x</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 44,
    "section": "Pandoc title block (extension)",
@@ -311,6 +315,7 @@
    "html": "<p>x\n% not a title</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 54,
    "section": "More title blocks",
@@ -425,6 +430,7 @@
    "html": "<p>body</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 66,
    "section": "More title blocks",
@@ -468,6 +474,7 @@
    "html": "<p>x</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 75,
    "section": "More title blocks",
@@ -540,6 +547,7 @@
    "html": "<p>% E</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 86,
    "section": "More title blocks",
@@ -592,6 +600,7 @@
    "html": "<p>x</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 104,
    "section": "More title blocks",

@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 15,
    "section": "The short caption",
@@ -264,6 +265,7 @@
    "html": "<table>\n<caption>The planets of the solar system, by size</caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 106,
    "section": "The short caption",
@@ -428,6 +430,7 @@
    "html": "<table id=\"t\">\n<caption>Long</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 171,
    "section": "Captions of several blocks",
@@ -730,10 +733,11 @@
    "html": "<table id=\"tbl\">\n<caption><p>The first paragraph.</p>\n<p>The second.</p>\n<ul>\n<li>a list</li>\n<li>in the caption</li>\n</ul></caption>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n<p>After the table.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
-   "line": 282,
+   "line": 283,
    "section": "Captions of several blocks",
-   "markdown": "| a |\n|---|\n| 1 |\n\n: {}\n\n  - a list\n",
+   "markdown": "| a |\n|---|\n| 1 |\n\n: {#t}\n\n  - a list\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -748,7 +752,7 @@
       "t": "Table",
       "c": [
        [
-        "",
+        "t",
         [],
         []
        ],
@@ -888,11 +892,12 @@
      }
     ]
    },
-   "html": "<table>\n<caption><ul>\n<li>a list</li>\n</ul></caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table id=\"t\">\n<caption><ul>\n<li>a list</li>\n</ul></caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
-   "line": 347,
+   "line": 348,
    "section": "Captions of several blocks",
    "markdown": "| a |\n|---|\n| 1 |\n\n: Caption\n\nNot the caption.\n",
    "format": "pfm",
@@ -1061,8 +1066,9 @@
    "html": "<table>\n<caption>Caption</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n<p>Not the caption.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
-   "line": 411,
+   "line": 412,
    "section": "Captions of several blocks",
    "markdown": "| a |\n|---|\n| 1 |\n\nTable: Caption\n\n  Not the caption.\n",
    "format": "pfm",

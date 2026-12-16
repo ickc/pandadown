@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 12,
    "section": "LaTeX macros (extension)",
@@ -50,6 +51,7 @@
    "html": "<span class=\"math inline\">\\(\\newcommand{\\R}{\\mathbb{R}}\\)</span>\n<p><span class=\"math inline\">\\(x \\in \\R\\)</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 29,
    "section": "LaTeX macros (extension)",

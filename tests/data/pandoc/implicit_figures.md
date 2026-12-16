@@ -10,8 +10,8 @@ markdown-latex_macros`'s.
 ```````````````````````````````` example checked
 ![The caption](i.png){#fig .c alt="The description" latex-placement=h width=3}
 .
-<figure id="fig" data-latex-placement="h">
-<img src="i.png" class="c" width="3" alt="The description" />
+<figure id="fig">
+<img src="i.png" class="c" alt="The description" data-latex-placement="h" width="3" />
 <figcaption>The caption</figcaption>
 </figure>
 ````````````````````````````````
@@ -28,19 +28,13 @@ term
 :   ![c](c.png)
 .
 <ul>
-<li><figure>
-<img src="a.png" alt="a" />
-<figcaption aria-hidden="true">a</figcaption>
-</figure></li>
+<li><img src="a.png" alt="a" /></li>
 <li>b</li>
 </ul>
 <dl>
 <dt>term</dt>
 <dd>
-<figure>
 <img src="c.png" alt="c" />
-<figcaption aria-hidden="true">c</figcaption>
-</figure>
 </dd>
 </dl>
 ````````````````````````````````
@@ -50,8 +44,8 @@ term
 ```````````````````````````````` example checked
 ![cap](a.png){alt="other" latex-placement=htbp #fig .c k=v}
 .
-<figure id="fig" data-latex-placement="htbp">
-<img src="a.png" class="c" data-k="v" alt="other" />
+<figure id="fig">
+<img src="a.png" class="c" alt="other" data-latex-placement="htbp" data-k="v" />
 <figcaption>cap</figcaption>
 </figure>
 ````````````````````````````````
@@ -61,10 +55,7 @@ term
 - b
 .
 <ul>
-<li><figure>
-<img src="a.png" alt="cap" />
-<figcaption aria-hidden="true">cap</figcaption>
-</figure></li>
+<li><img src="a.png" alt="cap" /></li>
 <li>b</li>
 </ul>
 ````````````````````````````````
@@ -74,7 +65,7 @@ term
 An image alone in a note's definition is a figure; in an inline note it
 is not (its text is inlines):
 
-```````````````````````````````` example checked
+```````````````````````````````` example checked oracle=markdown
 a^[![c](i.png)]
 
 b[^1]

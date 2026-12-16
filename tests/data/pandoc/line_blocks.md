@@ -28,13 +28,13 @@ Harbourtown, ZZ 00123</div>
 ````````````````````````````````
 
 ```````````````````````````````` example checked
-| The Honourable Society of Amateur Lighthouse Keepers, Ltd.
+| The Honourable Society of Amateur Lighthouse Keepers Limited,
   Northern Branch.
 | 14 Quay Lane
 |
 | *Harbourtown*, ZZ 00123
 .
-<div class="line-block">The Honourable Society of Amateur Lighthouse Keepers, Ltd. Northern Branch.<br />
+<div class="line-block">The Honourable Society of Amateur Lighthouse Keepers Limited, Northern Branch.<br />
 14 Quay Lane<br />
 <br />
 <em>Harbourtown</em>, ZZ 00123</div>

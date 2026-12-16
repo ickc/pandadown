@@ -67,12 +67,14 @@ close after it:
 
 ### Small caps and underline
 
-As for a bracketed span, the classes `smallcaps`, `ul` and `underline`
+As in pandoc's markdown, the classes `smallcaps`, `ul` and `underline`
 and the style `font-variant: small-caps` make `SmallCaps` and
-`Underline`; what attributes remain make a span around them:
+`Underline` (the first class outermost); what attributes remain make a
+span around them. (A bracketed span, commonmark_x's syntax, stays a
+`Span`: `bracketed_spans.md`.)
 
 ```````````````````````````````` example
-<span class="smallcaps">a</span> <span class="underline" id="i">b</span> <span style="font-variant: small-caps;">c</span>
+<span class="smallcaps">a</span> <span class="underline" id="i">b</span> <span style="font-variant: small-caps;">c</span> <span class="smallcaps underline">d</span>
 .
-<p><span class="smallcaps">a</span> <span id="i"><u>b</u></span> <span class="smallcaps">c</span></p>
+<p><span class="smallcaps">a</span> <span id="i"><u>b</u></span> <span class="smallcaps">c</span> <span class="smallcaps"><u>d</u></span></p>
 ````````````````````````````````

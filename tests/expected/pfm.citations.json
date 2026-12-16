@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 23,
    "section": "Citation keys",
@@ -155,6 +156,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88</span> and <span class=\"citation\" data-cites=\"1999\">@1999</span> and <span class=\"citation\" data-cites=\"_x\">@_x</span> and <span class=\"citation\" data-cites=\"*\">@*</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 31,
    "section": "Citation keys",
@@ -250,6 +252,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"Foo_bar.baz\">@Foo_bar.baz</span>. and <span class=\"citation\" data-cites=\"a\">@a</span>’s book</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 39,
    "section": "Citation keys",
@@ -301,6 +304,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"Foo_bar\">@Foo_bar</span>–baz</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 45,
    "section": "Citation keys",
@@ -381,6 +385,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a:b/c\">@a:b/c</span> and <span class=\"citation\" data-cites=\"http://example.com/x\">@http://example.com/x</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 53,
    "section": "Citation keys",
@@ -461,10 +466,11 @@
    "html": "<p><span class=\"citation\" data-cites=\"ключ5\">@ключ5</span> and <span class=\"citation\" data-cites=\"über\">@über</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 63,
    "section": "Citation keys",
-   "markdown": "@{Foo_bar.baz.} and [@{https://example.com/bib?name=foobar&date=2000}, p. 33]\n",
+   "markdown": "@{Foo_bar.baz.} and [@{https://example.com/bib?name=foobar&date=2000}, page 33]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -528,7 +534,14 @@
             },
             {
              "t": "Str",
-             "c": "p. 33"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "33"
             }
            ],
            "citationMode": {
@@ -548,7 +561,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -564,9 +577,10 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"Foo_bar.baz.\">@Foo_bar.baz.</span> and <span class=\"citation\" data-cites=\"https://example.com/bib?name=foobar&amp;date=2000\">[@{https://example.com/bib?name=foobar&amp;date=2000}, p. 33]</span></p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"Foo_bar.baz.\">@Foo_bar.baz.</span> and <span class=\"citation\" data-cites=\"https://example.com/bib?name=foobar&amp;date=2000\">[@{https://example.com/bib?name=foobar&amp;date=2000}, page 33]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 69,
    "section": "Citation keys",
@@ -635,6 +649,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a{b}c\">@a{b}c</span> and @{a b}</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 78,
    "section": "Citation keys",
@@ -691,6 +706,7 @@
    "html": "<p>foo@bar.com and x@a and é@a</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 86,
    "section": "Citation keys",
@@ -834,6 +850,7 @@
    "html": "<p>See (<span class=\"citation\" data-cites=\"a\">@a</span>), &lt;<span class=\"citation\" data-cites=\"a\">@a</span>&gt; and “<span class=\"citation\" data-cites=\"a\">@a</span>”.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 10,
    "line": 94,
    "section": "Citation keys",
@@ -862,6 +879,7 @@
    "html": "<p>@a</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 11,
    "line": 105,
    "section": "Bracketed citations",
@@ -968,6 +986,7 @@
    "html": "<p>Wrens nest low <span class=\"citation\" data-cites=\"marsh88 okafor2001 okafor2003\">[@marsh88; @okafor2001; @okafor2003]</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 12,
    "line": 111,
    "section": "Bracketed citations",
@@ -1065,10 +1084,11 @@
    "html": "<p><span class=\"citation\" data-cites=\"a b\">[@a;@b]</span> <span class=\"citation\" data-cites=\"a\">[ @a ]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 13,
    "line": 121,
    "section": "Bracketed citations",
-   "markdown": "Wrens nest low [see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4].\n",
+   "markdown": "Wrens nest low [see @marsh88, pages 12-14 and *elsewhere*; @okafor03, chapter 4].\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1125,7 +1145,14 @@
             },
             {
              "t": "Str",
-             "c": "pp. 12-14"
+             "c": "pages"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "12-14"
             },
             {
              "t": "Space"
@@ -1166,7 +1193,14 @@
             },
             {
              "t": "Str",
-             "c": "chap. 4"
+             "c": "chapter"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "4"
             }
            ],
            "citationMode": {
@@ -1193,7 +1227,7 @@
           },
           {
            "t": "Str",
-           "c": "pp."
+           "c": "pages"
           },
           {
            "t": "Space"
@@ -1228,7 +1262,7 @@
           },
           {
            "t": "Str",
-           "c": "chap."
+           "c": "chapter"
           },
           {
            "t": "Space"
@@ -1248,13 +1282,14 @@
      }
     ]
    },
-   "html": "<p>Wrens nest low <span class=\"citation\" data-cites=\"marsh88 okafor03\">[see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4]</span>.</p>\n"
+   "html": "<p>Wrens nest low <span class=\"citation\" data-cites=\"marsh88 okafor03\">[see @marsh88, pages 12-14 and *elsewhere*; @okafor03, chapter 4]</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 14,
    "line": 127,
    "section": "Bracketed citations",
-   "markdown": "A group of them [see @marsh88 chap. 2; also @ключ5 p. 10-12].\n",
+   "markdown": "A group of them [see @marsh88 chapter 2; also @ключ5 page 10-12].\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1314,7 +1349,14 @@
             },
             {
              "t": "Str",
-             "c": "chap. 2"
+             "c": "chapter"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "2"
             }
            ],
            "citationMode": {
@@ -1337,7 +1379,14 @@
             },
             {
              "t": "Str",
-             "c": "p. 10-12"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "10-12"
             }
            ],
            "citationMode": {
@@ -1364,7 +1413,7 @@
           },
           {
            "t": "Str",
-           "c": "chap."
+           "c": "chapter"
           },
           {
            "t": "Space"
@@ -1392,7 +1441,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -1412,13 +1461,14 @@
      }
     ]
    },
-   "html": "<p>A group of them <span class=\"citation\" data-cites=\"marsh88 ключ5\">[see @marsh88 chap. 2; also @ключ5 p. 10-12]</span>.</p>\n"
+   "html": "<p>A group of them <span class=\"citation\" data-cites=\"marsh88 ключ5\">[see @marsh88 chapter 2; also @ключ5 page 10-12]</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 15,
    "line": 136,
    "section": "Bracketed citations",
-   "markdown": "With markup in it [*compare* @marsh88 p. **7**] and [@b, `p;q` r].\n",
+   "markdown": "With markup in it [*compare* @marsh88 page **7**] and [@b, `p;q` r].\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1483,7 +1533,10 @@
             },
             {
              "t": "Str",
-             "c": "p. "
+             "c": "page"
+            },
+            {
+             "t": "Space"
             },
             {
              "t": "Strong",
@@ -1519,7 +1572,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -1612,13 +1665,14 @@
      }
     ]
    },
-   "html": "<p>With markup in it <span class=\"citation\" data-cites=\"marsh88\">[*compare* @marsh88 p. **7**]</span> and <span class=\"citation\" data-cites=\"b\">[@b, `p;q` r]</span>.</p>\n"
+   "html": "<p>With markup in it <span class=\"citation\" data-cites=\"marsh88\">[*compare* @marsh88 page **7**]</span> and <span class=\"citation\" data-cites=\"b\">[@b, `p;q` r]</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 16,
    "line": 144,
    "section": "Bracketed citations",
-   "markdown": "[@lee{iv, B, F-K}, then a suffix]\n[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]\n[@lee{}, 12 pages on]\n",
+   "markdown": "[@lee{iv, B, F-K}, then a suffix]\n[@lee, {pages ix, xii-xiv, (ii)-(iv)} and more after]\n[@lee{}, 12 pages on]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1750,7 +1804,14 @@
             },
             {
              "t": "Str",
-             "c": "{pp. ix,"
+             "c": "{pages"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "ix,"
             },
             {
              "t": "Space"
@@ -1805,7 +1866,7 @@
           },
           {
            "t": "Str",
-           "c": "{pp."
+           "c": "{pages"
           },
           {
            "t": "Space"
@@ -1929,13 +1990,14 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"lee\">[@lee{iv, B, F-K}, then a suffix]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee{}, 12 pages on]</span></p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"lee\">[@lee{iv, B, F-K}, then a suffix]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee, {pages ix, xii-xiv, (ii)-(iv)} and more after]</span>\n<span class=\"citation\" data-cites=\"lee\">[@lee{}, 12 pages on]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 17,
    "line": 156,
    "section": "Bracketed citations",
-   "markdown": "Okafor argues [-@okafor03] and [-@lee p. 8].\n",
+   "markdown": "Okafor argues [-@okafor03] and [-@lee page 8].\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2009,7 +2071,14 @@
             },
             {
              "t": "Str",
-             "c": "p. 8"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "8"
             }
            ],
            "citationMode": {
@@ -2029,7 +2098,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -2049,13 +2118,14 @@
      }
     ]
    },
-   "html": "<p>Okafor argues <span class=\"citation\" data-cites=\"okafor03\">[-@okafor03]</span> and <span class=\"citation\" data-cites=\"lee\">[-@lee p. 8]</span>.</p>\n"
+   "html": "<p>Okafor argues <span class=\"citation\" data-cites=\"okafor03\">[-@okafor03]</span> and <span class=\"citation\" data-cites=\"lee\">[-@lee page 8]</span>.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 18,
    "line": 164,
    "section": "Bracketed citations",
-   "markdown": "[see\n@a, p. 3;\n@b]\n",
+   "markdown": "[see\n@a, page 3;\n@b]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2091,7 +2161,14 @@
             },
             {
              "t": "Str",
-             "c": "p. 3"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "3"
             }
            ],
            "citationMode": {
@@ -2128,7 +2205,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -2151,9 +2228,10 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"a b\">[see\n@a, p. 3;\n@b]</span></p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"a b\">[see\n@a, page 3;\n@b]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 19,
    "line": 177,
    "section": "Bracketed citations",
@@ -2309,6 +2387,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a\">[@a @b]</span> <span class=\"citation\" data-cites=\"a\">[@a and @b]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 20,
    "line": 186,
    "section": "Bracketed citations",
@@ -2442,6 +2521,7 @@
    "html": "<p>[<span class=\"citation\" data-cites=\"a\">@a</span>; ] [see] [<span class=\"citation\" data-cites=\"a\">@a</span>;; <span class=\"citation\" data-cites=\"b\">@b</span>]</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 21,
    "line": 194,
    "section": "Bracketed citations",
@@ -2505,6 +2585,7 @@
    "html": "<p>[see <em><span class=\"citation\" data-cites=\"a\">@a</span></em>]</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 22,
    "line": 206,
    "section": "Links and spans win",
@@ -2608,6 +2689,7 @@
    "html": "<p><a href=\"/u\"><span class=\"citation\" data-cites=\"a\">@a</span></a> <span class=\"x\"><span class=\"citation\" data-cites=\"a\">@a</span></span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 23,
    "line": 212,
    "section": "Links and spans win",
@@ -2671,6 +2753,7 @@
    "html": "<p><a href=\"/v\"><span class=\"citation\" data-cites=\"a\">@a</span></a></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 24,
    "line": 222,
    "section": "Links and spans win",
@@ -2790,6 +2873,7 @@
    "html": "<p><a href=\"/u\">see <span class=\"citation\" data-cites=\"a\">[@a]</span></a> <a href=\"/u\">link <span class=\"citation\" data-cites=\"a\">@a</span></a></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 25,
    "line": 232,
    "section": "Links and spans win",
@@ -2863,6 +2947,7 @@
    "html": "<p>*foo <span class=\"citation\" data-cites=\"a\">[@a* bar]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 26,
    "line": 238,
    "section": "Links and spans win",
@@ -2929,6 +3014,7 @@
    "html": "<p><em>foo <span class=\"citation\" data-cites=\"a\">[@a]</span> bar</em></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 27,
    "line": 246,
    "section": "Links and spans win",
@@ -2981,6 +3067,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a\">[@a\\]]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 28,
    "line": 255,
    "section": "Links and spans win",
@@ -3136,6 +3223,7 @@
    "html": "<p>[a <a href=\"/u\"><code>b</code></a> c] <code>d</code> and [see <code>x</code>; <span class=\"citation\" data-cites=\"a\">@a</span>] <code>e</code></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 29,
    "line": 265,
    "section": "Author-in-text citations",
@@ -3190,10 +3278,11 @@
    "html": "<p><span class=\"citation\" data-cites=\"okafor03\">@okafor03</span> disagrees.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 30,
    "line": 274,
    "section": "Author-in-text citations",
-   "markdown": "@marsh88 [p. 12] argues otherwise.\n\n@marsh88 [p. 12, and a suffix] argues otherwise.\n\n@marsh88 [-@lee p. 12; compare @ключ5] argues otherwise.\n",
+   "markdown": "@marsh88 [page 12] argues otherwise.\n\n@marsh88 [page 12, and a suffix] argues otherwise.\n\n@marsh88 [-@lee page 12; compare @ключ5] argues otherwise.\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -3217,7 +3306,14 @@
            "citationSuffix": [
             {
              "t": "Str",
-             "c": "p. 12"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "12"
             }
            ],
            "citationMode": {
@@ -3237,7 +3333,7 @@
           },
           {
            "t": "Str",
-           "c": "[p."
+           "c": "[page"
           },
           {
            "t": "Space"
@@ -3278,7 +3374,14 @@
            "citationSuffix": [
             {
              "t": "Str",
-             "c": "p. 12,"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "12,"
             },
             {
              "t": "Space"
@@ -3319,7 +3422,7 @@
           },
           {
            "t": "Str",
-           "c": "[p."
+           "c": "[page"
           },
           {
            "t": "Space"
@@ -3394,7 +3497,14 @@
             },
             {
              "t": "Str",
-             "c": "p. 12"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "12"
             }
            ],
            "citationMode": {
@@ -3436,7 +3546,7 @@
           },
           {
            "t": "Str",
-           "c": "p."
+           "c": "page"
           },
           {
            "t": "Space"
@@ -3480,13 +3590,14 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [p. 12]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [p. 12, and a suffix]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88 lee ключ5\">@marsh88 [-@lee p. 12; compare @ключ5]</span> argues otherwise.</p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [page 12]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88\">@marsh88 [page 12, and a suffix]</span> argues otherwise.</p>\n<p><span class=\"citation\" data-cites=\"marsh88 lee ключ5\">@marsh88 [-@lee page 12; compare @ключ5]</span> argues otherwise.</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 31,
    "line": 286,
    "section": "Author-in-text citations",
-   "markdown": "@a\n[p. 3]\n",
+   "markdown": "@a\n[page 3]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -3510,7 +3621,14 @@
            "citationSuffix": [
             {
              "t": "Str",
-             "c": "p. 3"
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "3"
             }
            ],
            "citationMode": {
@@ -3530,7 +3648,7 @@
           },
           {
            "t": "Str",
-           "c": "[p."
+           "c": "[page"
           },
           {
            "t": "Space"
@@ -3546,9 +3664,10 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"a\">@a\n[p. 3]</span></p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a\n[page 3]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 32,
    "line": 294,
    "section": "Author-in-text citations",
@@ -3613,10 +3732,11 @@
    "html": "<p><span class=\"citation\" data-cites=\"a b\">@a [@b]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 33,
    "line": 303,
    "section": "Author-in-text citations",
-   "markdown": "@a [p. 3](/u) and @a [foo]\n\n[foo]: /u\n",
+   "markdown": "@a [page 3](/u) and @a [foo]\n\n[foo]: /u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -3667,7 +3787,14 @@
          [
           {
            "t": "Str",
-           "c": "p. 3"
+           "c": "page"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3"
           }
          ],
          [
@@ -3736,9 +3863,10 @@
      }
     ]
    },
-   "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">p. 3</a> and <span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">foo</a></p>\n"
+   "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">page 3</a> and <span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"/u\">foo</a></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 34,
    "line": 311,
    "section": "Author-in-text citations",
@@ -3810,6 +3938,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a\">@a</span> <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>A note.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 35,
    "line": 329,
    "section": "Where citations are",
@@ -3940,6 +4069,7 @@
    "html": "<h1 id=\"h\">Of <span class=\"citation\" data-cites=\"a\">@a</span></h1>\n<ul>\n<li><span class=\"citation\" data-cites=\"b\">@b</span></li>\n</ul>\n<blockquote>\n<p><span class=\"citation\" data-cites=\"c\">[@c]</span></p>\n</blockquote>\n"
   },
   {
+   "oracle": "markdown",
    "example": 36,
    "line": 347,
    "section": "Where citations are",
@@ -3993,6 +4123,7 @@
    "html": "<p><code>@a</code> and</p>\n<pre><code>[@b]</code></pre>\n"
   },
   {
+   "oracle": "markdown",
    "example": 37,
    "line": 364,
    "section": "Note numbers",
@@ -4315,6 +4446,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a b\">@a [@b]</span> and <span class=\"citation\" data-cites=\"c\">[see @c @d]</span>.<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> Then <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <span class=\"citation\" data-cites=\"f\">@f</span>.</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>In <span class=\"citation\" data-cites=\"g\">@g</span> note <span class=\"citation\" data-cites=\"h\">[@h]</span>.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>An inline note, <span class=\"citation\" data-cites=\"e\">@e</span>.<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 38,
    "line": 382,
    "section": "Note numbers",
@@ -4429,6 +4561,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"b\">[@b]</span> and <span class=\"citation\" data-cites=\"c\">@c</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 39,
    "line": 395,
    "section": "Note numbers",
@@ -4556,6 +4689,7 @@
    "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> y<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <span class=\"citation\" data-cites=\"c\">@c</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p><span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p><span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 40,
    "line": 415,
    "section": "With link reference definitions",
@@ -4604,6 +4738,7 @@
    "html": "<p><span class=\"citation\" data-cites=\"a\">[@a]</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 41,
    "line": 432,
    "section": "With link reference definitions",
@@ -4724,6 +4859,7 @@
    "html": "<p>x*<span class=\"citation\" data-cites=\"a\">@a</span></p>\n<p><em>b</em>@c</p>\n<p><span class=\"citation\" data-cites=\"d\">@d</span> <a href=\"/u\">e</a></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 42,
    "line": 453,
    "section": "Note numbers after links, spans and images",

@@ -9,8 +9,9 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 15,
+   "line": 20,
    "section": "Autolinks",
    "markdown": "<http://example.com/a> and <me@example.com> and <mailto:me@example.com>\n",
    "format": "pfm",
@@ -31,9 +32,7 @@
         "c": [
          [
           "",
-          [
-           "uri"
-          ],
+          [],
           []
          ],
          [
@@ -63,9 +62,7 @@
         "c": [
          [
           "",
-          [
-           "email"
-          ],
+          [],
           []
          ],
          [
@@ -95,9 +92,7 @@
         "c": [
          [
           "",
-          [
-           "uri"
-          ],
+          [],
           []
          ],
          [
@@ -116,11 +111,12 @@
      }
     ]
    },
-   "html": "<p><a href=\"http://example.com/a\" class=\"uri\">http://example.com/a</a> and <a href=\"mailto:me@example.com\" class=\"email\">me@example.com</a> and <a href=\"mailto:me@example.com\" class=\"uri\">mailto:me@example.com</a></p>\n"
+   "html": "<p><a href=\"http://example.com/a\">http://example.com/a</a> and <a href=\"mailto:me@example.com\">me@example.com</a> and <a href=\"mailto:me@example.com\">mailto:me@example.com</a></p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 26,
+   "line": 31,
    "section": "Link text",
    "markdown": "[ a ](/u) and ![ b ](/i.png) and [ c ]{.x} and [\nd\n][r]\n\n[r]: /r\n",
    "format": "pfm",
@@ -146,8 +142,14 @@
          ],
          [
           {
+           "t": "Space"
+          },
+          {
            "t": "Str",
            "c": "a"
+          },
+          {
+           "t": "Space"
           }
          ],
          [
@@ -176,8 +178,14 @@
          ],
          [
           {
+           "t": "Space"
+          },
+          {
            "t": "Str",
            "c": "b"
+          },
+          {
+           "t": "Space"
           }
          ],
          [
@@ -240,8 +248,14 @@
          ],
          [
           {
+           "t": "SoftBreak"
+          },
+          {
            "t": "Str",
            "c": "d"
+          },
+          {
+           "t": "SoftBreak"
           }
          ],
          [
@@ -254,14 +268,14 @@
      }
     ]
    },
-   "html": "<p><a href=\"/u\">a</a> and <img src=\"/i.png\" alt=\"b\" /> and <span class=\"x\"> c </span> and <a href=\"/r\">d</a></p>\n"
+   "html": "<p><a href=\"/u\"> a </a> and <img src=\"/i.png\" alt=\" b \" /> and <span class=\"x\"> c </span> and <a href=\"/r\">\nd\n</a></p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 3,
-   "line": 42,
+   "line": 43,
    "section": "Link text",
    "markdown": "[a\n]{.x} and [b \n]{.x} and [\nc]{.x}\n",
-   "as": "[a\n ]{.x} and [b\n ]{.x} and [\nc]{.x}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -365,8 +379,9 @@
    "html": "<p><span class=\"x\">a\n</span> and <span class=\"x\">b\n</span> and <span class=\"x\">\nc</span></p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 4,
-   "line": 62,
+   "line": 58,
    "section": "Link text",
    "markdown": "![ a figure ](/i.png)\n",
    "format": "pfm",
@@ -394,6 +409,9 @@
           "t": "Plain",
           "c": [
            {
+            "t": "Space"
+           },
+           {
             "t": "Str",
             "c": "a"
            },
@@ -403,6 +421,9 @@
            {
             "t": "Str",
             "c": "figure"
+           },
+           {
+            "t": "Space"
            }
           ]
          }
@@ -422,6 +443,9 @@
             ],
             [
              {
+              "t": "Space"
+             },
+             {
               "t": "Str",
               "c": "a"
              },
@@ -431,6 +455,9 @@
              {
               "t": "Str",
               "c": "figure"
+             },
+             {
+              "t": "Space"
              }
             ],
             [
@@ -446,11 +473,12 @@
      }
     ]
    },
-   "html": "<figure>\n<img src=\"/i.png\" alt=\"a figure\" />\n<figcaption aria-hidden=\"true\">a figure</figcaption>\n</figure>\n"
+   "html": "<figure>\n<img src=\"/i.png\" alt=\" a figure \" />\n<figcaption aria-hidden=\"true\"> a figure </figcaption>\n</figure>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 5,
-   "line": 78,
+   "line": 75,
    "section": "Attributes",
    "markdown": "# h {}\n\n## {#e .c}\n\n`c`{} [a](b){} ![i](x){ } [s]{}\n\n[u]{class=\"a b\" id=\"1a\"} [v]{.44-1} [w]{#_x .c1.d} [x]{k='v w'}\n\n``` {}\ncode\n```\n",
    "format": "pfm",
@@ -476,6 +504,13 @@
         {
          "t": "Str",
          "c": "h"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "{}"
         }
        ]
       ]
@@ -485,10 +520,8 @@
       "c": [
        2,
        [
-        "e",
-        [
-         "c"
-        ],
+        "section",
+        [],
         []
        ],
        []
@@ -507,6 +540,10 @@
          ],
          "c"
         ]
+       },
+       {
+        "t": "Str",
+        "c": "{}"
        },
        {
         "t": "Space"
@@ -532,6 +569,10 @@
         ]
        },
        {
+        "t": "Str",
+        "c": "{}"
+       },
+       {
         "t": "Space"
        },
        {
@@ -555,23 +596,22 @@
         ]
        },
        {
+        "t": "Str",
+        "c": "{"
+       },
+       {
         "t": "Space"
        },
        {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "s"
-          }
-         ]
-        ]
+        "t": "Str",
+        "c": "}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[s]{}"
        }
       ]
      },
@@ -601,23 +641,58 @@
         "t": "Space"
        },
        {
-        "t": "Str",
-        "c": "[v]{.44-1}"
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "44-1"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "v"
+          }
+         ]
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "t": "Span",
+        "t": "Str",
+        "c": "[w]{#_x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".c1.d}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[x]{k="
+       },
+       {
+        "t": "Quoted",
         "c": [
+         {
+          "t": "SingleQuote"
+         },
          [
-          "_x",
-          [
-           "c1.d"
-          ],
-          []
-         ],
-         [
+          {
+           "t": "Str",
+           "c": "v"
+          },
+          {
+           "t": "Space"
+          },
           {
            "t": "Str",
            "c": "w"
@@ -626,28 +701,8 @@
         ]
        },
        {
-        "t": "Space"
-       },
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "v w"
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "x"
-          }
-         ]
-        ]
+        "t": "Str",
+        "c": "}"
        }
       ]
      },
@@ -656,7 +711,9 @@
       "c": [
        [
         "",
-        [],
+        [
+         "{}"
+        ],
         []
        ],
        "code"
@@ -664,11 +721,12 @@
      }
     ]
    },
-   "html": "<h1 id=\"h\">h</h1>\n<h2 class=\"c\" id=\"e\"></h2>\n<p><code>c</code> <a href=\"b\">a</a> <img src=\"x\" alt=\"i\" /> <span>s</span></p>\n<p><span id=\"1a\" class=\"a b\">u</span> [v]{.44-1} <span id=\"_x\" class=\"c1.d\">w</span> <span data-k=\"v w\">x</span></p>\n<pre><code>code</code></pre>\n"
+   "html": "<h1 id=\"h\">h {}</h1>\n<h2 id=\"section\"></h2>\n<p><code>c</code>{} <a href=\"b\">a</a>{} <img src=\"x\" alt=\"i\" />{ } [s]{}</p>\n<p><span id=\"1a\" class=\"a b\">u</span> <span class=\"44-1\">v</span> [w]{#_x .c1.d} [x]{k=‘v w’}</p>\n<pre class=\"{}\"><code>code</code></pre>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 6,
-   "line": 106,
+   "line": 98,
    "section": "Attributes",
    "markdown": "{#foo .special}\nbar\n\n*hi*{.underline} `hi` {.c}\n",
    "format": "pfm",
@@ -682,43 +740,63 @@
     "meta": {},
     "blocks": [
      {
-      "t": "Para",
+      "t": "Div",
       "c": [
-       {
-        "t": "Str",
-        "c": "{#foo"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": ".special}"
-       },
-       {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Str",
-        "c": "bar"
-       }
+       [
+        "foo",
+        [
+         "special"
+        ],
+        [
+         [
+          "wrapper",
+          "1"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "bar"
+          }
+         ]
+        }
+       ]
       ]
      },
      {
       "t": "Para",
       "c": [
        {
-        "t": "Emph",
+        "t": "Span",
         "c": [
-         {
-          "t": "Str",
-          "c": "hi"
-         }
+         [
+          "",
+          [
+           "underline"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "hi"
+            }
+           ]
+          }
+         ]
         ]
-       },
-       {
-        "t": "Str",
-        "c": "{.underline}"
        },
        {
         "t": "Space"
@@ -735,23 +813,39 @@
         ]
        },
        {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "{.c}"
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Space"
+          }
+         ]
+        ]
        }
       ]
      }
     ]
    },
-   "html": "<p>{#foo .special}\nbar</p>\n<p><em>hi</em>{.underline} <code>hi</code> {.c}</p>\n"
+   "html": "<p id=\"foo\" class=\"special\">bar</p>\n<p><u data-wrapper=\"1\"><em>hi</em></u> <code>hi</code><span class=\"c\" data-wrapper=\"1\"> </span></p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 7,
-   "line": 123,
+   "line": 108,
    "section": "Attributes",
-   "markdown": "[a]{k=\"x \\\"y\\\" \\\\ \\$ \\q &amp;\"} [b]{k=x\"y\\}z} [c]{k= .c}\n[d]{k='x\ny'} [f]{é=1} [h]{_k=2} [g]{- .c}\n\n```{k=\"x\\\"y\"}\ncode\n```\n",
+   "markdown": "[a]{k=\"x \\\"y\\\" \\\\ \\$ &amp;\"} [b]{k=x\"y\\}z} [c]{k= .c}\n[d]{k='x\ny'} [f]{é=1} [h]{_k=2} [g]{- .c}\n\n```{k=\"x\\\"y\"}\ncode\n```\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -766,99 +860,114 @@
       "t": "Para",
       "c": [
        {
-        "t": "Span",
+        "t": "Str",
+        "c": "[a]{k="
+       },
+       {
+        "t": "Quoted",
         "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "x \"y\" \\ $ \\q &"
-           ]
-          ]
-         ],
+         {
+          "t": "DoubleQuote"
+         },
          [
           {
            "t": "Str",
-           "c": "a"
+           "c": "x"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "\"y\""
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "\\"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "$"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "&"
           }
          ]
         ]
+       },
+       {
+        "t": "Str",
+        "c": "}"
        },
        {
         "t": "Space"
        },
        {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "x\"y}z"
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "b"
-          }
-         ]
-        ]
+        "t": "Str",
+        "c": "[b]{k=x“y}z}"
        },
        {
         "t": "Space"
        },
        {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [
-           "c"
-          ],
-          [
-           [
-            "k",
-            ""
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "c"
-          }
-         ]
-        ]
+        "t": "Str",
+        "c": "[c]{k="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".c}"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "t": "Span",
+        "t": "Str",
+        "c": "[d]{k="
+       },
+       {
+        "t": "Quoted",
         "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "x y"
-           ]
-          ]
-         ],
+         {
+          "t": "SingleQuote"
+         },
          [
           {
            "t": "Str",
-           "c": "d"
+           "c": "x"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "y"
           }
          ]
         ]
+       },
+       {
+        "t": "Str",
+        "c": "}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[f]{é=1}"
        },
        {
         "t": "Space"
@@ -871,15 +980,15 @@
           [],
           [
            [
-            "é",
-            "1"
+            "_k",
+            "2"
            ]
           ]
          ],
          [
           {
            "t": "Str",
-           "c": "f"
+           "c": "h"
           }
          ]
         ]
@@ -889,29 +998,14 @@
        },
        {
         "t": "Str",
-        "c": "[h]{_k=2}"
+        "c": "[g]{-"
        },
        {
         "t": "Space"
        },
        {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [
-           "unnumbered",
-           "c"
-          ],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "g"
-          }
-         ]
-        ]
+        "t": "Str",
+        "c": ".c}"
        }
       ]
      },
@@ -920,27 +1014,24 @@
       "c": [
        [
         "",
-        [],
         [
-         [
-          "k",
-          "x\"y"
-         ]
-        ]
+         "{k=\"x\"y\"}"
+        ],
+        []
        ],
        "code"
       ]
      }
     ]
    },
-   "html": "<p><span data-k=\"x &quot;y&quot; \\ $ \\q &amp;\">a</span> <span data-k=\"x&quot;y}z\">b</span> <span class=\"c\" data-k=\"\">c</span>\n<span data-k=\"x y\">d</span> <span data-é=\"1\">f</span> [h]{_k=2} <span class=\"unnumbered c\">g</span></p>\n<pre data-k=\"x&quot;y\"><code>code</code></pre>\n"
+   "html": "<p>[a]{k=“x \"y\" \\ $ &amp;”} [b]{k=x“y}z} [c]{k= .c}\n[d]{k=‘x\ny’} [f]{é=1} <span data-_k=\"2\">h</span> [g]{- .c}</p>\n<pre class=\"{k=&quot;x&quot;y&quot;}\"><code>code</code></pre>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 8,
-   "line": 143,
+   "line": 123,
    "section": "Attributes",
    "markdown": "[t]{}{.x} [b]{k=z&amp;} [e]{.c#i}\n",
-   "as": "[t]{.x} [b]{k=\"z&\"} [e]\\{.c#i}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -955,6 +1046,10 @@
       "t": "Para",
       "c": [
        {
+        "t": "Str",
+        "c": "[t]{"
+       },
+       {
         "t": "Span",
         "c": [
          [
@@ -962,12 +1057,17 @@
           [
            "x"
           ],
-          []
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
          ],
          [
           {
            "t": "Str",
-           "c": "t"
+           "c": "}"
           }
          ]
         ]
@@ -1007,14 +1107,14 @@
      }
     ]
    },
-   "html": "<p><span class=\"x\">t</span> <span data-k=\"z&amp;\">b</span> [e]{.c#i}</p>\n"
+   "html": "<p>[t]{<span class=\"x\" data-wrapper=\"1\">}</span> <span data-k=\"z&amp;\">b</span> [e]{.c#i}</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 9,
-   "line": 157,
+   "line": 133,
    "section": "Attributes",
    "markdown": "# a{#x}\n\n# b`c`{.d}\n\n# e {#y} ##\n\ng{#w}\n===\n",
-   "as": "# a\\{#x}\n\n# b`c`{.d}\n\n# e {#y}\n\ng\\{#w}\n===\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1030,14 +1130,31 @@
       "c": [
        1,
        [
-        "ax",
+        "a",
         [],
         []
        ],
        [
         {
-         "t": "Str",
-         "c": "a{#x}"
+         "t": "Span",
+         "c": [
+          [
+           "x",
+           [],
+           [
+            [
+             "wrapper",
+             "1"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         ]
         }
        ]
       ]
@@ -1094,26 +1211,369 @@
       "c": [
        1,
        [
-        "gw",
+        "g",
         [],
         []
        ],
        [
         {
-         "t": "Str",
-         "c": "g{#w}"
+         "t": "Span",
+         "c": [
+          [
+           "w",
+           [],
+           [
+            [
+             "wrapper",
+             "1"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "g"
+           }
+          ]
+         ]
         }
        ]
       ]
      }
     ]
    },
-   "html": "<h1 id=\"ax\">a{#x}</h1>\n<h1 id=\"bc\">b<code class=\"d\">c</code></h1>\n<h1 id=\"y\">e</h1>\n<h1 id=\"gw\">g{#w}</h1>\n"
+   "html": "<h1 id=\"a\"><span id=\"x\" data-wrapper=\"1\">a</span></h1>\n<h1 id=\"bc\">b<code class=\"d\">c</code></h1>\n<h1 id=\"y\">e</h1>\n<h1 id=\"g\"><span id=\"w\" data-wrapper=\"1\">g</span></h1>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 10,
-   "line": 185,
+   "line": 149,
    "section": "Attributes",
+   "markdown": "# H {#id .c k=\"v a\" k2='x y' k3=bare -}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h-id-.c-kv-a-k2x-y-k3bare--",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "H"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "{#id"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": ".c"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "k="
+        },
+        {
+         "t": "Quoted",
+         "c": [
+          {
+           "t": "DoubleQuote"
+          },
+          [
+           {
+            "t": "Str",
+            "c": "v"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "k2="
+        },
+        {
+         "t": "Quoted",
+         "c": [
+          {
+           "t": "SingleQuote"
+          },
+          [
+           {
+            "t": "Str",
+            "c": "x"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "k3=bare"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "-}"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h-id-.c-kv-a-k2x-y-k3bare--\">H {#id .c k=“v a” k2=‘x y’ k3=bare -}</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 11,
+   "line": 155,
+   "section": "Attributes",
+   "markdown": "[t]{k=\"a\\\"b &amp; c\" .1x}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{k="
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "a\"b"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "&"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ".1x}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{k=“a\"b &amp; c” .1x}</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 12,
+   "line": 161,
+   "section": "Attributes",
+   "markdown": "[t]{1k=v}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{1k=v}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{1k=v}</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 13,
+   "line": 167,
+   "section": "Attributes",
+   "markdown": "[t]{k=\"a\nb\"}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "a\nb"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span data-k=\"a\nb\">t</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 14,
+   "line": 175,
+   "section": "Attributes",
+   "markdown": "[t]{k=}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{k=}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{k=}</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 15,
+   "line": 181,
+   "section": "Attributes",
+   "markdown": "[t]{k=a\\ b}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]{k=a\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b}"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]{k=a\\ b}</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 16,
+   "line": 197,
+   "section": "Identifiers",
    "markdown": "# A[^Ref] b^[c]\n\n[^Ref]: x\n",
    "format": "pfm",
    "ast": {
@@ -1182,9 +1642,264 @@
    "html": "<h1 id=\"aref-b\">A<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> b<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></h1>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>x<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>c<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 11,
-   "line": 204,
-   "section": "Attributes",
+   "oracle": "commonmark_x",
+   "example": 17,
+   "line": 218,
+   "section": "Identifiers",
+   "markdown": "# A\n\n# A\n\n# A {#a-1}\n\n# A\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "A"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-2\">A</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 18,
+   "line": 233,
+   "section": "Identifiers",
+   "markdown": "# x {#x-1}\n\n# x\n\n# x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"x-1\">x</h1>\n<h1 id=\"x\">x</h1>\n<h1 id=\"x-2\">x</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 19,
+   "line": 245,
+   "section": "Identifiers",
+   "markdown": "# 1. Intro\n\n# !!!\n\n## !!!\n\n# section\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "intro",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Intro"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "!!!"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "section-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "!!!"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "section"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"intro\">1. Intro</h1>\n<h1 id=\"section\">!!!</h1>\n<h2 id=\"section-1\">!!!</h2>\n<h1 id=\"section-2\">section</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 20,
+   "line": 266,
+   "section": "Non-breaking spaces",
    "markdown": "a\n\n \n\nb\n\n|   |\n|---|\n| x |\n\n:  c \n\n| a\n|  \n| b\n",
    "format": "pfm",
    "ast": {
@@ -1379,10 +2094,11 @@
    "html": "<p>a</p>\n<p> </p>\n<p>b</p>\n<table>\n<caption> c </caption>\n<thead>\n<tr>\n<th> </th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<div class=\"line-block\">a<br />\n <br />\nb</div>\n"
   },
   {
-   "example": 12,
-   "line": 247,
+   "oracle": "commonmark_x",
+   "example": 21,
+   "line": 309,
    "section": "A backslash at the end",
-   "markdown": "# h\\\n\nd\\\n\n> e\\\n\n| f\\\n",
+   "markdown": "# h\\\n\nd\\\n\n> e\\\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1405,10 +2121,7 @@
        [
         {
          "t": "Str",
-         "c": "h"
-        },
-        {
-         "t": "LineBreak"
+         "c": "h\\"
         }
        ]
       ]
@@ -1418,10 +2131,7 @@
       "c": [
        {
         "t": "Str",
-        "c": "d"
-       },
-       {
-        "t": "LineBreak"
+        "c": "d\\"
        }
       ]
      },
@@ -1433,33 +2143,20 @@
         "c": [
          {
           "t": "Str",
-          "c": "e"
-         },
-         {
-          "t": "LineBreak"
+          "c": "e\\"
          }
         ]
        }
       ]
-     },
-     {
-      "t": "LineBlock",
-      "c": [
-       [
-        {
-         "t": "Str",
-         "c": "f\\"
-        }
-       ]
-      ]
      }
     ]
    },
-   "html": "<h1 id=\"h\">h<br />\n</h1>\n<p>d<br />\n</p>\n<blockquote>\n<p>e<br />\n</p>\n</blockquote>\n<div class=\"line-block\">f\\</div>\n"
+   "html": "<h1 id=\"h\">h\\</h1>\n<p>d\\</p>\n<blockquote>\n<p>e\\</p>\n</blockquote>\n"
   },
   {
-   "example": 13,
-   "line": 273,
+   "oracle": "commonmark_x",
+   "example": 22,
+   "line": 329,
    "section": "Code spans",
    "markdown": "` \\x `{=tex} `  c  ` ` d` `a\nb`{=tex}\n",
    "format": "pfm",
@@ -1479,7 +2176,7 @@
         "t": "RawInline",
         "c": [
          "tex",
-         "\\x"
+         " \\x "
         ]
        },
        {
@@ -1493,7 +2190,7 @@
           [],
           []
          ],
-         "c"
+         " c "
         ]
        },
        {
@@ -1507,7 +2204,7 @@
           [],
           []
          ],
-         "d"
+         " d"
         ]
        },
        {
@@ -1517,18 +2214,19 @@
         "t": "RawInline",
         "c": [
          "tex",
-         "a b"
+         "a\nb"
         ]
        }
       ]
      }
     ]
    },
-   "html": "<p> <code>c</code> <code>d</code> </p>\n"
+   "html": "<p> <code> c </code> <code> d</code> </p>\n"
   },
   {
-   "example": 14,
-   "line": 286,
+   "oracle": "commonmark_x",
+   "example": 23,
+   "line": 342,
    "section": "Fenced code's language",
    "markdown": "```C++\nx\n```\n\n```Python {.a}\ny\n```\n\n``` objective-c\nz\n```\n",
    "format": "pfm",
@@ -1547,7 +2245,7 @@
        [
         "",
         [
-         "c++"
+         "C++"
         ],
         []
        ],
@@ -1560,8 +2258,8 @@
        [
         "",
         [
-         "python",
-         "a"
+         "a",
+         "Python"
         ],
         []
        ],
@@ -1574,7 +2272,7 @@
        [
         "",
         [
-         "objectivec"
+         "objective-c"
         ],
         []
        ],
@@ -1583,11 +2281,12 @@
      }
     ]
    },
-   "html": "<pre class=\"c++\"><code>x</code></pre>\n<pre class=\"python a\"><code>y</code></pre>\n<pre class=\"objectivec\"><code>z</code></pre>\n"
+   "html": "<pre class=\"C++\"><code>x</code></pre>\n<pre class=\"a Python\"><code>y</code></pre>\n<pre class=\"objective-c\"><code>z</code></pre>\n"
   },
   {
-   "example": 15,
-   "line": 309,
+   "oracle": "commonmark_x",
+   "example": 24,
+   "line": 365,
    "section": "Raw blocks",
    "markdown": "```{=html}\n<!-- a -->\n```\n",
    "format": "pfm",
@@ -1604,7 +2303,7 @@
       "t": "RawBlock",
       "c": [
        "html",
-       "<!-- a -->"
+       "<!-- a -->\n"
       ]
      }
     ]
@@ -1612,8 +2311,9 @@
    "html": "<!-- a -->\n"
   },
   {
-   "example": 16,
-   "line": 322,
+   "oracle": "commonmark_x",
+   "example": 25,
+   "line": 378,
    "section": "Entities",
    "markdown": "a&#32;b &#32;c e&amp;f\n",
    "format": "pfm",
@@ -1631,14 +2331,21 @@
       "c": [
        {
         "t": "Str",
-        "c": "a b"
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
         "t": "Str",
-        "c": " c"
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
        },
        {
         "t": "Space"
@@ -1651,11 +2358,12 @@
      }
     ]
    },
-   "html": "<p>a b  c e&amp;f</p>\n"
+   "html": "<p>a b c e&amp;f</p>\n"
   },
   {
-   "example": 17,
-   "line": 334,
+   "oracle": "markdown",
+   "example": 26,
+   "line": 390,
    "section": "After emphasis",
    "markdown": "*e*@f\n",
    "format": "pfm",
@@ -1691,8 +2399,9 @@
    "html": "<p><em>e</em>@f</p>\n"
   },
   {
-   "example": 18,
-   "line": 343,
+   "oracle": "markdown",
+   "example": 27,
+   "line": 396,
    "section": "After emphasis",
    "markdown": "*a* b*@key\n",
    "format": "pfm",
@@ -1754,8 +2463,9 @@
    "html": "<p><em>a</em> b*<span class=\"citation\" data-cites=\"key\">@key</span></p>\n"
   },
   {
-   "example": 19,
-   "line": 356,
+   "oracle": "commonmark_x",
+   "example": 28,
+   "line": 408,
    "section": "Link destinations",
    "markdown": "[a](<my file.pdf>) [b](x\\|y&lt;) ![c](<a b.png>) [d]\n\n[d]: <p q{}.pdf>\n",
    "format": "pfm",
@@ -1786,7 +2496,7 @@
           }
          ],
          [
-          "my%20file.pdf",
+          "my file.pdf",
           ""
          ]
         ]
@@ -1809,7 +2519,7 @@
           }
          ],
          [
-          "x%7Cy%3C",
+          "x|y<",
           ""
          ]
         ]
@@ -1832,7 +2542,7 @@
           }
          ],
          [
-          "a%20b.png",
+          "a b.png",
           ""
          ]
         ]
@@ -1855,7 +2565,7 @@
           }
          ],
          [
-          "p%20q%7B%7D.pdf",
+          "p q{}.pdf",
           ""
          ]
         ]
@@ -1864,14 +2574,14 @@
      }
     ]
    },
-   "html": "<p><a href=\"my%20file.pdf\">a</a> <a href=\"x%7Cy%3C\">b</a> <img src=\"a%20b.png\" alt=\"c\" /> <a href=\"p%20q%7B%7D.pdf\">d</a></p>\n"
+   "html": "<p><a href=\"my file.pdf\">a</a> <a href=\"x|y&lt;\">b</a> <img src=\"a b.png\" alt=\"c\" /> <a href=\"p q{}.pdf\">d</a></p>\n"
   },
   {
-   "example": 20,
-   "line": 370,
-   "section": "Deviation: spaces without angle brackets",
+   "oracle": "commonmark_x",
+   "example": 29,
+   "line": 416,
+   "section": "Link destinations",
    "markdown": "[a](my file.pdf)\n",
-   "as": "\\[a\\](my file.pdf)\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1903,9 +2613,124 @@
    "html": "<p>[a](my file.pdf)</p>\n"
   },
   {
-   "example": 21,
-   "line": 381,
-   "section": "Deviation: spaces without angle brackets",
+   "oracle": "commonmark_x",
+   "example": 30,
+   "line": 422,
+   "section": "Link destinations",
+   "markdown": "[a](<b c>) [d](e\"f) [g](h|i) [j](é{k})\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "b c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "e\"f",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "g"
+          }
+         ],
+         [
+          "h|i",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "j"
+          }
+         ],
+         [
+          "é{k}",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"b c\">a</a> <a href=\"e&quot;f\">d</a> <a href=\"h|i\">g</a> <a href=\"é{k}\">j</a></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 31,
+   "line": 431,
+   "section": "Link destinations",
    "markdown": "[a](/u \"one\n  two\") and [b]\n\n[b]: /v 'three  \nfour'\n",
    "format": "pfm",
    "ast": {
@@ -1936,7 +2761,7 @@
          ],
          [
           "/u",
-          "one two"
+          "one\ntwo"
          ]
         ]
        },
@@ -1966,7 +2791,7 @@
          ],
          [
           "/v",
-          "three four"
+          "three  \nfour"
          ]
         ]
        }
@@ -1974,13 +2799,14 @@
      }
     ]
    },
-   "html": "<p><a href=\"/u\" title=\"one two\">a</a> and <a href=\"/v\" title=\"three four\">b</a></p>\n"
+   "html": "<p><a href=\"/u\" title=\"one\ntwo\">a</a> and <a href=\"/v\" title=\"three  \nfour\">b</a></p>\n"
   },
   {
-   "example": 22,
-   "line": 397,
+   "oracle": "commonmark_x",
+   "example": 32,
+   "line": 447,
    "section": "Indentation",
-   "markdown": "a `b\n   c` \\foo{d\n   e} f\n   g\n",
+   "markdown": "a `b\n   c` f\n   g\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2009,17 +2835,7 @@
           [],
           []
          ],
-         "b    c"
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "RawInline",
-        "c": [
-         "tex",
-         "\\foo{d\n   e}"
+         "b c"
         ]
        },
        {
@@ -2040,11 +2856,12 @@
      }
     ]
    },
-   "html": "<p>a <code>b    c</code>  f\ng</p>\n"
+   "html": "<p>a <code>b c</code> f\ng</p>\n"
   },
   {
-   "example": 23,
-   "line": 411,
+   "oracle": "commonmark_x",
+   "example": 33,
+   "line": 461,
    "section": "Raw HTML",
    "markdown": "<!-- a comment -->\n\ntext\n",
    "format": "pfm",
@@ -2061,7 +2878,7 @@
       "t": "RawBlock",
       "c": [
        "html",
-       "<!-- a comment -->"
+       "<!-- a comment -->\n"
       ]
      },
      {
@@ -2075,11 +2892,12 @@
      }
     ]
    },
-   "html": "<!-- a comment -->\n<p>text</p>\n"
+   "html": "<!-- a comment -->\n\n<p>text</p>\n"
   },
   {
-   "example": 24,
-   "line": 428,
+   "oracle": "commonmark_x",
+   "example": 34,
+   "line": 471,
    "section": "Raw HTML",
    "markdown": "`<noscript>`{=html}b`</noscript>`{=html} c\n\nx `<P>`{=html}b`</P>`{=html} `<note>`{=html}c`<note/>`{=html} `<video>`{=html}\n",
    "format": "pfm",
@@ -2188,8 +3006,9 @@
    "html": "<p><noscript>b</noscript> c</p>\n<p>x <P>b</P> <note>c<note/> <video></p>\n"
   },
   {
-   "example": 25,
-   "line": 447,
+   "oracle": "commonmark_x",
+   "example": 35,
+   "line": 491,
    "section": "Interrupting a paragraph",
    "markdown": "text\n- not a list\n***\n::: not a div\n> not a quote\n```\ncode\n```\n\n- a\n  - a sublist\n- and an item\n",
    "format": "pfm",
@@ -2208,45 +3027,45 @@
        {
         "t": "Str",
         "c": "text"
-       },
-       {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Str",
-        "c": "-"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "not"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "a"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "list"
-       },
-       {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Str",
-        "c": "***"
-       },
-       {
-        "t": "SoftBreak"
-       },
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "not"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "HorizontalRule"
+     },
+     {
+      "t": "Para",
+      "c": [
        {
         "t": "Str",
         "c": ":::"
@@ -2271,34 +3090,34 @@
        {
         "t": "Str",
         "c": "div"
-       },
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
        {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Str",
-        "c": ">"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "not"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "a"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "quote"
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "not"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "quote"
+         }
+        ]
        }
       ]
      },
@@ -2379,11 +3198,12 @@
      }
     ]
    },
-   "html": "<p>text\n- not a list\n***\n::: not a div\n&gt; not a quote</p>\n<pre><code>code</code></pre>\n<ul>\n<li>a\n<ul>\n<li>a sublist</li>\n</ul></li>\n<li>and an item</li>\n</ul>\n"
+   "html": "<p>text</p>\n<ul>\n<li>not a list</li>\n</ul>\n<hr />\n<p>::: not a div</p>\n<blockquote>\n<p>not a quote</p>\n</blockquote>\n<pre><code>code</code></pre>\n<ul>\n<li>a\n<ul>\n<li>a sublist</li>\n</ul></li>\n<li>and an item</li>\n</ul>\n"
   },
   {
-   "example": 26,
-   "line": 481,
+   "oracle": "commonmark_x",
+   "example": 36,
+   "line": 524,
    "section": "Interrupting a paragraph",
    "markdown": "[a]: /u\n- list\n\n[b]: /v\n***\n\n- item\n| not a line block\n",
    "format": "pfm",
@@ -2471,8 +3291,9 @@
    "html": "<ul>\n<li>list</li>\n</ul>\n<hr />\n<ul>\n<li>item\n| not a line block</li>\n</ul>\n"
   },
   {
-   "example": 27,
-   "line": 504,
+   "oracle": "commonmark_x",
+   "example": 37,
+   "line": 544,
    "section": "Interrupting a paragraph",
    "markdown": "1.  a\n\n    > q\nlazy\n1.  b\n\n- c\n\n  ::: d\n  x\n  - y\n  :::\n",
    "format": "pfm",
@@ -2569,7 +3390,7 @@
           ],
           [
            {
-            "t": "Plain",
+            "t": "Para",
             "c": [
              {
               "t": "Str",
@@ -2601,11 +3422,12 @@
      }
     ]
    },
-   "html": "<ol type=\"1\">\n<li><p>a</p>\n<blockquote>\n<p>q\nlazy</p>\n</blockquote></li>\n<li><p>b</p></li>\n</ol>\n<ul>\n<li><p>c</p>\n<div class=\"d\">\nx\n<ul>\n<li>y</li>\n</ul>\n</div></li>\n</ul>\n"
+   "html": "<ol type=\"1\">\n<li><p>a</p>\n<blockquote>\n<p>q\nlazy</p>\n</blockquote></li>\n<li><p>b</p></li>\n</ol>\n<ul>\n<li><p>c</p>\n<div class=\"d\">\n<p>x</p>\n<ul>\n<li>y</li>\n</ul>\n</div></li>\n</ul>\n"
   },
   {
-   "example": 28,
-   "line": 542,
+   "oracle": "commonmark_x",
+   "example": 38,
+   "line": 577,
    "section": "Interrupting a paragraph",
    "markdown": "text\n[^1]: is a reference.\n\n[^1]: one\n[^2]: two\n\nand[^2]\n",
    "format": "pfm",
@@ -2624,48 +3446,6 @@
        {
         "t": "Str",
         "c": "text"
-       },
-       {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Note",
-        "c": [
-         {
-          "t": "Para",
-          "c": [
-           {
-            "t": "Str",
-            "c": "one"
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "t": "Str",
-        "c": ":"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "is"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "a"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "reference."
        }
       ]
      },
@@ -2694,11 +3474,12 @@
      }
     ]
    },
-   "html": "<p>text\n<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>: is a reference.</p>\n<p>and<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>one<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>two<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+   "html": "<p>text</p>\n<p>and<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>two<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 29,
-   "line": 566,
+   "oracle": "commonmark_x",
+   "example": 39,
+   "line": 599,
    "section": "Interrupting a paragraph",
    "markdown": "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
    "format": "pfm",
@@ -2731,45 +3512,35 @@
            {
             "t": "Str",
             "c": "In:"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "a."
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "each"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "b."
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "for"
            }
-          ]
-         },
-         {
-          "t": "OrderedList",
-          "c": [
-           [
-            1,
-            {
-             "t": "LowerAlpha"
-            },
-            {
-             "t": "Period"
-            }
-           ],
-           [
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "each"
-               }
-              ]
-             }
-            ],
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "for"
-               }
-              ]
-             }
-            ]
-           ]
           ]
          }
         ],
@@ -2789,12 +3560,13 @@
      }
     ]
    },
-   "html": "<ol type=\"1\">\n<li>In:\n<ol type=\"a\">\n<li>each</li>\n<li>for</li>\n</ol></li>\n<li>The</li>\n</ol>\n"
+   "html": "<ol type=\"1\">\n<li>In:\na. each\nb. for</li>\n<li>The</li>\n</ol>\n"
   },
   {
-   "example": 30,
-   "line": 592,
-   "section": "A div's closing fence in code",
+   "oracle": "commonmark_x",
+   "example": 40,
+   "line": 620,
+   "section": "A div's closing fence",
    "markdown": "::: note\n```markdown\n::: {.panel}\ntext\n:::\n```\n:::\n\nafter\n",
    "format": "pfm",
    "ast": {
@@ -2827,29 +3599,32 @@
            ],
            []
           ],
-          "::: {.panel}\ntext\n:::"
+          "::: {.panel}\ntext"
          ]
         }
        ]
       ]
      },
      {
-      "t": "Para",
+      "t": "CodeBlock",
       "c": [
-       {
-        "t": "Str",
-        "c": "after"
-       }
+       [
+        "",
+        [],
+        []
+       ],
+       ":::\n\nafter\n"
       ]
      }
     ]
    },
-   "html": "<div class=\"note\">\n<pre class=\"markdown\"><code>::: {.panel}\ntext\n:::</code></pre>\n</div>\n<p>after</p>\n"
+   "html": "<div class=\"note\">\n<pre class=\"markdown\"><code>::: {.panel}\ntext</code></pre>\n</div>\n<pre><code>:::\n\nafter\n</code></pre>\n"
   },
   {
-   "example": 31,
-   "line": 611,
-   "section": "A div's closing fence in code",
+   "oracle": "commonmark_x",
+   "example": 41,
+   "line": 641,
+   "section": "A div's closing fence",
    "markdown": "::: a\n<!--\n:::\n-->\n$$\n:::\n$$\n:::\n",
    "format": "pfm",
    "ast": {
@@ -2876,36 +3651,50 @@
          "t": "RawBlock",
          "c": [
           "html",
-          "<!--\n:::\n-->"
-         ]
-        },
-        {
-         "t": "Para",
-         "c": [
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "DisplayMath"
-            },
-            ":::"
-           ]
-          }
+          "<!--\n"
          ]
         }
        ]
       ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "–>"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "\n:::\n"
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ":::"
+       }
+      ]
      }
     ]
    },
-   "html": "<div class=\"a\">\n<!--\n:::\n-->\n<p><span class=\"math display\">\\[:::\\]</span></p>\n</div>\n"
+   "html": "<div class=\"a\">\n<!--\n\n</div>\n<p>–&gt;\n<span class=\"math display\">\\[\n:::\n\\]</span>\n:::</p>\n"
   },
   {
-   "example": 32,
-   "line": 633,
-   "section": "A div's closing fence in code",
+   "oracle": "commonmark_x",
+   "example": 42,
+   "line": 662,
+   "section": "A div's closing fence",
    "markdown": "::: a\n```\n:::\n\nafter\n",
-   "as": "::: a\n```\n```\n:::\n\nafter\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2955,8 +3744,9 @@
    "html": "<div class=\"a\">\n<pre><code></code></pre>\n</div>\n<p>after</p>\n"
   },
   {
-   "example": 33,
-   "line": 663,
+   "oracle": "commonmark_x",
+   "example": 43,
+   "line": 682,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n    - b\n\n- c\n",
    "format": "pfm",
@@ -2974,7 +3764,7 @@
       "c": [
        [
         {
-         "t": "Plain",
+         "t": "Para",
          "c": [
           {
            "t": "Str",
@@ -3001,7 +3791,7 @@
        ],
        [
         {
-         "t": "Plain",
+         "t": "Para",
          "c": [
           {
            "t": "Str",
@@ -3014,13 +3804,14 @@
      }
     ]
    },
-   "html": "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul></li>\n<li>c</li>\n</ul>\n"
+   "html": "<ul>\n<li><p>a</p>\n<ul>\n<li>b</li>\n</ul></li>\n<li><p>c</p></li>\n</ul>\n"
   },
   {
-   "example": 34,
-   "line": 678,
+   "oracle": "commonmark_x",
+   "example": 44,
+   "line": 697,
    "section": "Plain and Para; tight and loose lists",
-   "markdown": "- a\n- b\n\n- c\n\ntext\n<div>\n",
+   "markdown": "- a\n- b\n\n- c\n\ntext\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -3070,32 +3861,22 @@
       ]
      },
      {
-      "t": "Plain",
+      "t": "Para",
       "c": [
        {
         "t": "Str",
         "c": "text"
        }
       ]
-     },
-     {
-      "t": "Div",
-      "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       []
-      ]
      }
     ]
    },
-   "html": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n<li><p>c</p></li>\n</ul>\ntext\n<div>\n\n</div>\n"
+   "html": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n<li><p>c</p></li>\n</ul>\n<p>text</p>\n"
   },
   {
-   "example": 35,
-   "line": 703,
+   "oracle": "commonmark_x",
+   "example": 45,
+   "line": 713,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "T\n\n: d1,\n:   d2\n\nx\n",
    "format": "pfm",
@@ -3121,7 +3902,7 @@
         [
          [
           {
-           "t": "Plain",
+           "t": "Para",
            "c": [
             {
              "t": "Str",
@@ -3156,11 +3937,12 @@
      }
     ]
    },
-   "html": "<dl>\n<dt>T</dt>\n<dd>\nd1,\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n"
+   "html": "<dl>\n<dt>T</dt>\n<dd>\n<p>d1,</p>\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n"
   },
   {
-   "example": 36,
-   "line": 727,
+   "oracle": "commonmark_x",
+   "example": 46,
+   "line": 733,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a  \n- b\\\n- c\n",
    "format": "pfm",
@@ -3183,9 +3965,6 @@
           {
            "t": "Str",
            "c": "a"
-          },
-          {
-           "t": "LineBreak"
           }
          ]
         }
@@ -3196,10 +3975,7 @@
          "c": [
           {
            "t": "Str",
-           "c": "b"
-          },
-          {
-           "t": "LineBreak"
+           "c": "b\\"
           }
          ]
         }
@@ -3219,11 +3995,12 @@
      }
     ]
    },
-   "html": "<ul>\n<li>a<br />\n</li>\n<li>b<br />\n</li>\n<li>c</li>\n</ul>\n"
+   "html": "<ul>\n<li>a</li>\n<li>b\\</li>\n<li>c</li>\n</ul>\n"
   },
   {
-   "example": 37,
-   "line": 750,
+   "oracle": "commonmark_x",
+   "example": 47,
+   "line": 751,
    "section": "Metadata values",
    "markdown": "---\na: 1. Unpacking the blowup\nb: \"- x\"\nc: \"# h\"\nd: \"% t\"\ne: \"> q\"\nf: \"1. x\\n2. y\"\ng: |\n  1. z\n---\n\ntext\n",
    "format": "pfm",
@@ -3238,13 +4015,6 @@
      "a": {
       "t": "MetaInlines",
       "c": [
-       {
-        "t": "Str",
-        "c": "1."
-       },
-       {
-        "t": "Space"
-       },
        {
         "t": "Str",
         "c": "Unpacking"
@@ -3270,13 +4040,6 @@
       "c": [
        {
         "t": "Str",
-        "c": "-"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
         "c": "x"
        }
       ]
@@ -3284,13 +4047,6 @@
      "c": {
       "t": "MetaInlines",
       "c": [
-       {
-        "t": "Str",
-        "c": "#"
-       },
-       {
-        "t": "Space"
-       },
        {
         "t": "Str",
         "c": "h"
@@ -3327,21 +4083,7 @@
       "c": [
        {
         "t": "Str",
-        "c": "x"
-       },
-       {
-        "t": "LineBreak"
-       },
-       {
-        "t": "Str",
-        "c": "2."
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "y"
+        "c": "xy"
        }
       ]
      },
@@ -3393,8 +4135,9 @@
    "html": "<p>text</p>\n"
   },
   {
-   "example": 38,
-   "line": 773,
+   "oracle": "commonmark_x",
+   "example": 48,
+   "line": 774,
    "section": "Metadata values",
    "markdown": "---\na: [yes, no, on, off, y, n, Yes, true, False, TRUE]\nb: [.5, -.5e-1, 5., +.inf, -.Inf, .nan, 0o17, 0x1F, 017, 1_000, 0b1]\nc: [!!bool 'true', !!int '07', !!float 1, !!null '', !local true, ! 1]\nyes: 1\n1.0: 2\n~: 3\n0x1F: 4\n'null': 5\n---\n\ntext\n",
    "format": "pfm",
@@ -3695,260 +4438,10 @@
    "html": "<p>text</p>\n"
   },
   {
-   "example": 39,
-   "line": 798,
-   "section": "Identifiers made unique",
-   "markdown": "# A\n\n# A\n\n# A {#a-1}\n\n# A\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "a",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "A"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "a-1",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "A"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "a-1",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "A"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "a-2",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "A"
-        }
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<h1 id=\"a\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-1\">A</h1>\n<h1 id=\"a-2\">A</h1>\n"
-  },
-  {
-   "example": 40,
-   "line": 813,
-   "section": "Identifiers made unique",
-   "markdown": "# x {#x-1}\n\n# x\n\n# x\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "x-1",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "x"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "x",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "x"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "x-2",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "x"
-        }
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<h1 id=\"x-1\">x</h1>\n<h1 id=\"x\">x</h1>\n<h1 id=\"x-2\">x</h1>\n"
-  },
-  {
-   "example": 41,
-   "line": 825,
-   "section": "Identifiers made unique",
-   "markdown": "# 1. Intro\n\n# !!!\n\n## !!!\n\n# section\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "intro",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "1."
-        },
-        {
-         "t": "Space"
-        },
-        {
-         "t": "Str",
-         "c": "Intro"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "section",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "!!!"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       2,
-       [
-        "section-1",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "!!!"
-        }
-       ]
-      ]
-     },
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "section-2",
-        [],
-        []
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "section"
-        }
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<h1 id=\"intro\">1. Intro</h1>\n<h1 id=\"section\">!!!</h1>\n<h2 id=\"section-1\">!!!</h2>\n<h1 id=\"section-2\">section</h1>\n"
-  },
-  {
-   "example": 42,
-   "line": 847,
-   "section": "Metadata strings",
+   "oracle": "commonmark_x",
+   "example": 49,
+   "line": 795,
+   "section": "Metadata values",
    "markdown": "---\na: \"one line\"\nb: |\n  two\n\n  paras\nc:\n  - \"- item\"\n  - \"# h\"\nd: \"*e*\\n\\nf\"\n---\n\nt\n",
    "format": "pfm",
    "ast": {
@@ -4006,13 +4499,6 @@
         "c": [
          {
           "t": "Str",
-          "c": "-"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
           "c": "item"
          }
         ]
@@ -4020,13 +4506,6 @@
        {
         "t": "MetaInlines",
         "c": [
-         {
-          "t": "Str",
-          "c": "#"
-         },
-         {
-          "t": "Space"
-         },
          {
           "t": "Str",
           "c": "h"
@@ -4072,8 +4551,9 @@
    "html": "<p>t</p>\n"
   },
   {
-   "example": 43,
-   "line": 869,
+   "oracle": "markdown",
+   "example": 50,
+   "line": 817,
    "section": "Note numbers and metadata",
    "markdown": "---\ntitle: x [@k2] ^[m]\n---\n\na[^1] [@k]\n\n[^1]: n\n",
    "format": "pfm",
@@ -4193,402 +4673,11 @@
    "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> <span class=\"citation\" data-cites=\"k\">[@k]</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 44,
-   "line": 889,
-   "section": "Link destinations, percent-encoded",
-   "markdown": "[a](<b c>) [d](e\"f) [g](h|i) [j](é{k})\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "a"
-          }
-         ],
-         [
-          "b%20c",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "d"
-          }
-         ],
-         [
-          "e%22f",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "g"
-          }
-         ],
-         [
-          "h%7Ci",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "j"
-          }
-         ],
-         [
-          "é%7Bk%7D",
-          ""
-         ]
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p><a href=\"b%20c\">a</a> <a href=\"e%22f\">d</a> <a href=\"h%7Ci\">g</a> <a href=\"é%7Bk%7D\">j</a></p>\n"
-  },
-  {
-   "example": 45,
-   "line": 897,
-   "section": "Attribute values",
-   "markdown": "# H {#id .c k=\"v a\" k2='x y' k3=bare -}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Header",
-      "c": [
-       1,
-       [
-        "id",
-        [
-         "c",
-         "unnumbered"
-        ],
-        [
-         [
-          "k",
-          "v a"
-         ],
-         [
-          "k2",
-          "x y"
-         ],
-         [
-          "k3",
-          "bare"
-         ]
-        ]
-       ],
-       [
-        {
-         "t": "Str",
-         "c": "H"
-        }
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<h1 class=\"c unnumbered\" data-k=\"v a\" data-k2=\"x y\" data-k3=\"bare\" id=\"id\">H</h1>\n"
-  },
-  {
-   "example": 46,
-   "line": 903,
-   "section": "Attribute values",
-   "markdown": "[t]{k=\"a\\\"b &amp; c\" .1x}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Str",
-        "c": "[t]{k="
-       },
-       {
-        "t": "Quoted",
-        "c": [
-         {
-          "t": "DoubleQuote"
-         },
-         [
-          {
-           "t": "Str",
-           "c": "a\"b"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "&"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "c"
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": ".1x}"
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p>[t]{k=“a\"b &amp; c” .1x}</p>\n"
-  },
-  {
-   "example": 47,
-   "line": 909,
-   "section": "Attribute values",
-   "markdown": "[t]{1k=v}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Str",
-        "c": "[t]{1k=v}"
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p>[t]{1k=v}</p>\n"
-  },
-  {
-   "example": 48,
-   "line": 915,
-   "section": "Attribute values",
-   "markdown": "[t]{k=\"a\nb\"}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "a b"
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "t"
-          }
-         ]
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p><span data-k=\"a b\">t</span></p>\n"
-  },
-  {
-   "example": 49,
-   "line": 922,
-   "section": "Attribute values",
-   "markdown": "[t]{k=}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            ""
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "t"
-          }
-         ]
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p><span data-k=\"\">t</span></p>\n"
-  },
-  {
-   "example": 50,
-   "line": 928,
-   "section": "Attribute values",
-   "markdown": "[t]{k=a\\ b}\n",
-   "format": "pfm",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          [
-           [
-            "k",
-            "a b"
-           ]
-          ]
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "t"
-          }
-         ]
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "html": "<p><span data-k=\"a b\">t</span></p>\n"
-  },
-  {
+   "oracle": "commonmark_x",
    "example": 51,
-   "line": 943,
+   "line": 842,
    "section": "CommonMark's syntax",
    "markdown": "**Time: **overnight\n\n # Heading\n\n> foo\n---\n",
-   "as": "\\*\\*Time: \\*\\*overnight\n\n# Heading\n\n> foo\n> —\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -4641,21 +4730,17 @@
          {
           "t": "Str",
           "c": "foo"
-         },
-         {
-          "t": "SoftBreak"
-         },
-         {
-          "t": "Str",
-          "c": "—"
          }
         ]
        }
       ]
+     },
+     {
+      "t": "HorizontalRule"
      }
     ]
    },
-   "html": "<p>**Time: **overnight</p>\n<h1 id=\"heading\">Heading</h1>\n<blockquote>\n<p>foo\n—</p>\n</blockquote>\n"
+   "html": "<p>**Time: **overnight</p>\n<h1 id=\"heading\">Heading</h1>\n<blockquote>\n<p>foo</p>\n</blockquote>\n<hr />\n"
   }
  ]
 }

@@ -9,8 +9,9 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
-   "line": 10,
+   "line": 12,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "#. one\n#. two\n5. three\n\n#) a\n\n(#) b\n",
    "format": "pfm",
@@ -131,8 +132,9 @@
    "html": "<ol>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ol>\n<ol>\n<li>a</li>\n</ol>\n<ol>\n<li>b</li>\n</ol>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
-   "line": 36,
+   "line": 38,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "a. x\n#. y\n\nA.  x\n#.  y\n\n(@) e\n(#) f\n",
    "format": "pfm",
@@ -264,8 +266,9 @@
    "html": "<ol type=\"a\">\n<li>x</li>\n<li>y</li>\n</ol>\n<ol type=\"A\">\n<li>x</li>\n<li>y</li>\n</ol>\n<ol class=\"example\" type=\"1\">\n<li>e</li>\n<li>f</li>\n</ol>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
-   "line": 63,
+   "line": 65,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "#. a\n#) b\na) c\n",
    "format": "pfm",
@@ -364,8 +367,9 @@
    "html": "<ol>\n<li>a</li>\n</ol>\n<ol>\n<li>b</li>\n</ol>\n<ol type=\"a\">\n<li>c</li>\n</ol>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
-   "line": 83,
+   "line": 86,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "text\n#. no list\n\n- item\n  #. sub\n  #. list\n\n# . a heading\n",
    "format": "pfm",
@@ -384,28 +388,41 @@
        {
         "t": "Str",
         "c": "text"
-       },
-       {
-        "t": "SoftBreak"
-       },
-       {
-        "t": "Str",
-        "c": "#."
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "no"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "list"
        }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "no"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "list"
+           }
+          ]
+         }
+        ]
+       ]
       ]
      },
      {
@@ -495,7 +512,7 @@
      }
     ]
    },
-   "html": "<p>text\n#. no list</p>\n<ul>\n<li>item\n<ol>\n<li>sub</li>\n<li>list</li>\n</ol></li>\n</ul>\n<h1 id=\"a-heading\">. a heading</h1>\n"
+   "html": "<p>text</p>\n<ol>\n<li>no list</li>\n</ol>\n<ul>\n<li>item\n<ol>\n<li>sub</li>\n<li>list</li>\n</ol></li>\n</ul>\n<h1 id=\"a-heading\">. a heading</h1>\n"
   }
  ]
 }

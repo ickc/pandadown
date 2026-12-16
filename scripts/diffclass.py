@@ -1,17 +1,21 @@
 """Sort a document that pfm and pandoc's markdown read differently into the
-classes that explain it: entries of DEVIATIONS.md, pfm's rules, or filed
+classes that explain it: pfm's base (commonmark_x's dialect, its AST
+conventions, its attributes: DEVIATIONS.md, "pfm against pandoc's
+markdown"), entries of DEVIATIONS.md, pfm's own extensions, or filed
 bugs. Each class is checked, not guessed: it takes its own part of the
 difference away (a source rewrite that pfm reads the same, or an
 extension off on both sides) and holds only where what pfm read there is
-what its rule says (commonmark.js, or commonmark_x, where CommonMark
-decides; the spec's dashes; the issue's reproduction). The steps run in
-order on what the last left; the document is explained when the two
-readings agree. What is left is "unexplained". A long document is cut
-into the runs of top-level blocks the readings differ in, each classified
-alone (`classify_pieces`).
+what its rule says (pandoc's commonmark_x, where pfm's base decides;
+commonmark.js where commonmark-hs deviates from the spec; the issue's
+reproduction). The AST conventions are taken away from both readings
+first (`conventions.normalise`), and named where the readings agree only
+so. The steps run in order on what the last left; the document is
+explained when the two readings agree. What is left is "unexplained". A
+long document is cut into the runs of top-level blocks the readings
+differ in, each classified alone (`classify_pieces`).
 
     from diffclass import classify
-    classify(text, fmt)  # -> (["39", "48"], True), or ([...], False)
+    classify(text, fmt)  # -> (["dialect", "conventions"], True), or ([...], False)
 
 Used by `difftest.py --classify` and for the private corpus. Needs
 commonmark.js (`npm install --prefix target/cmjs commonmark@0.31.2`).
@@ -30,28 +34,29 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import cmjs_check  # noqa: E402
 from check_writer import without_widths  # noqa: E402
+from conventions import normalise  # noqa: E402
 
 PANDADOWN = ROOT / "target" / "release" / "pandadown"
 
 # What each class is, for the report (DEVIATIONS.md by number, the rest
 # by their rule or issue).
 NAMES = {
+    "dialect": "commonmark_x's dialect (pandoc's commonmark_x reads so)",
+    "conventions": "commonmark_x's AST conventions (scripts/conventions.py)",
+    "attributes": "commonmark_x's attributes (pandoc's commonmark_x reads them)",
+    "alerts": "commonmark_x's alerts (pandoc's commonmark_x reads them)",
+    "emoji": "commonmark_x's emoji (pandoc's commonmark_x reads them)",
     "6": "DEVIATIONS 6: an HTML block of the seventh kind does not interrupt a paragraph",
     "7": "DEVIATIONS 7: a declaration needs no whitespace after its name",
     "14": "DEVIATIONS 14: a link label holds no brackets",
-    "23": "DEVIATIONS 23: pfm reads CommonMark's syntax",
-    "24": "DEVIATIONS 24: HTML blocks are CommonMark's",
     "25": "DEVIATIONS 25: simple and multiline tables are not read",
     "33": "DEVIATIONS 33: a character of no width in a grid table goes with the one before it",
     "38": "DEVIATIONS 38: raw TeX does not cross a blank line",
-    "39": "DEVIATIONS 39: dashes as CommonMark's smart spec splits them",
-    "41": "DEVIATIONS 41: spaces inside superscript and subscript",
     "46": "DEVIATIONS 46: a title block's inlines see no reference definitions",
-    "48": "DEVIATIONS 48: quotes pair by CommonMark's delimiter rules",
     "49": "DEVIATIONS 49: a note reference with no note takes no note number",
-    "50": "DEVIATIONS 50: a `*` that closes nothing in a citation's brackets is text",
-    "51": "DEVIATIONS 51: an inline HTML comment does not cross a blank line",
-    "52": "DEVIATIONS 52: a div's closing fence is at least as long as its opening one",
+    "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
+    "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
+    "cell-ids": "open fault: a heading in a grid table's cell gets no identifier (found 2026-12-16)",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -68,7 +73,7 @@ def oracle_of(fmt: str) -> str:
     """pandoc's format for a pfm format (as difftest.compare)."""
     exts = fmt[3:]
     return "markdown-latex_macros" + re.sub(
-        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax)", "", exts
+        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax|attributes|alerts|emoji)", "", exts
     )
 
 
@@ -88,10 +93,22 @@ def pandoc(text: str, fmt: str):
 
 
 def same(a, b) -> bool:
-    """As difftest.compare: tables apart from their widths."""
+    """As difftest.compare (tables apart from their widths), and up to the
+    AST conventions."""
     if a is None or b is None:
         return False
-    return without_widths(a) == without_widths(b)
+    return normalise(without_widths(a)) == normalise(without_widths(b))
+
+
+def cmx(text: str, fmt: str):
+    """pandoc's commonmark_x on a pfm format (pfm's base), with pandoc's
+    identifiers (gen_expected.oracle_ast); None where it refuses."""
+    from gen_expected import oracle_ast
+
+    try:
+        return oracle_ast("pandoc", fmt, "commonmark_x", text)[0]
+    except (RuntimeError, ValueError):
+        return None
 
 
 # --- commonmark.js -------------------------------------------------------
@@ -197,40 +214,67 @@ def own_extensions(state):
     return (names, (text, f, o)) if names else None
 
 
-def split_dashes(n: int) -> str:
-    """A run of n hyphens as CommonMark's smart spec splits it."""
-    if n % 3 == 0:
-        return "—" * (n // 3)
-    if n % 2 == 0:
-        return "–" * (n // 2)
-    if n % 3 == 2:
-        return "—" * (n // 3) + "–"
-    return "—" * (n // 3 - 1) + "–" * 2
-
-
-DASHES = re.compile(r"-{4,}")
-
-
-def dashes(state):
-    """39: each run of four or more hyphens that pfm reads as dashes,
-    written as the spec's dashes (pfm reads the document the same: the
-    split was the spec's); a run pfm reads otherwise is left."""
-    text, f, o = state
-    want = pfm(text, f)
-    t = rewrite_each(text, DASHES, lambda m: split_dashes(len(m.group())), lambda t: pfm(t, f) == want)
-    return (["39"], (t, f, o)) if t != text else None
-
-
 def smart(state):
-    """With smart off on both sides they agree: then 48 if pfm's quotes
-    are commonmark.js's, else the issue of pfm's quotes, #64."""
+    """With smart off on both sides they agree: then the dialect if pfm's
+    quotes are pandoc's commonmark_x's (quotes by the delimiter rules),
+    else the issue of pfm's quotes, #64."""
     text, f, o = state
     if not same(pfm(text, f + "-smart"), pandoc(text, o + "-smart")):
         return None
     off = (text, f + "-smart", o + "-smart")
-    if quotes_of(unquote(pfm(text, f))) == cm_quotes(cmjs(text, True)):
-        return ["48"], off
+    theirs = cmx(text, cmx_syntax(f))
+    if theirs is not None and quotes_of(unquote(pfm(text, cmx_syntax(f)))) == quotes_of(unquote(theirs)):
+        return ["dialect"], off
     return ["#64"], off
+
+
+def cmx_syntax(f: str) -> str:
+    """pfm's format with markdown's syntax that commonmark_x lacks off
+    (difftest.cmx_syntax)."""
+    from difftest import cmx_syntax as c
+
+    return c(f)
+
+
+def cmx_extensions(state):
+    """commonmark_x's extensions that pandoc's markdown lacks (attributes,
+    alerts, emoji), on in pfm: each turned off in pfm where that changes
+    its reading, and pandoc's commonmark_x reads the extension in the
+    document too. (With `attributes` off markdown's four attribute
+    extensions stay.)"""
+    text, f, o = state
+    names = []
+    c = cmx_syntax(f)
+    for e in CMX_ONLY:
+        if f"-{e}" in f:
+            continue
+        g = f + f"-{e}"
+        if same(pfm(text, g), pfm(text, f)):
+            continue
+        if same(cmx(text, c), cmx(text, c + f"-{e}")):
+            continue
+        names.append(e)
+        f = g
+    return (names, (text, f, o)) if names else None
+
+
+CMX_ONLY = ["attributes", "alerts", "emoji"]
+
+
+# markdown's dialect, by the four switches (DEVIATIONS.md, "pfm against
+# pandoc's markdown")
+MARKDOWN_DIALECT = "+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable"
+
+
+def dialect_switches(state):
+    """commonmark_x's dialect where markdown's four dialect extensions
+    switch it: on in pfm (as markdown's), where that changes pfm's
+    reading."""
+    text, f, o = state
+    g = f + MARKDOWN_DIALECT
+    if same(pfm(text, g), pfm(text, f)):
+        return None
+    return ["dialect"], (text, g, o)
 
 
 def simple_tables(state):
@@ -266,11 +310,11 @@ def raw_html(state):
     that pfm's raw HTML shows: 6, pandoc's markdown starts an HTML block at
     a tag's line right after a line of text, where pfm (as the spec, for a
     tag of the seventh kind) reads the tag in the paragraph; 7, a
-    declaration with no whitespace after its name, raw HTML to pfm; 24, a
-    pfm's HTML block (CommonMark's kinds, to a blank line) holds what
-    pandoc's markdown reads as raw HTML otherwise (a tag that is no
-    block-level one in a paragraph, matched tags with markdown between);
-    51, pandoc's inline comment goes over a blank line."""
+    declaration with no whitespace after its name, raw HTML to pfm; the
+    dialect, a pfm's HTML block (CommonMark's kinds, to a blank line, as
+    commonmark_x's) holds what pandoc's markdown reads as raw HTML
+    otherwise (a tag that is no block-level one in a paragraph, matched
+    tags with markdown between, an inline comment over a blank line)."""
     text, f, o = state
     a, b = pfm(text, f), pandoc(text, o)
     inline = set(raws(a, "RawInline", "html"))
@@ -287,9 +331,9 @@ def raw_html(state):
     if any(y.strip() in x for x in mine_blocks for y in raws(b, "RawInline", "html")) or any(
         y.strip() in x and y != x for x in mine_blocks for y in raws(b, "RawBlock", "html")
     ):
-        names.append("24")
+        names.append("dialect")
     if any(x.startswith("<!--") and BLANK_LINE.search(x) for x in raws(b, "RawInline", "html")):
-        names.append("51")
+        names.append("dialect")
     if not names:
         return None
     off = "-raw_html-native_spans"
@@ -312,9 +356,10 @@ def nodes(x, kind: str, out=None) -> list:
 
 
 def spaced_scripts(state):
-    """41: superscript and subscript hold spaces in pfm (commonmark-hs's
-    specs), not in pandoc's markdown: a superscript or subscript of pfm's
-    has a space, and both off on both sides takes the difference away."""
+    """The dialect: superscript and subscript hold spaces in pfm (as
+    commonmark_x: commonmark-hs's specs), not in pandoc's markdown: a
+    superscript or subscript of pfm's has a space, and both off on both
+    sides takes the difference away."""
     text, f, o = state
     a = pfm(text, f)
     if not any(
@@ -322,7 +367,7 @@ def spaced_scripts(state):
     ):
         return None
     off = "-superscript-subscript"
-    return ["41"], (text, f + off, o + off)
+    return ["dialect"], (text, f + off, o + off)
 
 
 def tex_over_blank_lines(state):
@@ -379,20 +424,29 @@ def labels_with_brackets(state):
 
 EMPTY_ITEM = re.compile(r"(?m)^[ \t>]*(?:[-+*]|\d{1,9}[.)]|[A-Za-z][.)]|#[.)])[ \t]*\n(?=[ \t]*\S)")
 LINE_BLOCK_LINE = re.compile(r"(?m)^[^\n]*\|[^\n]*\n(?=\S)")
+RAW_TEX_LINE = re.compile(r"(?m)^[^\n]*\\[A-Za-z][^\n]*\n(?=[ \t]*\S)")
 
 
 def lazy_lines(state):
-    """23 (CommonMark's containers): only a paragraph takes lazy lines, so
-    an item that begins empty, or a line block in a container, ends at a
-    line that is not indented, where pandoc's markdown goes on. A blank
-    line there (pfm reads the same) makes pandoc's reading pfm's."""
+    """CommonMark's containers: only a paragraph takes lazy lines, so an
+    item that begins empty (the dialect), or a line block or raw TeX block
+    in a container (53), ends at a line that is not indented, where pandoc's markdown goes
+    on. A blank line there (pfm reads the same) makes pandoc's reading
+    pfm's."""
     text, f, o = state
     a = pfm(text, f)
     keep = lambda t: pfm(t, f) == a  # noqa: E731
+    names = []
     t = rewrite_each(text, EMPTY_ITEM, lambda m: m.group() + "\n", keep)
-    if '"LineBlock"' in json.dumps(a):
-        t = rewrite_each(t, LINE_BLOCK_LINE, lambda m: m.group() + "\n", keep)
-    return (["23"], (t, f, o)) if t != text else None
+    if t != text:
+        names.append("dialect")
+    if '"LineBlock"' in json.dumps(a) or '"RawBlock", "c": ["tex"' in json.dumps(a):
+        u = rewrite_each(t, LINE_BLOCK_LINE, lambda m: m.group() + "\n", keep)
+        u = rewrite_each(u, RAW_TEX_LINE, lambda m: m.group() + "\n", keep)
+        if u != t:
+            names.append("53")
+        t = u
+    return (names, (t, f, o)) if names else None
 
 
 def without_cite_text(x):
@@ -406,20 +460,20 @@ def without_cite_text(x):
     return x
 
 
-CITE_BRACKETS = re.compile(r"\[[^\[\]\n]*@[^\[\]\n]*\]")
+CITE_BRACKETS = re.compile(r"\[[^\[\]]*@[^\[\]]*\]")
 
 
 def cite_stars(state):
-    """50: a `*` that closes nothing in a citation's brackets is text to
-    pfm, and to pandoc's markdown makes them no citation: each such `*`
-    written escaped, pfm reads the same citations (but their text, the
-    source)."""
+    """50: a `*` or `_` that closes nothing in a citation's brackets is
+    text to pfm, and to pandoc's markdown makes them no citation: each such
+    `*` or `_` written escaped, pfm reads the same citations (but their
+    text, the source)."""
     text, f, o = state
     want = without_cite_text(pfm(text, f))
     t = rewrite_each(
         text,
         CITE_BRACKETS,
-        lambda m: re.sub(r"(?<!\\)\*", lambda _: "\\*", m.group()),
+        lambda m: re.sub(r"(?<!\\)[*_]", lambda c: "\\" + c.group(), m.group()),
         lambda t: without_cite_text(pfm(t, f)) == want,
     )
     return (["50"], (t, f, o)) if t != text else None
@@ -568,52 +622,268 @@ CM_ENTRIES = [
 ]
 
 
-# Where pfm reads as commonmark_x and pandoc's markdown does not: the
-# entries for commonmark-hs's extension specs, by a pattern; else 23.
-CMX_ENTRIES = [
-    # a div's closing fence shorter than its opening one
-    ("52", re.compile(r"(?m)^ {0,3}::::")),
-]
-
-
 def commonmark(state):
-    """Where CommonMark decides: pfm reads as commonmark.js and pandoc's
-    markdown does not. 23 if commonmark-hs (`pandoc -f commonmark`) reads
-    so too; else one of commonmark-hs's deviations, named by the register's
-    entry, "cm" if none. Where commonmark.js has no node for what the
-    document holds: pfm reads as commonmark_x (commonmark-hs with the
-    extensions, its specs), named by the entry for the extension's spec,
-    else 23."""
+    """pfm's base decides: pfm reads as pandoc's commonmark_x (pfm with
+    markdown's syntax that commonmark_x lacks off, which must not change
+    its reading), the dialect. Else, where CommonMark decides and pfm
+    reads as commonmark.js but commonmark-hs does not: one of
+    commonmark-hs's deviations, named by the register's entry, "cm" if
+    none."""
     text, f, o = state
     smart = "-smart" not in f
     mine = pfm(text, f)
+    c = cmx_syntax(f)
+    if mine == pfm(text, c) and mine == cmx(text, c):
+        return ["dialect"], None
     if as_cmjs(text, mine, smart):
         if as_cmjs(text, pandoc(text, "commonmark" + ("+smart" if smart else "")), smart):
-            return ["23"], None  # commonmark-hs reads it so too
+            return ["dialect"], None  # commonmark-hs reads it so too
         names = [n for n, pat in CM_ENTRIES if pat.search(text)]
         return names or ["cm"], None
-    if mine == pandoc(text, "commonmark_x" + ("" if smart else "-smart")):
-        names = [n for n, pat in CMX_ENTRIES if pat.search(text)]
-        return names or ["23"], None
     return None
 
 
 TRIPLE = re.compile(r"\*\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*\*")
 
 
+# a YAML metadata block (at the top, or after a blank line)
+YAML_BLOCK = re.compile(r"(?ms)(?:\A|(?<=\n\n))---[ \t]*\n(?![ \t]*\n).*?\n(?:---|\.\.\.)[ \t]*\n")
+
+
+def metadata(state):
+    """The dialect: pfm reads metadata strings as pandoc's commonmark_x
+    does (`- a` a list, so its inlines `a`), pandoc's markdown otherwise.
+    Where pfm's metadata is commonmark_x's and not markdown's: the YAML
+    blocks taken out (each left as blank lines; pfm reads the blocks the
+    same)."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None or normalise(a["meta"]) == normalise(b["meta"]):
+        return None
+    c = cmx(text, cmx_syntax(f))
+    if c is None or normalise(c["meta"]) != normalise(a["meta"]):
+        return None
+    t = YAML_BLOCK.sub(lambda m: "\n" * m.group().count("\n"), text)
+    r = pfm(t, f)
+    if r is None or r["blocks"] != a["blocks"]:
+        return None
+    return ["dialect"], (t, f, o)
+
+
+# the start of a line that may be a reference definition
+DEF_START = re.compile(r"(?m)^( {0,3}\[[^\]\n]+\]):")
+
+
+def definitions(state):
+    """The dialect: a line that pandoc's commonmark_x does not read as a
+    reference definition (alone, with a use of its label after it; as
+    `[foo]: <bar>(baz)`, no space before the title), and pfm reads as
+    text, where pandoc's markdown reads a definition. Each written with
+    its `:` escaped (pfm reads the same)."""
+    text, f, o = state
+    want = pfm(text, f)
+    names = []
+
+    def repl(m):
+        line_end = text.find("\n", m.start())
+        line = text[m.start() : line_end if line_end >= 0 else len(text)]
+        r = cmx(line + "\n\n" + m.group(1).strip() + "\n", "pfm")
+        if r is None or '"Link"' in json.dumps(r):
+            return m.group()
+        return m.group(1) + "\\:"
+
+    t = rewrite_each(text, DEF_START, repl, lambda t: pfm(t, f) == want)
+    if t != text:
+        names.append("dialect")
+    return (names, (t, f, o)) if names else None
+
+
+def cell_ids(state):
+    """An open fault (found 2026-12-16, not yet filed): a heading in a
+    grid table's cell gets no identifier from pfm; pandoc's markdown gives
+    it one, unique with the document's. Where pfm's only difference is
+    there: headings in cells given the ones pandoc's markdown gives them,
+    and the headings after them theirs."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None:
+        return None
+    heads = lambda x: nodes_where(x["blocks"], lambda y: y.get("t") == "Header")  # noqa: E731
+
+    def in_cells(x):
+        return [h for t in nodes_where(x["blocks"], lambda y: y.get("t") == "Table") for h in nodes_where(t, lambda y: y.get("t") == "Header")]
+
+    if not any(h["c"][1][0] == "" for h in in_cells(a)):
+        return None
+    ha, hb = heads(a), heads(b)
+    if len(ha) != len(hb):
+        return None
+    a = json.loads(json.dumps(a))
+    for x, y in zip(heads(a), hb):
+        x["c"][1][0] = y["c"][1][0]
+    if not same(a, b):
+        return None
+    return ["cell-ids"], None
+
+
+# a reference definition whose title goes on past its line
+OPEN_TITLE = re.compile(r"(?m)^( {0,3}\[[^\]\n]+\]:[ \t]*\S+[ \t]+)([\"'(])([^\n]*)\n")
+
+
+def title_lines(state):
+    """The dialect: a reference definition's title may go over lines in
+    CommonMark (pandoc's commonmark_x reads the definition so), not in
+    pandoc's markdown. Each such title's line break written as a space
+    (pfm reads the same, up to the AST conventions: a title's line
+    breaks)."""
+    text, f, o = state
+    want = normalise(pfm(text, f))
+    close = {'"': '"', "'": "'", "(": ")"}
+
+    def repl(m):
+        if close[m.group(2)] in m.group(3):
+            return m.group()  # closed on its line
+        return m.group()[:-1] + " "
+
+    def keep(t):
+        return normalise(pfm(t, f)) == want
+
+    t = rewrite_each(text, OPEN_TITLE, repl, keep)
+    if t == text:
+        return None
+    # pandoc's commonmark_x reads the first such definition as one
+    m = next(m for m in OPEN_TITLE.finditer(text) if close[m.group(2)] not in m.group(3))
+    end = text.find(close[m.group(2)], m.end())
+    label = re.match(r" *(\[[^\]]+\])", m.group(1)).group(1)
+    r = cmx(text[m.start() : end + 1] + "\n\n" + label + "\n", "pfm")
+    if r is None or '"Link"' not in json.dumps(r):
+        return None
+    return ["dialect"], (t, f, o)
+
+
 def triple_emphasis(state):
-    """23: `***a***` is emphasis around strong emphasis in CommonMark,
-    strong around emphasis in pandoc's markdown. Each written `*__a__*`
-    (pfm reads the same)."""
+    """The dialect: `***a***` is emphasis around strong emphasis in
+    CommonMark, strong around emphasis in pandoc's markdown. Each written
+    `*__a__*` (pfm reads the same)."""
     text, f, o = state
     want = pfm(text, f)
     t = rewrite_each(text, TRIPLE, lambda m: "*__" + m.group(1) + "__*", lambda t: pfm(t, f) == want)
-    return (["23"], (t, f, o)) if t != text else None
+    return (["dialect"], (t, f, o)) if t != text else None
+
+
+def base(state):
+    """pfm's base decides the whole document: pfm reads it as pandoc's
+    commonmark_x (and as with markdown's syntax that commonmark_x lacks
+    off: the document has none). Then its difference from markdown is
+    commonmark_x's: attributes where turning them off in pfm changes its
+    reading, the AST conventions where the readings then agree up to them,
+    the dialect where they still differ."""
+    text, f, o = state
+    c = cmx_syntax(f)
+    mine = pfm(text, f)
+    if mine is None or mine != pfm(text, c) or mine != cmx(text, c):
+        return None
+    names = []
+    for e in CMX_ONLY:
+        if f"-{e}" not in f and not same(pfm(text, f + f"-{e}"), mine):
+            names.append(e)
+            f += f"-{e}"
+            mine = pfm(text, f)
+    theirs = pandoc(text, o)
+    if not same(mine, theirs):
+        names.append("dialect")
+    elif mine is not None and theirs is not None and without_widths(mine) != without_widths(theirs):
+        names.append("conventions")
+    return names or ["dialect"], None
+
+
+def nodes_where(x, test, out=None) -> list:
+    """The nodes of `x` (JSON) that `test` holds for, outermost, in
+    order."""
+    out = [] if out is None else out
+    if isinstance(x, dict):
+        if test(x):
+            out.append(x)
+            return out
+        for v in x.values():
+            nodes_where(v, test, out)
+    elif isinstance(x, list):
+        for v in x:
+            nodes_where(v, test, out)
+    return out
+
+
+def tex(x) -> bool:
+    return x.get("t") in ("RawInline", "RawBlock") and x["c"][0] in ("tex", "latex")
+
+
+# markdown's extensions that commonmark_x lacks, each with the nodes its
+# syntax makes
+SHARED = [
+    ("citations", lambda x: x.get("t") == "Cite"),
+    ("raw_tex", tex),
+    ("line_blocks", lambda x: x.get("t") == "LineBlock"),
+    ("inline_notes", lambda x: x.get("t") == "Note"),
+    ("grid_tables", lambda x: x.get("t") == "Table"),
+    ("native_divs", lambda x: x.get("t") == "Div"),
+    ("native_spans", lambda x: x.get("t") == "Span"),
+]
+
+
+CITE_KEY = re.compile(r"(?<![\w@])@(?=[\w])[\w:.#$%&+?<>~/-]*\w|(?<![\w@])@\w")
+
+
+def cite_marks(x):
+    """`x` with each Cite a `Str "@"`."""
+    if isinstance(x, dict):
+        if x.get("t") == "Cite":
+            return {"t": "Str", "c": "@"}
+        return {k: cite_marks(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [cite_marks(v) for v in x]
+    return x
+
+
+def shared_syntax(state):
+    """Markdown's syntax that commonmark_x lacks, where pfm and pandoc's
+    markdown make the same nodes of it: off on both sides (so that what
+    is left can be held against commonmark_x), where that changes pfm's
+    reading, no node of it is left and the readings still differ. Names
+    nothing. Citation keys are first written as plain letters (so that
+    a key's `_` or `*` opens no emphasis once citations are off), where
+    both read the same citations at the same places."""
+    text, f, o = state
+    changed = False
+    a = pfm(text, f)
+    if a is not None and nodes_where(a["blocks"], lambda x: x.get("t") == "Cite"):
+        n = iter(range(1, 1 << 30))
+        t = CITE_KEY.sub(lambda m: f"@k{next(n)}", text)
+        a2 = pfm(t, f)
+        b, b2 = pandoc(text, o), pandoc(t, o)
+        if t != text and a2 is not None and cite_marks(a2) == cite_marks(a) and cite_marks(b2) == cite_marks(b):
+            text, changed = t, True
+    for e, test in SHARED:
+        if f"-{e}" in f or f"-{e}" in o:
+            continue
+        a, b = pfm(text, f), pandoc(text, o)
+        if a is None or b is None:
+            return None
+        mine = nodes_where(a["blocks"], test)
+        if not mine or normalise(mine) != normalise(nodes_where(b["blocks"], test)):
+            continue
+        g, h = f + f"-{e}", o + f"-{e}"
+        a2, b2 = pfm(text, g), pandoc(text, h)
+        if a2 is None or b2 is None or nodes_where(a2["blocks"], test) or nodes_where(b2["blocks"], test):
+            continue
+        if same(a2, b2):
+            continue  # the extension had its part in the difference
+        f, o, changed = g, h, True
+    return ([], (text, f, o)) if changed else None
 
 
 STEPS = [
+    base,
     own_extensions,
-    dashes,
     simple_tables,
     raw_html,
     spaced_scripts,
@@ -628,8 +898,16 @@ STEPS = [
     roman_letters,
     page_numbers,
     triple_emphasis,
+    title_lines,
+    definitions,
+    metadata,
+    cmx_extensions,
     smart,
     commonmark,
+    dialect_switches,
+    shared_syntax,
+    base,
+    cell_ids,
 ]
 
 
@@ -644,8 +922,16 @@ def explain(text: str, fmt: str):
     """classify's classes, whether they explain all, and the state left."""
     state = (text, fmt, oracle_of(fmt))
     before = pfm(text, fmt), pandoc(text, state[2])
+
+    def done(found, ok, state, readings):
+        # the AST conventions, where the readings agree only up to them
+        a, b = readings
+        if ok and a is not None and b is not None and without_widths(a) != without_widths(b):
+            found = found + ["conventions"]
+        return [n for i, n in enumerate(found) if n not in found[:i]], ok, state
+
     if same(*before):
-        return [], True, state
+        return done([], True, state, before)
     found = []
     for step in STEPS:
         r = step(state)
@@ -653,15 +939,15 @@ def explain(text: str, fmt: str):
             continue
         names, new = r
         if new is None:  # explains all that is left ("cm": no entry named)
-            return found + names, "cm" not in names, state
+            return done(found + names, "cm" not in names, state, (None, None))
         after = pfm(new[0], new[1]), pandoc(new[0], new[2])
         if after == before:
             continue  # took nothing away
         state, before = new, after
         found += names
         if same(*after):
-            return found, True, state
-    return found, False, state
+            return done(found, True, state, after)
+    return done(found, False, state, (None, None))
 
 
 BLOCKS = ROOT / "target" / "release" / "examples" / "blocks"
@@ -676,7 +962,7 @@ def lines_of_blocks(text: str, fmt: str) -> list:
 def classify_pieces(text: str, fmt: str) -> tuple[list[str], bool]:
     """For a long document: classify, and where that leaves some of it
     unexplained, each run of top-level blocks that the two readings differ
-    in, by its own lines, alone (`cargo build --release --example
+    in, by its own lines (and those between it and the block before), alone (`cargo build --release --example
     blocks`). Explained if every piece is; a piece that reads the same
     alone (it needs the rest of the document) is unexplained."""
     found, ok, (t, f, o) = explain(text, fmt)
@@ -702,7 +988,10 @@ def classify_pieces(text: str, fmt: str) -> tuple[list[str], bool]:
         if lo >= hi:
             ok = False
             continue
-        piece = "\n".join(lines[spans[lo][0] - 1 : spans[hi - 1][1]]) + "\n"
+        # (from the line after the block before: lines that make no block
+        # of their own, as reference definitions, go with the piece)
+        start = spans[lo - 1][1] if lo > 0 else 0
+        piece = "\n".join(lines[start : spans[hi - 1][1]]) + "\n"
         more, piece_ok, _ = explain(piece, f)
         found += [c for c in more if c not in found]
         if not more and piece_ok:

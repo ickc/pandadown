@@ -202,6 +202,8 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "> | a\nb\n",
         "<blockquote>\n<div class=\"line-block\">a</div>\n</blockquote>\n<p>b</p>\n",
     ),
+    // pfm: nor does a raw TeX block in a list item
+    (53, "pfm", "- \\x\nb\n", "<ul>\n<li></li>\n</ul>\n<p>b</p>\n"),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
     (
@@ -219,12 +221,19 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "a [\\(b] c\\) d\n",
         "<p>a [<span class=\"math inline\">\\(b] c\\)</span> d</p>\n",
     ),
-    // pfm: a `*` that closes nothing in a citation's brackets is text
+    // pfm: a `*` or `_` that closes nothing in a citation's brackets is text
     (
         50,
         "pfm",
         "[@b x*]\n",
         "<p><span class=\"citation\" data-cites=\"b\">[@b x*]</span></p>\n",
+    ),
+    // pfm: so is a `_`
+    (
+        50,
+        "pfm",
+        "[@b _]\n",
+        "<p><span class=\"citation\" data-cites=\"b\">[@b _]</span></p>\n",
     ),
 ];
 

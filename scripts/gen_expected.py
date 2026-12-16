@@ -350,20 +350,56 @@ def oracle_ast(pandoc: str, fmt: str, oracle_name: str, md: str):
     # (an invisible separator, U+2063, after each heading's text, which
     # the identifier drops: so that no text at a heading's end reads back
     # as its attributes)
+    # Written and read without smart, so that dashes and quotes stay the
+    # characters they are; links' titles left out (pandoc 3.14's markdown
+    # writer does not escape a `"` in one).
+    def untitled(x):
+        if isinstance(x, list):
+            return [untitled(e) for e in x]
+        if isinstance(x, dict):
+            if x.get("t") in ("Link", "Image"):
+                return {**x, "c": [x["c"][0], untitled(x["c"][1]), [x["c"][2][0], ""]]}
+            return {k: untitled(v) for k, v in x.items()}
+        return x
+
     doc = dict(ast, blocks=[
-        {"t": "Header", "c": [h["c"][0], [h["c"][1][0], [], []], h["c"][2] + [{"t": "Str", "c": "\u2063"}]]}
+        {"t": "Header", "c": [h["c"][0], [h["c"][1][0], [], []], untitled(h["c"][2]) + [{"t": "Str", "c": "\u2063"}]]}
         for h in mine
     ])
-    text = run(pandoc, "json", json.dumps(doc), ["-t", "markdown"])
-    read = "markdown" + ("+ascii_identifiers" if "+ascii_identifiers" in fmt else "")
+    text = run(pandoc, "json", json.dumps(doc), ["-t", "markdown-smart"])
+    # (and without citations: pandoc's writer leaves a `@` in text bare)
+    read = "markdown-smart-citations" + ("+ascii_identifiers" if "+ascii_identifiers" in fmt else "")
     theirs = headers(json.loads(run(pandoc, read, text, ["-t", "json"])), [])
     if len(theirs) != len(mine):
         print(f"{fmt}: the headings of {md!r} read back otherwise", file=sys.stderr)
         return ast, False
-    for a, b in zip(mine, theirs):
+    # implicit header references: commonmark_x without identifiers links
+    # to `#`; with gfm's, to the heading's gfm identifier, which maps to
+    # pandoc's (a heading of its own identifier keeps it)
+    gfm = json.loads(run(pandoc, oracle_format(fmt, oracle_name).replace("-gfm_auto_identifiers", ""), md, ["-t", "json"]))
+    ids = {}
+    for a, g, b in zip(mine, headers(gfm, []), theirs):
         if not a["c"][1][0]:
+            ids[g["c"][1][0]] = b["c"][1][0]
             a["c"][1][0] = b["c"][1][0]
+    relink(ast, gfm, ids)
     return ast, True
+
+
+def relink(x, g, ids: dict) -> None:
+    """Each link or image to `#` in `x` that is one to `#id` in `g` (the same
+    document read with gfm's identifiers) made a link to `#ids[id]`."""
+    if isinstance(x, dict) and isinstance(g, dict):
+        if x.get("t") in ("Link", "Image") and g.get("t") == x.get("t"):
+            url, gurl = x["c"][2][0], g["c"][2][0]
+            if url == "#" and gurl.startswith("#") and gurl[1:] in ids:
+                x["c"][2][0] = "#" + ids[gurl[1:]]
+        for k in x:
+            if k in g:
+                relink(x[k], g[k], ids)
+    elif isinstance(x, list) and isinstance(g, list) and len(x) == len(g):
+        for a, b in zip(x, g):
+            relink(a, b, ids)
 
 
 def oracle(pandoc: str, case: dict) -> dict:
@@ -403,15 +439,16 @@ NEW = [name for name, kind in (
 ) if kind in ("new", "out")]
 
 
-def neutral(pandoc: str, ext: str, md: str) -> bool:
+def neutral(pandoc: str, ext: str, md: str, dialect: str = PFM_DIALECT) -> bool:
     """With `ext` and markdown's other new extensions off, do pandoc's
-    markdown and commonmark_x (with the same extensions as far as it has
+    markdown (with pfm's dialect defaults, as the markdown oracle; or
+    `dialect`) and commonmark_x (with the same extensions as far as it has
     them) read `md` the same? Then `-f markdown` is an oracle for pfm on
     it."""
     # (markdown has no `attributes`)
     off = "".join(f"-{e}" for e in NEW if e != ext) + (f"-{ext}" if ext in pfm_extensions() and ext != "attributes" else "")
     off = re.sub(PFM_OWN, "", off)
-    a = json.loads(run(pandoc, f"markdown{PFM_DIALECT}+gfm_auto_identifiers-auto_identifiers{off}", md, ["-t", "json"]))
+    a = json.loads(run(pandoc, f"markdown{dialect}+gfm_auto_identifiers-auto_identifiers{off}", md, ["-t", "json"]))
     b = json.loads(run(pandoc, "commonmark+" + "+".join(CMX), md, ["-t", "json"]))
     return a["blocks"] == b["blocks"]
 

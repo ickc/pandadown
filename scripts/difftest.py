@@ -3,6 +3,7 @@
 pandadown, comparing their ASTs (JSON).
 
     pixi run python scripts/difftest.py [-n 2000] [--seed 1] [--real DIR...] [--formats F,...] [--neutral]
+        [--classify] [--against markdown|commonmark_x]
 
 Random documents are spliced from the test inputs (tests/expected) and from
 characters markdown cares about. With --real, every .md/.txt file under the
@@ -16,6 +17,15 @@ so that what differs is pfm's, not CommonMark's syntax. With --classify,
 each difference is sorted into the classes that explain it
 (scripts/diffclass.py: DEVIATIONS.md's entries, pfm's rules, filed bugs),
 the counts printed, and only the unexplained ones fail.
+
+With --against commonmark_x, a pfm format is compared with pandoc's
+commonmark_x instead (pfm's base, the stronger oracle: DESIGN.md, "Which
+reading wins"), on documents of commonmark_x's syntax: pfm with
+markdown's extensions that commonmark_x lacks off (the `new` kind of
+EXTENSIONS.md, but auto_identifiers), commonmark_x with implicit_figures
+(pfm's default) and pandoc's own identifiers (gen_expected.oracle_ast);
+the entries of DEVIATIONS.md for the CommonMark family are taken out as
+for commonmark_x. What differs is unexplained.
 """
 
 from __future__ import annotations
@@ -78,8 +88,10 @@ ITEM = r" {0,3}(?:>|[-+*]|\d{1,9}[.)])"
 BLANK = re.compile(r"\n[ \t]*\n")
 FOOTNOTE = re.compile(r"^\[\^[^\]\n]+\]:", re.M)
 DEVIATIONS = [
-    # 2: a list item that begins with indented code, and a blank line
-    lambda t: re.search(r"^" + ITEM + r"[ \t]*(?: {5}|\t)[ \t]*\S", t, re.M) and BLANK.search(t),
+    # 2: a list item that begins with indented code, or holds some on a
+    # later line, and a blank line
+    lambda t: (re.search(r"^" + ITEM + r"[ \t]*(?: {5}|\t)[ \t]*\S", t, re.M) or (
+        re.search(r"^" + ITEM, t, re.M) and re.search(r"^ {6,}\S", t, re.M))) and BLANK.search(t),
     # 6: a tag's line right after a line of text (a lazy one, perhaps)
     lambda t: re.search(r"\S[^\n]*\n[ \t]*</?[A-Za-z]", t),
     # 7: a declaration without whitespace after its name
@@ -124,16 +136,51 @@ def run(cmd: list[str], text: str) -> str | None:
     return p.stdout.decode() if p.returncode == 0 else None
 
 
+# pandoc's `#.` items (fancy_lists in pfm), markdown's syntax that
+# commonmark_x lacks
+HASH_ITEM = re.compile(r"(?m)^[ \t>*+-]*\(?#[.)]")
+
+
+def cmx_syntax(fmt: str) -> str:
+    """pfm's format with markdown's extensions that commonmark_x lacks off
+    (EXTENSIONS.md's `new` kind; pandoc's identifiers kept) and pfm's own."""
+    from gen_expected import extension_table
+
+    for name, (on, kind) in extension_table().items():
+        if kind in ("new", "pfm") and on and name != "auto_identifiers" and f"+{name}" not in fmt:
+            fmt += f"-{name}"
+    return fmt
+
+
+def compare_cmx(text: str, fmt: str) -> tuple[str, str, str, str] | None:
+    """pfm, on commonmark_x's syntax, against pandoc's commonmark_x."""
+    from gen_expected import oracle_ast
+
+    if known_deviation(text, "commonmark_x") or HASH_ITEM.search(text):
+        return None
+    fmt = cmx_syntax(fmt)
+    try:
+        want, _ = oracle_ast("pandoc", fmt, "commonmark_x", text)
+    except (RuntimeError, ValueError):
+        return None  # pandoc refused (e.g. bad YAML): skip
+    got = run([str(PANDADOWN), "-f", fmt, "-t", "json"], text)
+    if got is None or json.loads(got) != want:
+        return (fmt, text, json.dumps(want), got or "<pandadown failed>")
+    return None
+
+
 def compare(
-    text: str, fmt: str, neutral_only: bool = False, random_doc: bool = False
+    text: str, fmt: str, neutral_only: bool = False, random_doc: bool = False, against: str = "markdown"
 ) -> tuple[str, str, str, str] | None:
+    if against == "commonmark_x" and fmt.startswith("pfm"):
+        return compare_cmx(text, fmt)
     if known_deviation(text, fmt, random_doc):
         return None
     if neutral_only and fmt.startswith("pfm"):
         from gen_expected import neutral
 
         try:
-            if not neutral("pandoc", "", text):
+            if not neutral("pandoc", "", text, dialect=""):
                 return None
         except (ValueError, TypeError, RuntimeError):
             return None  # pandoc refused one of them
@@ -166,6 +213,7 @@ def main() -> None:
     ap.add_argument("--formats", default=",".join(FORMATS))
     ap.add_argument("--neutral", action="store_true")
     ap.add_argument("--classify", action="store_true")
+    ap.add_argument("--against", choices=["markdown", "commonmark_x"], default="markdown")
     args = ap.parse_args()
     formats = args.formats.split(",")
     subprocess.run(["cargo", "build", "--release", "-q"], cwd=ROOT, check=True)
@@ -186,7 +234,7 @@ def main() -> None:
                     jobs.append((text, fmt, False))
 
     with ThreadPoolExecutor(max_workers=16) as pool:
-        results = list(pool.map(lambda j: compare(j[0], j[1], args.neutral, j[2]), jobs))
+        results = list(pool.map(lambda j: compare(j[0], j[1], args.neutral, j[2], args.against), jobs))
     bad = sorted((r for r in results if r), key=lambda r: len(r[1]))
     out = ROOT / "target" / "difftest"
     out.mkdir(parents=True, exist_ok=True)
@@ -198,10 +246,10 @@ def main() -> None:
         (out / f"{i:04}.{fmt}.pandadown.json").write_text(got)
     print(f"{len(bad)} of {len(jobs)} differ; see {out}")
     if args.classify:
-        from diffclass import NAMES, classify
+        from diffclass import NAMES, classify_pieces
 
         with ThreadPoolExecutor(max_workers=16) as pool:
-            classes = list(pool.map(lambda r: classify(r[1], r[0]), bad))
+            classes = list(pool.map(lambda r: classify_pieces(r[1], r[0]), bad))
         counts: dict[str, int] = {}
         lines = []
         for i, (found, ok) in enumerate(classes):

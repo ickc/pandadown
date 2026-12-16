@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """The pfm writer, checked against pandoc: each input is read by pfm,
 written as pfm, and the text read again by pfm, which must give the AST
-it first read. pandoc's markdown (`-f markdown-latex_macros`, pfm's
-oracle) can't read pfm's own grid_tables_x and table_captions_x, so the
-input is also written with them off, and pandoc must read that text as
-pfm does (with them off); with table_width_attributes (pfm's default),
+it first read. pandoc's markdown (`-f markdown-latex_macros`, with
+commonmark_x's alerts and emoji where pfm has them on) can't read pfm's
+own grid_tables_x and table_captions_x, so the input is also written with
+them off, and pandoc must read that text as pfm does (with them off), up
+to commonmark_x's AST conventions (scripts/conventions.py; DESIGN.md,
+"The AST conventions"); with table_width_attributes (pfm's default),
 apart from tables' widths, row header columns, bodies' head rows and
 those attributes, which pandoc doesn't read.
 
@@ -27,6 +29,8 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from conventions import normalise
 
 ROOT = Path(__file__).resolve().parent.parent
 PANDADOWN = ROOT / "target" / "release" / "pandadown"
@@ -72,6 +76,23 @@ def without_widths(x):
     return {k: without_widths(v) for k, v in x.items()}
 
 
+def default_widths_as(p, d):
+    """`p` with each table's widths default where the same table of `d`
+    has default widths only: pfm's pipe tables (as commonmark_x's), where
+    pandoc's markdown gives a long row's table relative widths (an AST
+    convention)."""
+    if isinstance(p, list) and isinstance(d, list) and len(p) == len(d):
+        return [default_widths_as(a, b) for a, b in zip(p, d)]
+    if not (isinstance(p, dict) and isinstance(d, dict)):
+        return p
+    if p.get("t") == "Table" and d.get("t") == "Table":
+        if all(s[1].get("t") == "ColWidthDefault" for s in d["c"][2]):
+            c = list(p["c"])
+            c[2] = [[s[0], {"t": "ColWidthDefault"}] for s in c[2]]
+            p = {**p, "c": c}
+    return {k: default_widths_as(v, d.get(k)) if k in d else v for k, v in p.items()}
+
+
 def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
     """(name, input, format) -> None, or (name, input, written, what)."""
     name, text, fmt = item
@@ -86,7 +107,11 @@ def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
     written_off = run([str(PANDADOWN), "-f", fmt, "-t", off, *LAYOUT], text) or ""
     d_off = blocks(run([str(PANDADOWN), "-f", off, "-t", "json", *LAYOUT[2:]], written_off))
     widths = "-table_width_attributes" not in exts
-    pandoc_fmt = "markdown-latex_macros" + re.sub(r"[+-]table_width_attributes", "", exts)
+    pandoc_fmt = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|attributes|alerts|emoji)", "", exts)
+    # (commonmark_x's alerts and emoji, which pandoc's markdown has too)
+    for e in ("alerts", "emoji"):
+        if f"-{e}" not in exts:
+            pandoc_fmt += f"+{e}"
     p = blocks(run(["pandoc", "-f", pandoc_fmt, "-t", "json", *LAYOUT[2:]], written_off))
     if "preserve" not in LAYOUT:
         d1, d2, d_off, p = spaced(d1), spaced(d2), spaced(d_off), spaced(p)
@@ -95,7 +120,8 @@ def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
         what.append("again")
     if d2 != d1:
         what.append("pfm")
-    if (without_widths(p) != without_widths(d_off)) if widths else (p != d_off):
+    p = default_widths_as(p, d_off)
+    if p is None or normalise(without_widths(p) if widths else p) != normalise(without_widths(d_off) if widths else d_off):
         what.append("pandoc")
     return (name, text, written, "+".join(what)) if what else None
 

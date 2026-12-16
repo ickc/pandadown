@@ -67,11 +67,26 @@ def url_encoding(x):
 
 def code_spaces(x):
     """A code span's ends: markdown drops every space there, CommonMark
-    one at each end when both have one."""
+    one at each end when both have one; a raw code span's (`{=format}`)
+    commonmark_x keeps, and its line endings, which markdown makes
+    spaces."""
 
     def f(d):
-        if d.get("t") == "Code":
-            return {**d, "c": [d["c"][0], d["c"][1].strip(" ")]}
+        if d.get("t") in ("Code", "RawInline"):
+            return {**d, "c": [d["c"][0], d["c"][1].replace("\n", " ").strip(" ")]}
+        return d
+
+    return _walk(x, f)
+
+
+def pipe_escapes(x):
+    """A `\\|` in code or math in a pipe table's cell: commonmark_x drops
+    the backslash (the cell's `|` is escaped before its inlines are
+    read), markdown keeps it. Every `\\|` in code or math as `|`."""
+
+    def f(d):
+        if d.get("t") in ("Code", "Math"):
+            return {**d, "c": [d["c"][0], d["c"][1].replace("\\|", "|")]}
         return d
 
     return _walk(x, f)
@@ -93,17 +108,25 @@ BREAKS = ("Space", "SoftBreak", "LineBreak")
 
 
 def link_text_ends(x):
-    """A link's or image's text: markdown trims spaces and line breaks off
-    its ends."""
+    """A link's or image's text (and so an implicit figure's caption):
+    markdown trims spaces and line breaks off its ends."""
+
+    def trim(xs):
+        xs = list(xs)
+        while xs and xs[0].get("t") in BREAKS:
+            xs.pop(0)
+        while xs and xs[-1].get("t") in BREAKS:
+            xs.pop()
+        return xs
 
     def f(d):
         if d.get("t") in ("Link", "Image"):
-            xs = list(d["c"][1])
-            while xs and xs[0].get("t") in BREAKS:
-                xs.pop(0)
-            while xs and xs[-1].get("t") in BREAKS:
-                xs.pop()
-            return {**d, "c": [d["c"][0], xs, d["c"][2]]}
+            return {**d, "c": [d["c"][0], trim(d["c"][1]), d["c"][2]]}
+        if d.get("t") == "Figure":
+            # (an implicit figure's caption is its image's text)
+            short, blocks = d["c"][1]
+            blocks = [{**b, "c": trim(b["c"])} if b.get("t") in ("Plain", "Para") else b for b in blocks]
+            return {**d, "c": [d["c"][0], [short, blocks], d["c"][2]]}
         return d
 
     return _walk(x, f)
@@ -246,18 +269,91 @@ def figure_alt(x):
     return _walk(x, f)
 
 
+SMALL_CAPS_STYLE = re.compile(r"^\s*font-variant\s*:\s*small-caps\s*;?\s*$")
+
+
+def implicit_figure(x):
+    """An image alone in a paragraph: commonmark_x makes a figure of it
+    only from a `Para`, markdown from a `Plain` too (an item of a tight
+    list, a definition). A figure that holds one image alone, its caption
+    the image's text (no `alt` attribute: figure_alt), made a paragraph of
+    the image (the figure's identifier the image's where it has none)."""
+
+    def f(d):
+        if d.get("t") == "Figure":
+            fattr, (_, caption), body = d["c"]
+            if len(body) == 1 and body[0].get("t") in ("Plain", "Para") and len(body[0]["c"]) == 1:
+                img = body[0]["c"][0]
+                if (
+                    img.get("t") == "Image"
+                    and not any(k == "alt" for k, _ in img["c"][0][2])
+                    and len(caption) == 1
+                    and caption[0]["c"] == img["c"][1]
+                ):
+                    iattr = img["c"][0]
+                    attr = [iattr[0] or fattr[0], iattr[1] + fattr[1], iattr[2] + fattr[2]]
+                    return {"t": "Para", "c": [{"t": "Image", "c": [attr, img["c"][1], img["c"][2]]}]}
+        return d
+
+    return _walk(x, f)
+
+
 def small_caps(x):
-    """A bracketed span of class `smallcaps`, `underline` or `ul`:
-    markdown makes `SmallCaps` or `Underline`, commonmark_x a `Span`."""
+    """A bracketed span of class `smallcaps`, `underline` or `ul`, or of
+    style `font-variant: small-caps`: markdown makes `SmallCaps` or
+    `Underline` (in a span of the other attributes), commonmark_x a `Span`.
+    Each made a span of class `smallcaps` or `underline`, and a span that
+    holds one span only merged with it."""
 
     def f(d):
         t = d.get("t")
         if t == "SmallCaps":
-            return {"t": "Span", "c": [["", ["smallcaps"], []], d["c"]]}
+            return merge({"t": "Span", "c": [["", ["smallcaps"], []], d["c"]]})
         if t == "Underline":
-            return {"t": "Span", "c": [["", ["underline"], []], d["c"]]}
-        if t == "Span" and d["c"][0][1] == ["ul"]:
-            return {"t": "Span", "c": [[d["c"][0][0], ["underline"], d["c"][0][2]], d["c"][1]]}
+            return merge({"t": "Span", "c": [["", ["underline"], []], d["c"]]})
+        if t == "Span":
+            ident, classes, kvs = d["c"][0]
+            classes = ["underline" if c == "ul" else c for c in classes]
+            if any(k == "style" and SMALL_CAPS_STYLE.match(v) for k, v in kvs):
+                kvs = [kv for kv in kvs if not (kv[0] == "style" and SMALL_CAPS_STYLE.match(kv[1]))]
+                classes = classes + ["smallcaps"]
+            return merge({"t": "Span", "c": [[ident, classes, kvs], d["c"][1]]})
+        return d
+
+    def merge(d):
+        (ident, classes, kvs), inner = d["c"]
+        if len(inner) == 1 and inner[0].get("t") == "Span":
+            (i2, c2, k2), inner = inner[0]["c"]
+            ident, classes, kvs = ident or i2, classes + c2, kvs + k2
+        return {"t": "Span", "c": [[ident, sorted(set(classes)), sorted(kvs)], inner]}
+
+    return _walk(x, f)
+
+
+BOXES = {"\u2610": "[ ]", "\u2612": "[x]", "[X]": "[x]"}
+
+
+def task_boxes(x):
+    """A task box: markdown reads one (`☐`, `☒`) in any list's item and
+    a definition, from the item's text (an escaped `\\[ ]` too);
+    commonmark_x only in a bullet list's item, from the source. Each
+    item's or definition's first `Str`, a box, written as one."""
+
+    def box(item):
+        if item and item[0].get("t") in ("Plain", "Para") and item[0]["c"]:
+            first = item[0]["c"][0]
+            if first.get("t") == "Str" and first["c"] in BOXES:
+                b = {**item[0], "c": [{"t": "Str", "c": BOXES[first["c"]]}, *item[0]["c"][1:]]}
+                return [b, *item[1:]]
+        return item
+
+    def f(d):
+        if d.get("t") == "OrderedList":
+            return {**d, "c": [d["c"][0], [box(i) for i in d["c"][1]]]}
+        if d.get("t") == "BulletList":
+            return {**d, "c": [box(i) for i in d["c"]]}
+        if d.get("t") == "DefinitionList":
+            return {**d, "c": [[term, [box(x) for x in defs]] for term, defs in d["c"]]}
         return d
 
     return _walk(x, f)
@@ -296,13 +392,16 @@ CONVENTIONS = [
     autolink_class,
     url_encoding,
     code_spaces,
+    pipe_escapes,
     raw_line_ending,
     link_text_ends,
     title_lines,
     math_ends,
     code_classes,
+    implicit_figure,
     figure_alt,
     small_caps,
+    task_boxes,
     empty_head,
     raw_tex_indent,
     text_runs,

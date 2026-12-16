@@ -303,9 +303,11 @@ fn cannot_entries() -> BTreeSet<u32> {
             inside = line.starts_with("### What the writer cannot write");
             continue;
         }
+        // (a withdrawn entry keeps its number and has no example)
         if inside
-            && let Some((n, _)) = line.split_once(". ")
+            && let Some((n, rest)) = line.split_once(". ")
             && let Ok(n) = n.parse::<u32>()
+            && !rest.starts_with("*Withdrawn*")
         {
             assert!(entries.insert(n), "DESIGN.md: cannot-write entry {n} twice");
         }

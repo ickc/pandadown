@@ -80,6 +80,17 @@ a \begin{x}b\end{x} c
 a `\begin{x}b\end{x}`{=tex} c
 ````````````````````````````````
 
+
+Raw TeX that took the line ending after it (as pandoc's reader may) is
+written in a raw code span, which keeps the line ending:
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"RawInline","c":["tex","\\foo\n"]},{"t":"Str","c":"c"}]}]
+. pfm
+a `\foo
+`{=tex}c
+````````````````````````````````
+
 ### Raw HTML
 
 An HTML block in a `{=html}` fence (pandoc's markdown reads Markdown in
@@ -107,12 +118,12 @@ code span (pandoc's markdown would read a span, a div, a script's text):
 ```````````````````````````````` example flavours=pfm
 a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
 . pfm
-a [b]{} and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
+a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
 ````````````````````````````````
 
 A raw HTML line after a paragraph's first is indented where it would
-start an HTML block (`reverse.md`); a `<div>` that interrupted a
-paragraph (which is then `Plain`) is written right after it:
+start an HTML block (`reverse.md`); a `<div>` interrupts a paragraph, as
+in commonmark_x, and with native_divs opens a div (closed at the end):
 
 ```````````````````````````````` example flavours=pfm
 a
@@ -125,6 +136,7 @@ a
 <b>b</b>
 
 c
+
 <div>
 
 </div>
@@ -198,7 +210,7 @@ g
 
 ### Autolinks
 
-With their classes:
+With no class, as commonmark_x reads them (2026-12-16):
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 <http://a.b> and <me@a.b> and https://c.d
@@ -257,6 +269,22 @@ a^[ b]c[^1]d^[]
 [^1]: 
 ````````````````````````````````
 
+A note in metadata is written inline:
+
+```````````````````````````````` example flavours=pfm
+---
+title: A^[b]
+---
+
+c
+. pfm
+---
+title: A^[b]
+---
+
+c
+````````````````````````````````
+
 ### Figures
 
 The caption is the image's text, its description `alt`, the figure's
@@ -287,15 +315,7 @@ a
 ```{.bash .x}
 c
 ```
-. pfm
-```python
-a
-```
-
-```bash {.x}
-c
-```
-. commonmark_x
+. pfm commonmark_x
 ```python
 a
 ```
@@ -311,7 +331,7 @@ written as a class:
 ```````````````````````````````` example json flavours=pfm
 [{"t":"CodeBlock","c":[["",["c++"],[]],"a"]}]
 . pfm
-```{class="c++"}
+```c++
 a
 ```
 ````````````````````````````````
@@ -338,16 +358,24 @@ read as `Key: value`:
 
 ### Small rules
 
-A backslash for a break that ends a block (pandoc's markdown reads
-nothing there), `` ` ` `` for an empty code span (the CommonMark
-flavours' readers make neither):
+A break at a block's end and an empty code span: pfm's reader makes
+neither (a backslash at a block's end is a backslash, as in CommonMark),
+so they are written as the CommonMark flavours write them ("What the
+writer cannot write", 15):
 
-```````````````````````````````` example json flavours=pfm
+```````````````````````````````` example json flavours=pfm cannot=15
 [{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"LineBreak"}]},{"t":"Para","c":[{"t":"Code","c":[["",[],[]],""]},{"t":"Space"},{"t":"Str","c":"b"}]}]
 . pfm
 a\
 
-` ` b
+
+`` b
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"a\\"}]},{"t":"Para","c":[{"t":"Str","c":"``"},{"t":"Space"},{"t":"Str","c":"b"}]}]
+. written again
+a\\
+
+\`\` b
 ````````````````````````````````
 
 A blank line before headings and block quotes (pandoc's markdown needs
@@ -362,18 +390,7 @@ one), in a tight item too:
   y
   ```
   > q
-. pfm
-- ```
-  x
-  ```
-
-  # b
-- ```
-  y
-  ```
-
-  > q
-. commonmark_x
+. pfm commonmark_x
 - ```
   x
   ```

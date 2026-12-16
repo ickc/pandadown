@@ -1,6 +1,0 @@
-# Candidates for gen_abbreviations.py met in real documents (a word and its
-# full stop, one a line), where the public lists do not have them. They are
-# candidates only: pandoc decides. Never copy a word here from pandoc's own
-# list; add one when a real document shows pfm and pandoc reading it
-# differently.
-incl.

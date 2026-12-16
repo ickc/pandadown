@@ -347,10 +347,15 @@ fn pfm_rules() {
         lines("<div class=\"x\">\n\na\n\n</div>\n\nb\n", "pfm"),
         [Some((1, 5)), Some((7, 7)), None]
     );
-    // display math over lines is its paragraph's
+    // display math over lines is its paragraph's; a line in it that
+    // starts a block starts it (commonmark_x's reading)
+    assert_eq!(
+        lines("$$\nx\ny\n$$\n\nz\n", "pfm"),
+        [Some((1, 4)), Some((6, 6)), None]
+    );
     assert_eq!(
         lines("$$\nx\n# y\n$$\n\nz\n", "pfm"),
-        [Some((1, 4)), Some((6, 6)), None]
+        [Some((1, 2)), Some((3, 3)), Some((4, 4)), Some((6, 6)), None]
     );
     // abbreviations' definitions make no block
     assert_eq!(

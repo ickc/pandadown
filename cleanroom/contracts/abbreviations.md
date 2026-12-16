@@ -1,5 +1,9 @@
 # Contract: abbreviations
 
+(History: the code this contract describes was deleted on 2026-12-16,
+when pfm took commonmark_x's smart, which puts no no-break space after
+an abbreviation.)
+
 pfm's `smart`, as pandoc's markdown has it: the space after an
 abbreviation (`Mr. Smith`, `p. 3`) is a no-break space, so that a line
 is not broken there.

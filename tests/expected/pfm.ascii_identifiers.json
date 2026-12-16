@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
    "line": 8,
    "section": "ASCII identifiers (extension)",
@@ -117,6 +118,7 @@
    "html": "<h1 id=\"unicode-a\">Ünïcode Ä</h1>\n<h1 id=\"unicode-a-1\">Ünicode A</h1>\n<h1 id=\"section\">中文</h1>\n<h1 id=\"unicode-a-2\">Ünïcode Ä</h1>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
    "line": 23,
    "section": "ASCII identifiers (extension)",

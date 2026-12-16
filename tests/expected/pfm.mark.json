@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 6,
    "section": "mark",
@@ -130,6 +131,7 @@
    "html": "<p>a <mark>b <em>c</em></mark> d <mark>e= f</mark> x<mark>y</mark></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 12,
    "section": "mark",
@@ -212,6 +214,7 @@
    "html": "<p><mark><em>a</em></mark> and a === b ===</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 22,
    "section": "mark",

@@ -9,11 +9,12 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
-   "line": 8,
+   "line": 9,
    "section": "All symbols escapable (extension)",
    "markdown": "a\\—b and \\«c\\» and \\£5\n",
-   "format": "pfm",
+   "format": "pfm+all_symbols_escapable",
    "ast": {
     "pandoc-api-version": [
      1,
@@ -65,11 +66,12 @@
    "html": "<p>a—b and «c» and £5</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
-   "line": 14,
+   "line": 15,
    "section": "All symbols escapable (extension)",
    "markdown": "i.e.\\ the and 5\\ kg\n",
-   "format": "pfm",
+   "format": "pfm+all_symbols_escapable",
    "ast": {
     "pandoc-api-version": [
      1,
@@ -107,11 +109,12 @@
    "html": "<p>i.e. the and 5 kg</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
-   "line": 23,
+   "line": 24,
    "section": "All symbols escapable (extension)",
    "markdown": "\\1 and \\2\n",
-   "format": "pfm",
+   "format": "pfm+all_symbols_escapable",
    "ast": {
     "pandoc-api-version": [
      1,
@@ -149,11 +152,12 @@
    "html": "<p>\\1 and \\2</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
-   "line": 31,
+   "line": 32,
    "section": "All symbols escapable (extension)",
    "markdown": "a\\\nb\n",
-   "format": "pfm",
+   "format": "pfm+all_symbols_escapable",
    "ast": {
     "pandoc-api-version": [
      1,

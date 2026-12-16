@@ -187,29 +187,10 @@ pub(crate) fn unescape(s: &str) -> String {
     out
 }
 
-/// A link title's text: backslash escapes and entities resolved; in
-/// pandoc's markdown (`md`), a line ending with the spaces and tabs
-/// around it is one space (CommonMark keeps the line ending).
-pub(crate) fn title_text(raw: &str, md: bool) -> String {
-    let t = unescape(raw);
-    if !md || !t.contains('\n') {
-        return t;
-    }
-    let mut out = String::with_capacity(t.len());
-    for (i, line) in t.split('\n').enumerate() {
-        if i > 0 {
-            while out.ends_with([' ', '\t', '\r']) {
-                out.pop();
-            }
-            out.push(' ');
-        }
-        out.push_str(if i > 0 {
-            line.trim_start_matches([' ', '\t'])
-        } else {
-            line
-        });
-    }
-    out
+/// A link title's text: backslash escapes and entities resolved (its
+/// line endings kept, as CommonMark's and commonmark_x's).
+pub(crate) fn title_text(raw: &str) -> String {
+    unescape(raw)
 }
 
 /// A link label normalized for matching: case folded, internal whitespace
@@ -773,33 +754,5 @@ pub(crate) fn unescape_entities(s: &str) -> String {
         i += 1;
     }
     out.push_str(&s[start..]);
-    out
-}
-
-/// pfm: a link's destination with the characters markdown does not keep
-/// as they are percent-encoded.
-///
-/// The clean room's site `percent-encoding`: cleanroom/contracts/percent-encoding.md.
-pub fn percent_encode_destination(url: &str) -> String {
-    // whitespace in Haskell's sense (ASCII's six, the no-break space and
-    // Zs; not U+0085, U+2028 or a zero-width space), and ten ASCII
-    // characters; `%` is kept, so encoding twice changes nothing
-    let encoded = |c: char| {
-        matches!(c, '<' | '>' | '|' | '"' | '{' | '}' | '[' | ']' | '^' | '`')
-            || is_unicode_space(c)
-    };
-    let mut out = String::with_capacity(url.len());
-    let mut buf = [0u8; 4];
-    for c in url.chars() {
-        if encoded(c) {
-            for b in c.encode_utf8(&mut buf).bytes() {
-                out.push('%');
-                out.push(char::from(b"0123456789ABCDEF"[usize::from(b >> 4)]));
-                out.push(char::from(b"0123456789ABCDEF"[usize::from(b & 15)]));
-            }
-        } else {
-            out.push(c);
-        }
-    }
     out
 }

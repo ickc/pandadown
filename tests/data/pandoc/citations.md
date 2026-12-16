@@ -61,9 +61,9 @@ author-in-text citation's text). The braces may nest, and the key may not
 contain whitespace:
 
 ```````````````````````````````` example
-@{Foo_bar.baz.} and [@{https://example.com/bib?name=foobar&date=2000}, p. 33]
+@{Foo_bar.baz.} and [@{https://example.com/bib?name=foobar&date=2000}, page 33]
 .
-<p><span class="citation" data-cites="Foo_bar.baz.">@Foo_bar.baz.</span> and <span class="citation" data-cites="https://example.com/bib?name=foobar&amp;date=2000">[@{https://example.com/bib?name=foobar&amp;date=2000}, p. 33]</span></p>
+<p><span class="citation" data-cites="Foo_bar.baz.">@Foo_bar.baz.</span> and <span class="citation" data-cites="https://example.com/bib?name=foobar&amp;date=2000">[@{https://example.com/bib?name=foobar&amp;date=2000}, page 33]</span></p>
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -119,55 +119,55 @@ Each citation may have a prefix (the inlines before the key) and a suffix
 reader does not split a locator off the suffix: that is citeproc's work.
 
 ```````````````````````````````` example
-Wrens nest low [see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4].
+Wrens nest low [see @marsh88, pages 12-14 and *elsewhere*; @okafor03, chapter 4].
 .
-<p>Wrens nest low <span class="citation" data-cites="marsh88 okafor03">[see @marsh88, pp. 12-14 and *elsewhere*; @okafor03, chap. 4]</span>.</p>
+<p>Wrens nest low <span class="citation" data-cites="marsh88 okafor03">[see @marsh88, pages 12-14 and *elsewhere*; @okafor03, chapter 4]</span>.</p>
 ````````````````````````````````
 
 ```````````````````````````````` example
-A group of them [see @marsh88 chap. 2; also @ключ5 p. 10-12].
+A group of them [see @marsh88 chapter 2; also @ключ5 page 10-12].
 .
-<p>A group of them <span class="citation" data-cites="marsh88 ключ5">[see @marsh88 chap. 2; also @ключ5 p. 10-12]</span>.</p>
+<p>A group of them <span class="citation" data-cites="marsh88 ключ5">[see @marsh88 chapter 2; also @ключ5 page 10-12]</span>.</p>
 ````````````````````````````````
 
 The prefix and suffix are inlines, with markup. A `;` inside a code span
 does not separate citations:
 
 ```````````````````````````````` example
-With markup in it [*compare* @marsh88 p. **7**] and [@b, `p;q` r].
+With markup in it [*compare* @marsh88 page **7**] and [@b, `p;q` r].
 .
-<p>With markup in it <span class="citation" data-cites="marsh88">[*compare* @marsh88 p. **7**]</span> and <span class="citation" data-cites="b">[@b, `p;q` r]</span>.</p>
+<p>With markup in it <span class="citation" data-cites="marsh88">[*compare* @marsh88 page **7**]</span> and <span class="citation" data-cites="b">[@b, `p;q` r]</span>.</p>
 ````````````````````````````````
 
 Curly braces force a locator, or keep a suffix from being one:
 
 ```````````````````````````````` example
 [@lee{iv, B, F-K}, then a suffix]
-[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]
+[@lee, {pages ix, xii-xiv, (ii)-(iv)} and more after]
 [@lee{}, 12 pages on]
 .
 <p><span class="citation" data-cites="lee">[@lee{iv, B, F-K}, then a suffix]</span>
-<span class="citation" data-cites="lee">[@lee, {pp. ix, xii-xiv, (ii)-(iv)} and more after]</span>
+<span class="citation" data-cites="lee">[@lee, {pages ix, xii-xiv, (ii)-(iv)} and more after]</span>
 <span class="citation" data-cites="lee">[@lee{}, 12 pages on]</span></p>
 ````````````````````````````````
 
 A minus sign before the `@` suppresses the author:
 
 ```````````````````````````````` example
-Okafor argues [-@okafor03] and [-@lee p. 8].
+Okafor argues [-@okafor03] and [-@lee page 8].
 .
-<p>Okafor argues <span class="citation" data-cites="okafor03">[-@okafor03]</span> and <span class="citation" data-cites="lee">[-@lee p. 8]</span>.</p>
+<p>Okafor argues <span class="citation" data-cites="okafor03">[-@okafor03]</span> and <span class="citation" data-cites="lee">[-@lee page 8]</span>.</p>
 ````````````````````````````````
 
 A citation may span lines:
 
 ```````````````````````````````` example
 [see
-@a, p. 3;
+@a, page 3;
 @b]
 .
 <p><span class="citation" data-cites="a b">[see
-@a, p. 3;
+@a, page 3;
 @b]</span></p>
 ````````````````````````````````
 
@@ -272,23 +272,23 @@ Brackets after it, on the same line or the next, give it a suffix, and
 may add more citations:
 
 ```````````````````````````````` example
-@marsh88 [p. 12] argues otherwise.
+@marsh88 [page 12] argues otherwise.
 
-@marsh88 [p. 12, and a suffix] argues otherwise.
+@marsh88 [page 12, and a suffix] argues otherwise.
 
-@marsh88 [-@lee p. 12; compare @ключ5] argues otherwise.
+@marsh88 [-@lee page 12; compare @ключ5] argues otherwise.
 .
-<p><span class="citation" data-cites="marsh88">@marsh88 [p. 12]</span> argues otherwise.</p>
-<p><span class="citation" data-cites="marsh88">@marsh88 [p. 12, and a suffix]</span> argues otherwise.</p>
-<p><span class="citation" data-cites="marsh88 lee ключ5">@marsh88 [-@lee p. 12; compare @ключ5]</span> argues otherwise.</p>
+<p><span class="citation" data-cites="marsh88">@marsh88 [page 12]</span> argues otherwise.</p>
+<p><span class="citation" data-cites="marsh88">@marsh88 [page 12, and a suffix]</span> argues otherwise.</p>
+<p><span class="citation" data-cites="marsh88 lee ключ5">@marsh88 [-@lee page 12; compare @ключ5]</span> argues otherwise.</p>
 ````````````````````````````````
 
 ```````````````````````````````` example
 @a
-[p. 3]
+[page 3]
 .
 <p><span class="citation" data-cites="a">@a
-[p. 3]</span></p>
+[page 3]</span></p>
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -301,11 +301,11 @@ Unless the brackets are a link (or a footnote reference): then the
 citation is the key alone.
 
 ```````````````````````````````` example
-@a [p. 3](/u) and @a [foo]
+@a [page 3](/u) and @a [foo]
 
 [foo]: /u
 .
-<p><span class="citation" data-cites="a">@a</span> <a href="/u">p. 3</a> and <span class="citation" data-cites="a">@a</span> <a href="/u">foo</a></p>
+<p><span class="citation" data-cites="a">@a</span> <a href="/u">page 3</a> and <span class="citation" data-cites="a">@a</span> <a href="/u">foo</a></p>
 ````````````````````````````````
 
 ```````````````````````````````` example

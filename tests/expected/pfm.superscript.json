@@ -9,8 +9,9 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 13,
+   "line": 12,
    "section": "superscript",
    "markdown": "2^10^ H~2~O ~~g h~~ a^ b^ c~d ~\n",
    "format": "pfm",
@@ -113,8 +114,9 @@
    "html": "<p>2<sup>10</sup> H<sub>2</sub>O <del>g h</del> a^ b^ c~d ~</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 19,
+   "line": 18,
    "section": "superscript",
    "markdown": "a^b c^ d~e *f*~ g^h\ni^\n",
    "format": "pfm",

@@ -346,15 +346,16 @@ fn reading() {
     assert_eq!(&SAMPLE[d.lines[0].clone()], "d");
     // the layout is the writer's: written back byte for byte
     assert_eq!(t.to_grid() + "\n", SAMPLE);
-    // a pipe table: one line of inlines a cell, escapes kept
-    let p = one("| a | b \\| c |\n|:--|--:|\n| `x|y` | *e* |\n");
+    // a pipe table: one line of inlines a cell, escapes kept (a `|` in
+    // code too ends a cell, as in commonmark_x, unless escaped)
+    let p = one("| a | b \\| c |\n|:--|--:|\n| `x\\|y` | *e* |\n");
     assert_eq!(p.kind, TableKind::Pipe);
     assert_eq!(
         layout(&p),
         [
             (0, 0, 1, 1, "a"),
             (0, 1, 1, 1, "b \\| c"),
-            (1, 0, 1, 1, "`x|y`"),
+            (1, 0, 1, 1, "`x\\|y`"),
             (1, 1, 1, 1, "*e*"),
         ]
     );
@@ -364,22 +365,24 @@ fn reading() {
     );
     assert_eq!(
         p.to_pipe().unwrap(),
-        "| a     | b \\| c |\n|:------|-------:|\n| `x|y` | *e*    |"
+        "| a      | b \\| c |\n|:-------|-------:|\n| `x\\|y` | *e*    |"
     );
+    let p = one("| a | b |\n|---|---|\n| `x|y` | *e* |\n");
+    assert_eq!(layout(&p)[2..], [(1, 0, 1, 1, "`x"), (1, 1, 1, 1, "y`")]);
 }
 
 /// Where a pipe table's cell would begin a block in a grid table's, a
 /// backslash keeps it inline.
 #[test]
 fn pipe_cells_as_blocks() {
-    let p = one("| a | b |\n|---|---|\n| # x | 1. y |\n| - z | {.c} |\n");
+    let p = one("| a | b |\n|---|---|\n| # x | 1. y |\n| - z | > q |\n");
     let g = p.as_grid();
     let texts: Vec<&str> = g.cells.iter().map(|c| c.text.as_str()).collect();
-    assert_eq!(texts, ["a", "b", "\\# x", "1\\. y", "\\- z", "\\{.c}"]);
+    assert_eq!(texts, ["a", "b", "\\# x", "1\\. y", "\\- z", "\\> q"]);
     let doc = |s: &str| merge_strs(pandadown::parse(s, pfm()));
     assert_eq!(
         doc(&p.to_grid()),
-        doc("| a | b |\n|---|---|\n| # x | 1. y |\n| - z | {.c} |\n")
+        doc("| a | b |\n|---|---|\n| # x | 1. y |\n| - z | > q |\n")
     );
     // raw TeX alone: after a space (at a line's start it is a block)
     let p = one("| a |\n|---|\n| \\checkmark |\n");
@@ -405,9 +408,15 @@ fn pipe_misfits() {
     assert_eq!(t.pipe_misfit(), Some(Misfit::NotInline { row: 0, col: 0 }));
     let t = one("+---+\n| a |\n+===+\n| b |\n+===+\n| c |\n+===+\n");
     assert_eq!(t.pipe_misfit(), Some(Misfit::Foot));
-    // no head: a header row of empty cells
+    // no head (a pipe table's row of empty cells is a head, as in
+    // commonmark_x), or a grid table's head of empty cells (none)
     let t = one("+---+---+\n| a | b |\n+---+---+\n");
-    assert_eq!(t.to_pipe().unwrap(), "|   |   |\n|---|---|\n| a | b |");
+    assert_eq!(t.pipe_misfit(), Some(Misfit::NoHead));
+    let t = one("+---+---+\n|   |   |\n+===+===+\n| a | b |\n+---+---+\n");
+    assert_eq!(t.pipe_misfit(), Some(Misfit::NoHead));
+    // a pipe table's head of empty cells: no grid table's
+    let t = one("|   |   |\n|---|---|\n| a | b |\n");
+    assert_eq!(t.grid_misfits(), [(0, 0), (0, 1)]);
 }
 
 /// Each operation, and what it does with a cell that spans what it cuts.
@@ -569,7 +578,7 @@ fn random_check(t: &Table, rng: &mut Rng) -> Result<(), String> {
         // table does
         // (an operation may have made it one no pipe table can be)
         let g = t.as_grid();
-        if let Ok(pipe) = t.to_pipe() {
+        if let (Ok(pipe), true) = (t.to_pipe(), t.grid_misfits().is_empty()) {
             let pipe = format!("{}{pipe}\n", t.prefix);
             let (doc, _) = written(&g);
             if read(&pipe, t.extensions) != read(&doc, t.extensions) {

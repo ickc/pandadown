@@ -170,6 +170,10 @@ pub enum Misfit {
     Bodies(usize),
     /// A part or a row has attributes.
     Attributes,
+    /// The table has no head (or, a grid table, a head of empty cells,
+    /// which is none): a pipe table's first row is its head, even of
+    /// empty cells (as in commonmark_x).
+    NoHead,
 }
 
 /// Why an operation could not be done; the table is as it was.
@@ -334,10 +338,9 @@ impl Src<'_> {
                 width: w,
             })
             .collect();
-        let md = self.ext.is_pfm();
         for (r, &(s, e)) in rows.iter().enumerate() {
             let text = &self.body[s..e];
-            let spans = block::pipe_cell_spans(text, md).unwrap_or_default();
+            let spans = block::pipe_cell_spans(text).unwrap_or_default();
             for c in 0..ncols {
                 let mut cell = Cell::empty(r, c);
                 if let Some(&(a, b)) = spans.get(c) {
@@ -620,23 +623,31 @@ impl Table {
     /// the same inlines in a grid table, as [`Table::to_grid`] writes
     /// them: an image alone (implicit_figures makes it a figure), `---`
     /// alone with smart (an em dash in a pipe table, a rule in a grid
-    /// table), raw HTML that begins an HTML block. None for a grid table.
+    /// table), raw HTML that begins an HTML block; and a head of empty
+    /// cells, each (a pipe table's is a head, as in commonmark_x; a grid
+    /// table's is none, as in pandoc's markdown). None for a grid table.
     pub fn grid_misfits(&self) -> Vec<(usize, usize)> {
         match self.kind {
             TableKind::Grid => Vec::new(),
-            TableKind::Pipe => self
-                .cells
-                .iter()
-                .filter(|c| block_text_or(&c.text, self.extensions).is_none())
-                .map(|c| (c.row, c.col))
-                .collect(),
+            TableKind::Pipe => {
+                let head: Vec<&Cell> = self.cells.iter().filter(|c| c.row == 0).collect();
+                let empty_head =
+                    !self.rows.is_empty() && head.iter().all(|c| c.text.trim().is_empty());
+                self.cells
+                    .iter()
+                    .filter(|c| {
+                        (empty_head && c.row == 0)
+                            || block_text_or(&c.text, self.extensions).is_none()
+                    })
+                    .map(|c| (c.row, c.col))
+                    .collect()
+            }
         }
     }
 
     /// Why the table cannot be written as a pipe table, if it cannot: a
-    /// pipe table has one head row (or none: a row of empty cells), one
-    /// body, no foot, no attributes but the caption's, and cells of one
-    /// line of inlines that span nothing.
+    /// pipe table has one head row, one body, no foot, no attributes but
+    /// the caption's, and cells of one line of inlines that span nothing.
     pub fn pipe_misfit(&self) -> Option<Misfit> {
         let count = |k: PartKind| self.parts.iter().filter(move |p| p.kind == k);
         let head: usize = count(PartKind::Head).map(|p| p.rows).sum();
@@ -674,39 +685,40 @@ impl Table {
                 }
             }
         }
+        // (a grid table's head of empty cells is none)
+        let empty_head = self.kind == TableKind::Grid
+            && self
+                .cells
+                .iter()
+                .filter(|c| c.row == 0)
+                .all(|c| c.text.trim().is_empty());
+        if head == 0 || empty_head {
+            return Some(Misfit::NoHead);
+        }
         None
     }
 
     /// The table as a pipe table, if it fits one ([`Table::pipe_misfit`]),
-    /// with its caption where it was: a header row (of empty cells without
-    /// a head), the delimiter row, the body's rows; each column as wide as
-    /// its widest cell (and its [`Column::width`]), a space on each side.
-    /// A `|` in a cell that would end it gets a backslash.
+    /// with its caption where it was: the header row, the delimiter row,
+    /// the body's rows; each column as wide as its widest cell (and its
+    /// [`Column::width`]), a space on each side. A `|` in a cell that
+    /// would end it gets a backslash.
     pub fn to_pipe(&self) -> Result<String, Misfit> {
         if let Some(m) = self.pipe_misfit() {
             return Err(m);
         }
         let ncols = self.columns.len();
-        let md = self.extensions.is_pfm();
         let texts: Vec<String> = self
             .cells
             .iter()
             .map(|c| match self.kind {
-                TableKind::Grid => escape_pipes(&c.text, md),
+                TableKind::Grid => escape_pipes(&c.text),
                 TableKind::Pipe => c.text.clone(),
             })
             .collect();
-        let head = self
-            .parts
-            .iter()
-            .any(|p| p.kind == PartKind::Head && p.rows > 0);
-        let nrows = self.rows.len() + usize::from(!head);
-        let mut grid = vec![vec![""; ncols]; nrows];
+        let mut grid = vec![vec![""; ncols]; self.rows.len()];
         for (c, t) in self.cells.iter().zip(&texts) {
-            if let Some(slot) = grid
-                .get_mut(c.row + usize::from(!head))
-                .and_then(|r| r.get_mut(c.col))
-            {
+            if let Some(slot) = grid.get_mut(c.row).and_then(|r| r.get_mut(c.col)) {
                 *slot = t;
             }
         }
@@ -732,8 +744,8 @@ struct Plan {
 }
 
 /// A pipe cell's text with a backslash before each `|` that would end it.
-fn escape_pipes(text: &str, md: bool) -> String {
-    let seps = block::pipe_separators(text, md);
+fn escape_pipes(text: &str) -> String {
+    let seps = block::pipe_separators(text);
     if seps.is_empty() {
         return text.to_owned();
     }
@@ -767,6 +779,14 @@ fn block_text_or(text: &str, ext: Extensions) -> Option<String> {
     if grid_cell(text, ext) == want {
         return Some(text.to_owned());
     }
+    // (a pipe table's `\|` is a `|` in code and math too, as in
+    // commonmark_x: in a grid table's cell, as it is)
+    if text.contains("\\|") {
+        let bare = text.replace("\\|", "|");
+        if grid_cell(&bare, ext) == want {
+            return Some(bare);
+        }
+    }
     // raw TeX that begins a line is a block; after a space, inline
     let spaced = format!(" {text}");
     if text.starts_with('\\') && grid_cell(&spaced, ext) == want {
@@ -794,8 +814,7 @@ fn block_text_or(text: &str, ext: Extensions) -> Option<String> {
 /// Whether a grid cell's text reads as the same inlines in a pipe table's
 /// cell (with its `|` escaped).
 fn reads_as_pipe_cell(text: &str, ext: Extensions) -> bool {
-    let md = ext.is_pfm();
-    pipe_cell(&escape_pipes(text, md), ext) == grid_cell(text, ext)
+    pipe_cell(&escape_pipes(text), ext) == grid_cell(text, ext)
 }
 
 /// A one-line text as a pipe table's cell reads it.
@@ -836,7 +855,10 @@ fn grid_cell(text: &str, ext: Extensions) -> Option<Vec<Block>> {
             .body
             .first()?
             .cells
-            .first()?
+            .first()
+            // (a cell's attributes, grid_tables_x's `{.c}` alone, are no
+            // inlines of a pipe table's)
+            .filter(|c| c.attr == panir::Attr::default())?
             .content
             .clone(),
         _ => return None,

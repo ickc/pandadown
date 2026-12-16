@@ -65,7 +65,7 @@ text
 </div>
 ````````````````````````````````
 
-```````````````````````````````` example checked
+```````````````````````````````` example checked oracle=commonmark_x
 text
 
 </div>
@@ -88,14 +88,14 @@ text
 </div>
 ````````````````````````````````
 
-### Deviation: markdown next to the tags
+### Markdown next to the tags
 
-pandoc reads markdown right after a `<div>` tag, or right before
-`</div>`; pfm keeps CommonMark's HTML block, which goes on to a blank
-line (DESIGN.md: markdown_in_html_blocks is out of scope). pandoc reads
-the raw block so when it is written with raw_attribute:
+pandoc's markdown reads markdown right after a `<div>` tag, or right
+before `</div>`; pfm keeps CommonMark's HTML block, which goes on to a
+blank line, as commonmark_x (DESIGN.md: markdown_in_html_blocks is out of
+scope):
 
-```````````````````````````````` example deviation 24
+```````````````````````````````` example oracle=commonmark_x
 <div class="x">
 **a**
 </div>
@@ -103,10 +103,4 @@ the raw block so when it is written with raw_attribute:
 <div class="x">
 **a**
 </div>
-.
-```{=html}
-<div class="x">
-**a**
-</div>
-```
 ````````````````````````````````

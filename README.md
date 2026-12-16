@@ -2,8 +2,9 @@
 
 pandoc's CommonMark readers (`commonmark`, `commonmark_x`, `gfm`, with any
 of their extensions) and pandoc's HTML writer, in safe Rust; and, in
-progress, `pfm`: pandoc's own markdown, with its extensions, on CommonMark's
-rules. The output is
+progress, `pfm`: pandoc's `commonmark_x` plus the extensions of pandoc's
+own markdown that commonmark_x lacks (citations, raw TeX, grid tables...).
+The output is
 pandoc's own AST ([panir](https://github.com/ickc/panir)'s types, which
 encode as pandoc's JSON), the same AST pandoc gives, checked case by case
 against pandoc 3.14.
@@ -120,17 +121,25 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
     YAML's aliases copy is bounded);
   - about 30× faster than pandoc (50 MB/s), with about a tenth of its
     memory (`markdown_to_html`, `markdown_to_json`).
-- **pfm** (phase 3, DESIGN.md): pandoc's markdown on CommonMark's rules,
-  all 74 of its extension names and defaults, all read but 6 out of scope
-  (simple and multiline tables among them); tables' widths come from a
+- **pfm** (DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
+  commonmark_x as pandoc reads it (its dialect, its AST, its `attributes`,
+  alerts and emoji), plus pandoc's markdown's extensions that commonmark_x
+  lacks, each specified as a commonmark extension, with markdown's
+  defaults for them and pandoc's heading identifiers; all 74 of
+  markdown's extension names are accepted, all read but 6 out of scope
+  (simple and multiline tables among them), and markdown's four dialect
+  extensions switch its block rules back
+  (`pfm+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable`).
+  Tables' widths come from a
   `widths` attribute, not from how a table is drawn (pfm's own
   table_width_attributes), and grid tables and captions hold all of
   pandoc's table AST: bodies, attributes on every part, row and cell, a
   cell's own alignment, short captions and captions of several blocks
   (pfm's own grid_tables_x, table_captions_x and smart_x; a worked
   example of all of it: [`docs/examples/fancy-table.md`](docs/examples/fancy-table.md)). The pfm writer
-  (`-t pfm`) writes text that pfm reads back the same, and pandoc too with
-  pfm's own extensions off (STATUS.md). pfm's own table_syntax (off by
+  (`-t pfm`) writes text that pfm reads back the same, and pandoc's
+  markdown too with pfm's own extensions off, up to commonmark_x's AST
+  conventions (DESIGN.md, "The AST conventions"; STATUS.md). pfm's own table_syntax (off by
   default; for a formatter) records each table's syntax as an attribute,
   `table-syntax=pipe` or `grid`, and the writer then keeps a grid table a
   grid table (DESIGN.md, "The source's table syntax").
@@ -179,10 +188,11 @@ pixi run gen-expected                                     # regenerate tests/exp
 pixi run gen-expected --fill                              # pandoc's HTML into pfm's specs; dialect check
 pixi run fetch-pandoc-tests                               # pandoc's own tests, into target/ (GPL: never committed)
 pixi run python scripts/gen_tex_commands.py               # src/tex_commands.rs (raw_tex): public candidates asked of pandoc
-pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs, gen_block_tags.py, gen_abbreviations.py
+pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs, gen_block_tags.py
 pixi run test-lua                                         # pandoc/pandadown.lua through pandoc (cargo build --release first)
 pixi run python scripts/difftest.py -n 4000 --real DIR    # differential test against pandoc
 pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against pandoc's markdown
+pixi run python scripts/difftest.py --formats pfm --against commonmark_x  # pfm against pandoc's commonmark_x
 pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back by pfm and pandoc
 pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
 pixi run python scripts/check_sourcepos.py -n 20000       # the source map's lines against pandoc's sourcepos

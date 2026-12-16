@@ -234,14 +234,10 @@ pub(crate) struct BlockTree {
     pub refmap: HashMap<String, LinkDef>,
     /// footnote definitions by normalized label (the first one wins)
     pub footnotes: HashMap<String, usize>,
-    /// the number of the document's last line
-    pub last_line: usize,
     /// the text's length in bytes
     pub text_len: usize,
     /// example_lists: each label's number, and the line it is on
     pub examples: HashMap<String, (u64, usize)>,
-    /// each node's next sibling (`usize::MAX`: none)
-    next_sibling: Vec<usize>,
     /// what was recorded for the source spans, if asked (`parse_recording`)
     pub rec: Option<Box<BlockRec>>,
 }
@@ -249,14 +245,6 @@ pub(crate) struct BlockTree {
 impl BlockTree {
     pub fn children(&self, n: usize) -> &[usize] {
         &self.nodes[n].children
-    }
-
-    /// The block after `n` among its parent's children.
-    pub fn next_sibling(&self, n: usize) -> Option<usize> {
-        self.next_sibling
-            .get(n)
-            .copied()
-            .filter(|&s| s != usize::MAX)
     }
 }
 
@@ -279,16 +267,6 @@ struct Parser<'a> {
     tex_budget: usize,
     /// grid tables: bytes left to look ahead
     table_budget: usize,
-    /// pfm: bytes left to look ahead for the end of a block that a div's
-    /// closing fence falls in, and the last block asked about with the
-    /// answer and how far in the document it holds (see `ends_ahead`)
-    ahead_budget: usize,
-    ends_ahead_cache: (usize, bool, usize),
-    /// where the line's text began before its indentation was skipped
-    indent_from: usize,
-    /// the paragraph in which a `$$` that began a line is open (pfm): its
-    /// lines are text
-    math_open: usize,
     /// example_lists: labels' numbers and lines, the next number, and the
     /// label of the marker just read
     examples: HashMap<String, (u64, usize)>,
@@ -311,36 +289,14 @@ struct Parser<'a> {
     /// the last run of `:` measured: (line, start, length, rest blank)
     colon_cache: (usize, usize, usize, bool),
     /// the line is the input's last and has no line ending, in a value
-    /// pandoc's markdown reads without one (see `parse_unterminated`)
+    /// pandoc reads without one (see `parse_unterminated`)
     eof_unterminated: bool,
-    /// a block start was refused on that line: it is no lazy continuation
-    /// either (pandoc's list ends there)
-    eof_refused: bool,
     /// the source spans' record, if asked: nothing is recorded otherwise
     rec: Option<Box<BlockRec>>,
     /// `tip_only_refdefs`'s paragraph, how far into its text it has read
     /// reference definitions, and whether the text after them can no
     /// longer be one
     refdef_cache: std::cell::Cell<(usize, usize, bool)>,
-}
-
-/// Whether a line has an odd number of `$$` (not after a `\\`): display
-/// math opens or closes on it.
-fn display_math_toggles(line: &str) -> bool {
-    let b = line.as_bytes();
-    let mut odd = false;
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'\\' => i += 2,
-            b'$' if b.get(i + 1) == Some(&b'$') => {
-                odd = !odd;
-                i += 2;
-            }
-            _ => i += 1,
-        }
-    }
-    odd
 }
 
 /// A line block's line: `|` and a space, or `|` alone.
@@ -495,10 +451,6 @@ fn parse_blocks_with(
         line_start: 0,
         tex_budget: 4 * input.len() + 1024,
         table_budget: 4 * input.len() + 1024,
-        ahead_budget: 4 * input.len() + 1024,
-        ends_ahead_cache: (usize::MAX, false, 0),
-        indent_from: usize::MAX,
-        math_open: usize::MAX,
         examples: HashMap::new(),
         next_example: 1,
         example_label: None,
@@ -514,7 +466,6 @@ fn parse_blocks_with(
         nn_cache: (usize::MAX, 0, 0, 0),
         colon_cache: (usize::MAX, 0, 0, false),
         eof_unterminated: false,
-        eof_refused: false,
         refdef_cache: std::cell::Cell::new((usize::MAX, 0, false)),
         rec: record.then(|| {
             let mut r = Box::<BlockRec>::default();
@@ -624,20 +575,12 @@ fn parse_blocks_with(
         line_starts.len()
     };
     end_lines(&mut p.nodes, input, lines);
-    let mut next_sibling = vec![usize::MAX; p.nodes.len()];
-    for node in &p.nodes {
-        for w in node.children.windows(2) {
-            next_sibling[w[0]] = w[1];
-        }
-    }
     BlockTree {
         nodes: p.nodes,
         refmap: p.refmap,
         footnotes: p.footnotes,
-        last_line: p.line_number,
         text_len: input.len(),
         examples: p.examples,
-        next_sibling,
         rec: p.rec,
     }
 }
@@ -648,11 +591,9 @@ impl<'a> Parser<'a> {
     fn begin_part(&mut self, doc: &'a str) {
         self.doc = doc;
         self.next_attrs = Vec::new();
-        self.math_open = usize::MAX;
         self.swallow_blank = false;
         // (caches by line number: the part's end read an empty line under
         // the number of the line after it)
-        self.ends_ahead_cache = (usize::MAX, false, 0);
         self.nn_cache.0 = usize::MAX;
         self.colon_cache.0 = usize::MAX;
         self.refdef_cache.set((usize::MAX, 0, false));
@@ -680,25 +621,6 @@ impl<'a> Parser<'a> {
             r.node(id, at);
         }
         self.next_attrs = Vec::new();
-    }
-
-    /// Is a block start at `container` refused (see `parse_unterminated`)?
-    /// Not in a block quote: pandoc's markdown parses its text again, with
-    /// a final line ending (a list item's, without).
-    fn eof_gated(&self, container: usize) -> bool {
-        if !self.eof_unterminated || !self.ext.is_pfm() {
-            return false;
-        }
-        let mut n = container;
-        loop {
-            if matches!(self.nodes[n].kind, Kind::BlockQuote | Kind::Alert(_)) {
-                return false;
-            }
-            if n == 0 {
-                return true;
-            }
-            n = self.nodes[n].parent;
-        }
     }
 
     fn peek(&self, i: usize) -> Option<u8> {
@@ -831,31 +753,8 @@ impl<'a> Parser<'a> {
                 self.nodes[tip].content.push(' ');
             }
         }
-        // pfm keeps a paragraph's continuation lines' indentation, as
-        // markdown does (raw TeX and math keep it)
-        let from = if self.ext.is_pfm()
-            && matches!(self.nodes[tip].kind, Kind::Paragraph)
-            && self.nodes[tip].lines > 0
-            && !self.partially_consumed_tab
-        {
-            self.indent_from.min(self.offset)
-        } else {
-            self.offset
-        };
+        let from = self.offset;
         let rest = &self.line[from..];
-        // pfm: a line that begins with `$$` and leaves it open is a fence:
-        // until the line that closes it, no block starts
-        if self.ext.is_pfm()
-            && self.ext.has(Extension::TexMathDollars)
-            && matches!(self.nodes[tip].kind, Kind::Paragraph)
-            && display_math_toggles(rest)
-        {
-            if self.math_open == tip {
-                self.math_open = usize::MAX;
-            } else if rest.trim_start_matches([' ', '\t']).starts_with("$$") {
-                self.math_open = tip;
-            }
-        }
         if let Some(r) = &mut self.rec {
             let at = self.line_start + from;
             r.pieces[tip].push(self.nodes[tip].content.len(), at, true);
@@ -869,9 +768,8 @@ impl<'a> Parser<'a> {
         }
         self.nodes[tip].content.push_str(rest);
         // (the unterminated last line of a value has none: an HTML block's
-        // text ends without one, as commonmark-hs's; pfm's keeps one, as
-        // pandoc's markdown's)
-        if !(self.eof_unterminated && !self.ext.is_pfm()) {
+        // text ends without one, as commonmark-hs's)
+        if !self.eof_unterminated {
             self.nodes[tip].content.push('\n');
         }
         self.nodes[tip].lines += 1;
@@ -924,16 +822,12 @@ impl<'a> Parser<'a> {
     /// inside, one in a block quote that this line has left too, and then
     /// nothing closes: a deviation.
     ///
-    /// In pfm, as pandoc's markdown, the line is also taken where it
-    /// reaches a block that keeps its lines as they are until its own end
-    /// (fenced code, an HTML block that only its end condition closes,
-    /// raw TeX, `$$` math), if that end comes (`ends_ahead`): a `:::`
-    /// there is that block's text, so that a div can show a div's syntax.
-    /// In the other formats the div closes, as in commonmark-hs.
+    /// A raw TeX block (pfm's raw_tex) takes it too: its end is known
+    /// when it begins, so a `:::` before that end is TeX. Any other block
+    /// ends with the div, as in commonmark-hs (fenced code too).
     fn inner_div_takes(&mut self, n: usize, indent: usize) -> bool {
         let saved = (self.offset, self.column, self.partially_consumed_tab);
         self.gobble_spaces(indent);
-        let pfm = self.ext.is_pfm();
         let mut c = n;
         let mut takes = false;
         while let Some(last) = self.last_child(c).filter(|&l| self.nodes[l].open) {
@@ -967,111 +861,15 @@ impl<'a> Parser<'a> {
                     }
                 }
                 Kind::TexBlock { end } => {
-                    takes = pfm && self.line_start < end;
+                    takes = self.line_start < end;
                     break;
                 }
-                _ => {
-                    takes = pfm && self.ends_ahead(c);
-                    break;
-                }
+                _ => break,
             }
         }
         (self.offset, self.column, self.partially_consumed_tab) = saved;
         self.find_next_nonspace();
         takes
-    }
-
-    /// pfm: is `c` an open block that keeps its lines as they are (fenced
-    /// code, an HTML block of the first five kinds, a paragraph in `$$`
-    /// math), and does its own end come on a later line, before its
-    /// containers end? Then the lines up to there are its text, a div's
-    /// closing fence among them. If the end never comes, the fence closes
-    /// the div, and the block with it (pandoc's markdown reads no block
-    /// then). Asked once for a block (`ends_ahead_cache`), within a
-    /// budget: spent, the answer is no.
-    fn ends_ahead(&mut self, c: usize) -> bool {
-        enum End {
-            Fence(u8, usize),
-            Html(u8),
-            Math,
-        }
-        let end = match self.nodes[c].kind {
-            Kind::CodeBlock(ref code) if code.fenced => End::Fence(code.fence_char, code.fence_len),
-            Kind::HtmlBlock(kind) if (1..=5).contains(&kind) => End::Html(kind),
-            Kind::Paragraph if self.math_open == c => End::Math,
-            _ => return false,
-        };
-        // (a paragraph may open `$$` again after the end that was found)
-        let (node, found, until) = self.ends_ahead_cache;
-        if node == c && self.line_start < until {
-            return found;
-        }
-        // the containers the block is in, outermost first
-        let mut chain = Vec::new();
-        let mut n = self.nodes[c].parent;
-        while n != 0 {
-            chain.push(n);
-            n = self.nodes[n].parent;
-        }
-        chain.reverse();
-        let saved = (
-            self.line,
-            self.offset,
-            self.column,
-            self.partially_consumed_tab,
-        );
-        let doc = self.doc;
-        let mut pos = self.line_start + self.line.len();
-        let mut until = usize::MAX;
-        let found = loop {
-            if pos >= doc.len() {
-                break false;
-            }
-            pos += if doc[pos..].starts_with("\r\n") { 2 } else { 1 };
-            let line_end = doc[pos..].find(['\n', '\r']).map_or(doc.len(), |k| pos + k);
-            let line = &doc[pos..line_end];
-            if line.len() + 1 > self.ahead_budget {
-                self.ahead_budget = 0;
-                break false;
-            }
-            self.ahead_budget -= line.len() + 1;
-            // (a div's closing fence on the way is the block's, if its
-            // end comes: it ends no container here)
-            let Some(rest) = self.after_containers(&chain, line, false) else {
-                break false;
-            };
-            let ends = match end {
-                End::Fence(c, len) => {
-                    let t = rest.trim_start_matches(' ');
-                    let run = t.bytes().take_while(|&x| x == c).count();
-                    rest.len() - t.len() <= 3
-                        && run >= len
-                        && t.as_bytes()[run..].iter().all(|&x| is_space_or_tab(x))
-                }
-                End::Html(kind) => scan::html_block_end(kind, rest.as_bytes()),
-                End::Math => {
-                    if rest.bytes().all(is_space_or_tab) {
-                        break false;
-                    }
-                    display_math_toggles(rest)
-                }
-            };
-            if ends {
-                until = pos;
-                break true;
-            }
-            pos = line_end;
-        };
-        (
-            self.line,
-            self.offset,
-            self.column,
-            self.partially_consumed_tab,
-        ) = saved;
-        self.nn_cache.0 = usize::MAX;
-        self.colon_cache.0 = usize::MAX;
-        self.ends_ahead_cache = (c, found, until);
-        found
     }
 
     /// Is the line a run of colons alone that would close a fenced div
@@ -1104,7 +902,6 @@ impl<'a> Parser<'a> {
         }
         self.line = line;
         self.line_number += 1;
-        self.indent_from = usize::MAX;
         self.offset = 0;
         self.column = 0;
         self.blank = false;
@@ -1148,15 +945,12 @@ impl<'a> Parser<'a> {
         while !matched_leaf {
             self.find_next_nonspace();
             // in display math, a line goes on the paragraph (pfm)
-            let in_math = self.math_open == self.tip && !self.blank;
-            if in_math || !self.indented && !self.maybe_special(self.next_nonspace) {
-                self.indent_from = self.offset;
+            if !self.indented && !self.maybe_special(self.next_nonspace) {
                 self.advance_next_nonspace();
                 break;
             }
             match self.try_block_starts(container) {
                 Start::None => {
-                    self.indent_from = self.offset;
                     self.advance_next_nonspace();
                     break;
                 }
@@ -1173,7 +967,6 @@ impl<'a> Parser<'a> {
         if !self.all_closed
             && !self.blank
             && matches!(self.nodes[self.tip].kind, Kind::Paragraph)
-            && !self.eof_refused
             && !self.closes_unreached_div()
         {
             // lazy paragraph continuation
@@ -1581,12 +1374,11 @@ impl<'a> Parser<'a> {
                     return Continue::NotMatched;
                 }
                 let rest = &self.line[self.after_nonindent_spaces()..];
-                let pfm = self.ext.is_pfm();
-                match pipe_cells(rest, pfm) {
+                match pipe_cells(rest) {
                     Some(mut cells) => {
                         if let Kind::Table(t) = &mut self.nodes[n].kind {
                             cells.truncate(t.aligns.len());
-                            t.widest = t.widest.max(row_columns(rest, t.aligns.len(), pfm));
+                            t.widest = t.widest.max(row_columns(rest, t.aligns.len()));
                             t.cells += cells.len();
                             t.rows.push(cells);
                             if t.rows.len() * t.aligns.len() - t.cells > 200_000 {
@@ -1602,7 +1394,7 @@ impl<'a> Parser<'a> {
                 if self.indented {
                     return Continue::NotMatched;
                 }
-                match attribute_line(self.line, self.next_nonspace, self.ext.is_pfm()) {
+                match attribute_line(self.line, self.next_nonspace) {
                     Some(more) => {
                         if let Kind::AttrBlock(a) = &mut self.nodes[n].kind {
                             a.extend(more);
@@ -1622,10 +1414,6 @@ impl<'a> Parser<'a> {
         let nn = self.next_nonspace;
         let c = self.peek(nn);
         let ext = self.ext;
-        if self.eof_gated(container) && !(matches!(c, Some(b'>' | b'\\' | b'<')) || self.indented) {
-            self.eof_refused = true;
-            return Start::None;
-        }
 
         // alert
         if !self.indented
@@ -1664,12 +1452,11 @@ impl<'a> Parser<'a> {
             return Start::Container;
         }
 
-        // fenced div (in pfm, not in a paragraph)
+        // fenced div
         if !self.indented
             && c == Some(b':')
             && ext.has(Extension::FencedDivs)
-            && !self.in_md_paragraph()
-            && let Some((len, attrs)) = fenced_div_start(&self.line[nn..], self.ext.is_pfm())
+            && let Some((len, attrs)) = fenced_div_start(&self.line[nn..])
         {
             self.close_unmatched_blocks();
             let id = self.add_child(Kind::FencedDiv {
@@ -1682,14 +1469,10 @@ impl<'a> Parser<'a> {
             return Start::Container;
         }
 
-        // footnote definition (in pfm, not in a paragraph: there `[^1]:`
-        // is a note's reference and a colon, as in pandoc's markdown;
-        // but in a note's own paragraph it is the next note: a note ends
-        // at a line that begins with a note's marker)
+        // footnote definition
         if !self.indented
             && c == Some(b'[')
             && ext.has(Extension::Footnotes)
-            && !(self.in_md_paragraph() && !self.tip_in_footnote())
             && let Some((label, len)) = footnote_label(&self.line[nn..])
             && self.line.as_bytes().get(nn + len) == Some(&b':')
         {
@@ -1724,11 +1507,10 @@ impl<'a> Parser<'a> {
             return r;
         }
 
-        // task list item (pfm reads the box after parsing, as markdown)
+        // task list item
         if !self.indented
             && matches!(c, Some(b'-' | b'*' | b'+'))
             && ext.has(Extension::TaskLists)
-            && !ext.is_pfm()
             && let Some(r) = self.task_item_start(container)
         {
             return r;
@@ -1861,11 +1643,7 @@ impl<'a> Parser<'a> {
             let lazy = !self.all_closed
                 && !self.blank
                 && matches!(self.nodes[self.tip].kind, Kind::Paragraph);
-            if let Some(t) = scan::html_block_start(&b[nn..], in_paragraph || lazy)
-                // in markdown, a comment, a processing instruction, a
-                // declaration or CDATA does not interrupt a paragraph
-                .filter(|t| !(self.in_md_paragraph() && (2..=5).contains(t)))
-            {
+            if let Some(t) = scan::html_block_start(&b[nn..], in_paragraph || lazy) {
                 self.close_unmatched_blocks();
                 self.add_child(Kind::HtmlBlock(t));
                 // the spaces are part of the HTML block: offset stays
@@ -1938,8 +1716,8 @@ impl<'a> Parser<'a> {
             }
         }
 
-        // thematic break (in pfm, not in a paragraph)
-        if !self.indented && is_thematic_break(&b[nn..]) && !self.in_md_paragraph() {
+        // thematic break
+        if !self.indented && is_thematic_break(&b[nn..]) {
             self.close_unmatched_blocks();
             let id = self.add_child(Kind::ThematicBreak);
             self.advance_to_end();
@@ -2016,12 +1794,21 @@ impl<'a> Parser<'a> {
             return Start::Container;
         }
 
-        // attributes for the next block
+        // attributes for the next block; but a caption's are the table's
+        // (table_attributes): on its first line, or on a line of their own
+        // after its paragraph's text, lazy too
+        let in_caption = |p: &Self| {
+            (matches!(p.nodes[container].kind, Kind::Caption { .. })
+                && p.last_child(container).is_none())
+                || (matches!(p.nodes[p.tip].kind, Kind::Paragraph)
+                    && matches!(p.nodes[p.nodes[p.tip].parent].kind, Kind::Caption { .. }))
+        };
         if !self.indented
             && c == Some(b'{')
             && ext.has(Extension::Attributes)
             && !in_paragraph
-            && let Some(a) = attribute_line(self.line, nn, self.ext.is_pfm())
+            && !in_caption(self)
+            && let Some(a) = attribute_line(self.line, nn)
         {
             self.close_unmatched_blocks();
             let id = self.add_child(Kind::AttrBlock(a));
@@ -2058,11 +1845,11 @@ impl<'a> Parser<'a> {
         }
         let (aligns, dividers) = pipe_dividers(&self.line[self.after_nonindent_spaces()..])?;
         let content = &self.nodes[para].content;
-        let header = pipe_cells(content.trim_end_matches('\n'), self.ext.is_pfm())?;
+        let header = pipe_cells(content.trim_end_matches('\n'))?;
         if header.len() != aligns.len() {
             return None;
         }
-        let widest = row_columns(content, aligns.len(), self.ext.is_pfm());
+        let widest = row_columns(content, aligns.len());
         if self.rec.is_some() {
             let header = content.trim_end_matches('\n').to_owned();
             let k = self.after_nonindent_spaces();
@@ -2109,13 +1896,8 @@ impl<'a> Parser<'a> {
             Kind::Paragraph => Term::Tight(container),
             Kind::DefItem { .. } => Term::Item,
             // (commonmark-hs keeps footnote definitions out of the blocks,
-            // so the term may come before one; not pfm's: pandoc's
-            // markdown reads such a definition's line as a term)
-            _ => match if self.ext.is_pfm() {
-                self.last_child(container)
-            } else {
-                Some(self.nodes[container].last_block).filter(|&l| l != usize::MAX)
-            } {
+            // so the term may come before one)
+            _ => match Some(self.nodes[container].last_block).filter(|&l| l != usize::MAX) {
                 Some(l) if matches!(self.nodes[l].kind, Kind::Paragraph) && !self.nodes[l].open => {
                     Term::Loose(l)
                 }
@@ -2130,23 +1912,8 @@ impl<'a> Parser<'a> {
                 let tight = matches!(term, Term::Tight(_));
                 // the paragraph becomes the term
                 let parent = self.nodes[p].parent;
-                let mut text = std::mem::take(&mut self.nodes[p].content);
-                // markdown: reference definitions before the term are
-                // blocks of their own (unless they are all there is)
+                let text = std::mem::take(&mut self.nodes[p].content);
                 let whole = text.len();
-                if tight && self.ext.is_pfm() && text.starts_with('[') {
-                    let mut pos = 0;
-                    while text.as_bytes().get(pos) == Some(&b'[') {
-                        match parse_reference(&text[pos..], self.ext) {
-                            Some((_, _, len, _)) => pos += len,
-                            None => break,
-                        }
-                    }
-                    if pos > 0 && !text[pos..].trim().is_empty() {
-                        let line = self.nodes[p].start_line;
-                        self.take_reference_defs(&mut text, line);
-                    }
-                }
                 // (it is the last of its siblings but for footnotes: found
                 // from the end, else every term costs the document so far)
                 let siblings = &mut self.nodes[parent].children;
@@ -2334,29 +2101,6 @@ impl<'a> Parser<'a> {
         Some(Start::Container)
     }
 
-    /// Is the tip in a footnote definition that is still open?
-    fn tip_in_footnote(&self) -> bool {
-        let mut n = self.tip;
-        while n != 0 {
-            if matches!(self.nodes[n].kind, Kind::FootnoteDef) {
-                return true;
-            }
-            n = self.nodes[n].parent;
-        }
-        false
-    }
-
-    /// Is the block in a list item (at any depth)?
-    fn in_item(&self, mut n: usize) -> bool {
-        while n != 0 {
-            if matches!(self.nodes[n].kind, Kind::Item(_)) {
-                return true;
-            }
-            n = self.nodes[n].parent;
-        }
-        false
-    }
-
     fn parse_list_marker(&mut self, container: usize) -> Option<ListData> {
         if self.indent >= 4 {
             return None;
@@ -2392,20 +2136,15 @@ impl<'a> Parser<'a> {
                 };
                 let (ty, len) = fancy_marker(&b[nn..], parent.as_ref(), self.ext.is_pfm())?;
                 // a paragraph is interrupted only by a list that starts at
-                // 1: `1.`; in pfm, under an item's paragraph, also the
-                // first of another style (`a.`, `i.`), as pandoc's
-                // markdown starts a sublist there
-                let first = match ty {
+                // 1: `1.`, or pandoc's `#.`
+                let first = matches!(
+                    ty,
                     ListType::Ordered {
-                        start: 1, style, ..
-                    } => {
-                        style == NumStyle::Decimal
-                            || self.ext.is_pfm()
-                                && style != NumStyle::Example
-                                && self.in_item(container)
+                        start: 1,
+                        style: NumStyle::Decimal | NumStyle::Default,
+                        ..
                     }
-                    _ => false,
-                };
+                );
                 if in_paragraph && !first {
                     return None;
                 }
@@ -2526,12 +2265,11 @@ impl<'a> Parser<'a> {
                 self.nodes[n].content = content;
             }
             Kind::Heading { .. } => {
-                let pfm = self.ext.is_pfm();
                 if self.ext.has(Extension::Attributes) || self.ext.has(Extension::HeaderAttributes)
                 {
                     let content = std::mem::take(&mut self.nodes[n].content);
                     let trimmed = content.trim_end_matches(['\n', '\r']);
-                    match final_attributes(trimmed, true, pfm) {
+                    match final_attributes(trimmed, true) {
                         Some((text, a)) => {
                             if let Some(r) = &mut self.rec {
                                 let rest = &trimmed[text.len()..];
@@ -2573,25 +2311,15 @@ impl<'a> Parser<'a> {
                     r.cut[n] += content.len() - rest.len();
                 }
                 let first = first.trim_matches(|c| c == ' ' || c == '\t');
-                let pfm = self.ext.is_pfm();
-                // (pfm: the attributes read from the line as written, with
-                // their own escapes, as pandoc's markdown)
-                let mut info = if pfm {
-                    first.to_owned()
-                } else {
-                    scan::unescape(first)
-                };
+                let mut info = scan::unescape(first);
                 let mut a = Vec::new();
                 if !is_raw
                     && (self.ext.has(Extension::Attributes)
                         || self.ext.has(Extension::FencedCodeAttributes))
-                    && let Some((text, found)) = final_attributes(&info, false, pfm)
+                    && let Some((text, found)) = final_attributes(&info, false)
                 {
                     info = text.to_owned();
                     a = found;
-                }
-                if pfm {
-                    info = scan::unescape(&info);
                 }
                 let rest = rest.to_owned();
                 if let Kind::CodeBlock(c) = &mut self.nodes[n].kind {
@@ -2802,13 +2530,12 @@ impl Parser<'_> {
     /// pipes and its first `ncols` cells (the AST's; the rest are dropped),
     /// and where each cell's text begins.
     fn record_row(&mut self, n: usize, text: &str, at: usize, ncols: usize) {
-        let pfm = self.ext.is_pfm();
-        let (Some(cells), Some(r)) = (pipe_cell_spans(text, pfm), &mut self.rec) else {
+        let (Some(cells), Some(r)) = (pipe_cell_spans(text), &mut self.rec) else {
             return;
         };
         let row_end = at + text.trim_end_matches([' ', '\t']).len();
         r.mark_for(n, at, row_end, SpanKind::TableRow);
-        for p in pipe_separators(text, pfm) {
+        for p in pipe_separators(text) {
             r.mark(at + p, at + p + 1, SpanKind::TablePipe);
         }
         let mut starts = Vec::with_capacity(ncols);
@@ -2820,10 +2547,8 @@ impl Parser<'_> {
             starts.push(at + a + lead);
             // (CommonMark's tables take `\|`'s backslash away: an escape,
             // in a code span too)
-            if !pfm {
-                for (k, _) in cell.match_indices("\\|") {
-                    r.mark(at + a + k, at + a + k + 1, SpanKind::Escape);
-                }
+            for (k, _) in cell.match_indices("\\|") {
+                r.mark(at + a + k, at + a + k + 1, SpanKind::Escape);
             }
         }
         r.cells.entry(n).or_default().push(crate::spans::PipeRow {
@@ -3252,7 +2977,7 @@ fn alert_start(s: &str) -> Option<AlertType> {
 }
 
 /// `::: attributes` (or `::: class`), opening a fenced div.
-fn fenced_div_start(s: &str, pfm: bool) -> Option<(usize, Attributes)> {
+fn fenced_div_start(s: &str) -> Option<(usize, Attributes)> {
     let b = s.as_bytes();
     let mut i = 0;
     while i < b.len() && b[i] == b':' {
@@ -3265,7 +2990,7 @@ fn fenced_div_start(s: &str, pfm: bool) -> Option<(usize, Attributes)> {
     while i < b.len() && is_space_or_tab(b[i]) {
         i += 1;
     }
-    let (a, end) = match attrs::parse_attributes(s, i, pfm) {
+    let (a, end) = match attrs::parse_attributes(s, i) {
         Some(r) => r,
         None => {
             let mut e = i;
@@ -3304,15 +3029,15 @@ pub(crate) fn footnote_label(s: &str) -> Option<(String, usize)> {
 }
 
 /// A line of attributes alone (`{...}` then spaces), from `i`.
-fn attribute_line(line: &str, i: usize, pfm: bool) -> Option<Attributes> {
-    let (a, end) = attrs::parse_attributes(line, i, pfm)?;
+fn attribute_line(line: &str, i: usize) -> Option<Attributes> {
+    let (a, end) = attrs::parse_attributes(line, i)?;
     line[end..].bytes().all(is_space_or_tab).then_some(a)
 }
 
 /// Attributes ending `s` (commonmark-hs's `parseFinalAttributes`): the
 /// text before them and the attributes. With `need_space`, whitespace
 /// must come before them.
-fn final_attributes(s: &str, need_space: bool, pfm: bool) -> Option<(&str, Attributes)> {
+fn final_attributes(s: &str, need_space: bool) -> Option<(&str, Attributes)> {
     let b = s.as_bytes();
     let is_ws = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r');
     // they end the text
@@ -3324,28 +3049,26 @@ fn final_attributes(s: &str, need_space: bool, pfm: bool) -> Option<(&str, Attri
         return None;
     }
     // A `{` that no whitespace comes before may lie in the value that an
-    // earlier one read to the text's end (pfm's bare values hold braces),
-    // so each such try is charged what it may read: past the budget,
-    // none is tried (`{a=b` again and again was quadratic).
+    // earlier one read to the text's end, so each such try is charged
+    // what it may read: past the budget, none is tried (`{a=b` again and
+    // again was quadratic).
     let mut budget = 8 * b.len() + 4096;
     let mut i = 0;
     while i < b.len() {
         // candidate starts: a run of whitespace, or (without need_space) a `{`
         let ws_start = is_ws(b[i]) && (i == 0 || !is_ws(b[i - 1]));
-        // (pfm: attributes that are all the text, as pandoc's markdown)
-        let at_start = pfm && i == 0 && b[i] == b'{';
-        let mut inner = !need_space && b[i] == b'{' && !ws_start && !at_start;
+        let mut inner = !need_space && b[i] == b'{' && !ws_start;
         if inner {
             let cost = b.len() - i;
             inner = cost <= budget;
             budget = budget.saturating_sub(cost);
         }
-        if ws_start || at_start || inner {
+        if ws_start || inner {
             let mut j = i;
             while j < b.len() && is_ws(b[j]) {
                 j += 1;
             }
-            if let Some((a, end)) = attrs::parse_attributes(s, j, pfm)
+            if let Some((a, end)) = attrs::parse_attributes(s, j)
                 && s[end..].bytes().all(is_ws)
             {
                 return Some((&s[..i], a));
@@ -3356,20 +3079,20 @@ fn final_attributes(s: &str, need_space: bool, pfm: bool) -> Option<(&str, Attri
     None
 }
 
-/// A pipe table's row as cells (`md`: markdown's reading, pfm), each without
-/// the spaces around it; None if it is no row.
+/// A pipe table's row as cells, each without the spaces around it; None
+/// if it is no row.
 ///
 /// The clean room's site `pipe-tables`: cleanroom/contracts/pipe-tables.md.
-pub(crate) fn pipe_cells(s: &str, md: bool) -> Option<Vec<String>> {
-    let cells = pipe_cell_spans(s, md)?;
+pub(crate) fn pipe_cells(s: &str) -> Option<Vec<String>> {
+    let cells = pipe_cell_spans(s)?;
     Some(
         cells
             .into_iter()
             .map(|(a, e)| {
                 let cell = s[a..e].trim_matches([' ', '\t']);
                 // CommonMark's tables take the backslash of `\|` away (in a code
-                // span too); markdown leaves the escape to the inline parser
-                if md || !cell.contains("\\|") {
+                // span too)
+                if !cell.contains("\\|") {
                     cell.to_owned()
                 } else {
                     cell.replace("\\|", "|")
@@ -3382,11 +3105,10 @@ pub(crate) fn pipe_cells(s: &str, md: bool) -> Option<Vec<String>> {
 /// The cells of a row, as byte ranges of `s` with the spaces around them:
 /// between the `|` that separate them, a `|` at the line's start bounding
 /// the first, and the text after the last `|` a cell if it is not blank.
-/// None if no `|` separates or bounds anything (or, in CommonMark's
-/// reading, `md` false, if that leaves no cell).
+/// None if no `|` separates or bounds anything, or that leaves no cell.
 #[inline]
-pub(crate) fn pipe_cell_spans(s: &str, md: bool) -> Option<Vec<(usize, usize)>> {
-    let seps = pipe_separators(s, md);
+pub(crate) fn pipe_cell_spans(s: &str) -> Option<Vec<(usize, usize)>> {
+    let seps = pipe_separators(s);
     let first = *seps.first()?;
     let blank = |t: &str| t.bytes().all(|c| c == b' ' || c == b'\t');
     let mut cells = Vec::with_capacity(seps.len());
@@ -3401,172 +3123,26 @@ pub(crate) fn pipe_cell_spans(s: &str, md: bool) -> Option<Vec<(usize, usize)>> 
     if !blank(&s[start..]) {
         cells.push((start, s.len()));
     }
-    // a line of one `|` (and spaces): markdown's row of one empty cell;
-    // CommonMark's tables want a cell
-    if cells.is_empty() {
-        if !md {
-            return None;
-        }
-        cells.push((s.len(), s.len()));
-    }
-    Some(cells)
+    // (a line of one `|` and spaces: CommonMark's tables want a cell)
+    (!cells.is_empty()).then_some(cells)
 }
 
-/// Where the `|` that separate a row's cells are. CommonMark's reading: any
-/// `|` but right after a backslash. Markdown's (`md`): a backslash takes
-/// the ASCII punctuation after it, and a code span, `$` math and an HTML
-/// tag, comment or processing instruction are read whole, so that a `|`
-/// in them separates nothing. Linear: what a span's end is is found
-/// once for the whole line (backtick runs by length, the next unescaped
-/// `$` and `$$`), or remembered when a search fails (HTML comments).
+/// Where the `|` that separate a row's cells are: any `|` but right after
+/// a backslash (CommonMark's tables).
 #[inline]
-pub(crate) fn pipe_separators(s: &str, md: bool) -> Vec<usize> {
+pub(crate) fn pipe_separators(s: &str) -> Vec<usize> {
     let b = s.as_bytes();
-    if !md {
-        return (0..b.len())
-            .filter(|&i| b[i] == b'|' && (i == 0 || b[i - 1] != b'\\'))
-            .collect();
-    }
-    let spans = MdSpans::new(b);
-    let mut seps = Vec::new();
-    let mut comment_none_after = usize::MAX;
-    let mut pi_none_after = usize::MAX;
-    let mut i = 0;
-    while i < b.len() {
-        i = match b[i] {
-            b'|' => {
-                seps.push(i);
-                i + 1
-            }
-            b'\\' if b.get(i + 1).is_some_and(|c| c.is_ascii_punctuation()) => i + 2,
-            b'`' => {
-                let len = b[i..].iter().take_while(|&&c| c == b'`').count();
-                spans.code_end(i, len).unwrap_or(i + len)
-            }
-            b'$' => spans.math_end(b, i).unwrap_or(i + 1),
-            b'<' => {
-                let end = if b[i..].starts_with(b"<!--") {
-                    find_from(b, i + 4, b"-->", &mut comment_none_after).map(|p| p + 3)
-                } else if b[i..].starts_with(b"<?") {
-                    find_from(b, i + 2, b"?>", &mut pi_none_after).map(|p| p + 2)
-                } else if b.get(i + 1) == Some(&b'/') {
-                    scan::scan_closing_tag(b, i)
-                } else {
-                    scan::scan_open_tag(b, i)
-                };
-                end.unwrap_or(i + 1)
-            }
-            _ => i + 1,
-        };
-    }
-    seps
+    (0..b.len())
+        .filter(|&i| b[i] == b'|' && (i == 0 || b[i - 1] != b'\\'))
+        .collect()
 }
 
-/// `pat` in `b` from `from` on; a search that failed is remembered (`none`:
-/// none from there on), so that later ones from further on fail at once.
-fn find_from(b: &[u8], from: usize, pat: &[u8], none: &mut usize) -> Option<usize> {
-    if from >= *none {
-        return None;
-    }
-    let r = b
-        .get(from..)
-        .and_then(|t| t.windows(pat.len()).position(|w| w == pat))
-        .map(|k| from + k);
-    if r.is_none() {
-        *none = from;
-    }
-    r
-}
-
-/// What a row's code spans and `$` math need, found in one pass each.
-struct MdSpans {
-    /// the start of each maximal run of backticks, by the run's length
-    runs: HashMap<usize, Vec<usize>>,
-    /// for each position, the next `$` at or after it that no backslash
-    /// escapes (`usize::MAX`: none), and the next such `$$`
-    dollar: Vec<usize>,
-    double: Vec<usize>,
-    /// whether a `$` may close inline math: no space before it, no digit
-    /// after it
-    closes: Vec<bool>,
-}
-
-impl MdSpans {
-    fn new(b: &[u8]) -> MdSpans {
-        let mut runs: HashMap<usize, Vec<usize>> = HashMap::new();
-        let mut i = 0;
-        while i < b.len() {
-            if b[i] == b'`' {
-                let len = b[i..].iter().take_while(|&&c| c == b'`').count();
-                runs.entry(len).or_default().push(i);
-                i += len;
-            } else {
-                i += 1;
-            }
-        }
-        // a `$` is escaped by an odd run of backslashes right before it
-        let mut escaped = vec![false; b.len()];
-        let mut backslashes = 0;
-        for (k, &c) in b.iter().enumerate() {
-            escaped[k] = backslashes % 2 == 1;
-            backslashes = if c == b'\\' { backslashes + 1 } else { 0 };
-        }
-        let mut dollar = vec![usize::MAX; b.len() + 1];
-        let mut double = vec![usize::MAX; b.len() + 1];
-        let mut closes = vec![false; b.len()];
-        for k in (0..b.len()).rev() {
-            let open = b[k] == b'$' && !escaped[k];
-            dollar[k] = if open { k } else { dollar[k + 1] };
-            double[k] = if open && b.get(k + 1) == Some(&b'$') {
-                k
-            } else {
-                double[k + 1]
-            };
-            closes[k] = k > 0
-                && !matches!(b[k - 1], b' ' | b'\t')
-                && !b.get(k + 1).is_some_and(u8::is_ascii_digit);
-        }
-        MdSpans {
-            runs,
-            dollar,
-            double,
-            closes,
-        }
-    }
-
-    /// A code span opened by `len` backticks at `i`: its end, after the
-    /// first later run of the same length; None if there is none (the run
-    /// is then text, whole: pfm's reading, as CommonMark's).
-    fn code_end(&self, i: usize, len: usize) -> Option<usize> {
-        let starts = self.runs.get(&len)?;
-        let k = starts.partition_point(|&p| p < i + len);
-        starts.get(k).map(|&p| p + len)
-    }
-
-    /// `$` math at `i`: `$$...$$` to the next unescaped `$$`; else `$...$`,
-    /// not opened before a space, to the next unescaped `$` if that one may
-    /// close; its end. None: the `$` is text.
-    fn math_end(&self, b: &[u8], i: usize) -> Option<usize> {
-        let next = |v: &[usize], k: usize| Some(v[k.min(b.len())]).filter(|&p| p != usize::MAX);
-        if self.double[i] == i {
-            // (no closing `$$`: the first `$` is text, the second may open)
-            return next(&self.double, i + 2).map(|c| c + 2);
-        }
-        if matches!(b.get(i + 1), None | Some(b' ' | b'\t')) {
-            return None;
-        }
-        let c = next(&self.dollar, i + 1)?;
-        self.closes[c].then_some(c + 1)
-    }
-}
-
-/// How many columns a row's first `n` cells take in the source (`md`:
-/// markdown's reading).
+/// How many columns a row's first `n` cells take in the source.
 ///
 /// The clean room's site `pipe-tables`: cleanroom/contracts/pipe-tables.md.
-fn row_columns(row: &str, n: usize, md: bool) -> usize {
+fn row_columns(row: &str, n: usize) -> usize {
     let row = row.trim_end_matches('\n');
-    pipe_cell_spans(row, md).map_or(0, |cells| {
+    pipe_cell_spans(row).map_or(0, |cells| {
         cells
             .iter()
             .take(n)
@@ -3696,7 +3272,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
             while i < b.len() && is_space_or_tab(b[i]) {
                 i += 1;
             }
-            if let Some((found, end)) = attrs::parse_attributes(s, i, ext.is_pfm()) {
+            if let Some((found, end)) = attrs::parse_attributes(s, i) {
                 a = found;
                 j = end;
             }
@@ -3746,7 +3322,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
     };
     let url = scan::unescape(&s[ds..de]);
     let title = title
-        .map(|(a, b)| scan::title_text(&s[a..b], ext.is_pfm()))
+        .map(|(a, b)| scan::title_text(&s[a..b]))
         .unwrap_or_default();
     Some((
         label,

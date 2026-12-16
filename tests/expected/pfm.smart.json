@@ -9,11 +9,11 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 18,
+   "line": 14,
    "section": "Dashes",
    "markdown": "a--b a---b a----b a-----b a------b a-------b\n",
-   "as": "a–b a—b a––b a—–b a——b a—––b\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -73,8 +73,9 @@
    "html": "<p>a–b a—b a––b a—–b a——b a—––b</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 35,
+   "line": 26,
    "section": "Quotes",
    "markdown": "a\" b and \"c\n",
    "format": "pfm",
@@ -92,7 +93,7 @@
       "c": [
        {
         "t": "Str",
-        "c": "a”"
+        "c": "a“"
        },
        {
         "t": "Space"
@@ -119,11 +120,12 @@
      }
     ]
    },
-   "html": "<p>a” b and “c</p>\n"
+   "html": "<p>a“ b and “c</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 3,
-   "line": 45,
+   "line": 35,
    "section": "Quotes",
    "markdown": "*c*'d'\n",
    "format": "pfm",
@@ -169,10 +171,11 @@
    "html": "<p><em>c</em>‘d’</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 4,
-   "line": 60,
+   "line": 47,
    "section": "Abbreviations",
-   "markdown": "Mr. Smith, No. 5, No\\. The end.\n",
+   "markdown": "Mr. Smith, No. 5, No\\\\. The end.\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -188,14 +191,14 @@
       "c": [
        {
         "t": "Str",
-        "c": "Mr. Smith,"
+        "c": "Mr."
        },
        {
         "t": "Space"
        },
        {
         "t": "Str",
-        "c": "No. 5,"
+        "c": "Smith,"
        },
        {
         "t": "Space"
@@ -203,6 +206,20 @@
        {
         "t": "Str",
         "c": "No."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "No\\."
        },
        {
         "t": "Space"
@@ -222,7 +239,7 @@
      }
     ]
    },
-   "html": "<p>Mr. Smith, No. 5, No. The end.</p>\n"
+   "html": "<p>Mr. Smith, No. 5, No\\. The end.</p>\n"
   }
  ]
 }

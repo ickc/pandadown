@@ -9,11 +9,12 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
-   "line": 10,
+   "line": 11,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "text\n- a list\n",
-   "format": "pfm+lists_without_preceding_blankline",
+   "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
@@ -58,6 +59,214 @@
     ]
    },
    "html": "<p>text</p>\n<ul>\n<li>a list</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 24,
+   "section": "Lists without preceding blank line (extension)",
+   "markdown": "a\n: b\n1. c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>a</dt>\n<dd>\nb\n</dd>\n</dl>\n<ol type=\"1\">\n<li>c</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 40,
+   "section": "Lists without preceding blank line (extension)",
+   "markdown": "a\n  ~ b\n   3. c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        3,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>a</dt>\n<dd>\nb\n</dd>\n</dl>\n<ol start=\"3\" type=\"1\">\n<li>c</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 56,
+   "section": "Lists without preceding blank line (extension)",
+   "markdown": "a\n  ~ b\n- c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>a</dt>\n<dd>\nb\n</dd>\n</dl>\n<ul>\n<li>c</li>\n</ul>\n"
   }
  ]
 }

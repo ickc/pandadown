@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
    "line": 10,
    "section": "Bare URIs (extension)",
@@ -38,9 +39,7 @@
         "c": [
          [
           "",
-          [
-           "uri"
-          ],
+          [],
           []
          ],
          [
@@ -88,9 +87,7 @@
         "c": [
          [
           "",
-          [
-           "email"
-          ],
+          [],
           []
          ],
          [
@@ -113,14 +110,14 @@
      }
     ]
    },
-   "html": "<p>See <a href=\"http://example.com/a\" class=\"uri\">http://example.com/a</a>, or write to <a href=\"mailto:foo@bar.baz\" class=\"email\">foo@bar.baz</a>.</p>\n"
+   "html": "<p>See <a href=\"http://example.com/a\">http://example.com/a</a>, or write to <a href=\"mailto:foo@bar.baz\">foo@bar.baz</a>.</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
    "line": 21,
    "section": "Bare URIs (extension)",
    "markdown": "Visit www.commonmark.org.\n",
-   "as": "Visit [www.commonmark.org](http://www.commonmark.org){.uri}.\n",
    "format": "pfm+autolink_bare_uris",
    "ast": {
     "pandoc-api-version": [
@@ -146,9 +143,7 @@
         "c": [
          [
           "",
-          [
-           "uri"
-          ],
+          [],
           []
          ],
          [
@@ -171,7 +166,7 @@
      }
     ]
    },
-   "html": "<p>Visit <a href=\"http://www.commonmark.org\" class=\"uri\">www.commonmark.org</a>.</p>\n"
+   "html": "<p>Visit <a href=\"http://www.commonmark.org\">www.commonmark.org</a>.</p>\n"
   }
  ]
 }

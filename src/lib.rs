@@ -63,7 +63,6 @@
 
 #![forbid(unsafe_code)]
 
-mod abbreviations_table;
 mod ascii_map;
 mod attrs;
 mod block;
@@ -876,7 +875,6 @@ mod tests {
             entities::ENTITIES.iter().map(|x| x.0.as_bytes()),
         );
         sorted("SCHEMES", schemes::SCHEMES.iter());
-        sorted("ABBREVIATIONS", abbreviations_table::ABBREVIATIONS.iter());
         sorted("BLOCK_TAGS", block_tags_table::BLOCK_TAGS.iter());
         sorted("EITHER_TAGS", block_tags_table::EITHER_TAGS.iter());
         use tex_commands::*;

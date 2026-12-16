@@ -334,6 +334,23 @@ fn random_documents_round_trip() {
     );
 }
 
+/// Does the text begin with a grid table's border (after a block quote's
+/// `>` and a list item's marker)?
+fn grid_first(text: &str) -> bool {
+    let mut l = text.lines().next().unwrap_or_default();
+    loop {
+        let t = l.trim_start_matches([' ', '>']);
+        let t = ["- ", "* ", "+ "]
+            .iter()
+            .find_map(|m| t.strip_prefix(m))
+            .unwrap_or(t);
+        if t == l {
+            return l.starts_with('+');
+        }
+        l = t;
+    }
+}
+
 /// Random grid tables (the table model's generator): read with the
 /// extension, each is written as a grid table, reads back the same, and
 /// is a fixed point; read without it, written with it, it is written as
@@ -348,7 +365,9 @@ fn random_tables() {
     let mut bad = Vec::new();
     let mut checked = 0;
     for _ in 0..n {
-        let grid = random_table::random_table(&mut rng).to_grid();
+        let t = random_table::random_table(&mut rng);
+        // (its prefix: a block quote's or an item's, before its first line)
+        let grid = format!("{}{}", t.prefix, t.to_grid());
         let doc = pandadown::parse(&grid, on());
         if tables(&doc).is_empty() {
             continue;
@@ -356,7 +375,7 @@ fn random_tables() {
         checked += 1;
         let ours = pandadown::to_markdown(&doc, on());
         let back = pandadown::parse(&ours, on());
-        if !ours.starts_with('+') || back != doc || pandadown::to_markdown(&back, on()) != ours {
+        if !grid_first(&ours) || back != doc || pandadown::to_markdown(&back, on()) != ours {
             bad.push(format!("{grid}-- written\n{ours}"));
         }
         let plain = pandadown::parse(&grid, off());
@@ -365,11 +384,7 @@ fn random_tables() {
             bad.push(format!("{grid}-- unlike without\n{theirs}"));
         }
         let back = pandadown::parse(&theirs, on());
-        let syntax = if theirs.starts_with('+') {
-            "grid"
-        } else {
-            "pipe"
-        };
+        let syntax = if grid_first(&theirs) { "grid" } else { "pipe" };
         if unmarked(back.clone()) != plain
             || syntaxes(&back).first().map(|s| s.as_slice()) != Some(&[syntax.to_owned()][..])
         {

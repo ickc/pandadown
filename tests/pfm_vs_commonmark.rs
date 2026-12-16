@@ -1,6 +1,6 @@
-//! CommonMark's spec read as pfm. pfm's first authority is CommonMark's
-//! spec and commonmark-hs's extension specs (DESIGN.md, "Which reading
-//! wins"), so their cases are read here as pfm too, against CommonMark's
+//! CommonMark's spec read as pfm. pfm is commonmark_x as pandoc reads it
+//! (CommonMark's spec and commonmark-hs's extension specs: DESIGN.md,
+//! "Which reading wins"), so their cases are read here as pfm too, against CommonMark's
 //! reading (pandoc's AST for the case's own format): the 652 examples of
 //! the spec (`spec.commonmark`), the 37 regressions
 //! (`regression.commonmark`) and the cases of the 23 extension specs, each
@@ -16,9 +16,10 @@
 //! - `cmx`: on if the case's format has it, else off.
 //!
 //! commonmark's extensions that pfm names otherwise are mapped:
-//! `attributes` is markdown's four (`header_attributes`,
-//! `fenced_code_attributes`, `inline_code_attributes`,
-//! `link_attributes`), and `gfm_auto_identifiers` is markdown's
+//! `attributes` is pfm's `attributes` with markdown's four
+//! (`header_attributes`, `fenced_code_attributes`,
+//! `inline_code_attributes`, `link_attributes`), and
+//! `gfm_auto_identifiers` is markdown's
 //! `auto_identifiers` with `gfm_auto_identifiers` (in markdown the second
 //! only changes the first's recipe), so `auto_identifiers` is on with it
 //! though it is `new`. `strikeout` and the rest have the same name in both.
@@ -78,6 +79,7 @@ fn pfm_for(format: &str, kinds: &BTreeMap<String, String>) -> Extensions {
     for e in theirs.iter() {
         match e {
             Attributes => wanted.extend([
+                Attributes,
                 HeaderAttributes,
                 FencedCodeAttributes,
                 InlineCodeAttributes,

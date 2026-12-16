@@ -1,6 +1,7 @@
 ## All symbols escapable (extension)
 
-The `all_symbols_escapable` extension (on in pfm) lets a backslash escape
+The `all_symbols_escapable` extension (off in pfm, as commonmark_x
+reads; on, pandoc's markdown's dialect: Kolen, 2026-12-16) lets a backslash escape
 any character that is not a letter, a digit or a line ending; CommonMark
 escapes only ASCII punctuation. A backslash before a space is a
 non-breaking space. The expected outputs are `pandoc -f markdown`'s.

@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 35,
    "section": "Bodies",
@@ -321,6 +322,7 @@
    "html": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 157,
    "section": "Bodies",
@@ -634,6 +636,7 @@
    "html": "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody><tfoot>\n<tr>\n<td>Total</td>\n<td>2</td>\n</tr>\n</tfoot>\n\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 285,
    "section": "Bodies",
@@ -835,6 +838,7 @@
    "html": "<table>\n<tbody>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td>c</td>\n<td>d</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 366,
    "section": "The parts' attributes",
@@ -1161,6 +1165,7 @@
    "html": "<table>\n<thead class=\"head\">\n<tr>\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody id=\"inner\" class=\"rocky\">\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n<tbody class=\"moons\" data-n=\"1\">\n<tr>\n<td>Io</td>\n<td>0</td>\n</tr>\n</tbody><tfoot class=\"foot\">\n<tr>\n<td>Total</td>\n<td>2</td>\n</tr>\n</tfoot>\n\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 492,
    "section": "The parts' attributes",
@@ -1298,6 +1303,7 @@
    "html": "<table>\n<tbody class=\"only\">\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 540,
    "section": "The parts' attributes",
@@ -1435,6 +1441,7 @@
    "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 592,
    "section": "A row's attributes",
@@ -1685,6 +1692,7 @@
    "html": "<table>\n<thead>\n<tr class=\"head-row\">\n<th>Name</th>\n<th>Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr id=\"mars\" class=\"odd\">\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 688,
    "section": "A row's attributes",
@@ -1820,6 +1828,7 @@
    "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 737,
    "section": "A row's attributes",
@@ -2010,6 +2019,7 @@
    "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Earth</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 10,
    "line": 804,
    "section": "A row's attributes",
@@ -2145,8 +2155,9 @@
    "html": "<table>\n<tbody>\n<tr>\n<td>Mars</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 11,
-   "line": 852,
+   "line": 853,
    "section": "A row's attributes",
    "markdown": "+---+---+{.x}\n| a | b |\n+---+---+\n",
    "format": "pfm",
@@ -2164,7 +2175,30 @@
       "c": [
        {
         "t": "Str",
-        "c": "+—+—+{.x}"
+        "c": "+—+—"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "+"
+          }
+         ]
+        ]
        },
        {
         "t": "SoftBreak"
@@ -2212,11 +2246,12 @@
      }
     ]
    },
-   "html": "<p>+—+—+{.x}\n| a | b |\n+—+—+</p>\n"
+   "html": "<p>+—+—<span class=\"x\" data-wrapper=\"1\">+</span>\n| a | b |\n+—+—+</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 12,
-   "line": 884,
+   "line": 868,
    "section": "A cell's attributes",
    "markdown": "+-------------+-----------------+\n| {#m .name}  | {data-unit=km}  |\n| Mars        | 3389            |\n+-------------+-----------------+\n| Earth       | {.big}          |\n|             |                 |\n|             | - 6371          |\n|             | - a list        |\n+-------------+-----------------+\n",
    "format": "pfm",
@@ -2439,8 +2474,9 @@
    "html": "<table>\n<tbody>\n<tr>\n<td id=\"m\" class=\"name\"><p>Mars</p></td>\n<td data-unit=\"km\"><p>3389</p></td>\n</tr>\n<tr>\n<td><p>Earth</p></td>\n<td class=\"big\"><ul>\n<li>6371</li>\n<li>a list</li>\n</ul></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 13,
-   "line": 966,
+   "line": 950,
    "section": "A cell's attributes",
    "markdown": "+--------+-----------------+\n| Planet | {align=center}  |\n|        | Moons           |\n+:=======+:=======+=======:+\n| Mars   | Phobos | 22 km  |\n+--------+--------+--------+\n",
    "format": "pfm",
@@ -2668,8 +2704,9 @@
    "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">Planet</th>\n<th colspan=\"2\" style=\"text-align: center;\">Moons</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">Mars</td>\n<td style=\"text-align: left;\">Phobos</td>\n<td style=\"text-align: right;\">22 km</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 14,
-   "line": 1048,
+   "line": 1032,
    "section": "A cell's attributes",
    "markdown": "+------------------+\n| {align=middle}   |\n| x                |\n+------------------+\n",
    "format": "pfm",
@@ -2777,8 +2814,9 @@
    "html": "<table>\n<tbody>\n<tr>\n<td data-align=\"middle\">x</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 15,
-   "line": 1089,
+   "line": 1075,
    "section": "A cell's attributes",
    "markdown": "+-------------+-----+---------------+\n| {.x} text   | {}  |     {.code}   |\n+-------------+-----+---------------+\n",
    "format": "pfm",
@@ -2870,10 +2908,6 @@
                "t": "Para",
                "c": [
                 {
-                 "t": "Str",
-                 "c": "{.x}"
-                },
-                {
                  "t": "Space"
                 },
                 {
@@ -2949,11 +2983,12 @@
      }
     ]
    },
-   "html": "<table>\n<tbody>\n<tr>\n<td><p>{.x} text</p></td>\n<td><p>{}</p></td>\n<td><pre><code>{.code}</code></pre></td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table>\n<tbody>\n<tr>\n<td><p> text</p></td>\n<td><p>{}</p></td>\n<td><pre><code>{.code}</code></pre></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 16,
-   "line": 1145,
+   "line": 1132,
    "section": "A cell's attributes",
    "markdown": "+--------+\n| {.a}   |\n| {.b}   |\n+--------+\n",
    "format": "pfm",
@@ -3026,17 +3061,7 @@
              },
              1,
              1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "{.b}"
-                }
-               ]
-              }
-             ]
+             []
             ]
            ]
           ]
@@ -3055,11 +3080,12 @@
      }
     ]
    },
-   "html": "<table>\n<tbody>\n<tr>\n<td class=\"a\">{.b}</td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table>\n<tbody>\n<tr>\n<td class=\"a\"></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "markdown",
    "example": 17,
-   "line": 1185,
+   "line": 1172,
    "section": "All of it",
    "markdown": "+--------+--------+---------+ {.head-class}\n| Planet | {align=center}   |\n|        | Moons            |\n+========+========+=========+ {.inner}\n| Mars   | 2      | rocky   | {.row-class}\n+--------+--------+---------+\n| Earth  | 1      | rocky   |\n+========+========+=========+ {.outer}\n| Saturn | 146    | gas     |\n+========+========+=========+ {.foot-class}\n| Total  | 149    |         |\n+========+========+=========+\n\n: Planets and moons {#tbl-planets short-caption=\"Planets\"}\n",
    "format": "pfm",

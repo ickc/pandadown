@@ -9,8 +9,9 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 14,
+   "line": 16,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|:--|\n| x | y |\n",
    "format": "pfm-table_width_attributes",
@@ -200,8 +201,9 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th style=\"text-align: left;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td style=\"text-align: left;\">y</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 35,
+   "line": 39,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|:-----|\n| a long cell, longer than the line, which is seventy-two columns wide | y |\n",
    "format": "pfm-table_width_attributes",
@@ -232,8 +234,7 @@
           "t": "AlignDefault"
          },
          {
-          "t": "ColWidth",
-          "c": 0.3333333333333333
+          "t": "ColWidthDefault"
          }
         ],
         [
@@ -241,8 +242,7 @@
           "t": "AlignLeft"
          },
          {
-          "t": "ColWidth",
-          "c": 0.6666666666666666
+          "t": "ColWidthDefault"
          }
         ]
        ],
@@ -467,13 +467,14 @@
      }
     ]
    },
-   "html": "<table>\n<colgroup>\n<col style=\"width: 33%\" />\n<col style=\"width: 66%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th style=\"text-align: left;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a long cell, longer than the line, which is seventy-two columns wide</td>\n<td style=\"text-align: left;\">y</td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th style=\"text-align: left;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a long cell, longer than the line, which is seventy-two columns wide</td>\n<td style=\"text-align: left;\">y</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 3,
-   "line": 62,
+   "line": 64,
    "section": "Pipe tables (extension)",
-   "markdown": "| 中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中 | b |\n|--|--|\n| x | y |\n",
+   "markdown": "| $a|b$ | `c|d` | e |\n|---|---|---|\n| z | 2 | 3 |\n\n|     |        |\n| --- | ------ |\n| a | b |\n",
    "format": "pfm-table_width_attributes",
    "ast": {
     "pandoc-api-version": [
@@ -485,451 +486,122 @@
     "meta": {},
     "blocks": [
      {
-      "t": "Table",
+      "t": "Para",
       "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        null,
-        []
-       ],
-       [
-        [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
          {
-          "t": "AlignDefault"
+          "t": "InlineMath"
          },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
-        ],
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
+         "a|b"
         ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中"
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "b"
-               }
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
          [
           "",
           [],
           []
          ],
-         0,
-         [],
-         [
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           [
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "x"
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "y"
-                }
-               ]
-              }
-             ]
-            ]
-           ]
-          ]
-         ]
+         "c|d"
         ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        []
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
-  },
-  {
-   "example": 4,
-   "line": 90,
-   "section": "Pipe tables (extension)",
-   "markdown": "| $a|b$ | `c|d` | e |\n|---|---|---|\n| <span title=\"x|y\">z</span> | 2 | 3 |\n\n|     |        |\n| --- | ------ |\n| a | b |\n",
-   "format": "pfm-table_width_attributes",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Table",
-      "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        null,
-        []
-       ],
-       [
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidthDefault"
-         }
-        ],
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidthDefault"
-         }
-        ],
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidthDefault"
-         }
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Math",
-                "c": [
-                 {
-                  "t": "InlineMath"
-                 },
-                 "a|b"
-                ]
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Code",
-                "c": [
-                 [
-                  "",
-                  [],
-                  []
-                 ],
-                 "c|d"
-                ]
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "e"
-               }
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         [
-          "",
-          [],
-          []
-         ],
-         0,
-         [],
-         [
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           [
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Span",
-                 "c": [
-                  [
-                   "",
-                   [],
-                   [
-                    [
-                     "title",
-                     "x|y"
-                    ]
-                   ]
-                  ],
-                  [
-                   {
-                    "t": "Str",
-                    "c": "z"
-                   }
-                  ]
-                 ]
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "2"
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "3"
-                }
-               ]
-              }
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        []
-       ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|—|—|—|"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "z"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "2"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "3"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       }
       ]
      },
      {
@@ -968,7 +640,43 @@
          [],
          []
         ],
-        []
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ]
+          ]
+         ]
+        ]
        ],
        [
         [
@@ -1050,11 +758,12 @@
      }
     ]
    },
-   "html": "<table>\n<thead>\n<tr>\n<th><span class=\"math inline\">\\(a|b\\)</span></th>\n<th><code>c|d</code></th>\n<th>e</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><span title=\"x|y\">z</span></td>\n<td>2</td>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n<table>\n<tbody>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<p>| <span class=\"math inline\">\\(a|b\\)</span> | <code>c|d</code> | e |\n|—|—|—|\n| z | 2 | 3 |</p>\n<table>\n<tbody>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 5,
-   "line": 129,
+   "oracle": "commonmark_x",
+   "example": 4,
+   "line": 88,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| `\\|` | `x\\|y` |\n",
    "format": "pfm-table_width_attributes",
@@ -1201,7 +910,7 @@
                    [],
                    []
                   ],
-                  "\\|"
+                  "|"
                  ]
                 }
                ]
@@ -1231,7 +940,7 @@
                    [],
                    []
                   ],
-                  "x\\|y"
+                  "x|y"
                  ]
                 }
                ]
@@ -1255,11 +964,12 @@
      }
     ]
    },
-   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>\\|</code></td>\n<td><code>x\\|y</code></td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>|</code></td>\n<td><code>x|y</code></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 6,
-   "line": 153,
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 112,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| \\$a | b$ |\n",
    "format": "pfm-table_width_attributes",
@@ -1449,11 +1159,11 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>$a</td>\n<td>b$</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 7,
-   "line": 179,
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 135,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| ``x | y` |\n",
-   "as": "| a | b |\n|---|---|\n| \\`\\`x | y\\` |\n",
    "format": "pfm-table_width_attributes",
    "ast": {
     "pandoc-api-version": [
@@ -1641,9 +1351,10 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 8,
-   "line": 210,
-   "section": "Cells and widths",
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 156,
+   "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| `x|y` | $p|q$ |\n| <span title=\"|\">c</span> | \\| d |\n",
    "format": "pfm-table_width_attributes",
    "ast": {
@@ -1782,15 +1493,8 @@
                "t": "Plain",
                "c": [
                 {
-                 "t": "Code",
-                 "c": [
-                  [
-                   "",
-                   [],
-                   []
-                  ],
-                  "x|y"
-                 ]
+                 "t": "Str",
+                 "c": "`x"
                 }
                ]
               }
@@ -1812,13 +1516,8 @@
                "t": "Plain",
                "c": [
                 {
-                 "t": "Math",
-                 "c": [
-                  {
-                   "t": "InlineMath"
-                  },
-                  "p|q"
-                 ]
+                 "t": "Str",
+                 "c": "y`"
                 }
                ]
               }
@@ -1849,55 +1548,45 @@
                "t": "Plain",
                "c": [
                 {
-                 "t": "Span",
-                 "c": [
-                  [
-                   "",
-                   [],
-                   [
-                    [
-                     "title",
-                     "|"
-                    ]
-                   ]
-                  ],
-                  [
-                   {
-                    "t": "Str",
-                    "c": "c"
-                   }
-                  ]
-                 ]
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
                  "t": "Str",
-                 "c": "|"
+                 "c": "<span"
                 },
                 {
                  "t": "Space"
                 },
                 {
                  "t": "Str",
-                 "c": "d"
+                 "c": "title=“"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "“>c"
+                },
+                {
+                 "t": "RawInline",
+                 "c": [
+                  "html",
+                  "</span>"
+                 ]
                 }
                ]
               }
@@ -1920,396 +1609,13 @@
      }
     ]
    },
-   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>x|y</code></td>\n<td><span class=\"math inline\">\\(p|q\\)</span></td>\n</tr>\n<tr>\n<td><span title=\"|\">c</span></td>\n<td>| d</td>\n</tr>\n</tbody>\n</table>\n"
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>`x</td>\n<td>y`</td>\n</tr>\n<tr>\n<td>&lt;span title=“</td>\n<td>“&gt;c</span></td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 9,
-   "line": 236,
-   "section": "Cells and widths",
-   "markdown": "| a | b |\n|:-|-:|\n| 1234567890123456789012345678901234 | 1234567890123456789012345678901 |\n",
-   "format": "pfm-table_width_attributes",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Table",
-      "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        null,
-        []
-       ],
-       [
-        [
-         {
-          "t": "AlignLeft"
-         },
-         {
-          "t": "ColWidthDefault"
-         }
-        ],
-        [
-         {
-          "t": "AlignRight"
-         },
-         {
-          "t": "ColWidthDefault"
-         }
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "a"
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "b"
-               }
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         [
-          "",
-          [],
-          []
-         ],
-         0,
-         [],
-         [
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           [
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "1234567890123456789012345678901234"
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "1234567890123456789012345678901"
-                }
-               ]
-              }
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        []
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th style=\"text-align: right;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1234567890123456789012345678901234</td>\n<td style=\"text-align: right;\">1234567890123456789012345678901</td>\n</tr>\n</tbody>\n</table>\n"
-  },
-  {
-   "example": 10,
-   "line": 257,
-   "section": "Cells and widths",
-   "markdown": "| a | b |\n|:-|-:|\n| 1234567890123456789012345678901234 | 12345678901234567890123456789012 |\n",
-   "format": "pfm-table_width_attributes",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Table",
-      "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        null,
-        []
-       ],
-       [
-        [
-         {
-          "t": "AlignLeft"
-         },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
-        ],
-        [
-         {
-          "t": "AlignRight"
-         },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "a"
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "b"
-               }
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         [
-          "",
-          [],
-          []
-         ],
-         0,
-         [],
-         [
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           [
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "1234567890123456789012345678901234"
-                }
-               ]
-              }
-             ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "12345678901234567890123456789012"
-                }
-               ]
-              }
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        []
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th style=\"text-align: right;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1234567890123456789012345678901234</td>\n<td style=\"text-align: right;\">12345678901234567890123456789012</td>\n</tr>\n</tbody>\n</table>\n"
-  },
-  {
-   "example": 11,
-   "line": 282,
-   "section": "Cells and widths",
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 182,
+   "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|--|----|\n| `code | with a pipe` that is long enough to make the row wider than 72 | x |\n",
    "format": "pfm-table_width_attributes",
    "ast": {
@@ -2339,8 +1645,7 @@
           "t": "AlignDefault"
          },
          {
-          "t": "ColWidth",
-          "c": 0.3333333333333333
+          "t": "ColWidthDefault"
          }
         ],
         [
@@ -2348,8 +1653,7 @@
           "t": "AlignDefault"
          },
          {
-          "t": "ColWidth",
-          "c": 0.6666666666666666
+          "t": "ColWidthDefault"
          }
         ]
        ],
@@ -2450,15 +1754,45 @@
                "t": "Plain",
                "c": [
                 {
-                 "t": "Code",
-                 "c": [
-                  [
-                   "",
-                   [],
-                   []
-                  ],
-                  "code | with a pipe"
-                 ]
+                 "t": "Str",
+                 "c": "`code"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "with"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "a"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "pipe`"
                 },
                 {
                  "t": "Space"
@@ -2540,29 +1874,6 @@
                ]
               }
              ]
-            ],
-            [
-             [
-              "",
-              [],
-              []
-             ],
-             {
-              "t": "AlignDefault"
-             },
-             1,
-             1,
-             [
-              {
-               "t": "Plain",
-               "c": [
-                {
-                 "t": "Str",
-                 "c": "x"
-                }
-               ]
-              }
-             ]
             ]
            ]
           ]
@@ -2581,144 +1892,7 @@
      }
     ]
    },
-   "html": "<table>\n<colgroup>\n<col style=\"width: 33%\" />\n<col style=\"width: 66%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>code | with a pipe</code> that is long enough to make the row wider than 72</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n"
-  },
-  {
-   "example": 12,
-   "line": 307,
-   "section": "Cells and widths",
-   "markdown": "| 中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文 | b |\n|---|---|\n",
-   "format": "pfm-table_width_attributes",
-   "ast": {
-    "pandoc-api-version": [
-     1,
-     23,
-     1,
-     2
-    ],
-    "meta": {},
-    "blocks": [
-     {
-      "t": "Table",
-      "c": [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        null,
-        []
-       ],
-       [
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
-        ],
-        [
-         {
-          "t": "AlignDefault"
-         },
-         {
-          "t": "ColWidth",
-          "c": 0.5
-         }
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文"
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "b"
-               }
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       [
-        [
-         [
-          "",
-          [],
-          []
-         ],
-         0,
-         [],
-         []
-        ]
-       ],
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        []
-       ]
-      ]
-     }
-    ]
-   },
-   "html": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th>中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>`code</td>\n<td>with a pipe` that is long enough to make the row wider than 72</td>\n</tr>\n</tbody>\n</table>\n"
   }
  ]
 }

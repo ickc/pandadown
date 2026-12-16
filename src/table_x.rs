@@ -40,7 +40,7 @@ pub(crate) fn cell_attrs(text: &str) -> Option<(Attr, Alignment, &str)> {
     if line.len() - t.len() > 3 {
         return None;
     }
-    let (attrs, end) = parse_attributes(t, 0, true)?;
+    let (attrs, end) = parse_attributes(t, 0)?;
     if end != t.len() || attrs.is_empty() {
         return None;
     }

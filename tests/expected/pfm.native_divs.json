@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 12,
    "section": "Native divs (extension)",
@@ -56,6 +57,7 @@
    "html": "<div id=\"d\" class=\"x\" data-k=\"v\">\n<p>text</p>\n</div>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 24,
    "section": "Native divs (extension)",
@@ -115,6 +117,7 @@
    "html": "<div id=\"a\">\n<div>\n<ul>\n<li>b</li>\n</ul>\n</div>\n</div>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 44,
    "section": "Native divs (extension)",
@@ -162,6 +165,7 @@
    "html": "<blockquote>\n<div class=\"q\">\n<p>x</p>\n</div>\n</blockquote>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 58,
    "section": "Native divs (extension)",
@@ -204,6 +208,7 @@
    "html": "<div class=\"x\">\n<p>text</p>\n</div>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 5,
    "line": 68,
    "section": "Native divs (extension)",
@@ -231,7 +236,7 @@
       "t": "RawBlock",
       "c": [
        "html",
-       "</div>"
+       "</div>\n"
       ]
      }
     ]
@@ -239,6 +244,7 @@
    "html": "<p>text</p>\n</div>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 80,
    "section": "Native divs (extension)",
@@ -279,11 +285,11 @@
    "html": "<div>\n<p>text</p>\n</div>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 7,
    "line": 98,
-   "section": "Deviation: markdown next to the tags",
+   "section": "Markdown next to the tags",
    "markdown": "<div class=\"x\">\n**a**\n</div>\n",
-   "as": "```{=html}\n<div class=\"x\">\n**a**\n</div>\n```\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -298,7 +304,7 @@
       "t": "RawBlock",
       "c": [
        "html",
-       "<div class=\"x\">\n**a**\n</div>"
+       "<div class=\"x\">\n**a**\n</div>\n"
       ]
      }
     ]

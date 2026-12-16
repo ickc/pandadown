@@ -753,9 +753,9 @@ fn markers_hold(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), Strin
     Ok(())
 }
 
-/// The text of each code span, as the AST has it (CommonMark: line
-/// endings as spaces, one space off each end if both have one; pfm: the
-/// spaces at the ends off), against the AST's, as multisets.
+/// The text of each code span, as the AST has it (CommonMark's: line
+/// endings as spaces, the next line's indentation gone, one space off each
+/// end if both have one), against the AST's, as multisets.
 fn code_agrees(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String> {
     use serde_json::Value;
     let mut ours = Vec::new();
@@ -771,18 +771,31 @@ fn code_agrees(text: &str, ext: Extensions, spans: &[Span]) -> Result<(), String
             .into_iter()
             .filter(|k| k.kind == SpanKind::CodeMarker)
             .collect();
-        let mut raw = text[ticks[0].range.end..ticks[1].range.start].replace('\n', " ");
+        // (a paragraph's lines lose their indentation before the inlines
+        // are read)
+        let mut raw = text[ticks[0].range.end..ticks[1].range.start]
+            .split('\n')
+            .enumerate()
+            .map(|(i, l)| {
+                if i == 0 {
+                    l
+                } else {
+                    l.trim_start_matches([' ', '\t'])
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
         // (CommonMark's tables take `\|`'s backslash before reading a cell)
-        if s.range.start < cell_end && !ext.is_pfm() {
+        if s.range.start < cell_end {
             raw = raw.replace("\\|", "|");
         }
-        ours.push(if ext.is_pfm() {
-            raw.trim_matches([' ', '\t']).to_owned()
-        } else if raw.len() >= 2 && raw.starts_with(' ') && raw.ends_with(' ') && raw.trim() != "" {
-            raw[1..raw.len() - 1].to_owned()
-        } else {
-            raw
-        });
+        ours.push(
+            if raw.len() >= 2 && raw.starts_with(' ') && raw.ends_with(' ') && raw.trim() != "" {
+                raw[1..raw.len() - 1].to_owned()
+            } else {
+                raw
+            },
+        );
     }
     let doc = pandadown::parse_with(text, &Options::new(ext));
     let json: Value = serde_json::from_str(&pandadown::panir::to_string(&doc)).unwrap();
@@ -1328,8 +1341,8 @@ block_quote "> [!TIP]\n> c"
     );
 }
 
-/// pfm's task boxes, which the converter finds in the inlines: where it
-/// finds one, a marker; text where it finds none.
+/// pfm's task boxes are commonmark_x's: a task item's box is a marker; a
+/// definition's `[X]` is text.
 #[test]
 fn pfm_task_boxes() {
     let text = "- [ ] a\n- [x]\n- [ ]b\n- \\[ ] c\n- [ ](u)\n\nT\n: [X] d\n";
@@ -1338,12 +1351,11 @@ fn pfm_task_boxes() {
         .filter(|s| s.kind == SpanKind::TaskMarker)
         .map(|s| &text[s.range.clone()])
         .collect();
-    assert_eq!(boxes, ["[ ]", "[x]", "[X]"]);
+    assert_eq!(boxes, ["[ ]", "[x]"]);
     let html =
         pandadown::markdown_to_html(text, &Options::new(Extensions::from_format("pfm").unwrap()));
-    // (a definition's box is a character)
     let n = html.matches("checkbox").count() + html.matches(['☐', '☒']).count();
-    assert_eq!(n, 3, "{html}");
+    assert_eq!(n, 2, "{html}");
 }
 
 /// Where the spans and the AST differ, on purpose: the spans are the

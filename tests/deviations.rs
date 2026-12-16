@@ -177,10 +177,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
          <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
          <li id=\"fn1\"><h1 id=\"o\">o</h1>\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></li>\n</ol>\n</section>\n",
     ),
-    // pfm with fancy_lists off: `#` is that extension's marker (pandoc's
-    // manual; pandoc reads `#.` even so), and `1)` is CommonMark's
-    (17, "pfm-fancy_lists", "#. a\n", "<p>#. a</p>\n"),
-    (17, "pfm-fancy_lists", "1) a\n", "<ol>\n<li>a</li>\n</ol>\n"),
     // YAML that pandoc refuses (a key twice) is no metadata block: the
     // document is read without it
     (
@@ -199,27 +195,19 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     (21, "commonmark_x", "é) x\n", "<p>é) x</p>\n"),
     // a line indented by one to three spaces after block attributes
     (22, "commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
-    // pfm: CommonMark's containers: an item that begins empty ends at a
-    // line not indented; only a paragraph takes lazy lines; a line of
-    // spaces is blank; and `***` is emphasis around strong emphasis
-    (23, "pfm", "-\nx\n", "<ul>\n<li></li>\n</ul>\n<p>x</p>\n"),
+    // pfm: a line block in a block quote takes no lazy line
     (
-        23,
+        53,
         "pfm",
         "> | a\nb\n",
         "<blockquote>\n<div class=\"line-block\">a</div>\n</blockquote>\n<p>b</p>\n",
     ),
+    // pfm: nor does a raw TeX block in a list item
     (
-        23,
+        53,
         "pfm",
-        "- a\n    \n    ## Q\n",
-        "<ul>\n<li><p>a</p>\n<h2 id=\"q\">Q</h2></li>\n</ul>\n",
-    ),
-    (
-        23,
-        "pfm",
-        "***a***\n",
-        "<p><em><strong>a</strong></em></p>\n",
+        "- \\x\nb\n",
+        "<ul>\n<li></li>\n</ul>\n<p>b</p>\n",
     ),
     // pfm: no simple table (a line of dashes is a thematic break, or a
     // setext underline)
@@ -227,26 +215,10 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         25,
         "pfm",
         "a   b\n--- ---\n1   2\n",
-        "<p>a b\n— —\n1 2</p>\n",
-    ),
-    // pfm: a YAML block only at the top
-    (
-        26,
-        "pfm",
-        "text\n\n---\na: b\n---\n",
-        "<p>text</p>\n<hr />\n<h2 id=\"a-b\">a: b</h2>\n",
-    ),
-    // pfm: a row's backtick run is a code span or text, whole
-    (
-        36,
-        "pfm",
-        "| a | b |\n|---|---|\n| ``x | y` |\n",
-        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n",
+        "<p>a b</p>\n<hr />\n<p>1 2</p>\n",
     ),
     // pfm: a command takes no argument over a blank line
     (38, "pfm", "a \\b\n\nx\n", "<p>a </p>\n<p>x</p>\n"),
-    // pfm: inline math whose text ends in a line ending is none
-    (43, "pfm", "$a%\n$ b\n", "<p>$a%\n$ b</p>\n"),
     // pfm: backslash math is read before brackets
     (
         44,
@@ -254,28 +226,19 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "a [\\(b] c\\) d\n",
         "<p>a [<span class=\"math inline\">\\(b] c\\)</span> d</p>\n",
     ),
-    // pfm: quotes pair as commonmark.js pairs them
-    (48, "pfm", "\"_\".\n", "<p>“_”.</p>\n"),
-    // pfm: a `*` that closes nothing in a citation's brackets is text
+    // pfm: a `*` or `_` that closes nothing in a citation's brackets is text
     (
         50,
         "pfm",
         "[@b x*]\n",
         "<p><span class=\"citation\" data-cites=\"b\">[@b x*]</span></p>\n",
     ),
-    // pfm: an inline comment does not cross a blank line
+    // pfm: so is a `_`
     (
-        51,
+        50,
         "pfm",
-        "a\n<!-- b\n\nc -->\n",
-        "<p>a\n&lt;!– b</p>\n<p>c –&gt;</p>\n",
-    ),
-    // pfm: a div's closing fence is at least as long as its opening one
-    (
-        52,
-        "pfm",
-        "::::: {.foo}\nHi\n:::\n::::::\n",
-        "<div class=\"foo\">\n<p>Hi\n:::</p>\n</div>\n",
+        "[@b _]\n",
+        "<p><span class=\"citation\" data-cites=\"b\">[@b _]</span></p>\n",
     ),
 ];
 
@@ -346,21 +309,20 @@ fn as_pandoc() {
             "[a <span>b</span>]\n\n[a <span>b</span>]: /u\n",
             "<p><a href=\"/u\">a <span>b</span></a></p>\n",
         ),
-        // pfm: a backslash before a no-break space
-        ("pfm", "a\\\u{a0}x\n", "<p>a\u{a0}x</p>\n"),
+        // pfm with all_symbols_escapable: a backslash before a no-break
+        // space
+        (
+            "pfm+all_symbols_escapable",
+            "a\\\u{a0}x\n",
+            "<p>a\u{a0}x</p>\n",
+        ),
         // pfm: a grid table on an item's first line
         (
             "pfm",
             "- +---+\n  | a |\n  +---+\n",
             "<ul>\n<li><table>\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table></li>\n</ul>\n",
         ),
-        // pfm: reference definitions before a term are no part of it,
-        // and one over two lines still lets a heading follow
-        (
-            "pfm",
-            "[a]: /u\nterm\n: def\n\n[a]\n",
-            "<dl>\n<dt>term</dt>\n<dd>\ndef\n</dd>\n</dl>\n<p><a href=\"/u\">a</a></p>\n",
-        ),
+        // pfm: a reference definition over two lines lets a heading follow
         (
             "pfm",
             "[b]:\n-v\n# h\n\n[b]\n",
@@ -372,35 +334,12 @@ fn as_pandoc() {
             "| a | b |\n|---|---|\n| \\$a | b$ |\n",
             "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>$a</td>\n<td>b$</td>\n</tr>\n</tbody>\n</table>\n",
         ),
-        // pfm, found in real documents (issue #22): a note's
-        // definition does not interrupt a paragraph (but follows another
-        // note's line); `a.` starts a sublist under an item's paragraph;
-        // a definition another follows at once is plain
-        (
-            "pfm",
-            "text\n[^1]:\n\n[^1]: note\n[^2]: two\n\nx[^2]\n",
-            "<p>text\n<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>:</p>\n\
-             <p>x<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n\
-             <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
-             <li id=\"fn1\"><p>note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n\
-             <li id=\"fn2\"><p>two<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
-        ),
-        (
-            "pfm",
-            "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
-            "<ol type=\"1\">\n<li>In:\n<ol type=\"a\">\n<li>each</li>\n<li>for</li>\n</ol></li>\n<li>The</li>\n</ol>\n",
-        ),
-        (
-            "pfm",
-            "T\n\n: d1,\n:   d2\n\nx\n",
-            "<dl>\n<dt>T</dt>\n<dd>\nd1,\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n",
-        ),
-        // pfm with fancy_lists off: a list's numbering is the writer's
-        // (no `type`); with startnum off, it starts at 1
+        // pfm with fancy_lists off: CommonMark's lists; with startnum off,
+        // a list starts at 1
         (
             "pfm-fancy_lists",
             "3. a\n",
-            "<ol start=\"3\">\n<li>a</li>\n</ol>\n",
+            "<ol start=\"3\" type=\"1\">\n<li>a</li>\n</ol>\n",
         ),
         (
             "pfm-startnum",
@@ -535,8 +474,11 @@ fn a_note_reference_with_no_note_takes_no_number() {
 }
 
 /// pfm's own extensions: pandoc has no reading of them, so an example of
-/// theirs that pandoc cannot give names the extension, not an entry.
+/// theirs that pandoc cannot give names the extension, not an entry; and
+/// `attributes` where they meet markdown's syntax that commonmark_x
+/// lacks, which no pandoc reader has together.
 const PFM_OWN: &[&str] = &[
+    "attributes",
     "table_width_attributes",
     "grid_tables_x",
     "table_captions_x",

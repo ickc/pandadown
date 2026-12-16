@@ -9,10 +9,11 @@
  ],
  "cases": [
   {
+   "oracle": "commonmark_x",
    "example": 1,
-   "line": 13,
+   "line": 12,
    "section": "TeX math with dollars (extension)",
-   "markdown": "text\n\n$$\n\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n> 3\n$$\n",
+   "markdown": "text\n\n$$\nx + y\n=\n- 1\n# 2\n> 3\n$$\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -33,26 +34,105 @@
       ]
      },
      {
-      "t": "Para",
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "x-y",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "$$"
+        },
+        {
+         "t": "SoftBreak"
+        },
+        {
+         "t": "Str",
+         "c": "x"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "+"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "y"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "1"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "2"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
       "c": [
        {
-        "t": "Math",
+        "t": "Para",
         "c": [
          {
-          "t": "DisplayMath"
+          "t": "Str",
+          "c": "3"
          },
-         "\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n> 3"
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "$$"
+         }
         ]
        }
       ]
      }
     ]
    },
-   "html": "<p>text</p>\n<p><span class=\"math display\">\\[\\begin{pmatrix}x\\\\y\\end{pmatrix}\n=\n- 1\n# 2\n&gt; 3\\]</span></p>\n"
+   "html": "<p>text</p>\n<h1 id=\"x-y\">$$\nx + y</h1>\n<ul>\n<li>1</li>\n</ul>\n<h1 id=\"section\">2</h1>\n<blockquote>\n<p>3\n$$</p>\n</blockquote>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 2,
-   "line": 32,
+   "line": 36,
    "section": "TeX math with dollars (extension)",
    "markdown": "a\n$$\n  x &= y \\\\\n    &= z\n$$\n",
    "format": "pfm",
@@ -81,18 +161,19 @@
          {
           "t": "DisplayMath"
          },
-         "x &= y \\\\\n    &= z"
+         "\nx &= y \\\\\n&= z\n"
         ]
        }
       ]
      }
     ]
    },
-   "html": "<p>a\n<span class=\"math display\">\\[x &amp;= y \\\\\n    &amp;= z\\]</span></p>\n"
+   "html": "<p>a\n<span class=\"math display\">\\[\nx &amp;= y \\\\\n&amp;= z\n\\]</span></p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 3,
-   "line": 46,
+   "line": 52,
    "section": "TeX math with dollars (extension)",
    "markdown": "$$\nx\n\ny\n$$\n",
    "format": "pfm",
@@ -142,8 +223,9 @@
    "html": "<p>$$\nx</p>\n<p>y\n$$</p>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 4,
-   "line": 63,
+   "line": 67,
    "section": "TeX math with dollars (extension)",
    "markdown": "Hence $$\nx\n=\ny$$\n",
    "format": "pfm",
@@ -199,6 +281,82 @@
     ]
    },
    "html": "<h1 id=\"hence-x\">Hence $$\nx</h1>\n<p>y$$</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 81,
+   "section": "TeX math with dollars (extension)",
+   "markdown": "$ a$ and $a $ and $$ b $$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "$"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a$"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         " b "
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>$ a$ and $a $ and <span class=\"math display\">\\[ b \\]</span></p>\n"
   }
  ]
 }

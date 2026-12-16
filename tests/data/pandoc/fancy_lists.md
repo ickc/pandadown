@@ -1,5 +1,7 @@
 ## Fancy lists: `#` markers (extension)
 
+<!-- oracle: markdown -->
+
 commonmark_x's fancy_lists (`../ext/fancy_lists.md`) gives ordered lists
 letters, roman numerals and parentheses. pandoc's markdown adds one
 marker, which pfm reads too: `#`, an item numbered by the writer, as
@@ -76,9 +78,10 @@ a) c
 </ol>
 ````````````````````````````````
 
-It does not interrupt a paragraph, but starts a sublist under a list
-item's paragraph, as any list's first marker does (`core.md`,
-"Interrupting a paragraph"). `#` and then a space is a heading:
+It interrupts a paragraph, as a list that starts at 1 does (CommonMark's
+rule, with lists_without_preceding_blankline, pfm's default), and starts
+a sublist under a list item's paragraph. `#` and then a space is a
+heading:
 
 ```````````````````````````````` example checked
 text
@@ -90,8 +93,10 @@ text
 
 # . a heading
 .
-<p>text
-#. no list</p>
+<p>text</p>
+<ol>
+<li>no list</li>
+</ol>
 <ul>
 <li>item
 <ol>

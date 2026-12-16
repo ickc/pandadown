@@ -66,8 +66,9 @@ pub const TEXTS: &[&str] = &[
     "    indented code",
 ];
 
-/// A pipe table's cells' texts: one line of inlines, a `|` escaped or in
-/// code or math, and what would begin a block in a grid table's cell.
+/// A pipe table's cells' texts: one line of inlines, a `|` escaped (in
+/// code or math too, where a `|` ends the cell as elsewhere), and what
+/// would begin a block in a grid table's cell.
 pub const PIPE_TEXTS: &[&str] = &[
     "",
     "a",
@@ -75,8 +76,8 @@ pub const PIPE_TEXTS: &[&str] = &[
     "*em*",
     "中文",
     "a \\| b",
-    "`x|y`",
-    "$a|b$",
+    "`x\\|y`",
+    "$a\\|b$",
     "# x",
     "- y",
     "+ a",

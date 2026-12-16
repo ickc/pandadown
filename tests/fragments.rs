@@ -156,9 +156,12 @@ Term
         (17, 20),
     ];
     let html = markdown_to_html(text, &with(&f));
+    // (an attribute block alone is a document of no blocks, whose HTML is
+    // a line ending alone)
     let alone: String = f
         .iter()
         .map(|&p| markdown_to_html(&lines(text, p), &Options::new(pfm())))
+        .filter(|h| h != "\n")
         .collect();
     assert_eq!(html, alone);
 }

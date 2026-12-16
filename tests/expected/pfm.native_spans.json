@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 9,
    "section": "Native spans (extension)",
@@ -87,6 +88,7 @@
    "html": "<p>a <span id=\"i\" class=\"x y\" data-k=\"v\" title=\"t&amp;u\">b <em>c</em></span> d</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 18,
    "section": "Native spans (extension)",
@@ -155,6 +157,7 @@
    "html": "<p><span class=\"x\">a</span> and <span>b</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 26,
    "section": "Native spans (extension)",
@@ -241,6 +244,7 @@
    "html": "<p>a <span> b <span>c</span> d </span> e</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 35,
    "section": "Native spans (extension)",
@@ -328,6 +332,7 @@
    "html": "<p>a <span class=\"x\">b and c</span> d </span> e</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 46,
    "section": "Spans as brackets",
@@ -382,6 +387,7 @@
    "html": "<p>*a <span>b* c</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 56,
    "section": "Spans as brackets",
@@ -454,6 +460,7 @@
    "html": "<p><a href=\"/u\">a <span>b</a> c</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 62,
    "section": "Spans as brackets",
@@ -500,10 +507,11 @@
    "html": "<p><span>[a</span>]</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
-   "line": 74,
+   "line": 76,
    "section": "Small caps and underline",
-   "markdown": "<span class=\"smallcaps\">a</span> <span class=\"underline\" id=\"i\">b</span> <span style=\"font-variant: small-caps;\">c</span>\n",
+   "markdown": "<span class=\"smallcaps\">a</span> <span class=\"underline\" id=\"i\">b</span> <span style=\"font-variant: small-caps;\">c</span> <span class=\"smallcaps underline\">d</span>\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -561,12 +569,29 @@
           "c": "c"
          }
         ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "SmallCaps",
+        "c": [
+         {
+          "t": "Underline",
+          "c": [
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ]
        }
       ]
      }
     ]
    },
-   "html": "<p><span class=\"smallcaps\">a</span> <span id=\"i\"><u>b</u></span> <span class=\"smallcaps\">c</span></p>\n"
+   "html": "<p><span class=\"smallcaps\">a</span> <span id=\"i\"><u>b</u></span> <span class=\"smallcaps\">c</span> <span class=\"smallcaps\"><u>d</u></span></p>\n"
   }
  ]
 }

@@ -10,7 +10,7 @@ it (as pandoc reads them). These examples exercise the rules of pandoc's
 MANUAL ("Numbered example lists"); the expected outputs are `pandoc -f
 markdown-latex_macros`'s.
 
-```````````````````````````````` example
+```````````````````````````````` example checked
 (@)  Water boils at a lower heat up a mountain.
 (@)  Salt water freezes below zero.
 
@@ -39,13 +39,13 @@ As (@ice) shows, ...
 <p>As (1) shows, …</p>
 ````````````````````````````````
 
-```````````````````````````````` example
-See @later and @later [p. 3].
+```````````````````````````````` example checked
+See @later and @later [page 3].
 
 (@first) one
 @later. two
 .
-<p>See 2 and <span class="citation" data-cites="later">@later [p. 3]</span>.</p>
+<p>See 2 and <span class="citation" data-cites="later">@later [page 3]</span>.</p>
 <ol class="example" type="1">
 <li>one</li>
 </ol>
@@ -93,7 +93,7 @@ list after it:
 A label may begin with `_` or `-` (followed by a letter or digit), but
 may not end with one or have two together.
 
-```````````````````````````````` example
+```````````````````````````````` example checked
 @_a) x
 @-a) y
 .
@@ -113,7 +113,7 @@ may not end with one or have two together.
 @-) w</p>
 ````````````````````````````````
 
-```````````````````````````````` example
+```````````````````````````````` example checked
 (@é) x
 (@中2) y
 

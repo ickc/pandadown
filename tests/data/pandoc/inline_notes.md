@@ -198,13 +198,33 @@ A note comes before a reference link and a footnote reference:
 ### In a note
 
 An inline note in a note's definition is a note in the note (pandoc's
-markdown reads a definition's text apart); a note's reference there is
-text, as there are no notes to refer to:
+markdown reads a definition's text apart); the note's reference to itself
+is text:
 
-```````````````````````````````` example checked
+```````````````````````````````` example
 x[^1]
 
-[^1]: a ^[b] [^2]
+[^1]: a ^[b]
+
+    [^1]
+.
+<p>x<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>a <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>[^1]<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+````````````````````````````````
+
+A reference to another note there comes to nothing (an empty `Str`), as
+in commonmark_x:
+
+```````````````````````````````` example oracle=commonmark_x
+x[^1]
+
+[^1]: a [^2]
 
     [^1]
 
@@ -214,7 +234,7 @@ x[^1]
 <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
 <hr />
 <ol>
-<li id="fn1"><p>a <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> [^2]</p>
+<li id="fn1"><p>a </p>
 <p>[^1]<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>

@@ -181,7 +181,7 @@ pub(crate) fn convert_each(
             gfm_math(&mut blocks);
         }
         if ext.has(Extension::ImplicitFigures) {
-            implicit_figures(&mut blocks, ext.is_pfm());
+            implicit_figures(&mut blocks);
         }
         if ext.has(Extension::EastAsianLineBreaks) {
             east_asian_line_breaks(&mut blocks);
@@ -296,12 +296,12 @@ fn tree_spans(
     let root = c.root().tree;
     let in_note = &ctx.in_note;
     // the note being read, as `footnote` decides: a reference in a note
-    // to another note is one (but in pfm), to the note itself is text
+    // to another note is one, to the note itself is text
     let footnote = |label: &str| {
         let &n = root.footnotes.get(&scan::normalize_label(label))?;
         match in_note.get() {
             None => Some(Vec::new()),
-            Some(m) => (!ext.is_pfm() && m != n).then(Vec::new),
+            Some(m) => (m != n).then(Vec::new),
         }
     };
     // a text's spans, each offset of the text mapped to the document's
@@ -397,26 +397,6 @@ fn tree_spans(
                 let (lead, len) = trimmed(&node.content);
                 let text = &node.content[lead..lead + len];
                 let spans = read(text, node.start_line, &content(lead));
-                // pfm: a task box, which the converter finds in the inlines
-                // (`task_box`): `[ ]` or `[x]` that begins an item's (a
-                // definition's) first paragraph, made of nothing else
-                let parent = &tree.nodes[node.parent];
-                let at = rec.text_at(n, lead);
-                if ext.is_pfm()
-                    && ext.has(Extension::TaskLists)
-                    && matches!(parent.kind, Kind::Item(_) | Kind::Definition { .. })
-                    && tree.children(node.parent).first() == Some(&n)
-                    && let Some(len) = task_box_len(text)
-                    && !spans.iter().any(|x| x.start == at)
-                {
-                    let end = rec.text_at(n, lead + len);
-                    out.push(crate::spans::Raw::new(
-                        at,
-                        end,
-                        crate::spans::SpanKind::TaskMarker,
-                        1,
-                    ));
-                }
                 out.extend(spans);
             }
             Kind::Heading { .. } => {
@@ -457,10 +437,7 @@ fn tree_spans(
                     for (text, &at) in cells.iter().zip(&row.cells) {
                         // (CommonMark's tables take `\|`'s backslash away:
                         // every `|` in a cell's text had one before it)
-                        let bars: Vec<usize> = match ext.is_pfm() {
-                            true => Vec::new(),
-                            false => text.match_indices('|').map(|(i, _)| i).collect(),
-                        };
+                        let bars: Vec<usize> = text.match_indices('|').map(|(i, _)| i).collect();
                         let map = |t: usize, _| at + t + bars.partition_point(|&b| b < t);
                         out.extend(read(text, node.start_line, &map));
                     }
@@ -747,23 +724,6 @@ fn line_block_texts(content: &str) -> Vec<LineText> {
     out
 }
 
-/// pfm's task box at the start of a text, as `task_box` finds it in the
-/// inlines (`[`, spaces, `]`, or `[x]`, before a space or the end): its
-/// length.
-fn task_box_len(text: &str) -> Option<usize> {
-    let b = text.as_bytes();
-    let len = if b.starts_with(b"[x]") || b.starts_with(b"[X]") {
-        3
-    } else {
-        let spaces = b.iter().skip(1).take_while(|&&c| c == b' ').count();
-        if b.first() != Some(&b'[') || spaces == 0 || b.get(1 + spaces) != Some(&b']') {
-            return None;
-        }
-        spaces + 2
-    };
-    matches!(b.get(len), None | Some(b' ')).then_some(len)
-}
-
 /// table_attributes: a caption's `{...}` at its end, taken off its text:
 /// the text before them, and the attributes.
 fn caption_attributes(text: &str, ext: Extensions) -> Option<(&str, Attributes)> {
@@ -771,7 +731,7 @@ fn caption_attributes(text: &str, ext: Extensions) -> Option<(&str, Attributes)>
         return None;
     }
     let i = text.rfind('{')?;
-    let (a, end) = attrs::parse_attributes(text, i, ext.is_pfm())?;
+    let (a, end) = attrs::parse_attributes(text, i)?;
     (end == text.len()).then(|| (text[..i].trim_end(), a))
 }
 
@@ -879,26 +839,6 @@ fn fold_divs(bs: Vec<Block>, depth: usize) -> Vec<Block> {
     out
 }
 
-/// A pipe table's column widths; `pfm`: markdown's, `columns`: the
-/// reader's line length.
-///
-/// The clean room's site `pipe-tables`: cleanroom/contracts/pipe-tables.md.
-fn pipe_widths(t: &crate::block::TableData, pfm: bool, columns: usize) -> Vec<ColWidth> {
-    let n = t.aligns.len();
-    let total: usize = t.dividers.iter().sum();
-    // markdown's: relative widths, from the divider line, only for a table
-    // wider than the line (its widest row or its divider line, with a
-    // column for each `|`); CommonMark's tables have none
-    let wide = t.widest.max(total) + n + 1 > columns;
-    if !pfm || !wide || total == 0 {
-        return vec![ColWidth::ColWidthDefault; n];
-    }
-    t.dividers
-        .iter()
-        .map(|&d| ColWidth::ColWidth(d as f64 / total as f64))
-        .collect()
-}
-
 /// east_asian_line_breaks: a soft break between two wide characters (as
 /// in Chinese or Japanese) goes away.
 fn east_asian_line_breaks(bs: &mut [Block]) {
@@ -932,30 +872,24 @@ fn east_asian_line_breaks(bs: &mut [Block]) {
 /// becomes a figure (pfm: markdown's reading, `pfm`).
 ///
 /// The clean room's site `implicit-figures`: cleanroom/contracts/implicit-figures.md.
-fn implicit_figures(bs: &mut [Block], pfm: bool) {
+fn implicit_figures(bs: &mut [Block]) {
     for b in bs {
-        // markdown makes a figure of a `Plain` too (a tight list's item, a
-        // definition, a paragraph before HTML); commonmark-extensions only
-        // of a `Para`
-        let para = matches!(b, Block::Para(_));
+        // (commonmark-extensions: of a `Para` only)
         match b {
-            Block::Para(xs) | Block::Plain(xs) if para || pfm => {
+            Block::Para(xs) => {
                 if lone_image(xs)
                     && let Some(Inline::Image(img)) = std::mem::take(xs).pop()
                 {
-                    *b = figure(*img, pfm);
+                    *b = figure(*img);
                 }
             }
-            Block::BlockQuote(bs) => implicit_figures(bs, pfm),
-            Block::Div(d) => implicit_figures(&mut d.content, pfm),
-            Block::BulletList(items) => items.iter_mut().for_each(|it| implicit_figures(it, pfm)),
-            Block::OrderedList(l) => l
-                .content
-                .iter_mut()
-                .for_each(|it| implicit_figures(it, pfm)),
+            Block::BlockQuote(bs) => implicit_figures(bs),
+            Block::Div(d) => implicit_figures(&mut d.content),
+            Block::BulletList(items) => items.iter_mut().for_each(|it| implicit_figures(it)),
+            Block::OrderedList(l) => l.content.iter_mut().for_each(|it| implicit_figures(it)),
             Block::DefinitionList(items) => {
                 for (_, defs) in items {
-                    defs.iter_mut().for_each(|d| implicit_figures(d, pfm));
+                    defs.iter_mut().for_each(|d| implicit_figures(d));
                 }
             }
             // Not tables: a grid table's cells are given to this function
@@ -976,37 +910,16 @@ fn lone_image(xs: &[Inline]) -> bool {
 }
 
 /// An image alone in a paragraph as a figure: its identifier the figure's,
-/// its description the caption. Markdown's reading (`pfm`) also takes the
-/// first `alt` attribute for the image's description and the first
-/// `latex-placement` for the figure's, and drops the others of each.
-fn figure(mut img: panir::Image, pfm: bool) -> Block {
+/// its description the caption.
+fn figure(mut img: panir::Image) -> Block {
     let caption = Caption {
         short: None,
         content: vec![Block::Plain(img.content.clone())],
     };
-    let mut fig_attr = Attr {
+    let fig_attr = Attr {
         identifier: std::mem::take(&mut img.attr.identifier),
         ..Attr::default()
     };
-    if pfm {
-        let first = |k: &str| {
-            img.attr
-                .attributes
-                .iter()
-                .find(|(x, _)| x == k)
-                .map(|(_, v)| v.clone())
-        };
-        if let Some(alt) = first("alt") {
-            img.content.clear();
-            crate::builder::text_pieces(&mut img.content, &alt);
-        }
-        if let Some(p) = first("latex-placement") {
-            fig_attr.attributes.push(("latex-placement".into(), p));
-        }
-        img.attr
-            .attributes
-            .retain(|(k, _)| k != "alt" && k != "latex-placement");
-    }
     Block::Figure(Box::new(panir::Figure {
         attr: fig_attr,
         caption,
@@ -1150,13 +1063,12 @@ impl Converter<'_> {
         // reads a note's text apart, with no notes to refer to); an inline
         // note there stays
         if !self.notes_in_progress.borrow().is_empty() {
-            // In the other formats a note's reference in a note comes to
-            // nothing (an empty `Str`: `denote_blocks`), and one to the
-            // note itself is text: the note named is not converted for
-            // that (notes that each name the next twice took 2^n
-            // conversions).
+            // A note's reference in a note comes to nothing (an empty
+            // `Str`: `denote_blocks`), and one to the note itself is text:
+            // the note named is not converted for that (notes that each
+            // name the next twice took 2^n conversions).
             let named_itself = self.notes_in_progress.borrow().contains(&n);
-            return (!self.ext.is_pfm() && !named_itself).then(Vec::new);
+            return (!named_itself).then(Vec::new);
         }
         if self.naming.get() {
             return Some(Vec::new());
@@ -1174,11 +1086,11 @@ impl Converter<'_> {
         self.notes_in_progress.borrow_mut().insert(n);
         let mut blocks = self.blocks(n);
         self.notes_in_progress.borrow_mut().remove(&n);
-        denote_blocks(&mut blocks, self.ext.is_pfm());
+        denote_blocks(&mut blocks);
         // a note's own figures (an inline note's text makes none: the
         // figures pass does not look into notes)
         if self.ext.has(Extension::ImplicitFigures) {
-            implicit_figures(&mut blocks, self.ext.is_pfm());
+            implicit_figures(&mut blocks);
         }
         Some(blocks)
     }
@@ -1391,21 +1303,7 @@ impl Converter<'_> {
                 let text = node
                     .content
                     .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'));
-                let mut ils = self.inlines(text, node.start_line);
-                match self.ext.is_pfm() && self.md_plain(n) {
-                    true => {
-                        // pandoc reads an item's text again on its own, so
-                        // a hard break of two spaces at its very end stays
-                        // (a backslash's is one at any paragraph's end)
-                        let last = self.tree.children(node.parent).last() == Some(&n);
-                        let raw = node.content.trim_end_matches(['\n', '\r']);
-                        if last && raw.ends_with("  ") && !ils.is_empty() {
-                            ils.push(Inline::LineBreak);
-                        }
-                        Block::Plain(ils)
-                    }
-                    false => Block::Para(ils),
-                }
+                Block::Para(self.inlines(text, node.start_line))
             }
             Kind::Heading { level, .. } => {
                 let attrs = self.heading_attrs(n);
@@ -1419,26 +1317,17 @@ impl Converter<'_> {
             }
             Kind::ThematicBreak => Block::HorizontalRule,
             Kind::CodeBlock(c) => match &c.raw {
-                // (pandoc's markdown: no line ending at the end)
                 Some(fmt) => Block::RawBlock(Box::new(RawBlock {
                     format: fmt.clone().into(),
-                    text: if self.ext.is_pfm() {
-                        let t = &node.content;
-                        t.strip_suffix('\n').unwrap_or(t).into()
-                    } else {
-                        node.content.clone().into()
-                    },
+                    text: node.content.clone().into(),
                 })),
                 None => {
                     self.root().made_code.set(true);
-                    let mut lang: String = c
+                    let lang: String = c
                         .info
                         .chars()
                         .take_while(|&ch| !scan::is_unicode_space(ch))
                         .collect();
-                    if self.ext.is_pfm() && !lang.is_empty() {
-                        lang = language_class(&lang);
-                    }
                     let text = node
                         .content
                         .strip_suffix('\n')
@@ -1457,16 +1346,6 @@ impl Converter<'_> {
                     }));
                     if c.attrs.is_empty() {
                         cb
-                    } else if self.ext.is_pfm() {
-                        // the language first, then the attributes' classes
-                        let mut cb = add_block_attrs(&c.attrs, cb);
-                        if let Block::CodeBlock(x) = &mut cb
-                            && let Some(i) = x.attr.classes.iter().position(|k| **k == *lang)
-                        {
-                            let l = x.attr.classes.remove(i);
-                            x.attr.classes.insert(0, l);
-                        }
-                        cb
                     } else {
                         add_block_attrs(&c.attrs, cb)
                     }
@@ -1474,14 +1353,7 @@ impl Converter<'_> {
             },
             Kind::HtmlBlock(_) => Block::RawBlock(Box::new(RawBlock {
                 format: "html".into(),
-                // markdown's raw HTML has no final line ending
-                text: if self.ext.is_pfm() {
-                    node.content.strip_suffix('\n').unwrap_or(&node.content)
-                } else {
-                    &node.content
-                }
-                .to_owned()
-                .into(),
+                text: node.content.clone().into(),
             })),
             Kind::LineBlock => Block::LineBlock(self.line_block(n)),
             Kind::GridTable { .. } => match self.grid_table(n) {
@@ -1548,15 +1420,6 @@ impl Converter<'_> {
                                 if tight {
                                     to_plain(&mut bs);
                                 }
-                                // a definition takes a task box as an item
-                                // does (pfm; added by the clean room's
-                                // preparer, as pandoc's markdown reads it)
-                                if self.ext.is_pfm()
-                                    && self.ext.has(Extension::TaskLists)
-                                    && !self.starts_escaped_bracket(d)
-                                {
-                                    task_box(&mut bs);
-                                }
                                 bs
                             })
                             .collect();
@@ -1586,14 +1449,13 @@ impl Converter<'_> {
     }
 
     /// Is the node an item's own block in a tight list, or a definition's
-    /// in a tight definition list (commonmark formats: pfm's paragraphs
-    /// are made plain as they are read)?
+    /// in a tight definition list?
     fn in_tight_list(&self, n: usize) -> bool {
         let nodes = &self.tree.nodes;
         let parent = nodes[n].parent;
         let grandparent = nodes[parent].parent;
         match (&nodes[parent].kind, &nodes[grandparent].kind) {
-            (Kind::Item(_), Kind::List(data)) => data.tight && !self.ext.is_pfm(),
+            (Kind::Item(_), Kind::List(data)) => data.tight,
             (Kind::Definition { .. }, Kind::DefItem { tight }) => *tight,
             _ => false,
         }
@@ -1812,7 +1674,7 @@ impl Converter<'_> {
             c.block(k, &mut out);
         }
         if ext.has(Extension::ImplicitFigures) {
-            implicit_figures(&mut out, ext.is_pfm());
+            implicit_figures(&mut out);
         }
         if ext.has(Extension::NativeDivs) {
             out = fold_divs(out, self.depth + 1);
@@ -1927,74 +1789,6 @@ impl Converter<'_> {
         (out, attr)
     }
 
-    /// Is the paragraph `Plain` in markdown? pandoc's markdown makes a
-    /// paragraph `Para` when a blank line, a fenced code block or the end
-    /// of the document follows it; so in a list item, followed by a
-    /// sublist, it is `Plain`; and anywhere, interrupted by HTML. (Then
-    /// each list is made tight or loose as a whole: `tighten_items`.)
-    fn md_plain(&self, n: usize) -> bool {
-        let node = &self.tree.nodes[n];
-        if node.last_line_blank || node.start_line + node.lines.max(1) > self.tree.last_line {
-            return false;
-        }
-        // (a block quote's text is read on its own: its end is as the
-        // document's, for a definition's paragraph there)
-        if matches!(self.tree.nodes[node.parent].kind, Kind::Definition { .. })
-            && self.ends_block_quote(n)
-        {
-            return false;
-        }
-        let next = self.tree.next_sibling(n).map(|c| &self.tree.nodes[c].kind);
-        // in a list (a block in an item, a div's too), a list item ends it
-        let in_list = || {
-            let mut p = node.parent;
-            while p != 0 {
-                if matches!(self.tree.nodes[p].kind, Kind::Item(_)) {
-                    return true;
-                }
-                p = self.tree.nodes[p].parent;
-            }
-            false
-        };
-        match next {
-            Some(Kind::CodeBlock(c)) if c.fenced => false,
-            Some(Kind::HtmlBlock(_)) => true,
-            Some(Kind::List(_)) if in_list() => true,
-            // (in a definition too: one that another follows with no blank
-            // line between is `Plain`, the last `Para`)
-            _ => matches!(
-                self.tree.nodes[node.parent].kind,
-                Kind::Item(_) | Kind::Definition { .. }
-            ),
-        }
-    }
-
-    /// Is the node the last of a block quote's text (the last child, all
-    /// the way up to the quote)?
-    fn ends_block_quote(&self, mut n: usize) -> bool {
-        loop {
-            let parent = self.tree.nodes[n].parent;
-            if self.tree.children(parent).last() != Some(&n) {
-                return false;
-            }
-            match self.tree.nodes[parent].kind {
-                Kind::BlockQuote | Kind::Alert(_) => return true,
-                Kind::Document => return false,
-                _ => n = parent,
-            }
-        }
-    }
-
-    /// Does the first block of node `n` (a list item, a definition) begin
-    /// with an escaped `\\[`? It is text then, as in CommonMark: no task
-    /// box (pandoc's markdown reads the box after the escape is gone).
-    fn starts_escaped_bracket(&self, n: usize) -> bool {
-        self.tree.children(n).first().is_some_and(|&c| {
-            let node = &self.tree.nodes[c];
-            matches!(node.kind, Kind::Paragraph) && node.content.trim_start().starts_with("\\[")
-        })
-    }
-
     fn list(&self, n: usize, data: &block::ListData) -> Block {
         let mut items: Vec<Vec<Block>> = Vec::new();
         for &item in self.tree.children(n) {
@@ -2013,26 +1807,14 @@ impl Converter<'_> {
                     _ => bs.insert(0, Block::Plain(vec![checkbox])),
                 }
             }
-            if data.tight && !self.ext.is_pfm() {
+            if data.tight {
                 to_plain(&mut bs);
-            }
-            if self.ext.is_pfm()
-                && self.ext.has(Extension::TaskLists)
-                && !self.starts_escaped_bracket(item)
-            {
-                task_box(&mut bs);
             }
             items.push(bs);
         }
-        if self.ext.is_pfm() {
-            tighten_items(&mut items, self.ext.has(Extension::ImplicitFigures));
-        }
-        // pandoc's markdown keeps a list's first number with startnum, and
-        // its marker's style and delimiter with fancy_lists: without, the
-        // list starts at 1, and its numbering is the writer's
-        let pfm = self.ext.is_pfm();
-        let numbered_by_writer = pfm && !self.ext.has(Extension::FancyLists);
-        let from_one = pfm && !self.ext.has(Extension::Startnum);
+        // pandoc's markdown keeps a list's first number with startnum:
+        // without, the list starts at 1
+        let from_one = self.ext.is_pfm() && !self.ext.has(Extension::Startnum);
         match data.ty {
             ListType::Bullet(_) => Block::BulletList(items),
             _ if data.task => Block::BulletList(items),
@@ -2044,7 +1826,6 @@ impl Converter<'_> {
                 list_attributes: ListAttributes {
                     start: if from_one { 1 } else { start as i64 },
                     style: match style {
-                        _ if numbered_by_writer => ListNumberStyle::DefaultStyle,
                         NumStyle::Decimal => ListNumberStyle::Decimal,
                         NumStyle::LowerAlpha => ListNumberStyle::LowerAlpha,
                         NumStyle::UpperAlpha => ListNumberStyle::UpperAlpha,
@@ -2054,7 +1835,6 @@ impl Converter<'_> {
                         NumStyle::Default => ListNumberStyle::DefaultStyle,
                     },
                     delimiter: match delim {
-                        _ if numbered_by_writer => ListNumberDelim::DefaultDelim,
                         // (`#.`: pandoc's default delimiter)
                         NumDelim::Period if style == NumStyle::Default => {
                             ListNumberDelim::DefaultDelim
@@ -2100,29 +1880,19 @@ impl Converter<'_> {
             col_specs: t
                 .aligns
                 .iter()
-                .zip(pipe_widths(t, self.ext.is_pfm(), self.columns))
-                .map(|(a, width)| ColSpec {
+                .map(|a| ColSpec {
                     alignment: match a {
                         Align::Default => Alignment::AlignDefault,
                         Align::Left => Alignment::AlignLeft,
                         Align::Right => Alignment::AlignRight,
                         Align::Center => Alignment::AlignCenter,
                     },
-                    width,
+                    width: ColWidth::ColWidthDefault,
                 })
                 .collect(),
             head: TableHead {
                 attr: Attr::default(),
-                // markdown's: a header of empty cells is none
-                rows: if self.ext.is_pfm()
-                    && t.header
-                        .iter()
-                        .all(|c| c.trim_matches([' ', '\t', '\n', '\r']).is_empty())
-                {
-                    vec![]
-                } else {
-                    vec![row(&t.header)]
-                },
+                rows: vec![row(&t.header)],
             },
             bodies: vec![TableBody {
                 attr: Attr::default(),
@@ -2136,68 +1906,6 @@ impl Converter<'_> {
             },
         }))
     }
-}
-
-/// pfm: a list's items made tight or loose as a whole.
-///
-/// The clean room's site `compact-lists`: cleanroom/contracts/compact-lists.md.
-///
-/// `figures` (implicit_figures): a paragraph that will be a figure is none
-/// here, as in pandoc, which makes figures before it makes a list tight.
-/// (The one argument added to the stub's signature, for that.)
-fn tighten_items(items: &mut [Vec<Block>], figures: bool) {
-    let paras = items
-        .iter()
-        .flatten()
-        .filter(|b| matches!(b, Block::Para(xs) if !(figures && lone_image(xs))))
-        .count();
-    if paras == 0 {
-        return;
-    }
-    // one paragraph, the list's very last block: it was a `Para` only for
-    // what follows the list (a blank line), so the list is tight
-    if paras == 1
-        && let Some(last) = items.last_mut().and_then(|it| it.last_mut())
-        && let Block::Para(x) = last
-        && !(figures && lone_image(x))
-    {
-        *last = Block::Plain(std::mem::take(x));
-        return;
-    }
-    // else a paragraph anywhere makes the whole list loose
-    for b in items.iter_mut().flatten() {
-        if let Block::Plain(x) = b {
-            *b = Block::Para(std::mem::take(x));
-        }
-    }
-}
-
-/// pfm's task_lists: an item's blocks, with a box in place of the `[ ]`,
-/// `[x]` or `[X]` it begins with.
-///
-/// The clean room's site `task-boxes`: cleanroom/contracts/task-boxes.md.
-fn task_box(bs: &mut [Block]) {
-    let Some(Block::Plain(xs) | Block::Para(xs)) = bs.first_mut() else {
-        return;
-    };
-    let is_str = |x: Option<&Inline>, t: &str| matches!(x, Some(Inline::Str(s)) if s == t);
-    // the inline parser read `[ ]` as three inlines, `[x]` as one `Str`
-    let (len, mark) = if is_str(xs.first(), "[")
-        && matches!(xs.get(1), Some(Inline::Space))
-        && is_str(xs.get(2), "]")
-    {
-        (3, "\u{2610}")
-    } else if is_str(xs.first(), "[x]") || is_str(xs.first(), "[X]") {
-        (1, "\u{2612}")
-    } else {
-        return;
-    };
-    // a box only before a space or at the end (`[x]b`, `[ ]*e*`, `[x]` then
-    // a line ending are text)
-    if !matches!(xs.get(len), None | Some(Inline::Space)) {
-        return;
-    }
-    xs.splice(..len, [Inline::Str(mark.into())]);
 }
 
 /// The text of a table caption: after `:` (not followed by punctuation),
@@ -2285,13 +1993,13 @@ fn add_block_attrs(a: &Attributes, b: Block) -> Block {
     }
 }
 
-/// Notes in a note are dropped (an empty `Str`), as pandoc's commonmark
-/// readers do (pfm keeps its inline notes: a reference there is text).
-fn denote_blocks(bs: &mut [Block], pfm: bool) {
-    struct V(bool);
+/// A note's references to other notes in it come to nothing (an empty
+/// `Str`), as in pandoc's commonmark readers; inline notes stay.
+fn denote_blocks(bs: &mut [Block]) {
+    struct V;
     impl panir::VisitMut for V {
         fn visit_inline(&mut self, x: &mut Inline) {
-            if matches!(x, Inline::Note(_)) && !self.0 {
+            if matches!(x, Inline::Note(bs) if bs.is_empty()) {
                 *x = Inline::Str(panir::Text::new());
             } else {
                 panir::walk_inline(self, x);
@@ -2299,7 +2007,7 @@ fn denote_blocks(bs: &mut [Block], pfm: bool) {
         }
     }
     for b in bs {
-        panir::VisitMut::visit_block(&mut V(pfm), b);
+        panir::VisitMut::visit_block(&mut V, b);
     }
 }
 
@@ -2517,22 +2225,6 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
     } else {
         None
     }
-}
-
-/// pfm: the class a fenced code block's language gives it, from the first
-/// word of its info string (`lang`, not empty).
-///
-/// The clean room's site `language-class`: cleanroom/contracts/language-class.md.
-fn language_class(lang: &str) -> String {
-    // two spellings are renamed, as written (`C++` is not `c++`)
-    match lang {
-        "c++" => return "cpp".into(),
-        "objective-c" => return "objectivec".into(),
-        _ => {}
-    }
-    // each character lowered on its own, with no context: a final sigma is
-    // `σ`, not `ς` (as `str::to_lowercase` would make it), as pandoc gives it
-    lang.chars().flat_map(char::to_lowercase).collect()
 }
 
 /// pfm's automatic identifier of a heading whose text is `s` (before it is

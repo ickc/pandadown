@@ -233,7 +233,7 @@ A `+` in a border marks a column's edge even inside a cell that spans
 it: a column that no cell's side shows, and alignments under a cell that
 spans columns, are read so (the pfm writer draws them so):
 
-```````````````````````````````` example
+```````````````````````````````` example checked
 +-----+---+---+
 | 1 and 2 | 3 |
 +-----+---+---+
@@ -288,7 +288,7 @@ A part of a separator line that spans columns gives its alignment to every
 column it spans (pandoc 3.13; before, to the first, and the parts after it
 went to the columns after that one):
 
-```````````````````````````````` example
+```````````````````````````````` example checked
 +----+----+----+----+
 | a  | b       | c  |
 +:===+:=======:+===:+

@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 11,
    "section": "Inline notes (extension)",
@@ -170,6 +171,7 @@
    "html": "<p>The river rose overnight.<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>By two metres, the ferryman’s\nlog says, though the gauge at the bridge was\nbroken.<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 29,
    "section": "Inline notes (extension)",
@@ -275,6 +277,7 @@
    "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> c</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>note with <em>emphasis</em>, <code>code</code> and <span class=\"math inline\">\\(x\\)</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 44,
    "section": "Inline notes (extension)",
@@ -334,6 +337,7 @@
    "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a [b] c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 4,
    "line": 58,
    "section": "Inline notes (extension)",
@@ -400,6 +404,7 @@
    "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> c]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <code>]</code> b<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 5,
    "line": 72,
    "section": "Inline notes (extension)",
@@ -464,6 +469,7 @@
    "html": "<p><em>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d</em></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b* c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 6,
    "line": 86,
    "section": "Inline notes (extension)",
@@ -527,6 +533,7 @@
    "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>^[c</p>\n<p>d]</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a\nb<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 7,
    "line": 108,
    "section": "Inline notes (extension)",
@@ -592,6 +599,7 @@
    "html": "<p>a ^[b c</p>\n<p>^[d] and ^[e]</p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 8,
    "line": 119,
    "section": "Inline notes (extension)",
@@ -629,6 +637,7 @@
    "html": "<p>a<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 9,
    "line": 135,
    "section": "Links, notes and other brackets",
@@ -758,6 +767,7 @@
    "html": "<p>x <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> y <a href=\"/v\">d <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> f</a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"/u\">b</a> c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>e<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 10,
    "line": 150,
    "section": "Links, notes and other brackets",
@@ -834,6 +844,7 @@
    "html": "<p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> e</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 11,
    "line": 166,
    "section": "Links, notes and other brackets",
@@ -915,6 +926,7 @@
    "html": "<p><sup><a href=\"/foo\">link</a></sup> and ^<span class=\"c\">a</span></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 12,
    "line": 172,
    "section": "Links, notes and other brackets",
@@ -977,6 +989,7 @@
    "html": "<p>^[a][b] and ^<a href=\"/u\">a</a></p>\n"
   },
   {
+   "oracle": "markdown",
    "example": 13,
    "line": 182,
    "section": "Links, notes and other brackets",
@@ -1039,10 +1052,11 @@
    "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> and <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>^1<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "markdown",
    "example": 14,
    "line": 204,
    "section": "In a note",
-   "markdown": "x[^1]\n\n[^1]: a ^[b] [^2]\n\n    [^1]\n\n[^2]: c\n",
+   "markdown": "x[^1]\n\n[^1]: a ^[b]\n\n    [^1]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1086,13 +1100,6 @@
               ]
              }
             ]
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "[^2]"
            }
           ]
          },
@@ -1111,11 +1118,71 @@
      }
     ]
    },
-   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> [^2]</p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
+   "oracle": "commonmark_x",
    "example": 15,
-   "line": 228,
+   "line": 224,
+   "section": "In a note",
+   "markdown": "x[^1]\n\n[^1]: a [^2]\n\n    [^1]\n\n[^2]: c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": ""
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "[^1]"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a </p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 16,
+   "line": 248,
    "section": "Citations",
    "markdown": "^[see @a] [@b] ^[x [@c]] [^1] and ^[n @d] @e\n\n[^1]: y [@f]\n",
    "format": "pfm",
@@ -1366,8 +1433,9 @@
    "html": "<p><a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> <span class=\"citation\" data-cites=\"b\">[@b]</span> <a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a> <a href=\"#fn3\" class=\"footnote-ref\" id=\"fnref3\" role=\"doc-noteref\"><sup>3</sup></a> and <a href=\"#fn4\" class=\"footnote-ref\" id=\"fnref4\" role=\"doc-noteref\"><sup>4</sup></a> <span class=\"citation\" data-cites=\"e\">@e</span></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>see <span class=\"citation\" data-cites=\"a\">@a</span><a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>x <span class=\"citation\" data-cites=\"c\">[@c]</span><a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn3\"><p>y <span class=\"citation\" data-cites=\"f\">[@f]</span><a href=\"#fnref3\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn4\"><p>n <span class=\"citation\" data-cites=\"d\">@d</span><a href=\"#fnref4\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 16,
-   "line": 250,
+   "oracle": "markdown",
+   "example": 17,
+   "line": 270,
    "section": "Smart quotes",
    "markdown": "\"a ^[b \"c] d\"\n",
    "format": "pfm",
@@ -1435,8 +1503,9 @@
    "html": "<p>“a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> d”</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>b “c<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 17,
-   "line": 270,
+   "oracle": "markdown",
+   "example": 18,
+   "line": 290,
    "section": "Deviation: superscript first",
    "markdown": "H^2^[n]\n",
    "as": "H\\^2^[n]\n",
@@ -1478,8 +1547,9 @@
    "html": "<p>H^2<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "example": 18,
-   "line": 286,
+   "oracle": "markdown",
+   "example": 19,
+   "line": 306,
    "section": "After a superscript",
    "markdown": "H^2^^[n]\n",
    "format": "pfm",

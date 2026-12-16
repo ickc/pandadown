@@ -9,6 +9,7 @@
  ],
  "cases": [
   {
+   "oracle": "markdown",
    "example": 1,
    "line": 11,
    "section": "Line blocks (extension)",
@@ -269,10 +270,11 @@
    "html": "<div class=\"line-block\">A heron stood in the shallows<br />\nStill as a post in the rain.<br />\n   The fish did not notice<br />\n       Until it was late<br />\nAnd the heron flew off again</div>\n<div class=\"line-block\">14 Quay Lane<br />\nHarbourtown, ZZ 00123</div>\n"
   },
   {
+   "oracle": "markdown",
    "example": 2,
    "line": 30,
    "section": "Line blocks (extension)",
-   "markdown": "| The Honourable Society of Amateur Lighthouse Keepers, Ltd.\n  Northern Branch.\n| 14 Quay Lane\n|\n| *Harbourtown*, ZZ 00123\n",
+   "markdown": "| The Honourable Society of Amateur Lighthouse Keepers Limited,\n  Northern Branch.\n| 14 Quay Lane\n|\n| *Harbourtown*, ZZ 00123\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -331,14 +333,21 @@
         },
         {
          "t": "Str",
-         "c": "Keepers,"
+         "c": "Keepers"
         },
         {
          "t": "Space"
         },
         {
          "t": "Str",
-         "c": "Ltd. Northern"
+         "c": "Limited,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Northern"
         },
         {
          "t": "Space"
@@ -402,9 +411,10 @@
      }
     ]
    },
-   "html": "<div class=\"line-block\">The Honourable Society of Amateur Lighthouse Keepers, Ltd. Northern Branch.<br />\n14 Quay Lane<br />\n<br />\n<em>Harbourtown</em>, ZZ 00123</div>\n"
+   "html": "<div class=\"line-block\">The Honourable Society of Amateur Lighthouse Keepers Limited, Northern Branch.<br />\n14 Quay Lane<br />\n<br />\n<em>Harbourtown</em>, ZZ 00123</div>\n"
   },
   {
+   "oracle": "markdown",
    "example": 3,
    "line": 43,
    "section": "Line blocks (extension)",

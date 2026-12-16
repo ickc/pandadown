@@ -33,24 +33,16 @@ fn word_end(s: &str, i: usize) -> usize {
     j
 }
 
-/// One `{...}` group at `s[i]` (`{`): its attributes and end. In pfm
-/// (`pfm`), `{}` is one too, and a class starts with a letter (pandoc's
-/// markdown).
-fn parse_group(s: &str, i: usize, pfm: bool) -> Option<(Attributes, usize)> {
+/// One `{...}` group at `s[i]` (`{`): its attributes and end.
+fn parse_group(s: &str, i: usize) -> Option<(Attributes, usize)> {
     let b = s.as_bytes();
     if b.get(i) != Some(&b'{') {
         return None;
     }
     let mut j = skip_ws(b, i + 1);
-    if pfm && b.get(j) == Some(&b'}') {
-        return Some((Vec::new(), j + 1));
-    }
     let mut out = Vec::new();
     loop {
-        let (a, end) = match pfm {
-            true => pfm_attribute(s, j)?,
-            false => parse_attribute(s, j)?,
-        };
+        let (a, end) = parse_attribute(s, j)?;
         out.push(a);
         j = end;
         let k = skip_ws(b, j);
@@ -64,11 +56,10 @@ fn parse_group(s: &str, i: usize, pfm: bool) -> Option<(Attributes, usize)> {
     }
 }
 
-/// Attributes at `s[i]`: one or more `{...}` groups, back to back (in
-/// pfm, `pfm`, a group may be empty).
-pub(crate) fn parse_attributes(s: &str, i: usize, pfm: bool) -> Option<(Attributes, usize)> {
-    let (mut attrs, mut end) = parse_group(s, i, pfm)?;
-    while let Some((more, e)) = parse_group(s, end, pfm) {
+/// Attributes at `s[i]`: one or more `{...}` groups, back to back.
+pub(crate) fn parse_attributes(s: &str, i: usize) -> Option<(Attributes, usize)> {
+    let (mut attrs, mut end) = parse_group(s, i)?;
+    while let Some((more, e)) = parse_group(s, end) {
         attrs.extend(more);
         end = e;
     }
@@ -147,135 +138,6 @@ fn id_attribute(s: &str, i: usize) -> Option<((String, String), usize)> {
         return None;
     }
     Some((("id".into(), scan::unescape_entities(&s[i + 1..j])), j))
-}
-
-/// One attribute at `s[i]` as pfm reads it: `("id", v)`, `("class", v)` or
-/// `(key, value)`, and where it ends; None if there is none at `i`.
-///
-/// The clean room's site `pfm-attributes`: cleanroom/contracts/pfm-attributes.md.
-fn pfm_attribute(s: &str, i: usize) -> Option<((String, String), usize)> {
-    let b = s.as_bytes();
-    // a name: letters and digits of any script (Haskell's isAlphaNum, not
-    // marks) and `-_:.`; a class's and a key's begin with a letter
-    let name_end = |j: usize| {
-        let mut e = j;
-        for c in s[j..].chars() {
-            if !(scan::is_alnum(c) || matches!(c, '-' | '_' | ':' | '.')) {
-                break;
-            }
-            e += c.len_utf8();
-        }
-        e
-    };
-    let letter_at = |j: usize| {
-        s[j..]
-            .chars()
-            .next()
-            .is_some_and(|c| scan::is_alnum(c) && !c.is_numeric())
-    };
-    match *b.get(i)? {
-        b'#' => {
-            let e = name_end(i + 1);
-            (e > i + 1).then(|| (("id".into(), s[i + 1..e].to_owned()), e))
-        }
-        b'.' if letter_at(i + 1) => {
-            let e = name_end(i + 1);
-            Some((("class".into(), s[i + 1..e].to_owned()), e))
-        }
-        // (`-x` is none: the group then needs whitespace or `}` after `-`)
-        b'-' => Some((("class".into(), "unnumbered".into()), i + 1)),
-        _ if letter_at(i) => {
-            let e = name_end(i);
-            if b.get(e) != Some(&b'=') {
-                return None;
-            }
-            let key = s[i..e].to_owned();
-            let v = e + 1;
-            // a quoted value, else (an unclosed quote, one followed by
-            // whitespace) a bare one, from the quote on
-            let (value, end) = match b.get(v) {
-                Some(&q @ (b'"' | b'\'')) => {
-                    quoted_value(s, v + 1, q).unwrap_or_else(|| attribute_value(s, v, None))
-                }
-                _ => attribute_value(s, v, None),
-            };
-            Some(((key, value), end))
-        }
-        _ => None,
-    }
-}
-
-/// A value in quotes `q`, its text from `s[i]` on: not beginning with
-/// whitespace, and closed before a blank line; its text and the end after
-/// the closing quote.
-fn quoted_value(s: &str, i: usize, q: u8) -> Option<(String, usize)> {
-    if matches!(
-        s.as_bytes().get(i),
-        None | Some(b' ' | b'\t' | b'\n' | b'\r')
-    ) {
-        return None;
-    }
-    let (value, end) = attribute_value(s, i, Some(q));
-    (s.as_bytes().get(end) == Some(&q)).then_some((value, end + 1))
-}
-
-/// An attribute's value from `s[i]` on: in quotes `quote` (to the closing
-/// quote, which is not read: the end is at it, or wherever the value
-/// failed), or bare (`None`: to whitespace or `}`). A backslash escapes
-/// ASCII punctuation and a space, and stays before anything else;
-/// entities are read (in a bare value too, as CommonMark's attributes
-/// read them: pandoc reads none there, a decided deviation); in quotes a
-/// line ending is a space, and a blank line ends the value (unclosed).
-fn attribute_value(s: &str, i: usize, quote: Option<u8>) -> (String, usize) {
-    let b = s.as_bytes();
-    let mut out = String::new();
-    let mut j = i;
-    while j < b.len() {
-        match (b[j], quote) {
-            (c, Some(q)) if c == q => break,
-            (b' ' | b'\t' | b'\n' | b'\r' | b'}', None) => break,
-            (b'\n', Some(_)) => {
-                // (a blank line: no closing quote is looked for after it)
-                let k = j
-                    + 1
-                    + b[j + 1..]
-                        .iter()
-                        .take_while(|&&c| c == b' ' || c == b'\t')
-                        .count();
-                if matches!(b.get(k), None | Some(b'\n')) {
-                    return (out, k);
-                }
-                out.push(' ');
-                j += 1;
-            }
-            (b'\\', _) => match b.get(j + 1) {
-                Some(&c) if c.is_ascii_punctuation() || c == b' ' => {
-                    out.push(char::from(c));
-                    j += 2;
-                }
-                _ => {
-                    out.push('\\');
-                    j += 1;
-                }
-            },
-            (b'&', _) => match scan::scan_entity(b, j) {
-                Some((text, len)) => {
-                    out.push_str(&text);
-                    j += len;
-                }
-                None => {
-                    out.push('&');
-                    j += 1;
-                }
-            },
-            _ => {
-                let c = s[j..].chars().next().expect("a character at a boundary");
-                out.push(c);
-                j += c.len_utf8();
-            }
-        }
-    }
-    (out, j)
 }
 
 /// An HTML attribute name (as commonmark-hs reads one) at `i`: its end.

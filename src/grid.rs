@@ -177,7 +177,7 @@ fn split_attrs(line: &str, width: usize) -> Option<(&str, Attributes)> {
         return None;
     }
     let t = rest.trim_start_matches(' ');
-    let (attrs, e) = parse_attributes(t, 0, true)?;
+    let (attrs, e) = parse_attributes(t, 0)?;
     (e == t.len() && !attrs.is_empty()).then_some((grid, attrs))
 }
 

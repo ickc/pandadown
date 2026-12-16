@@ -180,7 +180,12 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     // pfm with fancy_lists off: `#` is that extension's marker (pandoc's
     // manual; pandoc reads `#.` even so), and `1)` is CommonMark's
     (17, "pfm-fancy_lists", "#. a\n", "<p>#. a</p>\n"),
-    (17, "pfm-fancy_lists", "1) a\n", "<ol>\n<li>a</li>\n</ol>\n"),
+    (
+        17,
+        "pfm-fancy_lists",
+        "1) a\n",
+        "<ol type=\"1\">\n<li>a</li>\n</ol>\n",
+    ),
     // YAML that pandoc refuses (a key twice) is no metadata block: the
     // document is read without it
     (
@@ -227,7 +232,7 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         25,
         "pfm",
         "a   b\n--- ---\n1   2\n",
-        "<p>a b\n— —\n1 2</p>\n",
+        "<p>a b</p>\n<hr />\n<p>1 2</p>\n",
     ),
     // pfm: a YAML block only at the top
     (
@@ -262,13 +267,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "pfm",
         "[@b x*]\n",
         "<p><span class=\"citation\" data-cites=\"b\">[@b x*]</span></p>\n",
-    ),
-    // pfm: an inline comment does not cross a blank line
-    (
-        51,
-        "pfm",
-        "a\n<!-- b\n\nc -->\n",
-        "<p>a\n&lt;!– b</p>\n<p>c –&gt;</p>\n",
     ),
     // pfm: a div's closing fence is at least as long as its opening one
     (
@@ -346,21 +344,20 @@ fn as_pandoc() {
             "[a <span>b</span>]\n\n[a <span>b</span>]: /u\n",
             "<p><a href=\"/u\">a <span>b</span></a></p>\n",
         ),
-        // pfm: a backslash before a no-break space
-        ("pfm", "a\\\u{a0}x\n", "<p>a\u{a0}x</p>\n"),
+        // pfm with all_symbols_escapable: a backslash before a no-break
+        // space
+        (
+            "pfm+all_symbols_escapable",
+            "a\\\u{a0}x\n",
+            "<p>a\u{a0}x</p>\n",
+        ),
         // pfm: a grid table on an item's first line
         (
             "pfm",
             "- +---+\n  | a |\n  +---+\n",
             "<ul>\n<li><table>\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table></li>\n</ul>\n",
         ),
-        // pfm: reference definitions before a term are no part of it,
-        // and one over two lines still lets a heading follow
-        (
-            "pfm",
-            "[a]: /u\nterm\n: def\n\n[a]\n",
-            "<dl>\n<dt>term</dt>\n<dd>\ndef\n</dd>\n</dl>\n<p><a href=\"/u\">a</a></p>\n",
-        ),
+        // pfm: a reference definition over two lines lets a heading follow
         (
             "pfm",
             "[b]:\n-v\n# h\n\n[b]\n",
@@ -372,35 +369,12 @@ fn as_pandoc() {
             "| a | b |\n|---|---|\n| \\$a | b$ |\n",
             "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>$a</td>\n<td>b$</td>\n</tr>\n</tbody>\n</table>\n",
         ),
-        // pfm, found in real documents (issue #22): a note's
-        // definition does not interrupt a paragraph (but follows another
-        // note's line); `a.` starts a sublist under an item's paragraph;
-        // a definition another follows at once is plain
-        (
-            "pfm",
-            "text\n[^1]:\n\n[^1]: note\n[^2]: two\n\nx[^2]\n",
-            "<p>text\n<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a>:</p>\n\
-             <p>x<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></p>\n\
-             <section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n\
-             <li id=\"fn1\"><p>note<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n\
-             <li id=\"fn2\"><p>two<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n",
-        ),
-        (
-            "pfm",
-            "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
-            "<ol type=\"1\">\n<li>In:\n<ol type=\"a\">\n<li>each</li>\n<li>for</li>\n</ol></li>\n<li>The</li>\n</ol>\n",
-        ),
-        (
-            "pfm",
-            "T\n\n: d1,\n:   d2\n\nx\n",
-            "<dl>\n<dt>T</dt>\n<dd>\nd1,\n</dd>\n<dd>\n<p>d2</p>\n</dd>\n</dl>\n<p>x</p>\n",
-        ),
-        // pfm with fancy_lists off: a list's numbering is the writer's
-        // (no `type`); with startnum off, it starts at 1
+        // pfm with fancy_lists off: CommonMark's lists; with startnum off,
+        // a list starts at 1
         (
             "pfm-fancy_lists",
             "3. a\n",
-            "<ol start=\"3\">\n<li>a</li>\n</ol>\n",
+            "<ol start=\"3\" type=\"1\">\n<li>a</li>\n</ol>\n",
         ),
         (
             "pfm-startnum",

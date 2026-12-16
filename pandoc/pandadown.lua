@@ -3,9 +3,12 @@
 --
 --     pandoc -f pandadown.lua+smart-citations --citeproc -o out.docx in.md
 --
--- pandadown reads pfm (pandoc's markdown on CommonMark's rules: pandadown's
--- DESIGN.md), with the extensions pandoc is given; pfm has markdown's 74,
--- with markdown's defaults but simple and multiline tables, which pfm
+-- pandadown reads pfm (commonmark_x with pandoc's markdown's extensions
+-- that commonmark_x lacks: pandadown's DESIGN.md), with the extensions
+-- pandoc is given; pfm has markdown's 74 and commonmark's `attributes`,
+-- with markdown's defaults but commonmark_x's dialect (the four dialect
+-- rules off, lists_without_preceding_blankline on), commonmark_x's alerts,
+-- emoji and attributes on, and no simple or multiline tables, which pfm
 -- doesn't read. pfm's own extensions are on unless turned off:
 -- table_width_attributes (tables' widths from a `widths` attribute),
 -- grid_tables_x (bodies and attributes in grid tables) and
@@ -16,25 +19,25 @@
 -- by the environment variable PANDADOWN. It hands pandoc the document as
 -- pandoc's JSON.
 --
--- Not passed on: pandoc's --abbreviations file (pandadown uses pandoc's
--- default list), and the input files' names (rebase_relative_paths).
+-- Not passed on: the input files' names (rebase_relative_paths).
 
 Extensions = {
   abbreviations = 'disable',
-  alerts = 'disable',
-  all_symbols_escapable = 'enable',
+  alerts = 'enable',
+  all_symbols_escapable = 'disable',
   angle_brackets_escapable = 'disable',
   ascii_identifiers = 'disable',
+  attributes = 'enable',
   auto_identifiers = 'enable',
   autolink_bare_uris = 'disable',
   backtick_code_blocks = 'enable',
-  blank_before_blockquote = 'enable',
-  blank_before_header = 'enable',
+  blank_before_blockquote = 'disable',
+  blank_before_header = 'disable',
   bracketed_spans = 'enable',
   citations = 'enable',
   definition_lists = 'enable',
   east_asian_line_breaks = 'disable',
-  emoji = 'disable',
+  emoji = 'enable',
   escaped_line_breaks = 'enable',
   example_lists = 'enable',
   fancy_lists = 'enable',
@@ -58,7 +61,7 @@ Extensions = {
   latex_macros = 'enable',
   line_blocks = 'enable',
   link_attributes = 'enable',
-  lists_without_preceding_blankline = 'disable',
+  lists_without_preceding_blankline = 'enable',
   literate_haskell = 'disable',
   mark = 'disable',
   markdown_attribute = 'disable',

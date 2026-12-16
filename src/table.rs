@@ -334,10 +334,9 @@ impl Src<'_> {
                 width: w,
             })
             .collect();
-        let md = self.ext.is_pfm();
         for (r, &(s, e)) in rows.iter().enumerate() {
             let text = &self.body[s..e];
-            let spans = block::pipe_cell_spans(text, md).unwrap_or_default();
+            let spans = block::pipe_cell_spans(text).unwrap_or_default();
             for c in 0..ncols {
                 let mut cell = Cell::empty(r, c);
                 if let Some(&(a, b)) = spans.get(c) {
@@ -687,12 +686,11 @@ impl Table {
             return Err(m);
         }
         let ncols = self.columns.len();
-        let md = self.extensions.is_pfm();
         let texts: Vec<String> = self
             .cells
             .iter()
             .map(|c| match self.kind {
-                TableKind::Grid => escape_pipes(&c.text, md),
+                TableKind::Grid => escape_pipes(&c.text),
                 TableKind::Pipe => c.text.clone(),
             })
             .collect();
@@ -732,8 +730,8 @@ struct Plan {
 }
 
 /// A pipe cell's text with a backslash before each `|` that would end it.
-fn escape_pipes(text: &str, md: bool) -> String {
-    let seps = block::pipe_separators(text, md);
+fn escape_pipes(text: &str) -> String {
+    let seps = block::pipe_separators(text);
     if seps.is_empty() {
         return text.to_owned();
     }
@@ -794,8 +792,7 @@ fn block_text_or(text: &str, ext: Extensions) -> Option<String> {
 /// Whether a grid cell's text reads as the same inlines in a pipe table's
 /// cell (with its `|` escaped).
 fn reads_as_pipe_cell(text: &str, ext: Extensions) -> bool {
-    let md = ext.is_pfm();
-    pipe_cell(&escape_pipes(text, md), ext) == grid_cell(text, ext)
+    pipe_cell(&escape_pipes(text), ext) == grid_cell(text, ext)
 }
 
 /// A one-line text as a pipe table's cell reads it.

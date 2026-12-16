@@ -2653,17 +2653,6 @@ impl Writer {
                 out.push_str(&format!("&#{};", c as u32));
                 continue;
             }
-            // smart: after an abbreviation (`Mr.`), a no-break space is a
-            // space, which reads back as one
-            if c == '\u{a0}'
-                && !self.generous
-                && self.ext.has(Extension::Smart)
-                && next.is_some_and(|n| !n.is_whitespace())
-                && ends_with_abbreviation(out)
-            {
-                out.push(' ');
-                continue;
-            }
             // a no-break (or other Unicode) space as an entity: it reads back
             // the same, and does not stop emphasis or quotes from flanking
             if !c.is_ascii() && crate::scan::is_unicode_space(c) {
@@ -2815,16 +2804,6 @@ impl Writer {
                         let after = rest.iter().take_while(|&&x| x == '.').count();
                         before + 1 + after >= 3
                     }
-                    || has(Extension::Smart)
-                        && (next.is_some_and(|n| n.is_ascii_whitespace())
-                            || next.is_none() && self.before_attrs)
-                        && {
-                            // an abbreviation (`al.`), which pandoc's markdown
-                            // follows with a no-break space, where pfm may not
-                            let word = tail.rsplit(char::is_whitespace).next().unwrap_or("");
-                            let word = format!("{word}.");
-                            crate::inline::ABBREVIATIONS.contains(&word.as_str())
-                        }
             }
             ')' => marker,
             // `(@)`, `(a)`: a list marker
@@ -3661,18 +3640,6 @@ fn aligned_pipe(t: &panir::Table, rows: &[Vec<String>]) -> String {
     aligns.resize(n, Alignment::AlignDefault);
     let widths = crate::write_table::pipe_widths(&vec![1; n], &rows);
     crate::write_table::draw_pipe(&widths, &aligns, &rows)
-}
-
-/// Does `out` end with one of pandoc's abbreviations (`Mr.`), a word?
-fn ends_with_abbreviation(out: &str) -> bool {
-    let mut from = out.len().saturating_sub(12);
-    while !out.is_char_boundary(from) {
-        from -= 1;
-    }
-    let word = out[from..].rsplit(char::is_whitespace).next().unwrap_or("");
-    // (a word after a bracket or a parenthesis: `[p. 3]`)
-    let word = word.trim_start_matches(['[', '(', '"', '\'', '\u{201c}', '\u{2018}']);
-    crate::inline::ABBREVIATIONS.contains(&word)
 }
 
 /// Soft breaks as spaces, adjacent `Str`s as one.

@@ -114,7 +114,7 @@ const ALL: [(Extension, &str, bool, bool); 82] = [
         true,
     ),
     (AsciiIdentifiers, "ascii_identifiers", true, true),
-    (Attributes, "attributes", true, false),
+    (Attributes, "attributes", true, true),
     (AutoIdentifiers, "auto_identifiers", false, true),
     (AutolinkBareUris, "autolink_bare_uris", true, true),
     (BacktickCodeBlocks, "backtick_code_blocks", false, true),
@@ -337,14 +337,14 @@ impl Extensions {
     /// table_captions_x); smart_x makes primes after digits. pfm's own
     /// table_syntax is off.
     pub const PFM: Extensions = Extensions::of(&[
-        AllSymbolsEscapable,
+        Alerts,
+        Attributes,
         AutoIdentifiers,
         BacktickCodeBlocks,
-        BlankBeforeBlockquote,
-        BlankBeforeHeader,
         BracketedSpans,
         Citations,
         DefinitionLists,
+        Emoji,
         EscapedLineBreaks,
         ExampleLists,
         FancyLists,
@@ -363,6 +363,7 @@ impl Extensions {
         LatexMacros,
         LineBlocks,
         LinkAttributes,
+        ListsWithoutPrecedingBlankline,
         MarkdownInHtmlBlocks,
         NativeDivs,
         NativeSpans,
@@ -551,12 +552,13 @@ mod tests {
         assert!(Extensions::from_format("markdown").is_err());
         assert!(Extensions::from_format("gfm+nope").is_err());
         assert!(Extensions::from_format("commonmark+citations").is_err());
-        assert!(Extensions::from_format("pfm+attributes").is_err());
+        assert!(Extensions::from_format("pfm-attributes").is_ok());
+        assert!(Extensions::from_format("pfm+sourcepos").is_err());
         let p = Extensions::from_format("pfm-citations+mark").unwrap();
         assert!(p.is_pfm() && !p.has(Citations) && p.has(Mark) && p.has(Smart));
-        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 79);
+        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 80);
         assert_eq!(Extension::all().filter(|e| e.for_commonmark()).count(), 30);
-        assert_eq!(Extensions::PFM.iter().count(), 49);
+        assert_eq!(Extensions::PFM.iter().count(), 50);
         assert!(Extensions::from_format("pfm-simple_tables-multiline_tables").is_ok());
         assert_eq!(
             Extensions::from_format("pfm+simple_tables"),

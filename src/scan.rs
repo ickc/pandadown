@@ -775,31 +775,3 @@ pub(crate) fn unescape_entities(s: &str) -> String {
     out.push_str(&s[start..]);
     out
 }
-
-/// pfm: a link's destination with the characters markdown does not keep
-/// as they are percent-encoded.
-///
-/// The clean room's site `percent-encoding`: cleanroom/contracts/percent-encoding.md.
-pub fn percent_encode_destination(url: &str) -> String {
-    // whitespace in Haskell's sense (ASCII's six, the no-break space and
-    // Zs; not U+0085, U+2028 or a zero-width space), and ten ASCII
-    // characters; `%` is kept, so encoding twice changes nothing
-    let encoded = |c: char| {
-        matches!(c, '<' | '>' | '|' | '"' | '{' | '}' | '[' | ']' | '^' | '`')
-            || is_unicode_space(c)
-    };
-    let mut out = String::with_capacity(url.len());
-    let mut buf = [0u8; 4];
-    for c in url.chars() {
-        if encoded(c) {
-            for b in c.encode_utf8(&mut buf).bytes() {
-                out.push('%');
-                out.push(char::from(b"0123456789ABCDEF"[usize::from(b >> 4)]));
-                out.push(char::from(b"0123456789ABCDEF"[usize::from(b & 15)]));
-            }
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}

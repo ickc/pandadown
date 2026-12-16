@@ -504,6 +504,96 @@ generator: 74,889 of 100,000 once) written as grid tables, the same AST,
 a fixed point, and read without the extension, written with it as
 without. `linear_time_writer*` unchanged.
 
+### The writer's spec (2026-12-16)
+
+The writer's text is pinned byte for byte, not only its properties:
+`tests/data/writer/*.md`, in the specs' format (prose, then examples),
+each example an input and the exact text each flavour writes for it.
+After pfm 1.0 a change of style goes in with a changelog entry and the
+pinned examples' diff (Kolen, 2026-12-16).
+
+- **The files**: `style.md` (a row of "The writer's style" each),
+  `escaping.md` (each character and context of "Text is escaped only
+  where it would mean something", and what is not escaped), `reverse.md`
+  ("The rest is the reader's rules, run in reverse"), `pfm.md` (what the
+  pfm writer adds, "The pfm writer" in Phase 3), `tables.md` (a pipe
+  table, a grid table, `table-syntax=grid` kept, an HTML table in the
+  CommonMark flavours; `tests/table_writer.json` stays the table
+  writer's full set), `wrapping.md` (at 72 and 20 columns), `cannot.md`
+  (an example for each entry below).
+- **An example**: Markdown read by each flavour shown and written by the
+  same, or pandoc's JSON (`json`) where no reader makes the AST (a `Str`
+  with a space, `Underline`, two `Code` side by side). pfm and
+  commonmark_x are always shown, gfm and commonmark only where they
+  write otherwise than commonmark_x; `--wrap=preserve` unless the
+  example says. The format, in full, is in `tests/writer_spec.rs`.
+- **The test** (`tests/writer_spec.rs`): each file is written again from
+  its inputs and must come out byte for byte. Each written text must read
+  back to the input's AST (with wrapping, but for spaces and soft
+  breaks) and be a fixed point; where it is not, the example shows what
+  it reads back to (`. reads back`) and must name an entry below
+  (`cannot=N`) or a known fault (`issue=N`, an issue on pandadown, or
+  `t6`, one known before the spec). Both ways: every entry below has an
+  example, and every example names an entry that is there.
+- **A deliberate change** is one command, and the diff is the change:
+  `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`. Each changed
+  example is read before it is committed, and the pull request says why.
+
+### What the writer cannot write (2026-12-16)
+
+The closed list: an AST below is written as near as the format allows,
+and reads back otherwise. Each has its example in
+`tests/data/writer/cannot.md` (input, text written, what reads back);
+"pandoc only" marks those that pandadown reads back as they were, and
+pandoc's markdown does not.
+
+1. **An inline HTML tag over several lines** (pfm; pandoc only): `a
+   <script` then `src="x">`: pandoc ends the paragraph at a block tag
+   mid-paragraph and reads the rest as a raw block, and the tag cannot be
+   a raw code span (its line ending would be a space). In the private
+   corpus, MultiMarkdown headers read as a paragraph (`HTML Header:
+   <script ...>`); a `<script>` block over several lines at a line's
+   start is written and read back (2026-10-16).
+2. **An example reference** (pfm): the AST has its number, not its label,
+   so it is written as the number; a reference before its list was read
+   as a citation first, so the citations after it lose a note number.
+3. **Table widths, with table_width_attributes off** (pfm): pandoc's
+   widths come from the drawing, and the writer draws a table for its
+   text.
+4. **A space or line ending in a superscript or subscript** (pfm; pandoc
+   only): pandoc's markdown has only a no-break space there; the writer
+   writes the space for pfm, and pandoc reads text (Kolen, 2026-10-16).
+5. **A quotation in single quotes right after emphasis** (`*c*'d'`; pfm;
+   pandoc only): pandoc's markdown opens no quote there.
+6. **Math with a `%` before its closer** (`$\sim 120%$`; pfm,
+   commonmark_x): a TeX comment there, so no math, for pandoc (since
+   3.12.1) and pfm (since pandoc 3.14: "pandoc 3.14" below).
+7. **Two code spans side by side** (`[Code "a", Code "b"]`; every
+   flavour): their backticks would meet, and nothing between them reads
+   as nothing (pandoc's writer writes `` `a``b` `` too, one span).
+8. **An image alone in a tight list's item that is not a figure** (pfm):
+   it reads as one (pandoc's markdown too).
+9. **A heading over several lines** (pfm; pandoc only): written as a
+   setext heading, which pfm reads as CommonMark does and pandoc's
+   markdown reads only on one line.
+10. **Raw TeX over several lines first in a paragraph** (pfm): there it
+    would read as a raw block, so it is written in a raw code span, where
+    its line endings read as spaces.
+11. **Display math that ends in a backslash** (pfm, commonmark_x): `$$a\$$`
+    has no closer.
+12. **Emphasis inside emphasis that opens mid-word** (`o*b***b*o*`; the
+    CommonMark flavours): the rule of three leaves no closer to match,
+    and `_` cannot open mid-word; so spec example 417's
+    `foo******bar*********baz`, which `tests/roundtrip.rs` leaves out.
+13. **A paragraph that is one soft break** (the CommonMark flavours):
+    `&#10;` would be text; an empty paragraph is what is written.
+14. **A heading that begins with a line ending** (every flavour): the
+    heading's text is trimmed.
+15. **An AST that no reader of the flavour makes**: a `Str` with a space,
+    `Underline` or a line block in the CommonMark flavours (pfm reads
+    them all), and an empty task item's paragraph in a loose list
+    ("reverse.md"). The writer writes them as near as the format allows.
+
 ## Extensions
 
 `Extensions` is a 128-bit set (82 names) and a dialect flag (pfm or

@@ -1,0 +1,254 @@
+## What the writer cannot write
+
+An example for each entry of DESIGN.md's "What the writer cannot write",
+numbered as there (`cannot=N`): the input, the text written, and what it
+reads back to. `pandoc` marks an entry where pandadown reads the text
+back as it was and pandoc's markdown does not. The format is
+`tests/writer_spec.rs`'s; `--wrap=preserve`.
+
+### 1. An inline HTML tag over several lines
+
+pandoc reads `a`, then the `<script` line and the rest as a raw HTML
+block:
+
+```````````````````````````````` example flavours=pfm cannot=1 pandoc
+a <script
+src="x"></script> b
+. pfm
+a <script
+src="x">`</script>`{=html} b
+````````````````````````````````
+
+### 2. An example reference
+
+A reference before its list was read as a citation first, which took a
+note number; written as its number, it takes none:
+
+```````````````````````````````` example flavours=pfm cannot=2
+See (@a) and [@k].
+
+(@a) One.
+. pfm
+See (1) and [@k].
+
+(@) One.
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"See"},{"t":"Space"},{"t":"Str","c":"(1)"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"k","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@k]"}]]},{"t":"Str","c":"."}]},{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"One."}]}]]]}]
+````````````````````````````````
+
+### 3. Table widths, with table_width_attributes off
+
+```````````````````````````````` example flavours=pfm-table_width_attributes cannot=3
++---------------+---------------+--------------------+
+| Tool          | Weight        | Uses               |
++===============+===============+====================+
+| Hammer        | 0.8 kg        | - driving nails    |
+|               |               | - pulling nails    |
++---------------+---------------+--------------------+
+. pfm-table_width_attributes
++--------+--------+-----------------+
+| Tool   | Weight | Uses            |
++========+========+=================+
+| Hammer | 0.8 kg | - driving nails |
+|        |        | - pulling nails |
++--------+--------+-----------------+
+. reads back
+[{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidth","c":0.125}],[{"t":"AlignDefault"},{"t":"ColWidth","c":0.125}],[{"t":"AlignDefault"},{"t":"ColWidth","c":0.25}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Tool"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Weight"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Uses"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Hammer"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"0.8"},{"t":"Space"},{"t":"Str","c":"kg"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"driving"},{"t":"Space"},{"t":"Str","c":"nails"}]}],[{"t":"Plain","c":[{"t":"Str","c":"pulling"},{"t":"Space"},{"t":"Str","c":"nails"}]}]]}]]]]]]],[["",[],[]],[]]]}]
+````````````````````````````````
+
+### 4. A space in a superscript or subscript
+
+pandoc reads text:
+
+```````````````````````````````` example flavours=pfm cannot=4 pandoc
+^a b^ and ~c d~
+. pfm
+^a b^ and ~c d~
+````````````````````````````````
+
+### 5. A quotation in single quotes right after emphasis
+
+pandoc reads an apostrophe and a closing quote:
+
+```````````````````````````````` example flavours=pfm cannot=5 pandoc
+*c*'d'
+. pfm
+*c*'d'
+````````````````````````````````
+
+### 6. Math with a `%` before its closer
+
+```````````````````````````````` example json flavours=pfm,commonmark_x cannot=6
+[{"t":"Para","c":[{"t":"Math","c":[{"t":"InlineMath"},"\\sim 120%"]}]}]
+. pfm
+$\sim 120%$
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"$"},{"t":"RawInline","c":["tex","\\sim "]},{"t":"Str","c":"120%$"}]}]
+. written again
+\$\sim 120%\$
+. commonmark_x
+$\sim 120%$
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"$\\sim"},{"t":"Space"},{"t":"Str","c":"120%$"}]}]
+. written again
+\$\sim 120%\$
+````````````````````````````````
+
+### 7. Two code spans side by side
+
+```````````````````````````````` example json cannot=7
+[{"t":"Para","c":[{"t":"Code","c":[["",[],[]],"a"]},{"t":"Code","c":[["",[],[]],"b"]}]}]
+. pfm commonmark_x
+`a``b`
+. reads back
+[{"t":"Para","c":[{"t":"Code","c":[["",[],[]],"a``b"]}]}]
+. written again
+```a``b```
+````````````````````````````````
+
+### 8. An image alone in a tight list's item that is not a figure
+
+```````````````````````````````` example json flavours=pfm cannot=8
+[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]
+. pfm
+- ![a](b.png)
+. reads back
+[{"t":"BulletList","c":[[{"t":"Figure","c":[["",[],[]],[null,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]],[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]]}]
+````````````````````````````````
+
+### 9. A heading over several lines
+
+pandoc reads a paragraph `a`, and `b` as a heading:
+
+```````````````````````````````` example flavours=pfm cannot=9 pandoc
+a
+b
+===
+. pfm
+a
+b
+===
+````````````````````````````````
+
+### 10. Raw TeX over several lines first in a paragraph
+
+```````````````````````````````` example flavours=pfm cannot=10
+\begin{x}
+a
+\end{x} b
+. pfm
+`\begin{x}
+a
+\end{x}`{=tex} b
+. reads back
+[{"t":"Para","c":[{"t":"RawInline","c":["tex","\\begin{x} a \\end{x}"]},{"t":"Space"},{"t":"Str","c":"b"}]}]
+. written again
+`\begin{x} a \end{x}`{=tex} b
+````````````````````````````````
+
+### 11. Display math that ends in a backslash
+
+```````````````````````````````` example json flavours=pfm,commonmark_x cannot=11
+[{"t":"Para","c":[{"t":"Math","c":[{"t":"DisplayMath"},"a\\"]}]}]
+. pfm commonmark_x
+$$a\$$
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"$"},{"t":"Math","c":[{"t":"InlineMath"},"a\\$"]}]}]
+. written again
+\$$a\$$
+````````````````````````````````
+
+### 12. Emphasis inside emphasis that opens mid-word
+
+```````````````````````````````` example flavours=commonmark_x,gfm,commonmark cannot=12
+o*b***b*o*
+. commonmark_x
+o*b*b*o*
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"o"},{"t":"Emph","c":[{"t":"Str","c":"b"}]},{"t":"Str","c":"b"},{"t":"Emph","c":[{"t":"Str","c":"o"}]}]}]
+````````````````````````````````
+
+### 13. A paragraph that is one soft break
+
+```````````````````````````````` example json flavours=commonmark_x,gfm,commonmark cannot=13
+[{"t":"Para","c":[{"t":"SoftBreak"}]}]
+. commonmark_x
+[_]: #
+{.empty}
+
+. reads back
+[{"t":"Para","c":[]}]
+. written again
+[_]: #
+{.empty}
+. gfm commonmark
+
+
+. reads back
+[]
+. written again
+````````````````````````````````
+
+### 14. A heading that begins with a line ending
+
+```````````````````````````````` example json cannot=14
+[{"t":"Header","c":[2,["a",[],[]],[{"t":"SoftBreak"},{"t":"Str","c":"a"}]]}]
+. pfm gfm
+
+a
+---
+. reads back
+[{"t":"Header","c":[2,["a",[],[]],[{"t":"Str","c":"a"}]]}]
+. written again
+## a
+. commonmark_x
+
+a {#a}
+---
+. reads back
+[{"t":"Header","c":[2,["a",[],[]],[{"t":"Str","c":"a"}]]}]
+. written again
+## a
+. commonmark
+
+a
+---
+. reads back
+[{"t":"Header","c":[2,["",[],[]],[{"t":"Str","c":"a"}]]}]
+. written again
+## a
+````````````````````````````````
+
+### 15. An AST that no reader of the flavour makes
+
+A `Str` with a space, `Underline` and a line block, which pfm reads (the
+first two from `&#32;` and `[u]{.underline}`) and the CommonMark
+flavours do not:
+
+```````````````````````````````` example json cannot=15
+[{"t":"Para","c":[{"t":"Str","c":"a b"},{"t":"Space"},{"t":"Underline","c":[{"t":"Str","c":"u"}]}]},{"t":"LineBlock","c":[[{"t":"Str","c":"c"}],[{"t":"Str","c":"d"}]]}]
+. pfm
+a&#32;b [u]{.underline}
+
+| c
+| d
+. commonmark_x
+a b [u]{.underline}
+
+c\
+d
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"},{"t":"Space"},{"t":"Span","c":[["",["underline"],[]],[{"t":"Str","c":"u"}]]}]},{"t":"Para","c":[{"t":"Str","c":"c"},{"t":"LineBreak"},{"t":"Str","c":"d"}]}]
+. gfm commonmark
+a b [u]{.underline}
+
+c\
+d
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"},{"t":"Space"},{"t":"Str","c":"[u]{.underline}"}]},{"t":"Para","c":[{"t":"Str","c":"c"},{"t":"LineBreak"},{"t":"Str","c":"d"}]}]
+. written again
+a b \[u]\{.underline}
+
+c\
+d
+````````````````````````````````

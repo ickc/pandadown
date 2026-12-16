@@ -102,7 +102,11 @@ def same(a, b) -> bool:
 
 def cmx(text: str, fmt: str):
     """pandoc's commonmark_x on a pfm format (pfm's base), with pandoc's
-    identifiers (gen_expected.oracle_ast); None where it refuses."""
+    identifiers (gen_expected.oracle_ast); None where it refuses, and with
+    raw_html off, which pandoc's commonmark readers do not switch (they
+    read raw HTML still)."""
+    if "-raw_html" in fmt:
+        return None
     from gen_expected import oracle_ast
 
     try:
@@ -259,6 +263,51 @@ def cmx_extensions(state):
 
 
 CMX_ONLY = ["attributes", "alerts", "emoji"]
+
+
+def switched_off(e: str, f: str) -> bool:
+    """Whether the format turns extension `e` off (`-grid_tables` is not
+    `-grid_tables_x`)."""
+    return re.search(rf"-{e}(?!\w)", f) is not None
+
+
+PIPE_ROW = re.compile(r"(?m)^[^\n|]*\|.*$")
+CODE_OR_MATH = re.compile(r"(`+)(?:(?!\1).)+?\1|\$(?!\s)[^$\n]*?(?<!\s)\$")
+
+
+def pipe_bars(state):
+    """The dialect: pfm splits a pipe table's cell at a `|` in code or
+    math (commonmark_x's: the row is split before its inlines are read),
+    pandoc's markdown does not. Each such `|` written `\\|` (which both
+    read as one cell; the convention `pipe_escapes` drops the backslash),
+    where that changes pfm's reading and pfm reads the syntax both share
+    as commonmark_x."""
+    text, f, o = state
+    if "-pipe_tables" in f or "|" not in text:
+        return None
+
+    def bars(m):
+        return CODE_OR_MATH.sub(lambda k: re.sub(r"(?<!\\)\|", r"\\|", k.group()), m.group())
+
+    t = PIPE_ROW.sub(bars, text)
+    if t == text or same(pfm(t, f), pfm(text, f)):
+        return None
+    c = cmx_syntax(f)
+    if pfm(text, c) != cmx(text, c):
+        return None
+    return ["dialect"], (t, f, o)
+
+
+def markdown_offs(f: str) -> str:
+    """cmx_syntax's offs that pandoc's markdown has (EXTENSIONS.md's `new`
+    kind), for its oracle."""
+    from gen_expected import extension_table
+
+    return "".join(
+        f"-{n}"
+        for n, (on, kind) in extension_table().items()
+        if kind == "new" and on and n != "auto_identifiers" and not re.search(rf"[-+]{n}(?!\w)", f)
+    )
 
 
 # markdown's dialect, by the four switches (DEVIATIONS.md, "pfm against
@@ -635,6 +684,23 @@ def commonmark(state):
     c = cmx_syntax(f)
     if mine == pfm(text, c) and mine == cmx(text, c):
         return ["dialect"], None
+    # (pandoc's commonmark_x reads raw HTML with raw_html off too: where
+    # an earlier step turned it off, it is on again here, on both sides)
+    on = (lambda x: x.replace("-raw_html", "")) if "-raw_html" in f else (lambda x: x)
+    shared = pfm(text, on(c))
+    if (
+        shared is not None
+        and shared == cmx(text, on(c))
+        and not same(shared, pandoc(text, on(o + markdown_offs(f))))
+    ):
+        # on the syntax both share, pfm reads as commonmark_x and pandoc's
+        # markdown otherwise (an HTML block that holds what markdown reads
+        # as text, a list item's raw TeX that markdown's lazy line took
+        # in): the dialect, with markdown's own syntax then acting on what
+        # the two read otherwise. (A fault of pfm's in markdown's own
+        # syntax, in a piece where the dialect acts too, is not seen here:
+        # the steps of the known faults run before this one.)
+        return ["dialect"], None
     if as_cmjs(text, mine, smart):
         if as_cmjs(text, pandoc(text, "commonmark" + ("+smart" if smart else "")), smart):
             return ["dialect"], None  # commonmark-hs reads it so too
@@ -863,7 +929,7 @@ def shared_syntax(state):
         if t != text and a2 is not None and cite_marks(a2) == cite_marks(a) and cite_marks(b2) == cite_marks(b):
             text, changed = t, True
     for e, test in SHARED:
-        if f"-{e}" in f or f"-{e}" in o:
+        if switched_off(e, f) or switched_off(e, o):
             continue
         a, b = pfm(text, f), pandoc(text, o)
         if a is None or b is None:
@@ -903,11 +969,12 @@ STEPS = [
     metadata,
     cmx_extensions,
     smart,
+    pipe_bars,
+    cell_ids,
     commonmark,
     dialect_switches,
     shared_syntax,
     base,
-    cell_ids,
 ]
 
 
@@ -959,27 +1026,40 @@ def lines_of_blocks(text: str, fmt: str) -> list:
     return [r for r in json.loads(p.stdout) if r is not None]
 
 
+NOTE_REF = re.compile(r"\[\^([^\]\n]+)\](?!:)")
+# a note's definition: its line, and the indented or blank lines after it
+NOTE_DEF = re.compile(r"(?m)^ {0,3}\[\^([^\]\n]+)\]:.*\n(?:(?:[ \t]*\n)*(?: {4}|\t).*\n)*")
+
+
 def classify_pieces(text: str, fmt: str) -> tuple[list[str], bool]:
     """For a long document: classify, and where that leaves some of it
     unexplained, each run of top-level blocks that the two readings differ
-    in, by its own lines (and those between it and the block before), alone (`cargo build --release --example
-    blocks`). Explained if every piece is; a piece that reads the same
-    alone (it needs the rest of the document) is unexplained."""
-    found, ok, (t, f, o) = explain(text, fmt)
+    in (the document's own readings, in its format: not the state the
+    whole document's steps left), by its own lines (and those between it
+    and the block before), alone (`cargo build --release --example
+    blocks`); the metadata by its YAML blocks alone. Explained if every
+    piece is; a piece that reads the same alone (it needs the rest of the
+    document) is unexplained."""
+    found, ok, _ = explain(text, fmt)
     if ok:
         return found, ok
     import difflib
 
-    a, b = pfm(t, f), pandoc(t, o)
-    if a is None or b is None or a["meta"] != b["meta"]:
+    a, b = pfm(text, fmt), pandoc(text, oracle_of(fmt))
+    if a is None or b is None:
         return found, False
-    ab = [json.dumps(without_widths(x)) for x in a["blocks"]]
-    bb = [json.dumps(without_widths(x)) for x in b["blocks"]]
-    spans = lines_of_blocks(t, f)
+    ok = True
+    if normalise(a["meta"]) != normalise(b["meta"]):
+        yaml = "\n".join(m.group() for m in YAML_BLOCK.finditer(text))
+        more, ok, _ = explain(yaml, fmt) if yaml else ([], False, None)
+        found += [c for c in more if c not in found]
+        ok = ok and bool(more)
+    ab = [json.dumps(normalise(without_widths(x))) for x in a["blocks"]]
+    bb = [json.dumps(normalise(without_widths(x))) for x in b["blocks"]]
+    spans = lines_of_blocks(text, fmt)
     if len(spans) != len(ab):
         return found, False
-    lines = t.split("\n")
-    ok = True
+    lines = text.split("\n")
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ab, bb, autojunk=False).get_opcodes():
         if tag == "equal":
             continue
@@ -992,7 +1072,57 @@ def classify_pieces(text: str, fmt: str) -> tuple[list[str], bool]:
         # of their own, as reference definitions, go with the piece)
         start = spans[lo - 1][1] if lo > 0 else 0
         piece = "\n".join(lines[start : spans[hi - 1][1]]) + "\n"
-        more, piece_ok, _ = explain(piece, f)
+        more, piece_ok, _ = explain(piece, fmt)
+        if not more and piece_ok:
+            # the same alone: with the definitions of the notes it refers
+            # to, which may be far from it
+            labels = set(NOTE_REF.findall(piece))
+            defs = [m.group() for m in NOTE_DEF.finditer(text) if m.group(1) in labels]
+            if defs:
+                more, piece_ok, _ = explain(piece + "\n" + "\n".join(defs), fmt)
+        found += [c for c in more if c not in found]
+        if not more and piece_ok:
+            piece_ok = False  # the same alone: it needs the rest
+        ok = ok and piece_ok
+    return found, ok
+    import difflib
+
+    a, b = pfm(t, f), pandoc(t, o)
+    if a is None or b is None:
+        return found, False
+    ok = True
+    if normalise(a["meta"]) != normalise(b["meta"]):
+        # the metadata by its YAML blocks alone
+        yaml = "\n".join(m.group() for m in YAML_BLOCK.finditer(t))
+        more, ok, _ = explain(yaml, fmt) if yaml else ([], False, None)
+        found += [c for c in more if c not in found]
+        ok = ok and bool(more)
+    ab = [json.dumps(without_widths(x)) for x in a["blocks"]]
+    bb = [json.dumps(without_widths(x)) for x in b["blocks"]]
+    spans = lines_of_blocks(t, f)
+    if len(spans) != len(ab):
+        return found, False
+    lines = t.split("\n")
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ab, bb, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        # pfm's blocks i1..i2, and one more on each side where pfm has none
+        lo, hi = max(i1 - (i1 == i2), 0), min(max(i2, i1 + 1), len(spans))
+        if lo >= hi:
+            ok = False
+            continue
+        # (from the line after the block before: lines that make no block
+        # of their own, as reference definitions, go with the piece)
+        start = spans[lo - 1][1] if lo > 0 else 0
+        piece = "\n".join(lines[start : spans[hi - 1][1]]) + "\n"
+        more, piece_ok, _ = explain(piece, fmt)
+        if not more and piece_ok:
+            # the same alone: with the definitions of the notes it refers
+            # to, which may be far from it
+            labels = set(NOTE_REF.findall(piece))
+            defs = [m.group() for m in NOTE_DEF.finditer(text) if m.group(1) in labels]
+            if defs:
+                more, piece_ok, _ = explain(piece + "\n" + "\n".join(defs), fmt)
         found += [c for c in more if c not in found]
         if not more and piece_ok:
             piece_ok = False  # the same alone: it needs the rest

@@ -368,7 +368,13 @@ def oracle_ast(pandoc: str, fmt: str, oracle_name: str, md: str):
     ])
     text = run(pandoc, "json", json.dumps(doc), ["-t", "markdown-smart"])
     # (and without citations: pandoc's writer leaves a `@` in text bare)
-    read = "markdown-smart-citations" + ("+ascii_identifiers" if "+ascii_identifiers" in fmt else "")
+    # (and without raw TeX where the format has none: the writer's `\\`
+    # before a command in a superscript reads back as raw TeX)
+    read = (
+        "markdown-smart-citations"
+        + ("+ascii_identifiers" if "+ascii_identifiers" in fmt else "")
+        + ("-raw_tex" if "-raw_tex" in fmt else "")
+    )
     theirs = headers(json.loads(run(pandoc, read, text, ["-t", "json"])), [])
     if len(theirs) != len(mine):
         print(f"{fmt}: the headings of {md!r} read back otherwise", file=sys.stderr)

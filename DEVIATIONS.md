@@ -775,4 +775,14 @@ entries above that are commonmark_x's skipped by their patterns, and
 pandoc's `#.` items, which pfm keeps). On seeds 1, 2 and 3: 0 of 3,000
 differ each.
 
-The private corpus (974 files): CORPUS-COUNTS.
+The private corpus (974 files, 2026-12-16): 499 differ from pandoc's
+markdown (70 before the change of base), none unexplained and none
+sorted by hand (before it, 11 were): commonmark_x's AST conventions in
+304 files (293 of them nothing else), commonmark_x's dialect in 202 (167
+nothing else), smart_x 14, 53 8, #65 7, attributes 6, emoji 1, 25 1.
+Between `main`'s build and this one, 488 files read otherwise: 325 only
+by the AST conventions, 63 in their inlines with the same block
+structure, and 100 in their block structure (all of the dialect: a list,
+heading, block quote, HTML comment or block that interrupts a paragraph,
+a setext heading); those 100 are listed privately, to be rewritten so
+that pfm and pandoc's markdown read them alike.

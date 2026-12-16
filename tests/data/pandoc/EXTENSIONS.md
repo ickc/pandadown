@@ -20,6 +20,11 @@ and table_syntax (off). Each one is of one kind:
   off.
 - **pfm**: pfm's own, not pandoc's.
 
+commonmark's `attributes` is no pfm extension: pfm has markdown's four,
+header_attributes, fenced_code_attributes, inline_code_attributes and
+link_attributes (with bracketed_spans and fenced_divs), and attributes
+anywhere else, attribute blocks too, are text (`core.md`, "Attributes").
+
 Within a kind, the order is the order of work.
 
 | extension | default | kind | note |
@@ -58,7 +63,7 @@ Within a kind, the order is the order of work.
 | pipe_tables | + | cmx | markdown: long rows give relative widths (pfm does, without table_width_attributes) |
 | fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML, raw TeX or `$$` math in the div is that block's text; pfm does (spec `core.md`) |
 | bracketed_spans | + | cmx | markdown: classes `smallcaps`, `ul`, `underline` make `SmallCaps`, `Underline`; pfm does |
-| fancy_lists | + | cmx | markdown: `#.` items (read: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces |
+| fancy_lists | + | cmx | markdown: `#.` items (read: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces; off, an ordered list's style and delimiter are the writer's (`DefaultStyle`, `DefaultDelim`), as markdown's (`#.` no marker and `1)` one: DEVIATIONS.md, 17) |
 | task_lists | + | cmx | markdown: the box read after parsing, in any list; pfm does, but an escaped `\[` is text, as CommonMark (deviation) |
 | header_attributes | + | cmx | commonmark_x's `attributes`, on headings |
 | fenced_code_attributes | + | cmx | `attributes`, on fenced code |
@@ -73,10 +78,10 @@ Within a kind, the order is the order of work.
 | subscript | + | cmx | |
 | superscript | + | cmx | markdown: no spaces inside (also subscript); pfm follows CommonMark's spec (spaces allowed; a deviation, spec), but not with short_subsuperscripts |
 | tex_math_dollars | + | cmx | markdown: display math over lines is not interrupted by blocks and keeps its indentation; pfm: a line beginning with `$$` is a fence (not interrupted; a `$$` mid-line is a deviation), indentation kept (spec) |
-| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top |
+| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top; pfm: at the top only (DEVIATIONS.md, 26) |
 | alerts | - | cmx | |
 | ascii_identifiers | - | cmx | |
-| autolink_bare_uris | - | cmx | |
+| autolink_bare_uris | - | cmx | markdown: the links have the class `uri` or `email`, as autolinks (pfm does, spec); a scheme or an email address only, where pfm takes commonmark-hs's (`www.`...: DEVIATIONS.md, 47) |
 | east_asian_line_breaks | - | cmx | |
 | emoji | - | cmx | |
 | gfm_auto_identifiers | - | cmx | |

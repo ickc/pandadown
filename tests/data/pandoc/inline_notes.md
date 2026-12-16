@@ -267,7 +267,7 @@ emphasis by CommonMark's delimiter rules, after the brackets: the `^[` is
 a note, and the first `^` is left unmatched. pandoc reads it so with the
 first `^` escaped:
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 34
 H^2^[n]
 .
 <p>H^2<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>

@@ -122,6 +122,31 @@ and a header of empty cells is none, as in markdown:
 </table>
 ````````````````````````````````
 
+So a `\|` in a code span is the code's, backslash and all, as in
+markdown (commonmark_x's pipe tables take the backslash out of the
+cell's text before reading it, code too):
+
+```````````````````````````````` example checked
+| a | b |
+|---|---|
+| `\|` | `x\|y` |
+.
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\|</code></td>
+<td><code>x\|y</code></td>
+</tr>
+</tbody>
+</table>
+````````````````````````````````
+
 A backslash takes the punctuation after it, so an escaped `$` or backtick
 opens nothing, and the pipe after it ends the cell:
 
@@ -151,7 +176,7 @@ code spans (`../spec.txt`); in pandoc's markdown the later backticks of a
 run that opens nothing may open a shorter span, which would hold the
 pipe here: a deviation.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 36
 | a | b |
 |---|---|
 | ``x | y` |

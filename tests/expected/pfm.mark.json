@@ -210,6 +210,63 @@
     ]
    },
    "html": "<p><mark><em>a</em></mark> and a === b ===</p>\n"
+  },
+  {
+   "example": 3,
+   "line": 22,
+   "section": "mark",
+   "markdown": "==a == b==\n",
+   "as": "[a == b]{.mark}\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "=="
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark>a == b</mark></p>\n"
   }
  ]
 }

@@ -105,11 +105,11 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
 - **Test cases**: 2566 of 2568 give pandoc's AST, and the HTML writer
   matches all 2568. The other 2 are a quirk of pandoc's reader and a case
   that uses sourcepos.
-- **Where pandoc and CommonMark's spec disagree, the spec wins**: 15
+- **Where pandoc and CommonMark's spec disagree, the spec wins**:
   deliberate deviations, each rare in real text (an inline tag after a
   list item's paragraph, `[a](b )`, a zero-width joiner beside a `*`...),
-  listed in DESIGN.md with a test each (`tests/deviations.rs`), and
-  checked against commonmark.js, the reference implementation.
+  listed in `DEVIATIONS.md` with pfm's, each with an example that a test
+  holds, and checked against commonmark.js, the reference implementation.
 - **Real documents**: pandoc's MANUAL, changelog and docs give pandoc's AST
   and byte-identical HTML.
 - **Safety and speed**:

@@ -32,7 +32,7 @@ An escaped bracket is text, as everywhere in CommonMark: no box.
 pandoc's markdown reads the box from the parsed text, where the escape is
 gone, and shows one: a deviation.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native 42
 - \[ ] a
 .
 <ul>
@@ -84,6 +84,28 @@ gone, and shows one: a deviation.
 <ul class="task-list">
 <li><p><label><input type="checkbox" />a</label></p></li>
 <li><p><label><input type="checkbox" checked="" />b</label></p></li>
+</ul>
+````````````````````````````````
+
+### After the box
+
+A box is followed by a space or by the end of the item's first
+paragraph. A line ending after it is no box (commonmark_x's: a box, and
+the next line goes on its text), and a box alone in its paragraph stays
+there, whatever paragraph follows:
+
+```````````````````````````````` example checked
+- [ ]
+  text
+- [x]
+
+  para
+.
+<ul>
+<li><p>[ ]
+text</p></li>
+<li><p><label><input type="checkbox" checked="" /></label></p>
+<p>para</p></li>
 </ul>
 ````````````````````````````````
 

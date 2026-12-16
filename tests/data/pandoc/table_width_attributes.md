@@ -21,7 +21,7 @@ AST pfm gives, as pandoc's native, and its HTML pandoc's for that AST.
 A pipe table with a row wider than 72 columns has no widths: how wide a
 table is drawn says nothing about its columns.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 | a | b |
 |---|-----|
 | a row that is wide enough to pass the seventy-two columns | of pandoc's reader |
@@ -122,7 +122,7 @@ table is drawn says nothing about its columns.
 
 Nor does a grid table, however its columns are drawn.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 +---+-----------+
 | a | b         |
 +===+===========+
@@ -203,7 +203,7 @@ A table's widths are its caption's `widths` attribute, one for each
 column: a fraction, a decimal or a percentage, or `*` for a column without
 a width. The attribute is taken off the table's attributes.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 | a | b | c |
 |---|---|---|
 | x | y | z |
@@ -297,7 +297,7 @@ a width. The attribute is taken off the table's attributes.
 Each is read as one division, so `1/3` is the float `1.0 / 3.0`, and a
 decimal is as written.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 +---+---+
 | a | b |
 +===+===+
@@ -379,7 +379,7 @@ A `widths` attribute that doesn't give a width for each column, or gives
 something else, is an attribute like any other, and the table has no
 widths.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 | a | b |
 |---|---|
 | x | y |
@@ -450,7 +450,7 @@ widths.
 ]
 ````````````````````````````````
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 | a | b |
 |---|---|
 | x | y |
@@ -527,7 +527,7 @@ widths.
 header cells (`RowHeadColumns`; in HTML, `<th>`): one number for every
 body, or one for each.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 +---------+------+-------+
 | Planet  | Mass | Moons |
 +=========+======+=======+
@@ -652,7 +652,7 @@ body, or one for each.
 `<tbody>`): one number for every body, or one for each. Bodies are
 grid_tables_x's (`grid_tables_x.md`).
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 +---------+------+
 | Planet  | Mass |
 +=========+======+
@@ -793,7 +793,7 @@ grid_tables_x's (`grid_tables_x.md`).
 A value a body has too few rows for, or not a number for each body, is
 an attribute:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native table_width_attributes
 | a |
 |---|
 | 1 |

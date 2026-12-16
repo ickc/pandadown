@@ -1,6 +1,6 @@
 # Inputs that do not round-trip yet (see tests/roundtrip.rs).
 pfm.citations:42:ast  # a reference link is written as an inline link, whose citations' note numbers pandoc's reading forgets after it: the AST does not say which a link was
-pfm.core:42:ast
+pfm.core:43:ast
 pfm.example_lists:3:ast
 pfm.grid_tables:1:ast
 pfm.grid_tables:2:ast
@@ -12,6 +12,6 @@ pfm.grid_tables:7:ast
 pfm.implicit_figures:5:ast  # an inline note is written as a note definition, where an image alone is a figure (pandoc's own writer does the same)
 pfm.pipe_tables:10:ast
 pfm.pipe_tables:11:ast
+pfm.pipe_tables:12:ast
 pfm.pipe_tables:2:ast
 pfm.pipe_tables:3:ast
-pfm.pipe_tables:9:ast

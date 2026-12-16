@@ -9,7 +9,7 @@ inline math that shows nothing, so that the math that uses them renders;
 pandoc's HTML of the unexpanded AST drops them. A deviation, on purpose:
 these examples' HTML is pandoc's for the third section.
 
-```````````````````````````````` example deviation html
+```````````````````````````````` example deviation html 35
 \newcommand{\R}{\mathbb{R}}
 
 $x \in \R$
@@ -26,7 +26,7 @@ $x \in \R$
 
 A definition in text, too:
 
-```````````````````````````````` example deviation html
+```````````````````````````````` example deviation html 35
 Let \def\N{\mathbb{N}} $n \in \N$.
 .
 <p>Let <span class="math inline">\(\def\N{\mathbb{N}}\)</span> <span class="math inline">\(n \in \N\)</span>.</p>

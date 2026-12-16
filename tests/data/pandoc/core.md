@@ -39,7 +39,7 @@ just before its `]` meets the end of that text and gives nothing (a space
 after spaces), while one just after its `[` stays (DESIGN.md, "Upstream
 issues" 2):
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 31
 [a
 ]{.x} and [b 
 ]{.x} and [
@@ -95,6 +95,25 @@ code
 <pre><code>code</code></pre>
 ````````````````````````````````
 
+Attributes go where markdown's four extensions put them (after a
+heading, a fenced code block's opening fence, a code span, a link or an
+image: header_attributes, fenced_code_attributes, inline_code_attributes
+and link_attributes) and on spans and divs. commonmark_x's `attributes`
+(`../ext/attributes.md`) also takes them after any other inline, after a
+code span and a space, and as a line of their own before a block (an
+attribute block); in pfm those are text, as in pandoc's markdown:
+
+```````````````````````````````` example checked
+{#foo .special}
+bar
+
+*hi*{.underline} `hi` {.c}
+.
+<p>{#foo .special}
+bar</p>
+<p><em>hi</em>{.underline} <code>hi</code> {.c}</p>
+````````````````````````````````
+
 A value is pandoc's: in quotes, a backslash escapes any character but a
 letter, a digit or a line ending, entities are read, and a line ending is
 a space (not a blank line); bare, it goes to whitespace or `}`, with
@@ -121,7 +140,7 @@ value reads entities too. pandoc's markdown reads one group, needs no
 whitespace between attributes, and reads no entity in a bare value: a
 deviation.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 29
 [t]{}{.x} [b]{k=z&amp;} [e]{.c#i}
 .
 <p><span class="x">t</span> <span data-k="z&amp;">b</span> [e]{.c#i}</p>
@@ -135,7 +154,7 @@ spec says (`../ext/attributes.md`). pandoc's markdown needs no space
 before them unless an inline would take the `{`, and reads none before a
 closing sequence: a deviation.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 30
 # a{#x}
 
 # b`c`{.d}
@@ -348,7 +367,7 @@ pandoc's markdown also reads a destination with spaces that is not in
 `<...>`; pfm keeps CommonMark's syntax (DESIGN.md, open question 8), so
 it is text, and `<my file.pdf>` is the way to write it:
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 27
 [a](my file.pdf)
 .
 <p>[a](my file.pdf)</p>
@@ -611,7 +630,7 @@ Only if that block's end comes: if the fence is never closed, the `:::`
 closes the div (and the code block with it, which CommonMark ends with
 its container; pandoc's markdown reads no code block then, a deviation):
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 32
 ::: a
 ```
 :::
@@ -910,4 +929,36 @@ b"}
 [t]{k=a\ b}
 .
 <p><span data-k="a b">t</span></p>
+````````````````````````````````
+
+### CommonMark's syntax
+
+Where pandoc's markdown has a syntax of its own for what CommonMark also
+reads, pfm reads CommonMark's (DEVIATIONS.md, 23): emphasis by
+CommonMark's flanking rules (`**Time: **` opens no strong emphasis), an
+ATX heading indented by up to three spaces, and a setext underline that
+is no lazy line (so `---` after a block quote's line is text, as a
+thematic break may not interrupt the paragraph). pandoc reads them so as:
+
+```````````````````````````````` example deviation 23
+**Time: **overnight
+
+ # Heading
+
+> foo
+---
+.
+<p>**Time: **overnight</p>
+<h1 id="heading">Heading</h1>
+<blockquote>
+<p>foo
+—</p>
+</blockquote>
+.
+\*\*Time: \*\*overnight
+
+# Heading
+
+> foo
+> —
 ````````````````````````````````

@@ -32,7 +32,7 @@ A line of `=` ends the header, and the last one before the bottom border
 (if that is of `=` too) begins the footer, as in pandoc's grid tables.
 Every other line of `=` begins a body.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Name  | Moons |
 +=======+=======+
@@ -154,7 +154,7 @@ Every other line of `=` begins a body.
 
 With a footer:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Name  | Moons |
 +=======+=======+
@@ -282,7 +282,7 @@ A table without a header that has bodies or a footer begins with a row
 of empty cells, so that its first line of `=` is the header's: a header
 of one row of empty cells is none.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +---+---+
 |   |   |
 +===+===+
@@ -363,7 +363,7 @@ of one row of empty cells is none.
 After the top border, the head's; after a line of `=`, the part's that
 begins below it.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+ {.head}
 | Name  | Moons |
 +=======+=======+ {#inner .rocky}
@@ -489,7 +489,7 @@ begins below it.
 
 Without a header, the top border's attributes are the first body's:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +------+---+ {.only}
 | Mars | 2 |
 +------+---+
@@ -537,7 +537,7 @@ Without a header, the top border's attributes are the first body's:
 
 The head's attributes with no header row: a row of empty cells.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +------+---+ {.head}
 |      |   |
 +======+===+
@@ -589,7 +589,7 @@ The head's attributes with no header row: a row of empty cells.
 
 After the row's last `|`, on its first line:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Name  | Moons | {.head-row}
 +=======+=======+
@@ -685,7 +685,7 @@ After the row's last `|`, on its first line:
 On a row's later line they are not attributes, and the table is read as
 pandoc reads it (here, no table):
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Mars  | 2     |
 |       |       | {.odd}
@@ -734,7 +734,7 @@ pandoc reads it (here, no table):
 
 Nor after a line of `-` or the bottom border:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Mars  | 2     |
 +-------+-------+ {.x}
@@ -801,7 +801,7 @@ Nor after a line of `-` or the bottom border:
 ]
 ````````````````````````````````
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------+-------+
 | Mars  | 2     |
 +-------+-------+ {.x}
@@ -849,7 +849,7 @@ Nor after a line of `-` or the bottom border:
 
 A space or more comes before them:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +---+---+{.x}
 | a | b |
 +---+---+
@@ -881,7 +881,7 @@ A space or more comes before them:
 A cell's first line, if it is only `{...}`, is the cell's attributes;
 its blocks are what follows.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------------+-----------------+
 | {#m .name}  | {data-unit=km}  |
 | Mars        | 3389            |
@@ -963,7 +963,7 @@ its blocks are what follows.
 its column's: here a header cell over two columns, centered over columns
 aligned left and right.
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +--------+-----------------+
 | Planet | {align=center}  |
 |        | Moons           |
@@ -1045,7 +1045,7 @@ aligned left and right.
 
 Another value of `align` is an attribute:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +------------------+
 | {align=middle}   |
 | x                |
@@ -1086,7 +1086,7 @@ Another value of `align` is an attribute:
 Text after the attributes on the line, `{}`, or a line indented four
 spaces or more is the cell's text, as in pandoc:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +-------------+-----+---------------+
 | {.x} text   | {}  |     {.code}   |
 +-------------+-----+---------------+
@@ -1142,7 +1142,7 @@ spaces or more is the cell's text, as in pandoc:
 
 A second line of attributes is text:
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +--------+
 | {.a}   |
 | {.b}   |
@@ -1182,7 +1182,7 @@ A second line of attributes is text:
 
 ### All of it
 
-```````````````````````````````` example deviation native
+```````````````````````````````` example deviation native grid_tables_x
 +--------+--------+---------+ {.head-class}
 | Planet | {align=center}   |
 |        | Moons            |

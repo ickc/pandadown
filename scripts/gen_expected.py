@@ -20,7 +20,10 @@ deviation's expected output is pandoc's); `example deviation html`, one
 whose HTML is what pfm's should be (the AST is pandoc's for the first);
 `example deviation native`, pandoc's native AST that pfm should give, for
 an AST no markdown gives (pfm's own table_width_attributes, grid_tables_x,
-table_captions_x). A spec read
+table_captions_x). Each deviation names what it shows after the marker:
+the number of its entry in DEVIATIONS.md (`example deviation 25`,
+`example deviation native 41`), or the pfm extension of its own
+(`example deviation native grid_tables_x`). A spec read
 other than as pfm with its extension says so in a line
 `<!-- format: pfm-table_width_attributes -->`. `--fill` writes pandoc's HTML into
 each example of those specs, so that they read as a spec, and reports the
@@ -81,6 +84,13 @@ EXT_FILES = {
 }
 
 FENCE = "`" * 32
+# `example`, `example checked`, or `example deviation [html|native] WHAT`:
+# WHAT is the entry of DEVIATIONS.md (its number) or the pfm extension of
+# its own that the example shows (tests/deviations.rs checks it)
+MARKER = re.compile(
+    "^" + FENCE + r" example(?: (?P<kind>checked)|"
+    r" (?P<kind_d>deviation)(?: (?P<how>html|native))?(?: (?P<what>[a-z_0-9]+))?)?$"
+)
 
 PFM = DATA / "pandoc"
 
@@ -99,13 +109,8 @@ def spec_examples(path: Path):
     n = 0
     while i < len(lines):
         line = lines[i]
-        if line in (
-            FENCE + " example",
-            FENCE + " example deviation",
-            FENCE + " example deviation html",
-            FENCE + " example deviation native",
-            FENCE + " example checked",
-        ):
+        marker = MARKER.match(line)
+        if marker:
             start = i + 1
             parts: list[list[str]] = [[]]
             bounds = [start]
@@ -130,11 +135,11 @@ def spec_examples(path: Path):
                 "markdown": text(parts[0]),
                 "html_lines": (bounds[1], bounds[2] - 1),
             }
-            case["checked"] = line.endswith("checked")
-            if "deviation" in line:
+            case["checked"] = marker.group("kind") == "checked"
+            if marker.group("kind_d"):
                 if len(parts) != 3:
                     raise ValueError(f"{path}:{start}: a deviation needs a third section")
-                key = {"html": "as_html", "native": "as_native"}.get(line.split()[-1], "as")
+                key = {"html": "as_html", "native": "as_native"}.get(marker.group("how"), "as")
                 case[key] = text(parts[2])
             yield case
         elif line.startswith("#"):

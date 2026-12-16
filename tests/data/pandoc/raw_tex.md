@@ -170,7 +170,7 @@ A macro definition is a raw block, with its arguments and groups in any
 order, over as many lines as its groups take. (Its HTML is pfm's, for
 MathJax: `latex_macros.md`.)
 
-```````````````````````````````` example deviation html
+```````````````````````````````` example deviation html 35
 \newcommand{\vect}[2][x]{
   \begin{pmatrix}#1 \\ #2\end{pmatrix}
 }
@@ -260,7 +260,7 @@ also ends a raw block after such a command, with text after it on the
 line. pfm reads blocks first, as CommonMark does: there, these are raw TeX
 in text. pandoc reads them so as raw inlines (raw_attribute):
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 37
 a \begin{figure}x\end{figure} b
 .
 <p>a  b</p>
@@ -268,7 +268,7 @@ a \begin{figure}x\end{figure} b
 a `\begin{figure}x\end{figure}`{=tex} b
 ````````````````````````````````
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 37
 \section{A} text
 .
 <p> text</p>
@@ -280,7 +280,7 @@ pandoc reads a brace group in text over a blank line, so a paragraph goes
 on; pfm ends a paragraph at a blank line first, and the group does not
 close:
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation 38
 a \foo{x
 
 y} b

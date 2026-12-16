@@ -10,7 +10,7 @@ writes `″` and `′` as they are) the same either way. As WordPress's
 `wptexturize` does. The expected outputs are `pandoc -f
 markdown-latex_macros`'s.
 
-```````````````````````````````` example deviation
+```````````````````````````````` example deviation smart_x
 a 33" TV, 5'11", a 3.5' beam, 1/2" and 5.25"x
 .
 <p>a 33″ TV, 5′11″, a 3.5′ beam, 1/2″ and 5.25″x</p>

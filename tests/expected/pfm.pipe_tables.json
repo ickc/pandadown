@@ -1054,7 +1054,212 @@
   },
   {
    "example": 5,
-   "line": 128,
+   "line": 129,
+   "section": "Pipe tables (extension)",
+   "markdown": "| a | b |\n|---|---|\n| `\\|` | `x\\|y` |\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "\\|"
+                 ]
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Code",
+                 "c": [
+                  [
+                   "",
+                   [],
+                   []
+                  ],
+                  "x\\|y"
+                 ]
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>\\|</code></td>\n<td><code>x\\|y</code></td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "example": 6,
+   "line": 153,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| \\$a | b$ |\n",
    "format": "pfm-table_width_attributes",
@@ -1244,8 +1449,8 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>$a</td>\n<td>b$</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 6,
-   "line": 154,
+   "example": 7,
+   "line": 179,
    "section": "Pipe tables (extension)",
    "markdown": "| a | b |\n|---|---|\n| ``x | y` |\n",
    "as": "| a | b |\n|---|---|\n| \\`\\`x | y\\` |\n",
@@ -1436,8 +1641,8 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>``x</td>\n<td>y`</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 7,
-   "line": 185,
+   "example": 8,
+   "line": 210,
    "section": "Cells and widths",
    "markdown": "| a | b |\n|---|---|\n| `x|y` | $p|q$ |\n| <span title=\"|\">c</span> | \\| d |\n",
    "format": "pfm-table_width_attributes",
@@ -1718,8 +1923,8 @@
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>x|y</code></td>\n<td><span class=\"math inline\">\\(p|q\\)</span></td>\n</tr>\n<tr>\n<td><span title=\"|\">c</span></td>\n<td>| d</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 8,
-   "line": 211,
+   "example": 9,
+   "line": 236,
    "section": "Cells and widths",
    "markdown": "| a | b |\n|:-|-:|\n| 1234567890123456789012345678901234 | 1234567890123456789012345678901 |\n",
    "format": "pfm-table_width_attributes",
@@ -1909,8 +2114,8 @@
    "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th style=\"text-align: right;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1234567890123456789012345678901234</td>\n<td style=\"text-align: right;\">1234567890123456789012345678901</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 9,
-   "line": 232,
+   "example": 10,
+   "line": 257,
    "section": "Cells and widths",
    "markdown": "| a | b |\n|:-|-:|\n| 1234567890123456789012345678901234 | 12345678901234567890123456789012 |\n",
    "format": "pfm-table_width_attributes",
@@ -2102,8 +2307,8 @@
    "html": "<table>\n<colgroup>\n<col style=\"width: 50%\" />\n<col style=\"width: 50%\" />\n</colgroup>\n<thead>\n<tr>\n<th style=\"text-align: left;\">a</th>\n<th style=\"text-align: right;\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\">1234567890123456789012345678901234</td>\n<td style=\"text-align: right;\">12345678901234567890123456789012</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 10,
-   "line": 257,
+   "example": 11,
+   "line": 282,
    "section": "Cells and widths",
    "markdown": "| a | b |\n|--|----|\n| `code | with a pipe` that is long enough to make the row wider than 72 | x |\n",
    "format": "pfm-table_width_attributes",
@@ -2379,8 +2584,8 @@
    "html": "<table>\n<colgroup>\n<col style=\"width: 33%\" />\n<col style=\"width: 66%\" />\n</colgroup>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>code | with a pipe</code> that is long enough to make the row wider than 72</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "example": 11,
-   "line": 282,
+   "example": 12,
+   "line": 307,
    "section": "Cells and widths",
    "markdown": "| 中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文中文 | b |\n|---|---|\n",
    "format": "pfm-table_width_attributes",

@@ -777,7 +777,18 @@ impl Writer {
                 && self.ext.has(Extension::NativeDivs)
                 && !fenced_after_plain
                 && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(_)));
+            // pfm: an empty div with no attributes, last in a tight item,
+            // as its opening tag alone, which the item's end closes (its
+            // closing tag would need a blank line before it, which would
+            // make the item loose; pandoc's markdown reads it so too)
+            let open_div = self.ext.is_pfm()
+                && self.ext.has(Extension::NativeDivs)
+                && tight
+                && self.item_depth > 0
+                && i + 1 == bs.len()
+                && matches!(b, Block::Div(d) if d.content.is_empty() && attr_is_empty(&d.attr));
             let text = match b {
+                _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
                 Block::Div(d) if div_after_plain => {
                     let inner = self.blocks(&d.content, false);
@@ -1062,9 +1073,11 @@ impl Writer {
                     if i > 0 {
                         out.push_str("\n\n");
                     }
-                    let tight = defs
-                        .iter()
-                        .all(|d| !d.iter().any(|b| matches!(b, Block::Para(_))));
+                    // (a figure is an image alone in a `Para`)
+                    let tight = defs.iter().all(|d| {
+                        !d.iter()
+                            .any(|b| matches!(b, Block::Para(_) | Block::Figure(_)))
+                    });
                     out.push_str(&self.block_inlines(term));
                     for (k, d) in defs.iter().enumerate() {
                         // (pfm: a definition that ends in a `Plain` has
@@ -1357,7 +1370,14 @@ impl Writer {
             return out;
         }
         // attributes on a block: an attribute line before it
-        if is_wrapper(&d.attr) && d.content.len() == 1 && self.attr_lines() {
+        // (pfm: a `Plain`'s too, which a fence would make a `Para`: what
+        // pfm reads, as commonmark_x, and pandoc's markdown has no such
+        // div)
+        if is_wrapper(&d.attr)
+            && d.content.len() == 1
+            && (self.attr_lines()
+                || self.ext.has(Extension::Attributes) && matches!(d.content[0], Block::Plain(_)))
+        {
             let inner = self.block(&d.content[0], bullet_alt);
             return format!("{}\n{inner}", attr_text(&without_wrapper(&d.attr)));
         }

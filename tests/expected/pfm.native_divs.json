@@ -310,6 +310,49 @@
     ]
    },
    "html": "<div class=\"x\">\n**a**\n</div>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 114,
+   "section": "Raw HTML in a fence",
+   "markdown": "```{=html}\n<div class=\"x\">\n```\n\na\n\n```{=html}\n</div>\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<div class=\"x\">\n"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "</div>\n"
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"x\">\n\n<p>a</p>\n</div>\n"
   }
  ]
 }

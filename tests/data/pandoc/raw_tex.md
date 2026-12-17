@@ -346,6 +346,42 @@ y \b\* z \b- w \b\\ v \b~ u
 <p>a    z  w v ~ u</p>
 ````````````````````````````````
 
+A control symbol taken so has arguments of its own. An accent's (`\'`,
+`\"`, `` \` ``, `\^`, `\~`, `\=`, `\.`, and `\|`) is one, as `\b`'s, or
+none; `\(` and `\[` take math to `\)` or `\]`; `\\` takes the whitespace
+and options after it, `\ ` the whitespace; TeX's own symbols (`\-`, `\/`,
+`\@`, `\$`, `\#`, `\_`, `\,`, `\&`, `\%`, `\{`, `\}`) take none:
+
+```````````````````````````````` example
+a \b\'e x \b\'{e} y \b\' {e} z \b\'{ w \b\'\'{e} v
+.
+<p>a  x  y  z { w  v</p>
+````````````````````````````````
+
+```````````````````````````````` example
+a \b\(y\) x \b\[y\] w \b\\[1pt] y \b\,{z} v \b\&{u} t
+.
+<p>a  x  w y {z} v {u} t</p>
+````````````````````````````````
+
+Any other control symbol (`\*`, `\!`, `\;`, `\:`, `\+`, `\?`, a digit...)
+is read as a command pandoc does not know: options, then brace groups
+right after it. A group that does not close fails it, and with it the
+command it is the argument of: an accent then takes no argument, a
+command that needs one is no raw TeX:
+
+```````````````````````````````` example
+a \b\*{y} x \b\![o]{y}{z} w \b\* {y} v
+.
+<p>a  x  w  {y} v</p>
+````````````````````````````````
+
+```````````````````````````````` example
+a \b\*{ x \emph\;{ y \emph\'{ z
+.
+<p>a *{ x \emph;{ y { z</p>
+````````````````````````````````
+
 Most of pandoc's commands read no optional argument, so a `[` after one
 is its argument without braces (`\emph[`, an accent's `\b[`); those that
 read options (`\footnote`, `\includegraphics`, the citation commands)

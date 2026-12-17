@@ -48,6 +48,8 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
         ("inline notes with citations", "pfm", Box::new(|n| "^[@a [@b]] ".repeat(n))),
         ("unclosed TeX groups", "pfm", Box::new(|n| "a \\foo{".repeat(n))),
         ("unclosed TeX options", "pfm", Box::new(|n| "a \\foo[".repeat(n))),
+        ("control symbols as arguments, unclosed", "pfm", Box::new(|n| "a \\b\\( \\b\\*{ \\b\\'".repeat(n))),
+        ("accents nested as arguments", "pfm", Box::new(|n| format!("a \\b{}{{", "\\'".repeat(n)))),
         ("unclosed environments", "pfm", Box::new(|n| "\\begin{x} ".repeat(n))),
         ("unclosed TeX blocks", "pfm", Box::new(|n| "\\foo{\n".repeat(n))),
         ("unclosed environment blocks", "pfm", Box::new(|n| "\\begin{x}\n".repeat(n))),

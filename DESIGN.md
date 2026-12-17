@@ -804,6 +804,71 @@ documents change with the spec inputs):
 | `check_writer.py`, spec inputs | 418 of 447 | 422 of 451: 19 that pandoc's markdown reads otherwise as input already (18) or DEVIATIONS.md 58 (1), 9 tables' widths (cannot 3), 1 example list (cannot 2) |
 | `check_writer.py --real` | 974 of 996 | 974 of 996 |
 
+### Before the freeze (2026-12-17)
+
+The last four issues before pfm 1.0, and what the checks of "Done when"
+found on the documents their specs changed:
+
+- **#101, a control symbol as a command's argument** (black box): pandoc's
+  markdown gives a control symbol taken as an argument without braces
+  arguments of its own. An accent (`\'`, `\"`, `` \` ``, `\^`, `\~`,
+  `\=`, `\.`, and `\|`) takes one as `\b` does, or none; `\(` and `\[`
+  take math to `\)` or `\]`; `\\` the whitespace and options after it,
+  `\ ` the whitespace; TeX's own symbols (`\-`, `\/`, `\@`, `\$`, `\#`,
+  `\_`, `\,`, `\&`, `\%`, `\{`, `\}`) none; any other is read as a command
+  pandoc does not know (options, then brace groups right after), and a
+  group that does not close fails it, and with it the command it is the
+  argument of (`\b\*{` is `\b`, then text). pfm does the same
+  (`tex::control_symbol`), its scans within the raw TeX budget, an
+  accent's nesting bounded as a command's; spec examples in `raw_tex.md`,
+  two linear-time cases.
+- **#102, a caption's attributes alone on its first line, `:` alone**:
+  pandoc's markdown ends a caption at attributes that end one of its
+  lines (`: {#t}` then text; `: cap {#t}` then text): the caption has
+  them and the lines after are a paragraph after the table; before a
+  table, such a caption is none (the paragraph is text). pfm does the
+  same when converting (`convert::caption_end`; the paragraph's spans
+  too). A `:` alone with text on the next line is a caption of that text
+  (a paragraph, not table_captions_x's container); pfm then reads the
+  next line as CommonMark does, so a heading or a list there is a block
+  (commonmark_x's dialect), where pandoc's markdown reads it as the
+  caption's text.
+- **#103**: `tests/cli.rs` takes a broken pipe, writing to a command that
+  refused its options before reading, as no failure.
+- **#104**: `native_divs.md`'s HTML as pandoc 3.14 writes it (a blank line
+  in a div's tags), and `gen_expected.py --check`: both generations made
+  and compared with the files, nothing written; it fails if either would
+  change a file.
+- Found by `difftest.py`, seed 3, on the new documents: a note inside a
+  note counts for no citation's note number in pfm, where pandoc's
+  markdown counts an inline one and then reads the outer note's
+  citations as outside notes. Known, accepted (DEVIATIONS.md, 63): the AST
+  does not say which notes were inline.
+- Found by the random round trip on the new documents, all older than
+  this work, fixed in the writer: an empty task item with a list after
+  it keeps its box as `[ ]` (`☐` was a paragraph's text, which the list's
+  marker joined or underlined); a definition list right before a table
+  marks its definitions `~` (a `:` one could be the table's caption, #96);
+  an author-in-text citation's key is braced (`@{y}`) before a native
+  span, whose `<span` went on with the key; raw TeX and raw code spans
+  over lines take the retry that indents raw HTML's later lines (a line
+  of `` ``` `` began a fence). Two more are in the closed list (23, 24).
+
+Measured, all at once ("Done when" of the finalisation; the documents
+change with the spec inputs):
+
+| check | result |
+|---|---|
+| `tests/pfm_vs_commonmark.txt` | 2 cases, both named (pandoc's identifiers) |
+| `gen_expected.py --check` | 0 files differ: every pfm spec example is pandoc's output or a marked deviation |
+| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 13, 28 and 32 differ, 0 unexplained (DEVIATIONS.md, "Random and real documents") |
+| `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained |
+| random pfm round trip, 20,000 | 51 fail (60 before): 48 example references and 1 example list's number (cannot 2), 1 cannot 23, 1 cannot 24; none unexplained |
+| `check_writer.py`, spec inputs | 429 of 458 (the 29 as before: 18 read otherwise as input, 1 DEVIATIONS.md 58, 9 widths, 1 example list) |
+| `check_writer.py --real` | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
+| "The writer's style" | each of its 11 rows has a section of pinned examples in `style.md` (tables also in `tables.md`) |
+
 ## Extensions
 
 `Extensions` is a 128-bit set (82 names) and a dialect flag (pfm or

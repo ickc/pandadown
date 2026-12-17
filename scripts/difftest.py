@@ -112,6 +112,8 @@ DEVIATIONS = [
     lambda t: FOOTNOTE.search(t) and re.search(r"#|^[ \t]*[-=]+[ \t]*$", t, re.M),
     # 54: a new list's `i.` or `I.` (roman) after another list
     lambda t: re.search(r"(?m)^[ \t>*+-]*\(?[iI][.)]", t),
+    # 59: a task item (task and plain items are one list)
+    lambda t: re.search(r"(?m)^[ \t>]*(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\](?:[ \t]|$)", t),
     # upstream issue 3: a letter outside ASCII as a list marker
     lambda t: re.search(r"^(?:\s|>)*[^\x00-\x7f][.)](?:\s|$)", t, re.M),
 ]

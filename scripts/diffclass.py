@@ -56,6 +56,7 @@ NAMES = {
     "49": "DEVIATIONS 49: a note reference with no note takes no note number",
     "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
+    "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -436,6 +437,32 @@ def undefined_notes(state):
     want = pfm(text, f)
     t = rewrite_each(text, NOTE_REF, lambda m: "\\" + m.group(), lambda t: pfm(t, f) == want)
     return (["49"], (t, f, o)) if t != text else None
+
+
+def without_note_numbers(x):
+    """A reading with every citation's note number 0."""
+    if isinstance(x, dict):
+        return {k: 0 if k == "citationNoteNum" else without_note_numbers(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [without_note_numbers(v) for v in x]
+    return x
+
+
+def link_numbers(state):
+    """58: pfm counts citations and notes in an inline link's text for the
+    note numbers after it; pandoc's markdown forgets them. Where the
+    readings differ only in note numbers, and pfm has a citation or a note
+    in a link's text."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None:
+        return None
+    links = nodes_where(a["blocks"], lambda y: y.get("t") == "Link")
+    if not any(nodes_where(link, lambda y: y.get("t") in ("Cite", "Note")) for link in links):
+        return None
+    if not same(without_note_numbers(a), without_note_numbers(b)):
+        return None
+    return ["58"], None
 
 
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
@@ -940,6 +967,7 @@ STEPS = [
     commonmark,
     dialect_switches,
     shared_syntax,
+    link_numbers,
     base,
 ]
 

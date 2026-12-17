@@ -51,8 +51,6 @@ Not here:
 - **The HTML writer** on ASTs pandoc's writer gets wrong (DESIGN.md, "The
   HTML writer on any AST", `tests/html_writer_known.txt`), but for the
   macro definitions of 35, a choice about pfm's own documents.
-- **Citations' note numbers** around an inline link, which a later change
-  decides (DESIGN.md, "Citations: implemented"); but 49.
 - **Bugs**: pandadown's issues labelled `bug`, each with its closing
   condition.
 
@@ -76,7 +74,7 @@ reads it as pfm does), not an entry:
   spaces, task lists, a backslash at a block's end, reference
   definitions (titles over lines, a space before the title), metadata
   strings read as commonmark_x reads them, where a metadata block may
-  be.
+  be in a file (in several files: entry 26).
   markdown's four dialect extensions switch the paragraph rules and
   escapes back (`pfm+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable`).
 - **commonmark_x's AST conventions** (DESIGN.md, "The AST conventions"):
@@ -386,22 +384,22 @@ reads it as pfm does), not an entry:
   tables.
 - **Examples:** `tests/deviations.rs`.
 
-## 26. Withdrawn: A YAML metadata block only at the top
+## 26. A YAML metadata block at the top of each file, and nowhere else
 
 - **Formats:** pfm.
-- **pandadown:** a `---` block after the document's first line is a
-  thematic break and what follows.
-- **pandoc:** its markdown reads a metadata block anywhere.
-- **Why:** decided by Claude under the reading rule, 2026-12-16, Kolen's
-  to overrule: commonmark_x's reading of the extension, which pfm keeps
-  (`tests/data/pandoc/EXTENSIONS.md` records markdown's); a `---` line in
-  prose never turns into metadata; none of the private corpus's 974 files
-  has a block below the top that pandoc reads.
-- **Withdrawn:** 2026-12-16, with pfm's base (Kolen, 2026-12-16): pfm
-  reads commonmark_x's here, and pandoc's commonmark_x reads the same;
-  against pandoc's markdown it is of the class commonmark_x's dialect
-  ("pfm against pandoc's markdown", above).
-- **Examples:** none: withdrawn.
+- **pandadown:** a metadata block is read at the start of each input file
+  (`pandadown a.md b.md`; text from stdin is one file), a later file's
+  keys replacing an earlier one's; a `---` block after a file's first
+  line is a thematic break and what follows.
+- **pandoc:** its markdown reads a metadata block anywhere (after a blank
+  line), so at the top of each file too, merged the same way; its
+  commonmark_x reads one only at the top of the first file.
+- **Why:** Kolen, 2026-12-16: the top of each file, as several files
+  given to pandoc are read; a `---` line in prose never turns into
+  metadata. (From 2026-12-16 to 2026-12-17 this entry was withdrawn, pfm
+  reading commonmark_x's: the top of the first file only.) None of the
+  private corpus's 974 files has a block below the top that pandoc reads.
+- **Examples:** `tests/deviations.rs`.
 
 ## 27. Withdrawn: A link destination with spaces needs angle brackets
 
@@ -800,6 +798,35 @@ reads it as pfm does), not an entry:
   (`text`, then `#b`), the difference is commonmark_x's dialect, not this
   entry.
 - **Examples:** pfm.fancy_lists:8, pfm.lists_without_preceding_blankline:6.
+
+## 58. Citations in an inline link's text count for the note numbers after it
+
+- **Formats:** pfm (citations).
+- **pandadown:** citations and notes are numbered in document order
+  everywhere: in `[x @a](u) @b`, `@a` is 1 and `@b` 2, as with a
+  reference link (`[x @a][r] @b`).
+- **pandoc:** its markdown numbers `@b` 1: after an inline link, the count
+  is what it was before the link (what was counted in its text is
+  forgotten); after a reference link it goes on.
+- **Why:** Kolen, 2026-12-16: one rule, document order. pandoc's reading
+  looks like an accident of its parser (an inline link's text is read
+  again, and the count with it, where a reference link's is not), and
+  the AST does not say which kind a link was, so a writer could not give
+  pandoc's numbers back.
+- **Examples:** pfm.citations:22, pfm.citations:24, pfm.citations:43.
+
+## 59. Task items and plain items are one list
+
+- **Formats:** pfm, commonmark_x, gfm (task_lists).
+- **pandadown:** `- [ ] a`, `- b`, `- [x] c` is one bullet list of
+  three items, the first and last with a box.
+- **pandoc:** its commonmark_x and gfm start a new list wherever a task
+  item meets a plain one (three lists here); its markdown keeps one list.
+- **Why:** GFM's spec: "a task list item" is a list item whose paragraph
+  begins with a task list item marker, so it continues a list as any
+  item does, and cmark-gfm reads one list. commonmark-hs contradicts the
+  spec, so the reading rule takes the spec (Claude's call, 2026-12-17).
+- **Examples:** pfm.task_lists:1, pfm.task_lists:4, `tests/deviations.rs`.
 
 ## Random and real documents
 

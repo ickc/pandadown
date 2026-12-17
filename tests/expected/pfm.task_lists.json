@@ -9,11 +9,12 @@
  ],
  "cases": [
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 1,
-   "line": 11,
+   "line": 15,
    "section": "Task lists (extension)",
-   "markdown": "- [ ] a\n- [x] b\n- c\n\n1. [X] d\n2. [ ]\n3. [ ]e\n",
+   "markdown": "- [ ] a\n- [x] b\n- c\n- [ ] d\n",
+   "as": "- [ ] a\n- [x] b\n- c\n- [ ] d\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -62,12 +63,7 @@
           }
          ]
         }
-       ]
-      ]
-     },
-     {
-      "t": "BulletList",
-      "c": [
+       ],
        [
         {
          "t": "Plain",
@@ -78,9 +74,47 @@
           }
          ]
         }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "☐"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        }
        ]
       ]
-     },
+     }
+    ]
+   },
+   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li>c</li>\n<li><label><input type=\"checkbox\" />d</label></li>\n</ul>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 2,
+   "line": 34,
+   "section": "Task lists (extension)",
+   "markdown": "1. [X] d\n2. [ ]\n3. [ ]e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
      {
       "t": "OrderedList",
       "c": [
@@ -153,12 +187,12 @@
      }
     ]
    },
-   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n</ul>\n<ul>\n<li>c</li>\n</ul>\n<ol type=\"1\">\n<li>[X] d</li>\n<li>[ ]</li>\n<li>[ ]e</li>\n</ol>\n"
+   "html": "<ol type=\"1\">\n<li>[X] d</li>\n<li>[ ]</li>\n<li>[ ]e</li>\n</ol>\n"
   },
   {
    "oracle": "commonmark_x",
-   "example": 2,
-   "line": 36,
+   "example": 3,
+   "line": 48,
    "section": "Task lists (extension)",
    "markdown": "- \\[ ] a\n",
    "format": "pfm",
@@ -206,11 +240,12 @@
    "html": "<ul>\n<li>[ ] a</li>\n</ul>\n"
   },
   {
-   "oracle": "commonmark_x",
-   "example": 3,
-   "line": 46,
+   "oracle": "markdown",
+   "example": 4,
+   "line": 58,
    "section": "Boxes in ordered lists too",
    "markdown": "- [ ] a\n- [x] b\n- [X] c\n- [y] d\n",
+   "as": "- [ ] a\n- [x] b\n- [X] c\n- [y] d\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -277,12 +312,7 @@
           }
          ]
         }
-       ]
-      ]
-     },
-     {
-      "t": "BulletList",
-      "c": [
+       ],
        [
         {
          "t": "Plain",
@@ -305,12 +335,12 @@
      }
     ]
    },
-   "html": "<ul class=\"task-list\">\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />c</label></li>\n</ul>\n<ul>\n<li>[y] d</li>\n</ul>\n"
+   "html": "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n<li><label><input type=\"checkbox\" checked=\"\" />c</label></li>\n<li>[y] d</li>\n</ul>\n"
   },
   {
    "oracle": "commonmark_x",
-   "example": 4,
-   "line": 62,
+   "example": 5,
+   "line": 77,
    "section": "Boxes in ordered lists too",
    "markdown": "1. [ ] a\n2. [x]b\n",
    "format": "pfm",
@@ -381,8 +411,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 5,
-   "line": 72,
+   "example": 6,
+   "line": 87,
    "section": "Boxes in ordered lists too",
    "markdown": "- [ ]\n",
    "format": "pfm",
@@ -417,8 +447,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 6,
-   "line": 80,
+   "example": 7,
+   "line": 95,
    "section": "Boxes in ordered lists too",
    "markdown": "- [ ] a\n\n- [x] b\n",
    "format": "pfm",
@@ -478,8 +508,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 7,
-   "line": 95,
+   "example": 8,
+   "line": 110,
    "section": "After the box",
    "markdown": "- [ ]\n  text\n- [x]\n\n  para\n",
    "format": "pfm",
@@ -539,8 +569,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 8,
-   "line": 112,
+   "example": 9,
+   "line": 127,
    "section": "In a definition",
    "markdown": "term\n:   [x] d\n\nterm 2\n\n:   [ ] e\n",
    "format": "pfm",

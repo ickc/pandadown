@@ -83,6 +83,49 @@ fn byte_order_marks() {
     assert_eq!(stdout(&read), format!("{json}\n"));
 }
 
+/// pfm reads a metadata block at the top of each file, the later file's
+/// keys winning (a map replaced whole), as pandoc's markdown merges them;
+/// text from stdin is one file. The CommonMark flavours read one only at
+/// the top of the first (Kolen, 2026-12-16).
+#[test]
+fn metadata_of_each_file() {
+    let dir = std::env::temp_dir().join(format!("pandadown-cli-meta-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (a, b) = (dir.join("a.md"), dir.join("b.md"));
+    std::fs::write(
+        &a,
+        "---\na: 1\nm:\n  x: 1\n  y: 2\nonly_a: A\n---\n\nText A\n",
+    )
+    .unwrap();
+    std::fs::write(&b, "---\na: 2\nm:\n  x: 3\n---\n\nText B\n").unwrap();
+    let (a, b) = (a.to_str().unwrap(), b.to_str().unwrap());
+    let read = |args: &[&str], input: &str| -> serde_json::Value {
+        serde_json::from_str(stdout(&pandadown(args, input))).expect("JSON")
+    };
+    let str_of = |v: &serde_json::Value| v["c"][0]["c"].as_str().unwrap_or("").to_owned();
+    let doc = read(&["-f", "pfm", "-t", "json", a, b], "");
+    let meta = &doc["meta"];
+    assert_eq!(str_of(&meta["a"]), "2");
+    assert_eq!(str_of(&meta["only_a"]), "A");
+    assert_eq!(str_of(&meta["m"]["c"]["x"]), "3");
+    assert!(meta["m"]["c"].get("y").is_none(), "{meta}");
+    let blocks = doc["blocks"].as_array().unwrap();
+    assert_eq!(blocks.len(), 2, "{blocks:?}");
+    assert!(blocks.iter().all(|b| b["t"] == "Para"));
+    // stdin, as `-`, is a file of its own
+    let doc = read(
+        &["-f", "pfm", "-t", "json", a, "-"],
+        "---\nb: B\n---\n\nIn\n",
+    );
+    assert_eq!(str_of(&doc["meta"]["b"]), "B");
+    assert_eq!(str_of(&doc["meta"]["a"]), "1");
+    // commonmark_x: the second file's block is text (a thematic break...)
+    let doc = read(&["-f", "commonmark_x", "-t", "json", a, b], "");
+    assert_eq!(str_of(&doc["meta"]["a"]), "1");
+    assert_eq!(doc["blocks"][1]["t"], "HorizontalRule");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 #[test]
 fn help_and_version() {
     let help = pandadown(&["--help"], "");

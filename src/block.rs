@@ -1802,8 +1802,10 @@ impl<'a> Parser<'a> {
                     *start = n;
                 }
             }
+            // (task items and plain ones are one list: GFM's spec,
+            // DEVIATIONS.md, 59)
             let tip_matches = match &self.nodes[self.tip].kind {
-                Kind::List(l) => !l.task && l.ty_matches(&data),
+                Kind::List(l) => l.ty_matches(&data),
                 _ => false,
             };
             if !tip_matches {
@@ -2106,7 +2108,7 @@ impl<'a> Parser<'a> {
         };
         self.close_unmatched_blocks();
         let tip_matches = match &self.nodes[self.tip].kind {
-            Kind::List(l) => l.task && l.ty_matches(&data),
+            Kind::List(l) => l.ty_matches(&data),
             _ => false,
         };
         if !tip_matches {

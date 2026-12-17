@@ -210,9 +210,6 @@ struct Bracket {
     /// inline_notes: a `^[` that may be a note: its `^`'s token, and its
     /// delimiter (with superscript), to take back if it is one
     note: Option<(usize, Option<usize>)>,
-    /// an inline link's (`[x](u)`, not a reference's): pfm's note numbers
-    /// count differently in one (`cite::INLINE_LINK`)
-    inline_link: bool,
     result: Option<BracketResult>,
     /// for the source spans: where it opens (its `[`, `![` or `<span>`),
     /// where it closes (its `]` or `</span>`), where what follows it ends,
@@ -1198,7 +1195,6 @@ impl<'a, 'c> Parser<'a, 'c> {
             bracket_after: false,
             tag: None,
             note: None,
-            inline_link: false,
             result: None,
             // (a `[` or `![`; a `<span>` sets its own)
             open: text_start.saturating_sub(1 + usize::from(image)),
@@ -1429,7 +1425,6 @@ impl<'a, 'c> Parser<'a, 'c> {
             && let Some((mut t, end, parts)) = self.inline_link(after + 1)
         {
             self.pos = end;
-            self.brackets[opener].inline_link = true;
             self.brackets[opener].parts = parts;
             if let Some(r) = self.ctx.rebase {
                 t.url = r(&t.url, self.ctx.line).into();
@@ -2371,7 +2366,6 @@ impl<'a, 'c> Parser<'a, 'c> {
     // ------------------------------------------------------------ build
 
     fn build(self) -> Vec<Inline> {
-        let pfm = self.ext.is_pfm();
         let short = self.ext.has(Extension::ShortSubsuperscripts);
         let smart_x = self.ext.has(Extension::SmartX) && self.ext.has(Extension::Smart);
         let Parser {
@@ -2458,21 +2452,11 @@ impl<'a, 'c> Parser<'a, 'c> {
                 Tok::Close(i) => {
                     let content = b.close();
                     let x = match brackets[i].result.take() {
-                        Some(BracketResult::Link(target, a)) => {
-                            let mut attr = attrs::to_attr(&a);
-                            // (marked for the note numbers, which take the
-                            // mark off: see `cite::INLINE_LINK`)
-                            if pfm && brackets[i].inline_link && self.ext.has(Extension::Citations)
-                            {
-                                attr.attributes
-                                    .push((crate::cite::INLINE_LINK.into(), "".into()));
-                            }
-                            Inline::Link(Box::new(Link {
-                                attr,
-                                content,
-                                target,
-                            }))
-                        }
+                        Some(BracketResult::Link(target, a)) => Inline::Link(Box::new(Link {
+                            attr: attrs::to_attr(&a),
+                            content,
+                            target,
+                        })),
                         Some(BracketResult::Image(target, a)) => Inline::Image(Box::new(Image {
                             attr: attrs::to_attr(&a),
                             content,

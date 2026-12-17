@@ -239,12 +239,6 @@ fn affix_after(xs: Vec<Inline>) -> Vec<Inline> {
     xs
 }
 
-/// The mark the inline parser puts on an inline link (an attribute of this
-/// key, which no syntax makes) in pfm with citations, for `NoteNumbers`,
-/// which takes it off: in pandoc's markdown, what is counted in an inline
-/// link's text is forgotten after it (not in a reference link's).
-pub(crate) const INLINE_LINK: &str = "\u{fdd1}";
-
 /// pfm's note numbers: each citation's `note_num` (`citationNoteNum` in
 /// pandoc's JSON), counted through the metadata, then the body's blocks
 /// as they are converted, one top-level block at a time.
@@ -376,16 +370,9 @@ impl NoteNumbers {
                     });
                     bs.iter_mut().for_each(|b| self.block(b, Some(n)));
                 }
-                Inline::Link(l) => {
-                    let len = l.attr.attributes.len();
-                    l.attr.attributes.retain(|(k, _)| k != INLINE_LINK);
-                    let inline = l.attr.attributes.len() < len;
-                    let before = self.count;
-                    self.inlines(&mut l.content, note);
-                    if inline {
-                        self.count = before;
-                    }
-                }
+                // (in document order, an inline link's text too: pandoc's
+                // markdown forgets what was counted in one, DEVIATIONS.md, 58)
+                Inline::Link(l) => self.inlines(&mut l.content, note),
                 Inline::Image(i) => self.inlines(&mut i.content, note),
                 Inline::Span(s) => self.inlines(&mut s.content, note),
                 Inline::Quoted(q) => self.inlines(&mut q.content, note),

@@ -105,6 +105,41 @@ fn linear_time_pfm() {
     assert!(bad.is_empty(), "superlinear in pfm: {bad:#?}");
 }
 
+/// Many files (pfm reads a metadata block at the top of each): ones that
+/// open a block and never close it, and ones with a block each.
+#[test]
+#[ignore]
+fn linear_time_files() {
+    let time = |files: &[(String, String)]| {
+        let (text, sources) = pandadown::join_files(files);
+        let mut opts = pandadown::Options::new(pandadown::Extensions::PFM);
+        opts.sources = sources;
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(pandadown::parse_with(&text, &opts));
+                t.elapsed().as_secs_f64()
+            })
+            .fold(f64::MAX, f64::min)
+    };
+    let mut bad = Vec::new();
+    for (name, body) in [
+        ("unclosed", "---\na: b\n"),
+        ("closed", "---\na: b\n---\n\nc\n"),
+    ] {
+        let files = |n: usize| -> Vec<(String, String)> {
+            (0..n)
+                .map(|i| (format!("{i}.md"), body.to_owned()))
+                .collect()
+        };
+        let (t1, t8) = (time(&files(2_000)), time(&files(16_000)));
+        if t8 > 24.0 * t1 + 0.002 {
+            bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
+        }
+    }
+    assert!(bad.is_empty(), "superlinear files: {bad:#?}");
+}
+
 /// The pfm writer (preserved and wrapped) on the same inputs, and on notes with emphasis inside
 /// paragraphs with emphasis (each block's text is read back in several
 /// attempts; a note's body was written again in each of its block's):

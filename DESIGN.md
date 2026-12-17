@@ -95,7 +95,7 @@ not 152 and 360, and the JSON is the same.
 ```
 input ─ tabs to spaces (as the pandoc command: tab stop 4)
       ─ NFC, NUL → U+FFFD (as commonmark-hs)
-      ─ YAML front matter split off (yaml_metadata_block)
+      ─ YAML front matter split off (yaml_metadata_block; pfm: each file's)
       │
 blocks: one pass over lines (src/block.rs)
       ─ a tree of blocks in an arena (Vec<Node>, indices; no Rc, no unsafe)
@@ -996,6 +996,15 @@ raw_tex, tex_math_dollars and markdown's other defaults that commonmark_x
 lacks; fancy_lists' `#.` items and startnum. commonmark_x's own defaults
 are on too: alerts, attributes, emoji, task_lists and the rest
 (`tests/data/pandoc/EXTENSIONS.md`, kinds and defaults).
+
+**Metadata at the top of each file** (Kolen, 2026-12-16): `pandadown
+a.md b.md` in pfm reads a YAML block at the start of each file (where
+`join_files` says it begins; stdin is one file), a later file's keys
+replacing an earlier one's, as pandoc's markdown merges them; the
+block's lines are left blank, so lines keep their numbers. Nowhere else:
+pandoc's markdown reads a block anywhere, its commonmark_x only at the
+top of the first file, and the CommonMark flavours keep that
+(DEVIATIONS.md, 26).
 
 **What went** (code deleted where it was only markdown's): smart's
 no-break space after `Mr.`, `p.` and the rest (and the abbreviation list

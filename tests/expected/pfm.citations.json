@@ -2590,6 +2590,7 @@
    "line": 206,
    "section": "Links and spans win",
    "markdown": "[@a](/u) [@a]{.x}\n",
+   "as": "[@a][r] [@a]{.x}\n\n[r]: /u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2667,7 +2668,7 @@
               "citationMode": {
                "t": "AuthorInText"
               },
-              "citationNoteNum": 1,
+              "citationNoteNum": 2,
               "citationHash": 0
              }
             ],
@@ -2691,7 +2692,7 @@
   {
    "oracle": "markdown",
    "example": 23,
-   "line": 212,
+   "line": 216,
    "section": "Links and spans win",
    "markdown": "[@a][r]\n\n[r]: /v\n",
    "format": "pfm",
@@ -2755,9 +2756,10 @@
   {
    "oracle": "markdown",
    "example": 24,
-   "line": 222,
+   "line": 226,
    "section": "Links and spans win",
    "markdown": "[see [@a]](/u) [link @a](/u)\n",
+   "as": "[see [@a]][r] [link @a][r]\n\n[r]: /u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -2847,7 +2849,7 @@
               "citationMode": {
                "t": "AuthorInText"
               },
-              "citationNoteNum": 1,
+              "citationNoteNum": 2,
               "citationHash": 0
              }
             ],
@@ -2875,7 +2877,7 @@
   {
    "oracle": "markdown",
    "example": 25,
-   "line": 232,
+   "line": 240,
    "section": "Links and spans win",
    "markdown": "*foo [@a* bar]\n",
    "format": "pfm",
@@ -2949,7 +2951,7 @@
   {
    "oracle": "markdown",
    "example": 26,
-   "line": 238,
+   "line": 246,
    "section": "Links and spans win",
    "markdown": "*foo [@a] bar*\n",
    "format": "pfm",
@@ -3016,7 +3018,7 @@
   {
    "oracle": "markdown",
    "example": 27,
-   "line": 246,
+   "line": 254,
    "section": "Links and spans win",
    "markdown": "[@a\\]]\n",
    "format": "pfm",
@@ -3069,7 +3071,7 @@
   {
    "oracle": "markdown",
    "example": 28,
-   "line": 255,
+   "line": 263,
    "section": "Links and spans win",
    "markdown": "[a [`b`](/u) c] `d` and [see `x`; @a] `e`\n",
    "format": "pfm",
@@ -3225,7 +3227,7 @@
   {
    "oracle": "markdown",
    "example": 29,
-   "line": 265,
+   "line": 273,
    "section": "Author-in-text citations",
    "markdown": "@okafor03 disagrees.\n",
    "format": "pfm",
@@ -3280,7 +3282,7 @@
   {
    "oracle": "markdown",
    "example": 30,
-   "line": 274,
+   "line": 282,
    "section": "Author-in-text citations",
    "markdown": "@marsh88 [page 12] argues otherwise.\n\n@marsh88 [page 12, and a suffix] argues otherwise.\n\n@marsh88 [-@lee page 12; compare @ключ5] argues otherwise.\n",
    "format": "pfm",
@@ -3595,7 +3597,7 @@
   {
    "oracle": "markdown",
    "example": 31,
-   "line": 286,
+   "line": 294,
    "section": "Author-in-text citations",
    "markdown": "@a\n[page 3]\n",
    "format": "pfm",
@@ -3669,7 +3671,7 @@
   {
    "oracle": "markdown",
    "example": 32,
-   "line": 294,
+   "line": 302,
    "section": "Author-in-text citations",
    "markdown": "@a [@b]\n",
    "format": "pfm",
@@ -3734,7 +3736,7 @@
   {
    "oracle": "markdown",
    "example": 33,
-   "line": 303,
+   "line": 311,
    "section": "Author-in-text citations",
    "markdown": "@a [page 3](/u) and @a [foo]\n\n[foo]: /u\n",
    "format": "pfm",
@@ -3868,7 +3870,7 @@
   {
    "oracle": "markdown",
    "example": 34,
-   "line": 311,
+   "line": 319,
    "section": "Author-in-text citations",
    "markdown": "@a [^1]\n\n[^1]: A note.\n",
    "format": "pfm",
@@ -3940,7 +3942,7 @@
   {
    "oracle": "markdown",
    "example": 35,
-   "line": 329,
+   "line": 337,
    "section": "Where citations are",
    "markdown": "# Of @a {#h}\n\n- @b\n\n> [@c]\n",
    "format": "pfm",
@@ -4071,7 +4073,7 @@
   {
    "oracle": "markdown",
    "example": 36,
-   "line": 347,
+   "line": 355,
    "section": "Where citations are",
    "markdown": "`@a` and\n\n    [@b]\n",
    "format": "pfm",
@@ -4125,7 +4127,7 @@
   {
    "oracle": "markdown",
    "example": 37,
-   "line": 364,
+   "line": 372,
    "section": "Note numbers",
    "markdown": "@a [@b] and [see @c @d].[^1] Then ^[An inline note, @e.] @f.\n\n[^1]: In @g note [@h].\n",
    "format": "pfm",
@@ -4448,7 +4450,7 @@
   {
    "oracle": "markdown",
    "example": 38,
-   "line": 382,
+   "line": 390,
    "section": "Note numbers",
    "markdown": "---\nnocite: |\n  @a\n---\n\n[@b] and @c\n",
    "format": "pfm",
@@ -4563,7 +4565,7 @@
   {
    "oracle": "markdown",
    "example": 39,
-   "line": 395,
+   "line": 403,
    "section": "Note numbers",
    "markdown": "x[^1] y[^1] @c\n\n[^1]: @a\n",
    "format": "pfm",
@@ -4691,7 +4693,7 @@
   {
    "oracle": "markdown",
    "example": 40,
-   "line": 415,
+   "line": 423,
    "section": "With link reference definitions",
    "markdown": "[@a]\n\n[@a]: /u\n",
    "as": "[@a]\n",
@@ -4740,7 +4742,7 @@
   {
    "oracle": "markdown",
    "example": 41,
-   "line": 432,
+   "line": 440,
    "section": "With link reference definitions",
    "markdown": "x*@a\n\n*b*@c\n\n@d\n[e]\n\n[e]: /u\n",
    "format": "pfm",
@@ -4861,9 +4863,325 @@
   {
    "oracle": "markdown",
    "example": 42,
-   "line": 453,
+   "line": 461,
    "section": "Note numbers after links, spans and images",
-   "markdown": "[x @a](u) @b\n\n[y @c]{.s} @d\n\n<span>@e</span> @f\n\n[x @g][r] @h\n\n![i @i](p.png) @j\n\n[r]: u\n",
+   "markdown": "[y @c]{.s} @d\n\n<span>@e</span> @f\n\n[x @g][r] @h\n\n![i @i](p.png) @j\n\n[r]: u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "s"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "y"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "c",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 1,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@c"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "d",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@d"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "e",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 3,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@e"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "f",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@f"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "g",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 5,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@g"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "h",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 6,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@h"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "i"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Cite",
+           "c": [
+            [
+             {
+              "citationId": "i",
+              "citationPrefix": [],
+              "citationSuffix": [],
+              "citationMode": {
+               "t": "AuthorInText"
+              },
+              "citationNoteNum": 7,
+              "citationHash": 0
+             }
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "@i"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "p.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "j",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 8,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@j"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"s\">y <span class=\"citation\" data-cites=\"c\">@c</span></span> <span class=\"citation\" data-cites=\"d\">@d</span></p>\n<p><span><span class=\"citation\" data-cites=\"e\">@e</span></span> <span class=\"citation\" data-cites=\"f\">@f</span></p>\n<p><a href=\"u\">x <span class=\"citation\" data-cites=\"g\">@g</span></a> <span class=\"citation\" data-cites=\"h\">@h</span></p>\n<p><img src=\"p.png\" alt=\"i @i\" /> <span class=\"citation\" data-cites=\"j\">@j</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 43,
+   "line": 483,
+   "section": "Note numbers after links, spans and images",
+   "markdown": "[x @a](u) @b\n",
+   "as": "[x @a][r] @b\n\n[r]: u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -4937,7 +5255,7 @@
            "citationMode": {
             "t": "AuthorInText"
            },
-           "citationNoteNum": 1,
+           "citationNoteNum": 2,
            "citationHash": 0
           }
          ],
@@ -4950,305 +5268,10 @@
         ]
        }
       ]
-     },
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [
-           "s"
-          ],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "y"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Cite",
-           "c": [
-            [
-             {
-              "citationId": "c",
-              "citationPrefix": [],
-              "citationSuffix": [],
-              "citationMode": {
-               "t": "AuthorInText"
-              },
-              "citationNoteNum": 2,
-              "citationHash": 0
-             }
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "@c"
-             }
-            ]
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Cite",
-        "c": [
-         [
-          {
-           "citationId": "d",
-           "citationPrefix": [],
-           "citationSuffix": [],
-           "citationMode": {
-            "t": "AuthorInText"
-           },
-           "citationNoteNum": 3,
-           "citationHash": 0
-          }
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "@d"
-          }
-         ]
-        ]
-       }
-      ]
-     },
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Cite",
-           "c": [
-            [
-             {
-              "citationId": "e",
-              "citationPrefix": [],
-              "citationSuffix": [],
-              "citationMode": {
-               "t": "AuthorInText"
-              },
-              "citationNoteNum": 4,
-              "citationHash": 0
-             }
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "@e"
-             }
-            ]
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Cite",
-        "c": [
-         [
-          {
-           "citationId": "f",
-           "citationPrefix": [],
-           "citationSuffix": [],
-           "citationMode": {
-            "t": "AuthorInText"
-           },
-           "citationNoteNum": 5,
-           "citationHash": 0
-          }
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "@f"
-          }
-         ]
-        ]
-       }
-      ]
-     },
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "x"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Cite",
-           "c": [
-            [
-             {
-              "citationId": "g",
-              "citationPrefix": [],
-              "citationSuffix": [],
-              "citationMode": {
-               "t": "AuthorInText"
-              },
-              "citationNoteNum": 6,
-              "citationHash": 0
-             }
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "@g"
-             }
-            ]
-           ]
-          }
-         ],
-         [
-          "u",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Cite",
-        "c": [
-         [
-          {
-           "citationId": "h",
-           "citationPrefix": [],
-           "citationSuffix": [],
-           "citationMode": {
-            "t": "AuthorInText"
-           },
-           "citationNoteNum": 7,
-           "citationHash": 0
-          }
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "@h"
-          }
-         ]
-        ]
-       }
-      ]
-     },
-     {
-      "t": "Para",
-      "c": [
-       {
-        "t": "Image",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "i"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Cite",
-           "c": [
-            [
-             {
-              "citationId": "i",
-              "citationPrefix": [],
-              "citationSuffix": [],
-              "citationMode": {
-               "t": "AuthorInText"
-              },
-              "citationNoteNum": 8,
-              "citationHash": 0
-             }
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "@i"
-             }
-            ]
-           ]
-          }
-         ],
-         [
-          "p.png",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Cite",
-        "c": [
-         [
-          {
-           "citationId": "j",
-           "citationPrefix": [],
-           "citationSuffix": [],
-           "citationMode": {
-            "t": "AuthorInText"
-           },
-           "citationNoteNum": 9,
-           "citationHash": 0
-          }
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "@j"
-          }
-         ]
-        ]
-       }
-      ]
      }
     ]
    },
-   "html": "<p><a href=\"u\">x <span class=\"citation\" data-cites=\"a\">@a</span></a> <span class=\"citation\" data-cites=\"b\">@b</span></p>\n<p><span class=\"s\">y <span class=\"citation\" data-cites=\"c\">@c</span></span> <span class=\"citation\" data-cites=\"d\">@d</span></p>\n<p><span><span class=\"citation\" data-cites=\"e\">@e</span></span> <span class=\"citation\" data-cites=\"f\">@f</span></p>\n<p><a href=\"u\">x <span class=\"citation\" data-cites=\"g\">@g</span></a> <span class=\"citation\" data-cites=\"h\">@h</span></p>\n<p><img src=\"p.png\" alt=\"i @i\" /> <span class=\"citation\" data-cites=\"j\">@j</span></p>\n"
+   "html": "<p><a href=\"u\">x <span class=\"citation\" data-cites=\"a\">@a</span></a> <span class=\"citation\" data-cites=\"b\">@b</span></p>\n"
   }
  ]
 }

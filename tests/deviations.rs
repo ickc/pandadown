@@ -254,6 +254,19 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "1. a\ni. b\n\n- x\n\nI.  c\n",
         "<ol type=\"1\">\n<li>a</li>\n</ol>\n<ol type=\"i\">\n<li>b</li>\n</ol>\n<ul>\n<li>x</li>\n</ul>\n<ol type=\"I\">\n<li>c</li>\n</ol>\n",
     ),
+    // a task item and a plain one are one list, as GFM's spec has it
+    (
+        59,
+        "commonmark_x",
+        "- a\n- [x] b\n",
+        "<ul>\n<li>a</li>\n<li><label><input type=\"checkbox\" checked=\"\" />b</label></li>\n</ul>\n",
+    ),
+    (
+        59,
+        "gfm",
+        "- [ ] a\n- b\n",
+        "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li>b</li>\n</ul>\n",
+    ),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of
@@ -264,6 +277,7 @@ const OTHER_TESTS: &[(u32, &str)] = &[
     (18, "yaml_aliases_are_bounded"),
     (20, "a_metadata_value_ends_where_the_spec_says"),
     (49, "a_note_reference_with_no_note_takes_no_number"),
+    (26, "a_metadata_block_at_the_top_of_each_file"),
 ];
 
 /// pandadown's reading where pandoc's is otherwise (DEVIATIONS.md).
@@ -485,6 +499,33 @@ fn a_note_reference_with_no_note_takes_no_number() {
         .map(|x| x["c"][0][0]["citationNoteNum"].clone())
         .collect();
     assert_eq!(numbers, [serde_json::json!(1), serde_json::json!(2)]);
+}
+
+/// pfm reads a metadata block at the top of each file (a later file's
+/// keys winning) and nowhere else: one after the first line of a file is
+/// a thematic break and what follows (Kolen, 2026-12-16).
+#[test]
+fn a_metadata_block_at_the_top_of_each_file() {
+    use pandadown::{Options, join_files, parse_with};
+    let files = [
+        ("a.md", "---\na: 1\nb: 1\n---\n\nx\n\n---\nc: 1\n---\n"),
+        ("b.md", "---\na: 2\n---\n\ny\n"),
+    ];
+    let (text, sources) = join_files(&files);
+    let mut opts = Options::new(Extensions::PFM);
+    opts.sources = sources;
+    let doc = serde_json::to_value(parse_with(&text, &opts)).unwrap();
+    let str_of = |k: &str| doc["meta"][k]["c"][0]["c"].clone();
+    assert_eq!(str_of("a"), "2");
+    assert_eq!(str_of("b"), "1");
+    assert!(doc["meta"].get("c").is_none());
+    let kinds: Vec<_> = doc["blocks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| b["t"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(kinds, ["Para", "HorizontalRule", "Header", "Para"]);
 }
 
 /// pfm's own extensions: pandoc has no reading of them, so an example of

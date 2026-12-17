@@ -1863,11 +1863,11 @@ impl Converter<'_> {
         let mut items: Vec<Vec<Block>> = Vec::new();
         for &item in self.tree.children(n) {
             let mut bs = self.blocks(item);
-            if data.task {
-                let checked = match &self.tree.nodes[item].kind {
-                    Kind::Item(d) => d.checked,
-                    _ => false,
-                };
+            // (each task item its box: plain items may be in the list too)
+            if let Kind::Item(d) = &self.tree.nodes[item].kind
+                && d.task
+            {
+                let checked = d.checked;
                 let checkbox = Inline::Str(if checked { "\u{2612}" } else { "\u{2610}" }.into());
                 match bs.first_mut() {
                     Some(Block::Plain(x)) | Some(Block::Para(x)) => {

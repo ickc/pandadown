@@ -934,16 +934,29 @@ impl<'a, 'c> Parser<'a, 'c> {
         self.pos += 1;
     }
 
-    /// The `]` matching the `[` at `open`, skipping escapes and code spans.
+    /// The `]` matching the `[` at `open`, skipping escapes, code spans
+    /// and dollar math (`[see @a, $[0, 1)$]`).
     fn cite_bracket_close(&mut self, open: usize) -> Option<usize> {
         if self.cite_close.is_none() {
             let mut map = HashMap::new();
             let mut stack = Vec::new();
             let b = self.b;
             let mut i = 0;
+            // (after math that does not close, `$` is text: each byte is
+            // read at most twice)
+            let mut math = self.ext.has(Extension::TexMathDollars);
             while i < b.len() {
                 match b[i] {
                     b'\\' => i += 2,
+                    b'$' if math => match dollar_math_end(b, i) {
+                        Some(e) => i = e,
+                        None => {
+                            // (a `$` before a space opens nothing)
+                            math =
+                                matches!(b.get(i + 1), None | Some(b' ' | b'\t' | b'\n' | b'\r'));
+                            i += 1;
+                        }
+                    },
                     b'`' => {
                         let start = i;
                         while i < b.len() && b[i] == b'`' {
@@ -2896,6 +2909,44 @@ fn last_unit_start(t: &str) -> usize {
 /// tex_math_gfm: inline math's text as GitHub writes it, `` $`x`$ ``: the
 /// backticks around it gone (if they match and leave something), `\\{` and
 /// `\\}` as `\{` and `\}`.
+/// Dollar math at `i` (a `$`), as `Parser::math` reads it: the end after
+/// its closer, or None (no math, or it does not close).
+fn dollar_math_end(b: &[u8], i: usize) -> Option<usize> {
+    let display = b.get(i + 1) == Some(&b'$');
+    let mut j = i + if display { 2 } else { 1 };
+    if !display && matches!(b.get(j), None | Some(b' ' | b'\t' | b'\n' | b'\r')) {
+        return None;
+    }
+    let mut depth = 0usize;
+    while j < b.len() {
+        match b[j] {
+            b'$' if depth == 0 => {
+                if !display {
+                    return Some(j + 1);
+                }
+                if b.get(j + 1) == Some(&b'$') {
+                    return Some(j + 2);
+                }
+                j += 1;
+            }
+            b'\\' => j += 2,
+            b'%' => j += b[j..].iter().position(|&c| c == b'\n')? + 1,
+            b'{' if depth < 1000 => {
+                depth += 1;
+                j += 1;
+            }
+            b'{' => return None,
+            b'}' if depth == 0 => return None,
+            b'}' => {
+                depth -= 1;
+                j += 1;
+            }
+            _ => j += 1,
+        }
+    }
+    None
+}
+
 fn gfm_inline_math(text: &str) -> String {
     let t = text.replace("\\\\{", "\\{").replace("\\\\}", "\\}");
     let ticks = t.len() - t.trim_start_matches('`').len();

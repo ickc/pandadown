@@ -945,9 +945,102 @@
    "html": "<table class=\"c\">\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
   },
   {
-   "oracle": "markdown",
+   "oracle": "commonmark_x",
    "example": 10,
-   "line": 197,
+   "line": 194,
+   "section": "Blocks",
+   "markdown": "- {.x}\n- # a\n\nb\n: {.y}\n: c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [],
+       [
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "a",
+           [
+            "x"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ],
+        [
+         [],
+         [
+          {
+           "t": "Div",
+           "c": [
+            [
+             "",
+             [
+              "y"
+             ],
+             [
+              [
+               "wrapper",
+               "1"
+              ]
+             ]
+            ],
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li></li>\n<li><h1 id=\"a\" class=\"x\">a</h1></li>\n</ul>\n<dl>\n<dt>b</dt>\n<dd>\n\n</dd>\n<dd>\nc\n</dd>\n</dl>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 11,
+   "line": 224,
    "section": "Tables' captions",
    "markdown": "| a |\n|---|\n| 1 |\n\n: caption {#t .c}\n\n| b |\n|---|\n| 2 |\n\n: {#u}\n\n| c |\n|---|\n| 3 |\n\n: a caption\nover lines\n{#v}\n\n# Next\n",
    "format": "pfm",
@@ -1380,8 +1473,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 11,
-   "line": 267,
+   "example": 12,
+   "line": 294,
    "section": "Headings",
    "markdown": "# A b {.c}\n\n{#x}\n# C\n\n{.d}\n# E f\n",
    "format": "pfm",

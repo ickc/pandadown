@@ -363,16 +363,26 @@ impl<'a> Tex<'a> {
     }
 
     /// An optional argument at `i` (`[`): its end, after its `]` (brackets
-    /// do not nest; braces, escapes and comments hide one).
+    /// do not nest; braces, escapes and comments hide one). A brace that
+    /// does not close is a character (pandoc's markdown reads `\a[{] b` so);
+    /// after one, every brace of the option is (so that each is not looked
+    /// for to the end again).
     fn option(&mut self, i: usize) -> Option<usize> {
         if self.byte(i) != Some(b'[') {
             return None;
         }
         let mut j = i + 1;
+        let mut groups = true;
         loop {
             match self.byte(j)? {
                 b']' => return Some(j + 1),
-                b'{' => j = self.group(j)?,
+                b'{' if groups => match self.group(j) {
+                    Some(e) => j = e,
+                    None => {
+                        groups = false;
+                        j += 1;
+                    }
+                },
                 b'\\' => j += 1 + self.char_at(j + 1).map_or(0, char::len_utf8),
                 b'%' => j = self.comment_end(j)?,
                 _ => j += 1,
@@ -531,10 +541,11 @@ impl<'a> Tex<'a> {
         if is(DECLARATIONS, name) {
             return Some(self.rest_of_group(end));
         }
-        // an optional `*`, after spaces; then the spaces after it
+        // an optional `*`, after spaces; then the whitespace after it (a line
+        // ending too, as pandoc's markdown reads `\a*` then a line)
         let mut j = self.skip_spaces(end);
         if self.byte(j) == Some(b'*') {
-            j = self.skip_spaces(j + 1);
+            j = self.skip_ws(j + 1);
         }
         if is(MULTI_CITES, name) {
             return self.multi_cite(j);

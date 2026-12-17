@@ -316,6 +316,19 @@ a \\foo{x
 y} b
 ````````````````````````````````
 
+Raw TeX is read before delimiters, as a code span is, so its arguments
+take a `^` or `~` that would close a superscript or subscript; pandoc's
+markdown reads the superscript first (one without spaces), and the raw
+TeX in it ends at its closer (DEVIATIONS.md, 67):
+
+```````````````````````````````` example deviation 67
+a ^b\x[c^d]e
+.
+<p>a ^be</p>
+.
+a \^b`\x[c^d]`{=tex}e
+````````````````````````````````
+
 A command's optional arguments may follow a line ending, but not a blank
 line (a paragraph's end in TeX):
 
@@ -362,6 +375,16 @@ b
 <blockquote>
 
 </blockquote>
+````````````````````````````````
+
+A command's `*` takes the whitespace after it, a line ending too; in an
+optional argument, a brace that does not close is a character:
+
+```````````````````````````````` example
+a \foo*
+b \qux[1{2] c
+.
+<p>a b c</p>
 ````````````````````````````````
 
 A command that takes one argument takes it without braces too, after

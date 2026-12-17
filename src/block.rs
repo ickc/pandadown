@@ -906,7 +906,11 @@ impl<'a> Parser<'a> {
         }
         let mut node = Node::new(kind, tip, self.nodes[tip].depth + 1, self.line_number);
         node.offset = self.line_start;
-        node.attrs = std::mem::take(&mut self.next_attrs);
+        // (an item or a definition takes none: they go on to its first
+        // block, as commonmark-hs reads `- {.x}` then `- a`)
+        if !matches!(node.kind, Kind::Item(_) | Kind::Definition { .. }) {
+            node.attrs = std::mem::take(&mut self.next_attrs);
+        }
         self.nodes.push(node);
         if let Some(r) = &mut self.rec {
             // (where most blocks begin; the others set their own)
@@ -1331,6 +1335,33 @@ impl<'a> Parser<'a> {
         pipe_dividers(next.trim_start_matches([' ', '>'])).is_some()
     }
 
+    /// Is the line the next term of a definition list just before it in
+    /// `container` (definition_lists: the next line that is not blank a
+    /// definition's `:` or `~`)? Then it is no line block or raw TeX block, as pandoc's
+    /// markdown reads it: a list's next term is tried first.
+    fn next_term(&self, container: usize) -> bool {
+        let list = |n: usize| matches!(self.nodes[n].kind, Kind::DefList | Kind::DefItem { .. });
+        if !self.ext.has(Extension::DefinitionLists)
+            || !(list(container) || self.last_child(container).is_some_and(list))
+        {
+            return false;
+        }
+        let rest = &self.doc[(self.line_start + self.line.len()).min(self.doc.len())..];
+        let rest = rest.strip_prefix("\r").unwrap_or(rest);
+        let rest = rest.strip_prefix('\n').unwrap_or(rest);
+        // (the next line, or the first after blank lines: a loose item;
+        // each run of blank lines is read for the one line before it)
+        let next = rest
+            .split(['\n', '\r'])
+            .map(|l| l.trim_start_matches([' ', '\t', '>']))
+            .find(|l| !l.is_empty())
+            .unwrap_or("");
+        matches!(
+            next.as_bytes(),
+            [b':' | b'~'] | [b':' | b'~', b' ' | b'\t', ..]
+        )
+    }
+
     /// Is the document's next line blank (after any block quote markers),
     /// or is there none?
     fn next_line_blank(&self) -> bool {
@@ -1421,6 +1452,18 @@ impl<'a> Parser<'a> {
                                 self.finalize(self.tip);
                             }
                             self.finalize(n);
+                            // a line, not a blank one: what the opening
+                            // fence's line left (its rest, blank) is not
+                            // the div's last line (else an empty div makes
+                            // its list loose)
+                            let mut c = n;
+                            loop {
+                                self.nodes[c].last_line_blank = false;
+                                if c == 0 {
+                                    break;
+                                }
+                                c = self.nodes[c].parent;
+                            }
                             return Continue::LineDone;
                         }
                     }
@@ -1786,6 +1829,7 @@ impl<'a> Parser<'a> {
             && !md_para(self)
             && line_block_line(&self.line[nn..])
             && !self.next_line_is_divider()
+            && !self.next_term(container)
         {
             self.close_unmatched_blocks();
             self.add_child(Kind::LineBlock);
@@ -1796,6 +1840,7 @@ impl<'a> Parser<'a> {
         if c == Some(b'\\')
             && ext.has(Extension::RawTex)
             && !md_para(self)
+            && !self.next_term(container)
             && let Some(end) = self.tex_block_here(container)
         {
             self.close_unmatched_blocks();

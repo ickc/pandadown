@@ -421,7 +421,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads a citation and text.
 - **Why:** the reading rule (the spec reads definitions before any
   inline); Kolen, 2026-10-02.
-- **Examples:** pfm.citations:41.
+- **Examples:** pfm.citations:42.
 
 ## 29. Withdrawn: Attributes as CommonMark's attributes spec writes them
 
@@ -813,7 +813,7 @@ reads it as pfm does), not an entry:
   again, and the count with it, where a reference link's is not), and
   the AST does not say which kind a link was, so a writer could not give
   pandoc's numbers back.
-- **Examples:** pfm.citations:23, pfm.citations:25, pfm.citations:44.
+- **Examples:** pfm.citations:24, pfm.citations:26, pfm.citations:45.
 
 ## 59. Task items and plain items are one list
 
@@ -943,6 +943,23 @@ reads it as pfm does), not an entry:
   follow it the reader would look past an item's end at each caption.
   Found by `difftest.py`, seed 2.
 - **Examples:** pfm.table_captions:15.
+
+## 67. Raw TeX's arguments take a superscript's or subscript's closer
+
+- **Formats:** pfm (raw_tex, superscript, subscript).
+- **pandadown:** in `a ^b\x[c^d]e`, the raw TeX is `\x[c^d]`, and the
+  first `^` is text: raw TeX is read before delimiters, as a code span
+  is.
+- **pandoc:** its markdown reads a superscript (or subscript) without
+  spaces first, `^b\x[c^`, and the raw TeX in it ends at its closer
+  (`\x` alone); with a space in it there is no superscript, and the raw
+  TeX takes its arguments, as pandadown.
+- **Why:** the reading rule, CommonMark's way: raw TeX is markdown's
+  syntax read as a commonmark extension, which binds as raw HTML and
+  code spans do, before emphasis and its kin (pandoc's markdown already
+  reads it so around emphasis). Claude's call, 2026-12-17, Kolen's to
+  overrule. Found by `difftest.py`, seed 8.
+- **Examples:** pfm.raw_tex:26.
 
 ## Random and real documents
 

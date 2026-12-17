@@ -687,6 +687,24 @@ after
 <p>after</p>
 ````````````````````````````````
 
+An empty div's closing fence is a line like any other: an item that ends
+with one leaves its list tight, as in commonmark_x:
+
+```````````````````````````````` example checked oracle=commonmark_x
+- t
+  ::: d
+  :::
+- u
+.
+<ul>
+<li>t
+<div class="d">
+
+</div></li>
+<li>u</li>
+</ul>
+````````````````````````````````
+
 ### Plain and Para; tight and loose lists
 
 A tight list's paragraphs are `Plain` and a loose list's `Para`, as

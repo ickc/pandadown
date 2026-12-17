@@ -4,7 +4,6 @@
 
 use panir::{Block, Citation, CitationMode, Cite, Inline, MetaValue};
 
-
 use crate::scan;
 
 /// A citation key at `pos` (`@` or `-@`): whether the author is suppressed,
@@ -397,7 +396,7 @@ impl NoteNumbers {
         }
     }
 
-    fn inlines(&mut self, xs: &mut Vec<Inline>, note: Option<i64>) {
+    fn inlines(&mut self, xs: &mut [Inline], note: Option<i64>) {
         for x in xs.iter_mut() {
             match x {
                 Inline::Cite(c) => self.cite(c, note),

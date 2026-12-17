@@ -414,17 +414,26 @@ fn linear_time_writer_style() {
         // starts are the next number, or where a block needs their count
         (
             "example lists starting at labels used again",
-            Box::new(|n| (0..n / 40).map(|i| format!("(@l{i}) a\n(#) b\n\nT\n\n(@l{i}) c\n\n")).collect()),
+            Box::new(|n| {
+                (0..n / 40)
+                    .map(|i| format!("(@l{i}) a\n(#) b\n\nT\n\n(@l{i}) c\n\n"))
+                    .collect()
+            }),
         ),
         (
             "notes with examples read before the body's",
-            Box::new(|n| (0..n / 40).map(|i| format!("[^{i}]: (@) a\n\nT[^{i}].\n\n(@) b\n\n")).collect()),
+            Box::new(|n| {
+                (0..n / 40)
+                    .map(|i| format!("[^{i}]: (@) a\n\nT[^{i}].\n\n(@) b\n\n"))
+                    .collect()
+            }),
         ),
         (
             "notes with examples that a last list needs",
             Box::new(|n| {
-                let notes: String =
-                    (0..n / 40).map(|i| format!("T[^{i}].\n\n[^{i}]: (@x) n\n    (@) m\n\n")).collect();
+                let notes: String = (0..n / 40)
+                    .map(|i| format!("T[^{i}].\n\n[^{i}]: (@x) n\n    (@) m\n\n"))
+                    .collect();
                 format!("(@x) a\n\n{notes}(@) z\n")
             }),
         ),

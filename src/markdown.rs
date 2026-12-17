@@ -204,8 +204,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     out.push_str(&body);
     w.notes_written = notes.len();
     let notes_none = notes.is_empty();
-    let mut open_at_end =
-        (notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
+    let mut open_at_end = (notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
     if !notes.is_empty() {
         if last.is_none() {
             open_at_end = notes.last().is_some_and(|(_, _, n)| n.ends_with('\n'));
@@ -342,7 +341,7 @@ struct Writer {
     hang: usize,
     hang_now: usize,
     /// footnote bodies, written
-    notes: Vec<(usize, String)>,
+    notes: Notes,
     /// how to choose emphasis delimiters (see `block_inlines`)
     strategy: Strategy,
     /// footnotes written at the end
@@ -394,7 +393,7 @@ struct Writer {
     carets: usize,
     /// notes written, by the note and the number of notes before it: the
     /// notes inside it and its body
-    note_cache: std::collections::HashMap<(usize, usize), (Vec<(usize, String)>, String)>,
+    note_cache: std::collections::HashMap<(usize, usize), (Notes, String)>,
     /// headings' identifiers that the reader makes from their text, left
     /// out (see `generated_identifiers`)
     omit_ids: std::collections::HashSet<String>,
@@ -419,6 +418,9 @@ struct Writer {
     /// for the notes' definitions that go among them
     top_starts: Option<Vec<usize>>,
 }
+
+/// Notes' texts as written, each with its blocks' address.
+type Notes = Vec<(usize, String)>;
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -3809,7 +3811,12 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
             }
             count = reach(block, count);
         }
-        notes = waiting.into_iter().chain(notes).collect::<Vec<_>>().into_iter().peekable();
+        notes = waiting
+            .into_iter()
+            .chain(notes)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .peekable();
     }
     for (_, _, note, own) in notes {
         gaps.insert(note, (ends.len(), gaps.len() as i64));
@@ -3818,7 +3825,9 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
     let mut items = Vec::with_capacity(body.len());
     let mut from = 0;
     for (g, end) in ends.iter().enumerate() {
-        std::mem::take(&mut at[g]).into_iter().for_each(|own| items.extend(own));
+        std::mem::take(&mut at[g])
+            .into_iter()
+            .for_each(|own| items.extend(own));
         items.extend_from_slice(&body[from..*end]);
         from = *end;
     }

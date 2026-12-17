@@ -536,8 +536,9 @@ pinned examples' diff (Kolen, 2026-12-16).
   `t6`, one known before the spec, for a later fix). Both ways: every
   entry below has an example, and every example names an entry that is
   there. Faults found while pinning (2026-12-16) were filed, not fixed:
-  #68 to #75; their examples show what is written today, so a fix shows
-  as their diff.
+  #68 to #75; their examples showed what was written then, so each fix
+  showed as their diff ("The writer's fixes", below). Faults still open
+  are pinned in `faults.md` (#97, #98).
 - **A deliberate change** is one command, and the diff is the change:
   `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`. Each changed
   example is read before it is committed, and the pull request says why.
@@ -627,6 +628,74 @@ pandoc's markdown does not.
     pfm. Added 2026-12-17 (the writer's fixes): the heading and the
     quote were written so before, unlisted; the div and the lists were
     written loose.
+
+### The writer's fixes (2026-12-17)
+
+The faults filed while pinning, and the causes the random pfm round trip
+(`random_pfm_documents`) and `scripts/check_writer.py` found, fixed:
+
+- **#68**: `{` is not escaped in gfm and commonmark, which read
+  attributes nowhere (no attributes extension of any kind).
+- **#71**: with smart, the ASCII that reads back as smart's characters,
+  as pandoc's writers write it: `'` for an apostrophe between letters
+  (not in a single quotation, which it could close), `--` and `---` for
+  dashes, `...` for an ellipsis, where nothing next to them joins them
+  (a hyphen, a dot, a citation's `@`), not at a line's start (a marker,
+  a rule, a setext line) and not in a table (borders); else the
+  character. The line's start is known from the spaces at the end of
+  what is written, so a long line is not scanned again.
+- **#72**, **#73**: one line ending at the end, after metadata alone and
+  after an HTML block left open but written in a fence.
+- **#74**: a note in an inline note is inline too; an empty note is
+  `[^1]:` with nothing after it.
+- **#75**: raw TeX before a letter (`\foo` then `c`) is read back with the
+  letter when it is checked, so it goes in a raw code span.
+- **#89**: with autolink_bare_uris, a link in a link's text whose text is
+  its URI (commonmark_x's reading of a bare URI there) is written bare.
+- **#95**: with mmd_header_identifiers, text ending in `[...]` is escaped
+  generously (pfm and pandoc's markdown would read a label); a heading
+  with no text but an identifier is `# [id]`; with no text and other
+  attributes (and in pfm without the extension), its attributes on a
+  line before it ("What the writer cannot write", 17).
+- A note holding an image alone is written inline (a definition's would
+  be a figure; pandoc's writer writes the definition, which pandoc reads
+  as a figure too).
+- A citation's text is kept where it reads back as the citation, the
+  note numbers of the citations in its suffix aside (`[@c, y&#59; and
+  @d]` was written `y\;`, whose text differs).
+- A line block's line that begins or ends with a space (`| {.a} b` reads
+  so) has it as `&#32;`.
+- An empty task item: `[x]` where it reads back as the `Plain` the
+  reader made, in a loose list too (the blank line after it is
+  swallowed); its character after a paragraph's line or for a `Para`.
+- In a tight item: an empty div without attributes, last, as `<div>`
+  alone, which the item's end closes (its `</div>` would need a blank
+  line); a div with attributes after the text fenced on the next line,
+  and two bullet lists apart by their bullets (cannot 18).
+- A definition holding a figure is loose (the figure is a `Para`'s).
+- A div of attributes on a `Plain` (in a tight item or definition) as
+  an attribute line before it: a fence would make it a `Para`.
+- A rule last in a fenced div is `___` where metadata blocks are read:
+  pandoc's markdown tried `---` and the lines after it as YAML, and
+  failed on the document (found in the private corpus).
+
+Found on the way, in the reader (pandoc's reading, each with a spec
+example): a line block's empty line is continued by nothing (`| a`,
+`|`, then `  c`: `c` is a paragraph); a `{=html}` fence's `<div>` is raw
+HTML, not a native div's tag.
+
+Measured (seed of `random_pfm_documents`, 20,000 documents; the
+documents change with the spec inputs they are made from):
+
+| | before | after |
+|---|---|---|
+| random pfm round trip | 374 fail | 125 fail: 68 example references (cannot 2), 53 a note's reference in a note (#97), 1 two code spans side by side (cannot 7), 3 one-offs (#98) |
+| `check_writer.py`, spec inputs | 413 of 444 | 418 of 447: 18 that pandoc's markdown reads otherwise as input already (pfm's dialect, the register), 1 citation numbers after an inline link (DEVIATIONS.md, 58), 8 tables' widths (cannot 3), 1 example list (cannot 2), 1 #97 |
+| `check_writer.py --real` | 973 of 996 | 974 of 996: the 22 left are read otherwise as input already |
+| the generous fallback, the private corpus | 1 block | none (36 blocks of raw TeX alone, written the same either way) |
+
+`scripts/roundtrip_causes.py` names each random failure's cause (an
+entry of the closed list or an issue); none is unexplained.
 
 ## Extensions
 

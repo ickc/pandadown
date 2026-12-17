@@ -524,9 +524,11 @@ impl<'a, 'c> Parser<'a, 'c> {
     fn newline(&mut self) {
         self.pos += 1;
         let mut hard = false;
+        let mut spaced = false;
         if let Some(Tok::Text(t)) = self.toks.last_mut() {
             let trimmed = t.trim_end_matches(' ').len();
             hard = t.len() - trimmed >= 2;
+            spaced = t.len() > trimmed;
             t.truncate(trimmed);
             if t.is_empty() {
                 self.toks.pop();
@@ -545,6 +547,12 @@ impl<'a, 'c> Parser<'a, 'c> {
             }
         } else if !self.ext.has(Extension::IgnoreLineBreaks) {
             self.toks.push(Tok::SoftBreak);
+        } else if spaced || matches!(self.b.get(self.pos), Some(b' ' | b'\t')) {
+            // the line ending is nothing, but a space around it stays
+            self.push_text(" ");
+            while matches!(self.b.get(self.pos), Some(b' ' | b'\t')) {
+                self.pos += 1;
+            }
         }
         self.skip_line_start_spaces();
     }

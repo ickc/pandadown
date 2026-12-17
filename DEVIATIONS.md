@@ -755,6 +755,20 @@ reads it as pfm does), not an entry:
   Kolen's to overrule (ickc/pandadown#88).
 - **Examples:** `tests/deviations.rs`.
 
+## 55. An abbreviation's definition is a block, as a link reference definition
+
+- **Formats:** pfm (abbreviations).
+- **pandadown:** `- x`, `- y`, a blank line, `  *[a]: b`: the definition is a
+  block of the item, after a blank line, so the list is loose (`Para`),
+  as a link reference definition there makes it in commonmark_x.
+- **pandoc:** its markdown drops the definition and keeps the list tight
+  (`Plain`).
+- **Why:** CommonMark's way (a list is loose where an item's blocks have
+  a blank line between them, and a definition is a block, as a link
+  reference definition is); decided by Claude under the reading rule,
+  2026-12-17, Kolen's to overrule (ickc/pandadown#79).
+- **Examples:** pfm.abbreviations:7.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

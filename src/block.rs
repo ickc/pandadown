@@ -297,6 +297,9 @@ struct Parser<'a> {
     /// reference definitions, and whether the text after them can no
     /// longer be one
     refdef_cache: std::cell::Cell<(usize, usize, bool)>,
+    /// abbreviations (pfm): the paragraph at the tip, and where in its
+    /// text each line that was indented begins (a definition is not)
+    indented_lines: (usize, Vec<usize>),
 }
 
 /// A line block's line: `|` and a space, or `|` alone.
@@ -467,6 +470,7 @@ fn parse_blocks_with(
         colon_cache: (usize::MAX, 0, 0, false),
         eof_unterminated: false,
         refdef_cache: std::cell::Cell::new((usize::MAX, 0, false)),
+        indented_lines: (usize::MAX, Vec::new()),
         rec: record.then(|| {
             let mut r = Box::<BlockRec>::default();
             r.node(0, 0);
@@ -753,8 +757,31 @@ impl<'a> Parser<'a> {
                 self.nodes[tip].content.push(' ');
             }
         }
-        let from = self.offset;
+        let mut from = self.offset;
+        // ignore_line_breaks: a paragraph's line that is indented keeps a
+        // space of it, which the line ending leaves (as pandoc's markdown)
+        if self.ext.has(Extension::IgnoreLineBreaks)
+            && matches!(self.nodes[tip].kind, Kind::Paragraph)
+            && self.nodes[tip].lines > 0
+            && self.indent > 0
+            && from == self.next_nonspace
+            && from > 0
+            && matches!(self.line.as_bytes()[from - 1], b' ' | b'\t')
+        {
+            from -= 1;
+        }
         let rest = &self.line[from..];
+        if self.ext.is_pfm()
+            && self.ext.has(Extension::Abbreviations)
+            && matches!(self.nodes[tip].kind, Kind::Paragraph)
+        {
+            if self.indented_lines.0 != tip {
+                self.indented_lines = (tip, Vec::new());
+            }
+            if self.indent > 0 {
+                self.indented_lines.1.push(self.nodes[tip].content.len());
+            }
+        }
         if let Some(r) = &mut self.rec {
             let at = self.line_start + from;
             r.pieces[tip].push(self.nodes[tip].content.len(), at, true);
@@ -2227,14 +2254,22 @@ impl<'a> Parser<'a> {
         match &self.nodes[n].kind {
             Kind::Paragraph => {
                 let mut content = std::mem::take(&mut self.nodes[n].content);
-                // abbreviations: definition lines at the start go
+                // abbreviations: definitions at the start go (each on a
+                // line that is not indented)
                 if self.ext.is_pfm() && self.ext.has(Extension::Abbreviations) {
-                    while abbreviation(&content) {
-                        let cut = content.find('\n').map_or(content.len(), |k| k + 1);
-                        content.drain(..cut);
-                        if let Some(r) = &mut self.rec {
-                            r.cut[n] += cut;
-                        }
+                    let indented = match self.indented_lines.0 == n {
+                        true => std::mem::take(&mut self.indented_lines.1),
+                        false => Vec::new(),
+                    };
+                    let mut cut = 0;
+                    while indented.binary_search(&cut).is_err()
+                        && let Some(len) = abbreviation(&content[cut..])
+                    {
+                        cut += len;
+                    }
+                    content.drain(..cut);
+                    if let Some(r) = &mut self.rec {
+                        r.cut[n] += cut;
                     }
                 }
                 let before = content.len();
@@ -3188,12 +3223,30 @@ pub(crate) fn pipe_dividers(s: &str) -> Option<(Vec<Align>, Vec<usize>)> {
 }
 
 /// An abbreviation's definition (PHP Markdown Extra's, which pandoc reads
-/// and drops): `*[label]: text`.
-fn abbreviation(s: &str) -> bool {
-    s.strip_prefix('*').is_some_and(|r| {
-        scan::scan_link_label(r.as_bytes(), 0)
-            .is_some_and(|(_, _, e)| r.as_bytes().get(e) == Some(&b':'))
-    })
+/// and drops) at the start of `s`: `*[label]: text`, to the end of its
+/// line; its length. The label's brackets balance (a backslash escapes
+/// one), and it may go over lines.
+fn abbreviation(s: &str) -> Option<usize> {
+    let b = s.as_bytes();
+    if !b.starts_with(b"*[") {
+        return None;
+    }
+    let mut depth = 0usize;
+    let mut i = 2;
+    loop {
+        match b.get(i)? {
+            b'\\' => i += 1,
+            b'[' => depth += 1,
+            b']' if depth == 0 => break,
+            b']' => depth -= 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    if b.get(i + 1) != Some(&b':') {
+        return None;
+    }
+    Some(s[i..].find('\n').map_or(s.len(), |k| i + k + 1))
 }
 
 /// A `key=value` pair after spaces at `i` (MultiMarkdown's link

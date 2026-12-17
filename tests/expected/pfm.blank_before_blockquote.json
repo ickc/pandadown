@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 8,
+   "line": 9,
    "section": "Blank before blockquote (extension)",
    "markdown": "text\n> not a quote\n\n- a\n  > nor this\n",
    "format": "pfm+blank_before_blockquote",
@@ -101,6 +101,512 @@
     ]
    },
    "html": "<p>text\n&gt; not a quote</p>\n<ul>\n<li>a\n&gt; nor this</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 26,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "text\n\n> a quote\n\n- > in an item\n- b\n\n  > after a blank line\n",
+   "format": "pfm+blank_before_blockquote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "quote"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "in"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "an"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "item"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        },
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "after"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "a"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "blank"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "line"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<blockquote>\n<p>a quote</p>\n</blockquote>\n<ul>\n<li><blockquote>\n<p>in an item</p>\n</blockquote></li>\n<li><p>b</p>\n<blockquote>\n<p>after a blank line</p>\n</blockquote></li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 53,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "# h\n> a\n\n```\nc\n```\n> b\n\n---\n> c\n",
+   "format": "pfm+blank_before_blockquote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "c"
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "HorizontalRule"
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h\">h</h1>\n<blockquote>\n<p>a</p>\n</blockquote>\n<pre><code>c</code></pre>\n<blockquote>\n<p>b</p>\n</blockquote>\n<hr />\n<blockquote>\n<p>c</p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 81,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "> a\n> > not nested\n\n> b\n>\n> > nested\n",
+   "format": "pfm+blank_before_blockquote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": ">"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "not"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "nested"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ]
+       },
+       {
+        "t": "BlockQuote",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "nested"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<p>a\n&gt; not nested</p>\n</blockquote>\n<blockquote>\n<p>b</p>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 103,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "> a\nb\n> c\n",
+   "format": "pfm+blank_before_blockquote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<p>a\nb\nc</p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 117,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "text\n   > indented\n>no space\n",
+   "format": "pfm+blank_before_blockquote",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ">"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "indented"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": ">no"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "space"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n&gt; indented\n&gt;no space</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 129,
+   "section": "Blank before blockquote (extension)",
+   "markdown": "text\n> a quote\n\n- a\n  > in the item\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "quote"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BlockQuote",
+         "c": [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "in"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "the"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "item"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<blockquote>\n<p>a quote</p>\n</blockquote>\n<ul>\n<li>a\n<blockquote>\n<p>in the item</p>\n</blockquote></li>\n</ul>\n"
   }
  ]
 }

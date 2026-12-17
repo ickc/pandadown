@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 6,
+   "line": 8,
    "section": "abbreviations",
    "markdown": "*[HTML]: Hyper Text\n\ntext HTML\n\n*[a]: b\nc\n",
    "format": "pfm+abbreviations",
@@ -52,6 +52,299 @@
     ]
    },
    "html": "<p>text HTML</p>\n<p>c</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 22,
+   "section": "abbreviations",
+   "markdown": "*[a b]: *c* `d`\n\n*[]: x\n\n*[e]:\n\n*[f]:g\n\n*[h]:\ti\n\ntext\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 40,
+   "section": "abbreviations",
+   "markdown": "*[a]: b\n*[c]: d\ntext\nmore text\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "more"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\nmore text</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 52,
+   "section": "abbreviations",
+   "markdown": "text\n*[a]: b\n\na *[b]: c\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "*[a]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "*[b]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n*[a]: b</p>\n<p>a *[b]: c</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 65,
+   "section": "abbreviations",
+   "markdown": "> *[a]: b\n> text\n\n- *[c]: d\n- e\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "text"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "e"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n<p>text</p>\n</blockquote>\n<ul>\n<li></li>\n<li>e</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 83,
+   "section": "abbreviations",
+   "markdown": "\\*[a]: b\n\n*[a] b\n\n*[a]*: b\n\n**[a]: b\n\n    *[a]: b\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*[a]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*[a]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "[a]"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ":"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "**[a]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "*[a]: b"
+      ]
+     }
+    ]
+   },
+   "html": "<p>*[a]: b</p>\n<p>*[a] b</p>\n<p><em>[a]</em>: b</p>\n<p>**[a]: b</p>\n<pre><code>*[a]: b</code></pre>\n"
   }
  ]
 }

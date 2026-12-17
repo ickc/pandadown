@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 9,
+   "line": 11,
    "section": "Blank before header (extension)",
    "markdown": "text\n# not a heading\n\n> a\n# not a heading either\n\n- a\n  # nor this\n",
    "format": "pfm+blank_before_header",
@@ -150,6 +150,578 @@
     ]
    },
    "html": "<p>text\n# not a heading</p>\n<blockquote>\n<p>a\n# not a heading either</p>\n</blockquote>\n<ul>\n<li>a\n# nor this</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 35,
+   "section": "Blank before header (extension)",
+   "markdown": "text\n\n# heading\n\n# one\n# two\n\n```\ncode\n```\n# three\n\n> a\n>\n> # in a quote\n\n- c\n\n  # in an item\n",
+   "format": "pfm+blank_before_header",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "heading"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "one",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "one"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "two",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "two"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "code"
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "three",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "three"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Header",
+        "c": [
+         1,
+         [
+          "in-a-quote",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "in"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "quote"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        },
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "in-an-item",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "in"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "an"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "item"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<h1 id=\"heading\">heading</h1>\n<h1 id=\"one\">one</h1>\n<h1 id=\"two\">two</h1>\n<pre><code>code</code></pre>\n<h1 id=\"three\">three</h1>\n<blockquote>\n<p>a</p>\n<h1 id=\"in-a-quote\">in a quote</h1>\n</blockquote>\n<ul>\n<li><p>c</p>\n<h1 id=\"in-an-item\">in an item</h1></li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 74,
+   "section": "Blank before header (extension)",
+   "markdown": "text\n## closed ##\n # indented\n#no space\na\\\n# after a break\n",
+   "format": "pfm+blank_before_header",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "##"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "closed"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "##"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "indented"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#no"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "space"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "after"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "break"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n## closed ##\n# indented\n#no space\na<br />\n# after a break</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 92,
+   "section": "Blank before header (extension)",
+   "markdown": "text\n---\n\n# real heading\n",
+   "format": "pfm+blank_before_header",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "text",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "text"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "real-heading",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "real"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "heading"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h2 id=\"text\">text</h2>\n<h1 id=\"real-heading\">real heading</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 104,
+   "section": "Blank before header (extension)",
+   "markdown": "a\n# b\n\n# c\n",
+   "format": "pfm+blank_before_header",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "c",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "c"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a\n# b</p>\n<h1 id=\"c\">c</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 117,
+   "section": "Blank before header (extension)",
+   "markdown": "text\n# a heading\n\n> a\n# a heading\n\n- a\n  # in the item\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-heading",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "heading"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a-heading-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "heading"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "in-the-item",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "in"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "the"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "item"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<h1 id=\"a-heading\">a heading</h1>\n<blockquote>\n<p>a</p>\n</blockquote>\n<h1 id=\"a-heading-1\">a heading</h1>\n<ul>\n<li>a\n<h1 id=\"in-the-item\">in the item</h1></li>\n</ul>\n"
   }
  ]
 }

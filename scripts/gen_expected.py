@@ -33,7 +33,8 @@ plus pandoc's markdown's extensions that commonmark_x lacks (DESIGN.md,
 A spec's oracle is its kind's in EXTENSIONS.md (`cmx` and `same`, and
 `core.md`: commonmark_x; else markdown), or what a line
 `<!-- oracle: markdown -->` in it says; an example may name its own after
-its marker (`example oracle=markdown`, `example checked oracle=markdown`).
+its marker (`example oracle=markdown`, `example checked oracle=markdown`),
+and its own format after that (`example format=pfm-lists_without_preceding_blankline`).
 
 An example marked `example deviation` has a third section: input that
 the oracle reads as pfm should read the first (so even a deviation's
@@ -112,7 +113,7 @@ FENCE = "`" * 32
 MARKER = re.compile(
     "^" + FENCE + r" example(?: (?P<kind>checked)|"
     r" (?P<kind_d>deviation)(?: (?P<how>html|native))?(?: (?P<what>(?!oracle=)[a-z_0-9]+))?)?"
-    r"(?: oracle=(?P<oracle>markdown|commonmark_x))?$"
+    r"(?: oracle=(?P<oracle>markdown|commonmark_x))?(?: format=(?P<format>\S+))?$"
 )
 
 PFM = DATA / "pandoc"
@@ -161,6 +162,8 @@ def spec_examples(path: Path):
             case["checked"] = marker.group("kind") == "checked"
             if marker.group("oracle"):
                 case["oracle"] = marker.group("oracle")
+            if marker.group("format"):
+                case["format"] = marker.group("format")
             if marker.group("kind_d"):
                 if len(parts) != 3:
                     raise ValueError(f"{path}:{start}: a deviation needs a third section")
@@ -207,7 +210,7 @@ def pfm_cases():
         m = re.search(r"^<!-- oracle: (markdown|commonmark_x) -->$", text, re.M)
         if m:
             oracle = m.group(1)
-        yield name, [{"oracle": oracle, **c, "format": fmt} for c in spec_examples(path)]
+        yield name, [{"oracle": oracle, **c, "format": c.get("format", fmt)} for c in spec_examples(path)]
 
 
 # pfm's defaults where they are not markdown's, for the markdown oracle:
@@ -235,7 +238,12 @@ def oracle_format(fmt: str, oracle: str = "markdown") -> str:
         return fmt
     exts = re.sub(PFM_OWN, "", fmt[3:])
     if oracle == "markdown":
-        return "markdown" + PFM_DIALECT + exts + "-latex_macros"
+        # (pandoc lets a `+ext` win over a `-ext` whatever their order, so
+        # an extension the format turns off is left out of the dialect)
+        dialect = PFM_DIALECT
+        for name in re.findall(r"-([a-z_]+)", exts):
+            dialect = dialect.replace("+" + name, "")
+        return "markdown" + dialect + exts + "-latex_macros"
     out = "commonmark_x+implicit_figures-gfm_auto_identifiers"
     for sign, name in re.findall(r"([+-])([a-z_]+)", exts):
         if name in COMMONMARK_EXTS:

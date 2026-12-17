@@ -67,6 +67,47 @@ The widths, with table_width_attributes, among the caption's attributes:
 : A caption {widths="1/3 2/3"}
 ````````````````````````````````
 
+With table_captions_x, a caption of one paragraph after a line of
+attributes alone keeps the paragraph a `Para`, after an empty first
+paragraph:
+
+```````````````````````````````` example flavours=pfm
+| a |
+|---|
+
+: {#t}
+
+  aaa
+  bbb
+. pfm
+| a |
+|---|
+
+: {#t}
+
+  aaa
+  bbb
+````````````````````````````````
+
+A grid table whose borders inside a spanning cell would trace a cell
+of their own: a row has no more cells than the table has columns, so
+nothing is lost (#98; without smart, whose dashes would hide the
+borders' text):
+
+```````````````````````````````` example flavours=pfm-smart
++-------------+-------+----------+
++=============+=======+==========+
+| Tide height +-------+----------+
+| 2020-2024   | mean  | 2.5 m    |
++---------------------+----------+
+. pfm-smart
++-+--------------------+-------+
+| Tide height +------- |       |
+| 2020-2024 \| mean    +-------+
+|                      | 2.5 m |
++----------------------+-------+
+````````````````````````````````
+
 ### `table-syntax=grid` kept
 
 With table_syntax, a table read from a grid table stays one, though a

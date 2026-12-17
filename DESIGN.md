@@ -563,6 +563,9 @@ pandoc's markdown does not.
 2. **An example reference** (pfm): the AST has its number, not its label,
    so it is written as the number; a reference before its list was read
    as a citation first, so the citations after it lose a note number.
+   Likewise an example list whose items did not each take a number (a
+   `#` item in it): the AST has the next list's number, not which items
+   counted, and each item is written `(@)` (added 2026-12-17).
 3. **Table widths, with table_width_attributes off** (pfm): pandoc's
    widths come from the drawing, and the writer draws a table for its
    text.
@@ -628,6 +631,26 @@ pandoc's markdown does not.
     pfm. Added 2026-12-17 (the writer's fixes): the heading and the
     quote were written so before, unlisted; the div and the lists were
     written loose.
+19. **A note's reference in a note's definition, in commonmark_x**:
+    commonmark_x reads it as an empty `Str` (as pandoc's does), which no
+    text but such a reference writes, and the writer does not make up a
+    reference to another note for it: it writes nothing. pfm reads the
+    reference as its text, which is written back (DEVIATIONS.md, 61;
+    #97). Added 2026-12-17.
+20. **A table's caption that begins with a line ending** (pfm): `: ` and
+    a line ending would end the caption, so the text is trimmed, as a
+    heading's (14). pfm reads one where a caption's first line is
+    attributes alone and its text goes on below (`: {#t}`, then `cap`),
+    and drops the attributes there, where pandoc's markdown ends the
+    caption after them (a reader's difference, found 2026-12-17, not
+    yet matched). Added 2026-12-17 (#98).
+21. **A table with a head and no body that no pipe table holds** (pfm):
+    its grid table's `=` line would be its last, which begins the foot;
+    pandoc's writer writes the same. Added 2026-12-17.
+22. **A subscript that ends a subscript, before punctuation**
+    (`~~a~ ~b~~.`; pfm, commonmark_x): the run `~~` before punctuation
+    closes the inner subscript only, as pandoc's commonmark_x reads it
+    too, and nothing may come between. Added 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -3043,8 +3066,9 @@ other entry point), and nothing about them is put in the AST:
   later ones `Span::continued`, all but the last `Span::continues`. Such
   pieces nest in the line's `TableCell`, which nests in the row (or, on a
   line between rows that a cell spanning rows goes through, in the part).
-  A cell that overlaps one before it (gridtables' reading of a crooked
-  table can make them) has no spans: they would cross the other's.
+  A cell that overlaps one before it has no spans: they would cross the
+  other's (a guard since 2026-12-17: the grid reader drops a cell where
+  an earlier one is, as pandoc does, #98).
 - An escape's backslash, an entity, a hard break's backslash or trailing
   spaces (or the tab the reader made them from), and attributes (on a line
   of their own, or after the word, link or code they are for) belong to
@@ -3123,7 +3147,8 @@ a test:
 - an element that a grid table's cell cuts at its lines is a span on
   each line (counted once: the first, which is not continued);
 - a grid table's cell that overlaps one before it (a crooked table's)
-  has no spans, and the AST has its text twice (`overlapping_cells`);
+  had no spans, and the AST its text twice (`overlapping_cells`); since
+  2026-12-17 the reader drops such a cell, as pandoc does (#98);
 - what is not covered (above): a table's short caption (an attribute's
   value read as inlines).
 
@@ -3272,8 +3297,9 @@ blocks (a pipe table's, as its inlines), its first line `{...}` its
 attributes (grid_tables_x). The texts are those of the text as the
 reader prepared it (tabs expanded, NFC, `\n`); the ranges are the input's
 as given, as the source spans' are. A grid table whose cells overlap
-(gridtables' reading of a crooked table can make them, and no grid's
-text can show them) is not read: the editor shows it as text.
+(no grid's text can show them) is not read: the editor shows it as
+text. Since 2026-12-17 the reader makes none (a cell where an earlier one
+is is dropped, as pandoc does, #98).
 
 **The grid writer** (`Table::to_grid`) writes the table where it was:
 its later lines after the prefix, its caption and the text between kept

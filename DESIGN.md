@@ -990,7 +990,7 @@ writer's spec, `pfm.md`, "Neighbours", and `tables.md`):
   in the quote the next line's `>` ends a raw TeX block's arguments, so
   the first line would be a raw TeX block. The reader's side (pfm reads
   `> \foo` then `> [a]` as a block and a paragraph, pandoc's markdown as
-  one raw TeX block) is older and rare; left.
+  one raw TeX block) is older and rare: #111.
 - An empty task item's box: written `[ ]` (not `☐`) before raw TeX
   (which would go on the box's line) and, in a loose list, before any
   block but a paragraph (`☐` alone would be a `Para` there).

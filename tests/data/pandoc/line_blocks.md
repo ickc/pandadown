@@ -63,3 +63,112 @@ text
 <p>text
 | not a line block</p>
 ````````````````````````````````
+
+A line begins with `|` and a space: `|a` is text, and so is a `|` after other text. A line may hold any inlines (they are read as in a paragraph, the line breaks being the block's); a pipe at the end of the line is text, and no table is made of the lines:
+
+```````````````````````````````` example checked
+|a
+|b
+
+| *a* `b` [c](/u) $d$ \* &amp; <b>x</b>
+| ![i](/i) and a pipe |
+
+text
+| not a line
+.
+<p>|a
+|b</p>
+<div class="line-block"><em>a</em> <code>b</code> <a href="/u">c</a> <span class="math inline">\(d\)</span> * &amp; <b>x</b><br />
+<img src="/i" alt="i" /> and a pipe |</div>
+<p>text
+| not a line</p>
+````````````````````````````````
+
+The spaces after `| ` are kept, as no-break spaces, and so is a tab (as the spaces to the next tab stop): indentation is part of the line. A line that begins with a space (or a tab) goes on the line before it, joined with one space, however it is indented; a `|` there is text:
+
+```````````````````````````````` example checked
+|  indented
+|    more
+|	tab
+
+| a
+ b
+  c
+	d
+   | e
+.
+<div class="line-block"> indented<br />
+   more<br />
+  tab</div>
+<div class="line-block">a b c d | e</div>
+````````````````````````````````
+
+`|` alone is an empty line, first, last or between; hard line breaks are not needed and a line ending the way a hard break does keeps its characters:
+
+```````````````````````````````` example checked
+|
+| a
+|
+| b  
+| c\
+|
+.
+<div class="line-block"><br />
+a<br />
+<br />
+b<br />
+c\<br />
+</div>
+````````````````````````````````
+
+A line block ends at a blank line, or at a line that does not begin with `|` or a space: a paragraph's text, a heading or a list. It does not take the line after it as a lazy line, in a block quote or a list item either (DEVIATIONS.md, 53). Two blocks with a blank line between are two blocks:
+
+```````````````````````````````` example checked
+| a
+text
+
+| b
+# h
+
+| c
+- d
+
+| e
+
+| f
+
+> | g
+> | h
+
+- | i
+  | j
+.
+<div class="line-block">a</div>
+<p>text</p>
+<div class="line-block">b</div>
+<h1 id="h">h</h1>
+<div class="line-block">c</div>
+<ul>
+<li>d</li>
+</ul>
+<div class="line-block">e</div>
+<div class="line-block">f</div>
+<blockquote>
+<div class="line-block">g<br />
+h</div>
+</blockquote>
+<ul>
+<li><div class="line-block">i<br />
+j</div></li>
+</ul>
+````````````````````````````````
+
+Off, the lines are a paragraph's (the `|` and the line endings kept):
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm-line_blocks
+| a
+| b
+.
+<p>| a
+| b</p>
+````````````````````````````````

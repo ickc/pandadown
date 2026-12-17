@@ -208,6 +208,860 @@
     ]
    },
    "html": "<p>a<sup>b c</sup> d<sub>e <em>f</em></sub> g<sup>h\ni</sup></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 3,
+   "line": 28,
+   "section": "superscript",
+   "markdown": "a^ b^ and a^b ^ and ^ a^ and ^^ and a^1^st and 1^st^\n\na^b\nc^ d\n\na^b\n\nc^ d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "^"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "and"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "^"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "st"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "1"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "st"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a^b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "c^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a^ b^ and a<sup>b ^ and ^ a</sup> and ^^ and a<sup>1</sup>st and 1<sup>st</sup></p>\n<p>a<sup>b\nc</sup> d</p>\n<p>a^b</p>\n<p>c^ d</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 4,
+   "line": 47,
+   "section": "superscript",
+   "markdown": "a^*b*^ and *a^b^* and a^b *c*^ d and x^`c`^ and x^$m$^ and x^[l](/u)^ and x^![i](/i)^\n\na^^b^^ and x^a~b~^ and x~a^b^~ and a~~b~ and a~b~~\n\nH~2~O and a~b c~ d and ~ a~ b~\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Superscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Emph",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "c"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "InlineMath"
+           },
+           "m"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "l"
+            }
+           ],
+           [
+            "/u",
+            ""
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Image",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "i"
+            }
+           ],
+           [
+            "/i",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Superscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Subscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Superscript",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b~"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "and"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a~b"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "O"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "c"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "~"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a~"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b~"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<sup><em>b</em></sup> and <em>a<sup>b</sup></em> and a<sup>b <em>c</em></sup> d and x<sup><code>c</code></sup> and x<sup><span class=\"math inline\">\\(m\\)</span></sup> and x<sup><a href=\"/u\">l</a></sup> and x<sup><img src=\"/i\" alt=\"i\" /></sup></p>\n<p>a<sup><sup>b</sup></sup> and x<sup>a<sub>b</sub></sup> and x<sub>a<sup>b</sup></sub> and a<del>b~ and a~b</del></p>\n<p>H<sub>2</sub>O and a<sub>b c</sub> d and ~ a~ b~</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 61,
+   "section": "superscript",
+   "markdown": "a^b\\^c^ and a\\^b^ and x^a^{.c} and ^b^{#i}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b^c"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a^b^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "c"
+          ],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Superscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [],
+          [
+           [
+            "wrapper",
+            "1"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Superscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<sup>b^c</sup> and a^b^ and x<span class=\"c\" data-wrapper=\"1\"><sup>a</sup></span> and <span id=\"i\" data-wrapper=\"1\"><sup>b</sup></span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 69,
+   "section": "superscript",
+   "markdown": "a^b^ and H~2~O\n",
+   "format": "pfm-superscript",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a^b^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "O"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a^b^ and H<sub>2</sub>O</p>\n"
   }
  ]
 }

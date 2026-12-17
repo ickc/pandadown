@@ -624,6 +624,577 @@
     ]
    },
    "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<div class=\"line-block\">a | b |</div>\n<p>text\n| not a line block</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 69,
+   "section": "Line blocks (extension)",
+   "markdown": "|a\n|b\n\n| *a* `b` [c](/u) $d$ \\* &amp; <b>x</b>\n| ![i](/i) and a pipe |\n\ntext\n| not a line\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|b"
+       }
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Code",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          "b"
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ],
+          [
+           "/u",
+           ""
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Math",
+         "c": [
+          {
+           "t": "InlineMath"
+          },
+          "d"
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "*"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "&"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "RawInline",
+         "c": [
+          "html",
+          "<b>"
+         ]
+        },
+        {
+         "t": "Str",
+         "c": "x"
+        },
+        {
+         "t": "RawInline",
+         "c": [
+          "html",
+          "</b>"
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Image",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "i"
+           }
+          ],
+          [
+           "/i",
+           ""
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "and"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "pipe"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "|"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "line"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>|a\n|b</p>\n<div class=\"line-block\"><em>a</em> <code>b</code> <a href=\"/u\">c</a> <span class=\"math inline\">\\(d\\)</span> * &amp; <b>x</b><br />\n<img src=\"/i\" alt=\"i\" /> and a pipe |</div>\n<p>text\n| not a line</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 89,
+   "section": "Line blocks (extension)",
+   "markdown": "|  indented\n|    more\n|\ttab\n\n| a\n b\n  c\n\td\n   | e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": " indented"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "   more"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "  tab"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "c"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "d"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "|"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "e"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\"> indented<br />\n   more<br />\n  tab</div>\n<div class=\"line-block\">a b c d | e</div>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 108,
+   "section": "Line blocks (extension)",
+   "markdown": "|\n| a\n|\n| b  \n| c\\\n|\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ],
+       [],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "c\\"
+        }
+       ],
+       []
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\"><br />\na<br />\n<br />\nb<br />\nc\\<br />\n</div>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 126,
+   "section": "Line blocks (extension)",
+   "markdown": "| a\ntext\n\n| b\n# h\n\n| c\n- d\n\n| e\n\n| f\n\n> | g\n> | h\n\n- | i\n  | j\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "c"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "e"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "f"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "LineBlock",
+        "c": [
+         [
+          {
+           "t": "Str",
+           "c": "g"
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "h"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "LineBlock",
+         "c": [
+          [
+           {
+            "t": "Str",
+            "c": "i"
+           }
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "j"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">a</div>\n<p>text</p>\n<div class=\"line-block\">b</div>\n<h1 id=\"h\">h</h1>\n<div class=\"line-block\">c</div>\n<ul>\n<li>d</li>\n</ul>\n<div class=\"line-block\">e</div>\n<div class=\"line-block\">f</div>\n<blockquote>\n<div class=\"line-block\">g<br />\nh</div>\n</blockquote>\n<ul>\n<li><div class=\"line-block\">i<br />\nj</div></li>\n</ul>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 168,
+   "section": "Line blocks (extension)",
+   "markdown": "| a\n| b\n",
+   "format": "pfm-line_blocks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>| a\n| b</p>\n"
   }
  ]
 }

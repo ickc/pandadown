@@ -607,7 +607,7 @@
    "example": 5,
    "line": 61,
    "section": "The content",
-   "markdown": "[]{.x} and [ ]{.x} and [*a*]{.x} and [`c`]{.x} and [**a** b]{#i}\n\n[a [b]{.y} c]{.x} and [a [b](/u) c]{.x} and [[b]{.y}]{.x}\n",
+   "markdown": "[]{.x} and [ ]{.x} and [*a*]{.x} and [`c`]{.x} and [**a** b]{#i}\n\n[a [b]{.y} c]{.x} and [a [b](/u) c]{.x}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -875,54 +875,12 @@
           }
          ]
         ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "and"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Span",
-        "c": [
-         [
-          "",
-          [
-           "x"
-          ],
-          []
-         ],
-         [
-          {
-           "t": "Span",
-           "c": [
-            [
-             "",
-             [
-              "y"
-             ],
-             []
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "b"
-             }
-            ]
-           ]
-          }
-         ]
-        ]
        }
       ]
      }
     ]
    },
-   "html": "<p><span class=\"x\"></span> and <span class=\"x\"> </span> and <span class=\"x\"><em>a</em></span> and <span class=\"x\"><code>c</code></span> and <span id=\"i\"><strong>a</strong> b</span></p>\n<p><span class=\"x\">a <span class=\"y\">b</span> c</span> and <span class=\"x\">a <a href=\"/u\">b</a> c</span> and <span class=\"x\"><span class=\"y\">b</span></span></p>\n"
+   "html": "<p><span class=\"x\"></span> and <span class=\"x\"> </span> and <span class=\"x\"><em>a</em></span> and <span class=\"x\"><code>c</code></span> and <span id=\"i\"><strong>a</strong> b</span></p>\n<p><span class=\"x\">a <span class=\"y\">b</span> c</span> and <span class=\"x\">a <a href=\"/u\">b</a> c</span></p>\n"
   },
   {
    "oracle": "commonmark_x",

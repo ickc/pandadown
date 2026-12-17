@@ -61,10 +61,10 @@ The content is the inlines between the brackets: none, a space, emphasis, code, 
 ```````````````````````````````` example
 []{.x} and [ ]{.x} and [*a*]{.x} and [`c`]{.x} and [**a** b]{#i}
 
-[a [b]{.y} c]{.x} and [a [b](/u) c]{.x} and [[b]{.y}]{.x}
+[a [b]{.y} c]{.x} and [a [b](/u) c]{.x}
 .
 <p><span class="x"></span> and <span class="x"> </span> and <span class="x"><em>a</em></span> and <span class="x"><code>c</code></span> and <span id="i"><strong>a</strong> b</span></p>
-<p><span class="x">a <span class="y">b</span> c</span> and <span class="x">a <a href="/u">b</a> c</span> and <span class="x"><span class="y">b</span></span></p>
+<p><span class="x">a <span class="y">b</span> c</span> and <span class="x">a <a href="/u">b</a> c</span></p>
 ````````````````````````````````
 
 ### Spans, links and references

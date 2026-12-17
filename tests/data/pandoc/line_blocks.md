@@ -143,6 +143,20 @@ e</div>
 </blockquote>
 ````````````````````````````````
 
+Nothing goes on an empty line (`|` alone, or with spaces): a line that begins with a space after one ends the block, and begins a paragraph:
+
+```````````````````````````````` example checked
+| a
+|
+  c
+| d
+.
+<div class="line-block">a<br />
+</div>
+<p>c
+| d</p>
+````````````````````````````````
+
 A line block ends at a blank line, or at a line that does not begin with `|` or a space: a paragraph's text, a heading or a list. It does not take the line after it as a lazy line, in a block quote or a list item either (DEVIATIONS.md, 53). Two blocks with a blank line between are two blocks:
 
 ```````````````````````````````` example checked

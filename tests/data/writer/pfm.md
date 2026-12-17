@@ -715,3 +715,60 @@ T````\begin{center}
     ```
     \end{center}````{=tex}
 ````````````````````````````````
+
+Found by the random round trip after example lists were made to
+round-trip (#108). Raw TeX whose arguments would take what comes after
+it, a note's reference or a link's text, on the next line too, is
+written in a raw code span (the block is read back to check, and then
+written so):
+
+```````````````````````````````` example flavours=pfm
+a \foo
+^[n] d
+
+b `\foo`{=tex}[l](/u)
+. pfm
+a `\foo`{=tex}
+[^1] d
+
+b `\foo`{=tex}[l](/u)
+
+[^1]: n
+````````````````````````````````
+
+In a block quote, raw TeX over lines first in a paragraph (a lazy line's
+options here) is in a raw code span: there the next line's `>` would end
+a raw TeX block's arguments, and its first line be a block:
+
+```````````````````````````````` example flavours=pfm
+> \foo
+[a][b] c
+. pfm
+> `\foo
+> [a][b] `{=tex}c
+````````````````````````````````
+
+An empty task item with raw TeX after it, or in a loose list with any
+block but a paragraph after it, keeps its box as `[ ]` (`☐` would be a
+line of text that the raw TeX goes on, or a `Para`):
+
+```````````````````````````````` example flavours=pfm
+- [ ]
+  \foo
+. pfm
+- [ ]
+  \foo
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- a
+
+- [ ]
+
+  > x
+. pfm
+- a
+
+- [ ]
+  > x
+````````````````````````````````

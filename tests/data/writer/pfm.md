@@ -823,3 +823,109 @@ table\: a
 
 table\: a
 ````````````````````````````````
+
+### Found by the sweep before the freeze (2026-12-17)
+
+A link's or a bracketed span's text that begins with `^` has it
+escaped (`[^1]` would be a note's reference, with a note `1`):
+
+```````````````````````````````` example flavours=pfm
+[^1]{.n} [^1](/u) ^[c]
+. pfm
+[\^1]{.n} [\^1](/u) [^1]
+
+[^1]: c
+````````````````````````````````
+
+In a tight item, a div with attributes right after a block quote or a
+list is fenced on the next line (the fence interrupts their paragraph);
+a list that holds a figure is loose (a figure is read from a paragraph
+alone); two line blocks in a row have a blank line between them:
+
+```````````````````````````````` example flavours=pfm
+- t
+  > q
+  ::: d
+  :::
+- u
+  - v
+  ::: e
+  :::
+. pfm
+- t
+  > q
+  ::: d
+  :::
+- u
+  - v
+  ::: e
+  :::
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- ![c](u)
+
+  # h
+. pfm
+- ![c](u)
+
+  # h
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- |
+
+  |
+. pfm
+- |
+
+  |
+````````````````````````````````
+
+A box alone, then a definition list, in a tight item: the first term
+on the box's line:
+
+```````````````````````````````` example flavours=pfm
+- [ ] c
+  : d
+- e
+. pfm
+- [ ] c
+  : d
+- e
+````````````````````````````````
+
+A table's caption of blocks alone: the first right after the `:`:
+
+```````````````````````````````` example flavours=pfm
++---+
+| a |
++---+
+
+: | x
+
+  > q
+. pfm
++---+
+| a |
++---+
+
+: | x
+
+  > q
+````````````````````````````````
+
+A note in a line block whose text has a line ending is a reference
+(an inline note's line ending would end the line block):
+
+```````````````````````````````` example flavours=pfm
+| [^1]
+
+[^1]: a
+    ^[b]
+. pfm
+| [^1]
+
+[^1]: a
+    ^[b]
+````````````````````````````````

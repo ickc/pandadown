@@ -92,6 +92,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         emph_seen: 0,
         in_cite: false,
         note_depth: 0,
+        in_line_block: false,
         tex_start_code: false,
         tex_code: false,
         at_block_start: false,
@@ -358,6 +359,9 @@ struct Writer {
     in_cite: bool,
     /// how many notes the text is in
     note_depth: usize,
+    /// in a line block's line, where a line ending in an inline note
+    /// would end the line block
+    in_line_block: bool,
     /// raw TeX first in a paragraph in a code span (see `line_seq`)
     tex_start_code: bool,
     /// every raw TeX in a code span (see `block_inlines_at`)
@@ -836,14 +840,16 @@ impl Writer {
             // pfm: so does a div (its tags, the first alone on its line);
             // but in a tight item, where the blank lines in the tags would
             // make the list loose, a div with attributes is fenced, right
-            // after the text (as pfm reads it, after commonmark_x;
+            // after the text (or a block quote or a list, whose paragraph
+            // the fence interrupts) (as pfm reads it, after commonmark_x;
             // pandoc's markdown reads text: "What the writer cannot
             // write", 18)
             let fenced_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::FencedDivs)
                 && tight
                 && self.item_depth > 0
-                && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(d))
+                && matches!((prev, b), (Some(Block::Plain(_) | Block::BlockQuote(_)
+                    | Block::BulletList(_) | Block::OrderedList(_)), Block::Div(d))
                     if !attr_is_empty(&d.attr) && alert_type(d).is_none());
             let div_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::NativeDivs)
@@ -903,9 +909,13 @@ impl Writer {
                         && crate::scan::html_block_start(
                             r.text.trim_start_matches(' ').as_bytes(), true).is_none());
                 let open_before = prev.is_some_and(ends_in_paragraph);
-                // two block quotes in a row would be one
-                let quotes =
-                    matches!(b, Block::BlockQuote(_)) && matches!(prev, Some(Block::BlockQuote(_)));
+                // two block quotes in a row would be one, and two line
+                // blocks
+                let quotes = matches!(
+                    (prev, b),
+                    (Some(Block::BlockQuote(_)), Block::BlockQuote(_))
+                        | (Some(Block::LineBlock(_)), Block::LineBlock(_))
+                );
                 // an HTML block goes on to a blank line (one that ended
                 // with its own end, a comment's `-->`, does not)
                 let html_before = matches!(prev, Some(Block::RawBlock(r))
@@ -990,6 +1000,49 @@ impl Writer {
         out
     }
 
+    /// A line block's lines, as `| ` lines.
+    fn line_block(&mut self, lines: &[Vec<Inline>]) -> String {
+        lines
+            .iter()
+            .map(|l| {
+                // the no-break spaces that begin a line are its
+                // indentation, as typed (the reader makes spaces so)
+                let lead = match l.first() {
+                    Some(Inline::Str(s)) => s.chars().take_while(|&c| c == '\u{a0}').count(),
+                    _ => 0,
+                };
+                let t = match l.first() {
+                    // (only where text follows in the same `Str`: a space after
+                    // them is the line's own)
+                    Some(Inline::Str(s)) if lead > 0 && s.len() > 2 * lead => {
+                        let mut line = l.clone();
+                        line[0] = Inline::Str(s[2 * lead..].into());
+                        format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
+                    }
+                    // (a space at an end, which the reader would drop
+                    // or make indentation: `{.a} b` reads so)
+                    _ => {
+                        let (lead, rest) = match l.split_first() {
+                            Some((Inline::Space, rest)) => ("&#32;", rest),
+                            _ => ("", l.as_slice()),
+                        };
+                        let (rest, trail) = match rest.split_last() {
+                            Some((Inline::Space, init)) => (init, "&#32;"),
+                            _ => (rest, ""),
+                        };
+                        format!("{lead}{}{trail}", self.inline_seq(rest))
+                    }
+                };
+                if t.is_empty() {
+                    "|".to_owned()
+                } else {
+                    format!("| {t}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
     fn block(&mut self, b: &Block, bullet_alt: bool) -> String {
         match b {
             // a paragraph empty or starting with a line ending: what is
@@ -1010,45 +1063,12 @@ impl Writer {
                 self.fill_next = self.wrap == Wrap::Auto && self.in_table == 0;
                 self.block_inlines(xs)
             }
-            Block::LineBlock(lines) if self.ext.has(Extension::LineBlocks) => lines
-                .iter()
-                .map(|l| {
-                    // the no-break spaces that begin a line are its
-                    // indentation, as typed (the reader makes spaces so)
-                    let lead = match l.first() {
-                        Some(Inline::Str(s)) => s.chars().take_while(|&c| c == '\u{a0}').count(),
-                        _ => 0,
-                    };
-                    let t = match l.first() {
-                        // (only where text follows in the same `Str`: a space after
-                        // them is the line's own)
-                        Some(Inline::Str(s)) if lead > 0 && s.len() > 2 * lead => {
-                            let mut line = l.clone();
-                            line[0] = Inline::Str(s[2 * lead..].into());
-                            format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
-                        }
-                        // (a space at an end, which the reader would drop
-                        // or make indentation: `{.a} b` reads so)
-                        _ => {
-                            let (lead, rest) = match l.split_first() {
-                                Some((Inline::Space, rest)) => ("&#32;", rest),
-                                _ => ("", l.as_slice()),
-                            };
-                            let (rest, trail) = match rest.split_last() {
-                                Some((Inline::Space, init)) => (init, "&#32;"),
-                                _ => (rest, ""),
-                            };
-                            format!("{lead}{}{trail}", self.inline_seq(rest))
-                        }
-                    };
-                    if t.is_empty() {
-                        "|".to_owned()
-                    } else {
-                        format!("| {t}")
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join("\n"),
+            Block::LineBlock(lines) if self.ext.has(Extension::LineBlocks) => {
+                let saved = std::mem::replace(&mut self.in_line_block, true);
+                let text = self.line_block(lines);
+                self.in_line_block = saved;
+                text
+            }
             Block::LineBlock(lines) => lines
                 .iter()
                 .map(|l| self.inlines(l))
@@ -1526,6 +1546,19 @@ impl Writer {
     }
 
     fn bullet_item(&mut self, bullet: &str, item: &[Block], tight: bool) -> String {
+        // pfm: a box alone, then a definition list, in a tight item: the
+        // first term on the box's line (`- [ ] term`, then `: definition`,
+        // reads so; `☐` would join the term)
+        if self.ext.is_pfm()
+            && self.ext.has(Extension::TaskLists)
+            && tight
+            && let Some((checked, [])) = task_item(item)
+            && let [Block::Plain(_), rest @ ..] = item
+            && matches!(rest.first(), Some(Block::DefinitionList(_)))
+        {
+            let marker = format!("{bullet} [{}]", if checked { "x" } else { " " });
+            return self.item_with(&marker, 2, rest, tight);
+        }
         // task lists: a box first
         // (pfm: a box alone as its character, which reads as itself:
         // commonmark_x reads `[ ]` alone as text where the list follows a
@@ -1845,17 +1878,19 @@ impl Writer {
             attr.attributes
                 .push((crate::table_x::SHORT_CAPTION.into(), s.into()));
         }
-        let mut attrs = if !attr_is_empty(&attr) && self.ext.has(Extension::TableAttributes) {
+        let attrs = if !attr_is_empty(&attr) && self.ext.has(Extension::TableAttributes) {
             attr_text(&attr)
         } else {
             String::new()
         };
         if text.is_empty() && attrs.is_empty() {
-            if rest.is_empty() {
-                return String::new();
-            }
-            // an empty first paragraph, so that the blocks go on
-            attrs = "{}".into();
+            // blocks alone: the first right after the `:`, as a list
+            // item's (a caption's blocks are indented as a definition's)
+            return if rest.is_empty() {
+                String::new()
+            } else {
+                format!("\n\n: {}", indent(&rest, "  ", false))
+            };
         }
         let sep = if text.is_empty() || attrs.is_empty() {
             ""
@@ -2570,7 +2605,7 @@ impl Writer {
                     out.push_str("</span>");
                 } else {
                     out.push('[');
-                    out.push_str(&self.inline_seq(xs));
+                    out.push_str(&self.bracketed(xs));
                     out.push_str(&format!("]{{.{class}}}"));
                 }
             }
@@ -2727,14 +2762,16 @@ impl Writer {
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
                     && matches!(bs.as_slice(), [Block::Para(xs)]
-                        if self.note_depth > 0
+                        if !(self.in_line_block && self.note_depth == 0
+                            && xs.iter().any(|x| matches!(x, Inline::SoftBreak)))
+                        && (self.note_depth > 0
                             || (self.ext.is_pfm() && self.in_meta)
                             || xs.iter().any(has_note)
                             // (an image alone: a definition's would be a
                             // figure)
                             || matches!(xs.as_slice(), [Inline::Image(_)])
                             || matches!(prev, Some(Inline::Superscript(_)))
-                            || (self.ext.is_pfm() && edge_space(xs))) =>
+                            || (self.ext.is_pfm() && edge_space(xs)))) =>
             {
                 let [Block::Para(xs)] = bs.as_slice() else {
                     unreachable!()
@@ -2878,7 +2915,7 @@ impl Writer {
         }
         out.push('[');
         self.link_depth += 1;
-        let text = self.inline_seq(&l.content);
+        let text = self.bracketed(&l.content);
         self.link_depth -= 1;
         out.push_str(&text);
         out.push_str("](");
@@ -2890,6 +2927,21 @@ impl Writer {
         out.push(')');
         if !attr_is_empty(&l.attr) && self.attrs_ok(Extension::LinkAttributes) {
             out.push_str(&attr_text(&l.attr));
+        }
+    }
+
+    /// A link's or a bracketed span's text, after its `[`: a `^` of text
+    /// first escaped, where `[^` would begin a note's reference (with a
+    /// note of that label, it would be one); a superscript's stays.
+    fn bracketed(&mut self, xs: &[Inline]) -> String {
+        let text = self.inline_seq(xs);
+        if self.ext.has(Extension::Footnotes)
+            && text.starts_with('^')
+            && matches!(xs.first(), Some(Inline::Str(s)) if s.starts_with('^'))
+        {
+            format!("\\{text}")
+        } else {
+            text
         }
     }
 
@@ -2951,7 +3003,7 @@ impl Writer {
         if self.ext.has(Extension::BracketedSpans) && (!attr_is_empty(&s.attr) || self.ext.is_pfm())
         {
             out.push('[');
-            out.push_str(&self.inline_seq(&s.content));
+            out.push_str(&self.bracketed(&s.content));
             // pandoc drops a line ending just before `]`, not one before
             // a space (DESIGN.md, "Upstream issues")
             if matches!(s.content.last(), Some(Inline::SoftBreak)) {
@@ -4921,10 +4973,12 @@ fn ends_in_paragraph(b: &Block) -> bool {
     }
 }
 
+/// (a figure is read from a paragraph alone, which a tight list's is not)
 fn is_tight(items: &[Vec<Block>]) -> bool {
-    !items
-        .iter()
-        .any(|item| item.iter().any(|b| matches!(b, Block::Para(_))))
+    !items.iter().any(|item| {
+        item.iter()
+            .any(|b| matches!(b, Block::Para(_) | Block::Figure(_)))
+    })
 }
 
 fn ordered_marker(n: i64, style: &ListNumberStyle, delim: &ListNumberDelim) -> String {

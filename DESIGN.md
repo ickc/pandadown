@@ -680,6 +680,14 @@ pandoc's markdown does not.
     Writing them inside containers too, with their prefixes, costs more
     than so rare a shape is worth (Claude, 2026-12-17, Kolen's to
     overrule). Found by hand, 2026-12-17.
+26. **A citation's text that spells its source otherwise than the
+    writer** (pfm): the reader keeps a citation's source as its text
+    (15), and the writer builds the text from the citations; where the
+    source spelled something otherwise (a hard line break by two spaces,
+    which the writer writes as a backslash), the citations read back the
+    same and the text does not. Writing the source's spelling would mean
+    keeping it in the AST; not worth it (Claude, 2026-12-17, Kolen's to
+    overrule). Found by the random round trip (T9's sweep).
 
 ### The writer's fixes (2026-12-17)
 

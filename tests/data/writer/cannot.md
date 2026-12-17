@@ -388,3 +388,24 @@ text
 . written again
 text
 ````````````````````````````````
+
+### 25. A note's examples between two examples of one top-level block
+
+```````````````````````````````` example flavours=pfm cannot=25
+- (@) a
+
+  [^1]: (@) n
+
+- (@) b
+
+T[^1].
+. pfm
+- (@) a
+- (@2) b
+
+T[^1].
+
+[^1]: (@2) n
+. reads back
+[{"t":"BulletList","c":[[{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]}],[{"t":"OrderedList","c":[[2,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]]]}]]},{"t":"Para","c":[{"t":"Str","c":"T"},{"t":"Note","c":[{"t":"OrderedList","c":[[2,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"n"}]}]]]}]},{"t":"Str","c":"."}]}]
+````````````````````````````````

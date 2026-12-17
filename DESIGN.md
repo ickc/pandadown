@@ -571,7 +571,8 @@ pandoc's markdown does not.
    round-trip", below). An AST whose starts no text gives (a start
    below 1, or above the next number with no item before it that could
    have counted) is not one that pfm reads, and is written as near as
-   it goes.
+   it goes. Left: a note's examples between two of one top-level
+   block's (25).
 3. **Table widths, with table_width_attributes off** (pfm): pandoc's
    widths come from the drawing, and the writer draws a table for its
    text.
@@ -670,6 +671,15 @@ pandoc's markdown does not.
     writes nothing for an empty one, and for the other the line ending
     first, which reading trims, as a heading's (14). Found by the random
     round trip, 2026-12-17.
+25. **A note's examples between two examples of one top-level block**
+    (pfm): a note's definition inside a list item, a block quote or a
+    div, whose examples come between examples of the same top-level
+    block (`- (@) a`, the item's `[^1]: (@) n`, then `- (@) b`). The
+    writer writes notes' definitions between top-level blocks only
+    (2 and "Example lists round-trip"), so no place keeps the count.
+    Writing them inside containers too, with their prefixes, costs more
+    than so rare a shape is worth (Claude, 2026-12-17, Kolen's to
+    overrule). Found by hand, 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -920,10 +930,11 @@ it adds. A grid table's cell and a metadata value are read apart, each
 from 1 (DEVIATIONS.md, 65), and planned apart.
 
 An AST whose starts no text gives (a start below 1, or above the next
-number with no item before it that could have counted, or a definition
-inside a container that would have to stand between two of a top-level
-block's examples) is not one that pfm reads; it is written as near as it
-goes, and is not in the promise.
+number with no item before it that could have counted) is not one that
+pfm reads; it is written as near as it goes, and is not in the promise.
+One that pfm reads is left (closed list, 25): a note's definition inside
+a container whose examples come between two of one top-level block's;
+the writer puts definitions between top-level blocks only.
 
 **Checked**: a generator of documents of example lists, labels, `#`
 items and references in every container (block quotes, items, divs,

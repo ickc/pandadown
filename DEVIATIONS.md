@@ -826,6 +826,11 @@ reads it as pfm does), not an entry:
   begins with a task list item marker, so it continues a list as any
   item does, and cmark-gfm reads one list. commonmark-hs contradicts the
   spec, so the reading rule takes the spec (Claude's call, 2026-12-17).
+  Attributes at the end of the item before a task item (`- {.x}`, then
+  `- [ ] a`) apply to nothing: commonmark_x gives them to the new list,
+  which pfm does not make, and on the task item's paragraph they would
+  part its box from its text (Claude's call, 2026-12-17, the sweep
+  before the freeze).
 - **Examples:** pfm.task_lists:1, pfm.task_lists:4, `tests/deviations.rs`.
 
 ## 60. siunitx's last argument without braces is one argument

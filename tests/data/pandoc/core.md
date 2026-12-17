@@ -687,8 +687,9 @@ after
 <p>after</p>
 ````````````````````````````````
 
-An empty div's closing fence is a line like any other: an item that ends
-with one leaves its list tight, as in commonmark_x:
+A fenced div's lines, blank ones too, are its own, as a fenced code
+block's: an item that ends with a div, closed or not, leaves its list
+tight, as in commonmark_x:
 
 ```````````````````````````````` example checked oracle=commonmark_x
 - t
@@ -700,6 +701,22 @@ with one leaves its list tight, as in commonmark_x:
 <li>t
 <div class="d">
 
+</div></li>
+<li>u</li>
+</ul>
+````````````````````````````````
+
+```````````````````````````````` example checked oracle=commonmark_x
+- t
+  ::: d
+  x
+
+- u
+.
+<ul>
+<li>t
+<div class="d">
+<p>x</p>
 </div></li>
 <li>u</li>
 </ul>

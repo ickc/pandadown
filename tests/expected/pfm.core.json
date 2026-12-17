@@ -3859,7 +3859,7 @@
   {
    "oracle": "commonmark_x",
    "example": 44,
-   "line": 693,
+   "line": 694,
    "section": "A div's closing fence",
    "markdown": "- t\n  ::: d\n  :::\n- u\n",
    "format": "pfm",
@@ -3919,7 +3919,77 @@
   {
    "oracle": "commonmark_x",
    "example": 45,
-   "line": 715,
+   "line": 709,
+   "section": "A div's closing fence",
+   "markdown": "- t\n  ::: d\n  x\n\n- u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        },
+        {
+         "t": "Div",
+         "c": [
+          [
+           "",
+           [
+            "d"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Para",
+            "c": [
+             {
+              "t": "Str",
+              "c": "x"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "u"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>t\n<div class=\"d\">\n<p>x</p>\n</div></li>\n<li>u</li>\n</ul>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 46,
+   "line": 732,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n    - b\n\n- c\n",
    "format": "pfm",
@@ -3981,8 +4051,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 46,
-   "line": 730,
+   "example": 47,
+   "line": 747,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n- b\n\n- c\n\ntext\n",
    "format": "pfm",
@@ -4048,8 +4118,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 47,
-   "line": 746,
+   "example": 48,
+   "line": 763,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "T\n\n: d1,\n:   d2\n\nx\n",
    "format": "pfm",
@@ -4114,8 +4184,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 48,
-   "line": 766,
+   "example": 49,
+   "line": 783,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a  \n- b\\\n- c\n",
    "format": "pfm",
@@ -4172,8 +4242,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 49,
-   "line": 784,
+   "example": 50,
+   "line": 801,
    "section": "Metadata values",
    "markdown": "---\na: 1. Unpacking the blowup\nb: \"- x\"\nc: \"# h\"\nd: \"% t\"\ne: \"> q\"\nf: \"1. x\\n2. y\"\ng: |\n  1. z\n---\n\ntext\n",
    "format": "pfm",
@@ -4309,8 +4379,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 50,
-   "line": 807,
+   "example": 51,
+   "line": 824,
    "section": "Metadata values",
    "markdown": "---\na: [yes, no, on, off, y, n, Yes, true, False, TRUE]\nb: [.5, -.5e-1, 5., +.inf, -.Inf, .nan, 0o17, 0x1F, 017, 1_000, 0b1]\nc: [!!bool 'true', !!int '07', !!float 1, !!null '', !local true, ! 1]\nyes: 1\n1.0: 2\n~: 3\n0x1F: 4\n'null': 5\n---\n\ntext\n",
    "format": "pfm",
@@ -4612,8 +4682,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 51,
-   "line": 828,
+   "example": 52,
+   "line": 845,
    "section": "Metadata values",
    "markdown": "---\na: \"one line\"\nb: |\n  two\n\n  paras\nc:\n  - \"- item\"\n  - \"# h\"\nd: \"*e*\\n\\nf\"\n---\n\nt\n",
    "format": "pfm",
@@ -4725,8 +4795,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 52,
-   "line": 850,
+   "example": 53,
+   "line": 867,
    "section": "Note numbers and metadata",
    "markdown": "---\ntitle: x [@k2] ^[m]\n---\n\na[^1] [@k]\n\n[^1]: n\n",
    "format": "pfm",
@@ -4847,8 +4917,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 53,
-   "line": 875,
+   "example": 54,
+   "line": 892,
    "section": "CommonMark's syntax",
    "markdown": "**Time: **overnight\n\n # Heading\n\n> foo\n---\n",
    "format": "pfm",

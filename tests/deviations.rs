@@ -267,6 +267,13 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "- [ ] a\n- b\n",
         "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li>b</li>\n</ul>\n",
     ),
+    // attributes before a task item: on nothing (commonmark_x's new list)
+    (
+        59,
+        "pfm",
+        "- {.x}\n- [ ] a\n",
+        "<ul>\n<li></li>\n<li><label><input type=\"checkbox\" />a</label></li>\n</ul>\n",
+    ),
     // siunitx's last argument without braces is one argument, not the
     // rest of the line
     (60, "pfm", "a \\SI{1}\\metre b\n", "<p>a b</p>\n"),

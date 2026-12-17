@@ -1941,6 +1941,173 @@
     ]
    },
    "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n<li>y</li>\n</ol>\n<p>See (1) and (2).</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 18,
+   "line": 296,
+   "section": "Labels",
+   "markdown": "(@a) x\n\n@a:b @a/b @a.b @a. x@a:b -@a:b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a:b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a:b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a/b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a/b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a.b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a.b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "1."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x1:b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a:b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "SuppressAuthor"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@a:b"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n<p><span class=\"citation\" data-cites=\"a:b\">@a:b</span> <span class=\"citation\" data-cites=\"a/b\">@a/b</span> <span class=\"citation\" data-cites=\"a.b\">@a.b</span> 1. x1:b <span class=\"citation\" data-cites=\"a:b\">@a:b</span></p>\n"
   }
  ]
 }

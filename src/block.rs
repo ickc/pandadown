@@ -908,7 +908,15 @@ impl<'a> Parser<'a> {
         node.offset = self.line_start;
         // (an item or a definition takes none: they go on to its first
         // block, as commonmark-hs reads `- {.x}` then `- a`)
-        if !matches!(node.kind, Kind::Item(_) | Kind::Definition { .. }) {
+        // (a task item's first block takes none either: its box would
+        // part from its text; commonmark_x makes a list of its own of the
+        // task items there, which pfm does not, and the attributes go to
+        // that list)
+        let task_first = matches!(&self.nodes[tip].kind, Kind::Item(d) if d.task)
+            && self.nodes[tip].children.is_empty();
+        if task_first {
+            self.next_attrs.clear();
+        } else if !matches!(node.kind, Kind::Item(_) | Kind::Definition { .. }) {
             node.attrs = std::mem::take(&mut self.next_attrs);
         }
         self.nodes.push(node);
@@ -1107,6 +1115,10 @@ impl<'a> Parser<'a> {
             && !match &self.nodes[container].kind {
                 Kind::BlockQuote | Kind::Alert(_) => true,
                 Kind::CodeBlock(c) => c.fenced,
+                // (a fenced div's blank lines are its own, as a fenced code
+                // block's: they part no item's blocks, as commonmark-hs
+                // reads it)
+                Kind::FencedDiv { .. } => true,
                 Kind::Item(_) => {
                     self.nodes[container].children.is_empty()
                         && self.nodes[container].start_line == self.line_number
@@ -1452,18 +1464,6 @@ impl<'a> Parser<'a> {
                                 self.finalize(self.tip);
                             }
                             self.finalize(n);
-                            // a line, not a blank one: what the opening
-                            // fence's line left (its rest, blank) is not
-                            // the div's last line (else an empty div makes
-                            // its list loose)
-                            let mut c = n;
-                            loop {
-                                self.nodes[c].last_line_blank = false;
-                                if c == 0 {
-                                    break;
-                                }
-                                c = self.nodes[c].parent;
-                            }
                             return Continue::LineDone;
                         }
                     }

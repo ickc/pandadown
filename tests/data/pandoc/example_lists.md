@@ -288,3 +288,18 @@ See (@é) and (@中2).
 </ol>
 <p>See (1) and (2).</p>
 ````````````````````````````````
+
+A citation's key that goes on past a label (`@a:b`, `@a/b`, `@a.b`, with
+a label `a`) is a citation, where one can be; a label only when it is
+the whole key (`@a.` ends the sentence), or where no citation can be:
+
+```````````````````````````````` example
+(@a) x
+
+@a:b @a/b @a.b @a. x@a:b -@a:b
+.
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p><span class="citation" data-cites="a:b">@a:b</span> <span class="citation" data-cites="a/b">@a/b</span> <span class="citation" data-cites="a.b">@a.b</span> 1. x1:b <span class="citation" data-cites="a:b">@a:b</span></p>
+````````````````````````````````

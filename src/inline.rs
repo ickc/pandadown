@@ -1052,6 +1052,9 @@ impl<'a, 'c> Parser<'a, 'c> {
         let Some(&(n, line)) = self.ctx.examples.get(&self.s[start..i]) else {
             return false;
         };
+        if self.longer_key(self.pos, i) {
+            return false;
+        }
         if line <= self.ctx.line || !self.ext.has(Extension::Citations) || !self.textual_cite() {
             self.pos = i;
             self.toks.push(Tok::Str(n.to_string()));
@@ -1074,6 +1077,9 @@ impl<'a, 'c> Parser<'a, 'c> {
         let Some(&(n, line)) = self.ctx.examples.get(&self.s[start..i]) else {
             return false;
         };
+        if self.longer_key(self.pos, i) {
+            return false;
+        }
         if line <= self.ctx.line || !self.ext.has(Extension::Citations) || !self.textual_cite() {
             self.pos += 1;
             self.toks.push(Tok::Str("-".into()));
@@ -1081,6 +1087,20 @@ impl<'a, 'c> Parser<'a, 'c> {
         }
         self.bare_cite_to_number(n);
         true
+    }
+
+    /// Is a citation's key at `at` (`@` or `-@`) longer than the label that
+    /// ends at `label_end` (`@a:b`, with a label `a`)? Then it is a
+    /// citation, where one can be, as pandoc's markdown reads it: the key
+    /// first, a label only if it is the whole key.
+    fn longer_key(&mut self, at: usize, label_end: usize) -> bool {
+        if !self.ext.has(Extension::Citations)
+            || !matches!(self.toks.last(), Some(Tok::Inline(_)))
+                && crate::cite::after_word(self.char_before(at))
+        {
+            return false;
+        }
+        self.cite_key(at).is_some_and(|(_, _, end)| end > label_end)
     }
 
     /// A citation just read, of one key and nothing in brackets after it,

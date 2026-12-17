@@ -112,6 +112,12 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         link_depth: 0,
         list_after_text: false,
         tilde_defs: false,
+        examples: if ext.has(Extension::ExampleLists) {
+            example_plan(doc)
+        } else {
+            ExamplePlan::default()
+        },
+        top_starts: None,
     };
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
@@ -122,6 +128,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         w.in_meta = false;
         out.push_str("---\n\n");
     }
+    w.top_starts = Some(Vec::new());
     let mut body = w.blocks(&doc.blocks, false);
     // An HTML block left open at the document's end (a comment with no
     // `-->`) would take the notes' definitions written after it: it is
@@ -137,9 +144,47 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
             && !matches!(rest.last(), None | Some(Block::Plain(_)))
         {
             w.notes.clear();
+            w.top_starts = Some(Vec::new());
             body = w.blocks(rest, false);
             last = Some(b);
         }
+    }
+    // the notes that hold examples: their definitions among the top-level
+    // blocks, where they keep the examples' numbers (`example_plan`)
+    let starts = w.top_starts.take().unwrap_or_default();
+    let mut notes = Vec::new();
+    let mut placed = Vec::new();
+    for (i, (key, n)) in std::mem::take(&mut w.notes).into_iter().enumerate() {
+        match w.examples.gaps.get(&key) {
+            Some(&(g, s)) if g < starts.len() => placed.push((g, s, note_definition(i + 1, &n))),
+            Some(&(_, s)) => notes.push((s, i + 1, n)),
+            None => notes.push((i64::MIN, i + 1, n)),
+        }
+    }
+    // (in the order of the blocks they go before, and as `example_plan`
+    // orders them; the others as written, a note's notes before them)
+    notes.sort_by_key(|&(s, _, _)| s);
+    if !placed.is_empty() {
+        placed.sort_by_key(|&(g, s, _)| (g, s));
+        let mut with = String::with_capacity(body.len());
+        let mut from = 0;
+        for (g, _, def) in placed {
+            let at = starts[g];
+            with.push_str(&body[from..at]);
+            from = at;
+            if at > 0 {
+                with.push_str("\n\n");
+            }
+            with.push_str(&def);
+            // (a blank line after it: a line ending alone would go on
+            // with the definition)
+            if at < body.len() {
+                let lines = body[at..].bytes().take_while(|&c| c == b'\n').count();
+                (lines..2).for_each(|_| with.push('\n'));
+            }
+        }
+        with.push_str(&body[from..]);
+        body = with;
     }
     // pfm: a `%` first would begin a title block
     if out.is_empty() && body.starts_with('%') && ext.has(Extension::PandocTitleBlock) {
@@ -157,36 +202,19 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         out.push('\n');
     }
     out.push_str(&body);
-    w.notes_written = w.notes.len();
-    let notes_none = w.notes.is_empty();
+    w.notes_written = notes.len();
+    let notes_none = notes.is_empty();
     let mut open_at_end =
-        (w.notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
-    if !w.notes.is_empty() {
-        let notes = std::mem::take(&mut w.notes);
+        (notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
+    if !notes.is_empty() {
         if last.is_none() {
-            open_at_end = notes.last().is_some_and(|n| n.ends_with('\n'));
+            open_at_end = notes.last().is_some_and(|(_, _, n)| n.ends_with('\n'));
         }
-        for (i, n) in notes.iter().enumerate() {
+        for (_, i, n) in &notes {
             if !out.is_empty() {
                 out.push_str("\n\n");
             }
-            // (an HTML block keeps the space after the colon: on the
-            // next line, as a fence)
-            let fenced = n.starts_with("```")
-                || n.starts_with("~~~")
-                || n.starts_with(":::")
-                || crate::scan::html_block_start(n.trim_start_matches(' ').as_bytes(), false)
-                    .is_some();
-            if fenced {
-                out.push_str(&format!("[^{}]:\n", i + 1));
-                out.push_str(&indent(n, "    ", true));
-            } else if n.is_empty() {
-                // (an empty note: no space at the line's end)
-                out.push_str(&format!("[^{}]:", i + 1));
-            } else {
-                out.push_str(&format!("[^{}]: ", i + 1));
-                out.push_str(&indent(n, "    ", false));
-            }
+            out.push_str(&note_definition(*i, n));
         }
     }
     if let Some(b) = last {
@@ -206,6 +234,24 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         }
     }
     out
+}
+
+/// A note's definition, `[^i]: ` and its text.
+fn note_definition(i: usize, n: &str) -> String {
+    // (an HTML block keeps the space after the colon: on the next line,
+    // as a fence)
+    let fenced = n.starts_with("```")
+        || n.starts_with("~~~")
+        || n.starts_with(":::")
+        || crate::scan::html_block_start(n.trim_start_matches(' ').as_bytes(), false).is_some();
+    if fenced {
+        format!("[^{i}]:\n{}", indent(n, "    ", true))
+    } else if n.is_empty() {
+        // (an empty note: no space at the line's end)
+        format!("[^{i}]:")
+    } else {
+        format!("[^{i}]: {}", indent(n, "    ", false))
+    }
 }
 
 /// Is the last block, at the bottom of the last containers that go on over
@@ -296,7 +342,7 @@ struct Writer {
     hang: usize,
     hang_now: usize,
     /// footnote bodies, written
-    notes: Vec<String>,
+    notes: Vec<(usize, String)>,
     /// how to choose emphasis delimiters (see `block_inlines`)
     strategy: Strategy,
     /// footnotes written at the end
@@ -348,7 +394,7 @@ struct Writer {
     carets: usize,
     /// notes written, by the note and the number of notes before it: the
     /// notes inside it and its body
-    note_cache: std::collections::HashMap<(usize, usize), (Vec<String>, String)>,
+    note_cache: std::collections::HashMap<(usize, usize), (Vec<(usize, String)>, String)>,
     /// headings' identifiers that the reader makes from their text, left
     /// out (see `generated_identifiers`)
     omit_ids: std::collections::HashSet<String>,
@@ -365,6 +411,13 @@ struct Writer {
     /// pfm: the definition list being written is right before a table,
     /// so its definitions are marked `~` (a `:` one could be its caption)
     tilde_defs: bool,
+    /// example lists' item markers, and where notes that hold examples
+    /// go (see `example_plan`)
+    examples: ExamplePlan,
+    /// where each top-level block's text begins (before the line endings
+    /// that part it from the one before), while the top level is written:
+    /// for the notes' definitions that go among them
+    top_starts: Option<Vec<usize>>,
 }
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
@@ -735,8 +788,14 @@ impl Writer {
         // the block before was a div written as HTML tags (its `</div>`
         // goes on to a blank line)
         let mut div_html_before = false;
+        // (the top level: where each block's text begins, before the line
+        // endings that part it from the one before)
+        let mut starts = self.top_starts.take();
         for i in 0..bs.len() {
             let Some(b) = at(i) else { break };
+            if let Some(s) = &mut starts {
+                s.push(out.len());
+            }
             // two bullet lists in a row: different bullets keep them apart
             // (a list with attributes, in the div that holds them, is
             // written as a list after a line of attributes)
@@ -922,6 +981,7 @@ impl Writer {
             prev = Some(b);
             div_html_before = this_div_html;
         }
+        self.top_starts = starts;
         out
     }
 
@@ -1031,7 +1091,13 @@ impl Writer {
                     let marker = if a.style == ListNumberStyle::Example
                         && self.ext.has(Extension::ExampleLists)
                     {
+                        let planned = self
+                            .examples
+                            .markers
+                            .get(&(&**l as *const panir::OrderedList as usize))
+                            .and_then(|m| m.get(i));
                         match a.delimiter {
+                            _ if planned.is_some() => planned.cloned().unwrap_or_default(),
                             ListNumberDelim::Period => "@.".to_owned(),
                             ListNumberDelim::OneParen => "@)".to_owned(),
                             _ => "(@)".to_owned(),
@@ -2643,7 +2709,7 @@ impl Writer {
                 let key = (bs.as_ptr() as usize, self.notes.len());
                 if let Some((inner, body)) = self.note_cache.get(&key).cloned() {
                     self.notes.extend(inner);
-                    self.notes.push(body);
+                    self.notes.push((key.0, body));
                 } else {
                     let base = self.notes.len();
                     self.note_depth += 1;
@@ -2654,7 +2720,7 @@ impl Writer {
                     self.note_depth -= 1;
                     let inner = self.notes[base..].to_vec();
                     self.note_cache.insert(key, (inner, body.clone()));
-                    self.notes.push(body);
+                    self.notes.push((key.0, body));
                 }
                 out.push_str(&format!("[^{}]", self.notes.len()));
             }
@@ -3472,6 +3538,351 @@ fn heading_labels(doc: &Pandoc) -> std::collections::HashSet<String> {
     let mut v = V(std::collections::HashSet::new());
     panir::Visit::visit_blocks(&mut v, &doc.blocks);
     v.0
+}
+
+/// pfm's example lists (example_lists), written so that the text reads
+/// back with each list's start: each item's marker, by the list (its
+/// address), and where the definitions of the notes that hold examples
+/// go, by the note (its blocks' address): before which top-level block.
+///
+/// The reader numbers examples one after another in the order the text is
+/// read: `(@)` and a new label take the next number; `(#)` (`#.`, `#)`)
+/// in an example list, and a label used before, take none; a list's start
+/// is its first item's number. The AST keeps the starts only, so the
+/// writer chooses each item's marker: a first item `(@)` where its start
+/// is the next number, else a label used before (the item that took its
+/// number is given it); the others `(@)` while the count is short of
+/// what the lists after need, then `(#)`.
+///
+/// The order is the written text's: the top-level blocks, each note's
+/// definition among them, the notes' notes before them; each metadata
+/// value and each grid table cell apart, as the reader reads them
+/// (DEVIATIONS.md, 65). A note's definition is written
+/// at the end, unless it holds examples: then before the first top-level
+/// block whose first example list starts above its first one (where the
+/// reader met it, as near as the starts tell). Two passes over the items,
+/// one back (what each point needs the count to be at least) and one
+/// forward, and a search per note: linear but for the search's logarithm.
+///
+/// A start that no text gives (lower than 1, or above the next number,
+/// with no item before that could have counted) is written as near as it
+/// goes: such an AST is not one the reader makes.
+fn example_plan(doc: &Pandoc) -> ExamplePlan {
+    use std::collections::{HashMap, HashSet};
+    type Items = Vec<(usize, usize)>;
+    /// An item, in the order read: its list, and its place in the list.
+    struct Walk<'a> {
+        lists: Vec<&'a panir::OrderedList>,
+        items: Items,
+        /// notes met, whose definitions come after
+        notes: Vec<&'a [Block]>,
+        /// citations' keys (a label must be none of them)
+        keys: HashSet<String>,
+        /// the items of texts read apart: grid table cells
+        cells: Vec<Items>,
+    }
+    impl<'a> Walk<'a> {
+        fn blocks(&mut self, bs: &'a [Block]) {
+            for b in bs {
+                match b {
+                    Block::Plain(xs) | Block::Para(xs) => self.inlines(xs),
+                    Block::Header(h) => self.inlines(&h.content),
+                    Block::LineBlock(ls) => ls.iter().for_each(|l| self.inlines(l)),
+                    Block::BlockQuote(bs) => self.blocks(bs),
+                    Block::Div(d) => self.blocks(&d.content),
+                    Block::BulletList(items) => items.iter().for_each(|i| self.blocks(i)),
+                    Block::OrderedList(l) => {
+                        let k = self.lists.len();
+                        let example = l.list_attributes.style == ListNumberStyle::Example;
+                        if example {
+                            self.lists.push(l);
+                        }
+                        for (n, i) in l.content.iter().enumerate() {
+                            if example {
+                                self.items.push((k, n));
+                            }
+                            self.blocks(i);
+                        }
+                    }
+                    Block::DefinitionList(items) => {
+                        for (t, defs) in items {
+                            self.inlines(t);
+                            defs.iter().for_each(|d| self.blocks(d));
+                        }
+                    }
+                    Block::Figure(f) => {
+                        self.blocks(&f.content);
+                        self.blocks(&f.caption.content);
+                    }
+                    Block::Table(t) => {
+                        let rows = t
+                            .head
+                            .rows
+                            .iter()
+                            .chain(t.bodies.iter().flat_map(|b| b.head.iter().chain(&b.body)))
+                            .chain(&t.foot.rows);
+                        // (a cell is read apart: its examples are its own)
+                        for c in rows.flat_map(|r| &r.cells) {
+                            let items = std::mem::take(&mut self.items);
+                            self.blocks(&c.content);
+                            let own = std::mem::replace(&mut self.items, items);
+                            self.cells.push(own);
+                        }
+                        self.blocks(&t.caption.content);
+                    }
+                    Block::CodeBlock(_) | Block::RawBlock(_) | Block::HorizontalRule => {}
+                }
+            }
+        }
+        fn inlines(&mut self, xs: &'a [Inline]) {
+            for x in xs {
+                match x {
+                    Inline::Emph(c)
+                    | Inline::Underline(c)
+                    | Inline::Strong(c)
+                    | Inline::Strikeout(c)
+                    | Inline::Superscript(c)
+                    | Inline::Subscript(c)
+                    | Inline::SmallCaps(c) => self.inlines(c),
+                    Inline::Quoted(q) => self.inlines(&q.content),
+                    Inline::Cite(c) => {
+                        for x in &c.citations {
+                            self.keys.insert(x.id.to_string());
+                            self.inlines(&x.prefix);
+                            self.inlines(&x.suffix);
+                        }
+                    }
+                    Inline::Link(l) => self.inlines(&l.content),
+                    Inline::Image(i) => self.inlines(&i.content),
+                    Inline::Span(s) => self.inlines(&s.content),
+                    Inline::Note(bs) => self.notes.push(bs),
+                    _ => {}
+                }
+            }
+        }
+        /// The notes met since `from`, each after the notes in it, as
+        /// written: each note's address and its own items.
+        fn notes(&mut self, from: usize, out: &mut Vec<(usize, Items)>) {
+            let notes = self.notes.split_off(from);
+            for bs in notes {
+                let (items, at) = (std::mem::take(&mut self.items), self.notes.len());
+                self.blocks(bs);
+                let own = std::mem::replace(&mut self.items, items);
+                self.notes(at, out);
+                out.push((bs.as_ptr() as usize, own));
+            }
+        }
+    }
+    /// The items of one text read apart, from a walk over all of it.
+    fn text(w: &mut Walk) -> Items {
+        let mut notes = Vec::new();
+        w.notes(0, &mut notes);
+        let mut items = std::mem::take(&mut w.items);
+        notes.into_iter().for_each(|(_, own)| items.extend(own));
+        items
+    }
+    fn meta<'a>(v: &'a MetaValue, w: &mut Walk<'a>, texts: &mut Vec<Items>) {
+        match v {
+            MetaValue::MetaMap(m) => m.values().for_each(|v| meta(v, w, texts)),
+            MetaValue::MetaList(vs) => vs.iter().for_each(|v| meta(v, w, texts)),
+            MetaValue::MetaBlocks(bs) => {
+                w.blocks(bs);
+                texts.push(text(w));
+            }
+            MetaValue::MetaInlines(xs) => {
+                w.inlines(xs);
+                texts.push(text(w));
+            }
+            _ => {}
+        }
+    }
+    let mut texts = Vec::new();
+    let mut w = Walk {
+        lists: Vec::new(),
+        items: Vec::new(),
+        notes: Vec::new(),
+        keys: HashSet::new(),
+        cells: Vec::new(),
+    };
+    doc.meta.values().for_each(|v| meta(v, &mut w, &mut texts));
+    // the body: each top-level block's items, and the notes' definitions
+    // among them
+    let mut ends = Vec::with_capacity(doc.blocks.len());
+    for b in &doc.blocks {
+        w.blocks(std::slice::from_ref(b));
+        ends.push(w.items.len());
+    }
+    let body = std::mem::take(&mut w.items);
+    let mut notes = Vec::new();
+    w.notes(0, &mut notes);
+    let lists = w.lists;
+    let start = |k: usize| lists[k].list_attributes.start;
+    // back: `need[j]`, the least count before item j that leaves every
+    // start after it possible; `target[j]`, the count that the items
+    // before the next first item aim at (its start less one, where a
+    // `(@)` can begin it)
+    let back = |items: &[(usize, usize)]| {
+        let mut need = vec![i64::MIN; items.len() + 1];
+        let mut target = vec![i64::MAX; items.len() + 1];
+        for (j, &(k, n)) in items.iter().enumerate().rev() {
+            if n == 0 {
+                let s = start(k);
+                need[j] = if need[j + 1] <= s { s - 1 } else { need[j + 1] };
+                target[j] = need[j];
+            } else {
+                need[j] = need[j + 1].saturating_sub(1);
+                target[j] = target[j + 1];
+            }
+        }
+        (need, target)
+    };
+    // the highest count items can reach from `count` (`fits`: if each
+    // start can be read there, a first item's at most the next number)
+    let reach = |items: &[(usize, usize)], count: i64| {
+        items.iter().fold(count, |c, &(k, n)| match n {
+            0 => c.max(start(k)),
+            _ => c + 1,
+        })
+    };
+    let fits = |items: &[(usize, usize)], count: Option<i64>| {
+        items.iter().try_fold(count?, |c, &(k, n)| match n {
+            0 if (1..=c + 1).contains(&start(k)) => Some(c.max(start(k))),
+            0 => None,
+            _ => Some(c + 1),
+        })
+    };
+    // the notes that hold examples, in the order of their starts: at the
+    // end, where they can all be read there; else, block by block, a note
+    // goes where its start is the next number, and the others (their
+    // first item a label used again) where the next block cannot be read
+    // without the count they add
+    let mut notes: Vec<(i64, usize, Items)> = notes
+        .into_iter()
+        .filter_map(|(note, own)| Some((start(own.first()?.0), note, own)))
+        .collect();
+    notes.sort_by_key(|&(s, _, _)| s);
+    let at_end = notes
+        .iter()
+        .fold(fits(&body, Some(0)), |c, (_, _, own)| fits(own, c))
+        .is_some();
+    let mut gaps = HashMap::new();
+    let mut at: Vec<Vec<Items>> = vec![Vec::new(); ends.len() + 1];
+    let mut notes = notes.into_iter().peekable();
+    if !at_end {
+        let (mut count, mut from) = (0, 0);
+        let mut waiting = std::collections::VecDeque::new();
+        for (g, &end) in ends.iter().enumerate() {
+            let block = &body[from..end];
+            from = end;
+            // (before a block with examples: the others change no count)
+            if block.is_empty() {
+                continue;
+            }
+            loop {
+                let next = if let Some(n) = notes.next_if(|&(s, _, _)| s <= count + 1) {
+                    if n.0 == count + 1 && fits(&n.2, Some(count)).is_some() {
+                        n
+                    } else {
+                        // (a lower start waits: a label reads it)
+                        waiting.push_back(n);
+                        continue;
+                    }
+                } else if fits(block, Some(count)).is_none() {
+                    match waiting.pop_front() {
+                        Some(n) if fits(&n.2, Some(count)).is_some() => n,
+                        Some(n) => {
+                            waiting.push_front(n);
+                            break;
+                        }
+                        None => break,
+                    }
+                } else {
+                    break;
+                };
+                let (_, note, own) = next;
+                count = reach(&own, count);
+                gaps.insert(note, (g, gaps.len() as i64));
+                at[g].push(own);
+            }
+            count = reach(block, count);
+        }
+        notes = waiting.into_iter().chain(notes).collect::<Vec<_>>().into_iter().peekable();
+    }
+    for (_, note, own) in notes {
+        gaps.insert(note, (ends.len(), gaps.len() as i64));
+        at[ends.len()].push(own);
+    }
+    let mut items = Vec::with_capacity(body.len());
+    let mut from = 0;
+    for (g, end) in ends.iter().enumerate() {
+        std::mem::take(&mut at[g]).into_iter().for_each(|own| items.extend(own));
+        items.extend_from_slice(&body[from..*end]);
+        from = *end;
+    }
+    std::mem::take(&mut at[ends.len()])
+        .into_iter()
+        .for_each(|own| items.extend(own));
+    texts.push(items);
+    texts.append(&mut w.cells);
+    let mut markers = HashMap::new();
+    for items in texts {
+        let (_, target) = back(&items);
+        // forward: each item's number taken (0 for none), or the item
+        // whose label it uses again
+        let mut count: i64 = 0;
+        let mut taker: Vec<usize> = Vec::new();
+        let mut number = vec![0; items.len()];
+        let mut again = vec![None; items.len()];
+        let mut labelled = vec![false; items.len()];
+        for (j, &(k, n)) in items.iter().enumerate() {
+            let s = lists[k].list_attributes.start;
+            if n == 0 && s != count + 1 && (1..=count).contains(&s) {
+                let t = taker[(s - 1) as usize];
+                labelled[t] = true;
+                again[j] = Some(t);
+            } else if n == 0 || count < target[j + 1] {
+                count += 1;
+                taker.push(j);
+                number[j] = count;
+            }
+        }
+        let label = |t: usize| {
+            let mut name = number[t].to_string();
+            while w.keys.contains(&name) {
+                name.insert(0, 'x');
+            }
+            name
+        };
+        for (j, &(k, n)) in items.iter().enumerate() {
+            let name = match again[j] {
+                Some(t) => format!("@{}", label(t)),
+                None if labelled[j] => format!("@{}", label(j)),
+                None if number[j] > 0 => "@".to_owned(),
+                None => "#".to_owned(),
+            };
+            let l = lists[k];
+            let marker = match l.list_attributes.delimiter {
+                ListNumberDelim::Period => format!("{name}."),
+                ListNumberDelim::OneParen => format!("{name})"),
+                _ => format!("({name})"),
+            };
+            markers
+                .entry(l as *const panir::OrderedList as usize)
+                .or_insert_with(|| vec![String::new(); l.content.len()])[n] = marker;
+        }
+    }
+    ExamplePlan { markers, gaps }
+}
+
+/// What `example_plan` decides.
+#[derive(Default)]
+struct ExamplePlan {
+    /// each example list's items' markers, by the list's address
+    markers: std::collections::HashMap<usize, Vec<String>>,
+    /// for a note that holds examples, by its blocks' address: the
+    /// top-level block that its definition goes before (past the last:
+    /// at the end), and its place in the order they are read
+    gaps: std::collections::HashMap<usize, (usize, i64)>,
 }
 
 /// The headings' identifiers that the reader would make from their text,

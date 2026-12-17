@@ -560,12 +560,17 @@ pandoc's markdown does not.
    corpus, MultiMarkdown headers read as a paragraph (`HTML Header:
    <script ...>`); a `<script>` block over several lines at a line's
    start is written and read back (2026-10-16).
-2. **An example reference** (pfm): the AST has its number, not its label,
-   so it is written as the number; a reference before its list was read
-   as a citation first, so the citations after it lose a note number.
-   Likewise an example list whose items did not each take a number (a
-   `#` item in it): the AST has the next list's number, not which items
-   counted, and each item is written `(@)` (added 2026-12-17).
+2. *Withdrawn* (2026-12-17): example references and example lists. A
+   reference is written as its number, and a reference before its list
+   counts for no citation's note number now (DEVIATIONS.md, 64), so the
+   citations after it keep theirs. Each example list is written so that
+   the count reaches its start: `(#)` items where the next list starts
+   lower, a label used again where a list starts at a number already
+   taken, and a note's definition that holds examples among the
+   top-level blocks where its numbers come ("Example lists", below). An
+   AST whose starts no text gives (a start below 1, or above the next
+   number with no item before it that could have counted) is not one
+   that pfm reads, and is written as near as it goes.
 3. **Table widths, with table_width_attributes off** (pfm): pandoc's
    widths come from the drawing, and the writer draws a table for its
    text.

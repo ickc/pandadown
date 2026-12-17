@@ -19,12 +19,15 @@ a <script
 src="x">`</script>`{=html} b
 ````````````````````````````````
 
-### 2. An example reference
+### 2. Withdrawn: example references and example lists
 
-A reference before its list was read as a citation first, which took a
-note number; written as its number, it takes none:
+A reference before its list counts for no note number (DEVIATIONS.md,
+64), so the citations after it keep theirs when it is written as its
+number; and each example list is written so that the count reaches its
+start ("Example lists" in `pfm.md`). Both read back as they were
+(2026-12-17):
 
-```````````````````````````````` example flavours=pfm cannot=2
+```````````````````````````````` example flavours=pfm
 See (@a) and [@k].
 
 (@a) One.
@@ -32,26 +35,18 @@ See (@a) and [@k].
 See (1) and [@k].
 
 (@) One.
-. reads back
-[{"t":"Para","c":[{"t":"Str","c":"See"},{"t":"Space"},{"t":"Str","c":"(1)"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"k","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@k]"}]]},{"t":"Str","c":"."}]},{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"One."}]}]]]}]
 ````````````````````````````````
 
-An example list whose items did not each take a number (a `#` item in
-it): the AST has the next list's number, not which items counted, and
-each item is written `(@)`:
-
-```````````````````````````````` example flavours=pfm cannot=2
+```````````````````````````````` example flavours=pfm
 (@) e
 (#) f
 
 @x. one
 . pfm
 (@) e
-(@) f
+(#) f
 
 @. one
-. reads back
-[{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"e"}]}],[{"t":"Plain","c":[{"t":"Str","c":"f"}]}]]]},{"t":"OrderedList","c":[[3,{"t":"Example"},{"t":"Period"}],[[{"t":"Plain","c":[{"t":"Str","c":"one"}]}]]]}]
 ````````````````````````````````
 
 ### 3. Table widths, with table_width_attributes off

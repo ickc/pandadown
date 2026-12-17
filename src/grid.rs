@@ -708,6 +708,14 @@ fn table(
         if r >= nrows || c >= ncols {
             continue;
         }
+        // a cell where an earlier one (by its top left corner) is already
+        // is none, as pandoc reads it: so a row has no more cells than
+        // the table has columns (a cell of no height inside a spanning
+        // one, its borders drawn across it)
+        let covered = |row: &Vec<bool>| row.iter().take(c2.min(ncols)).skip(c).any(|&f| f);
+        if filled.iter().take(r2.min(nrows)).skip(r).any(covered) {
+            continue;
+        }
         for row in filled.iter_mut().take(r2.min(nrows)).skip(r) {
             for f in row.iter_mut().take(c2.min(ncols)).skip(c) {
                 *f = true;

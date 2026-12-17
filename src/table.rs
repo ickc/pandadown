@@ -194,8 +194,9 @@ pub enum TableError {
 
 /// Every table of the input (not those inside another's cells), in order,
 /// as models: pipe tables and grid tables, read as [`crate::parse_with`]
-/// reads them; but a grid table whose cells overlap (gridtables' reading
-/// of a crooked one can make them), which no grid table's text shows.
+/// reads them; but a grid table whose cells overlap, which no grid
+/// table's text shows (a guard: the grid reader drops a cell where an
+/// earlier one is, as pandoc does, since 2026-12-17).
 pub fn tables(input: &str, opts: &Options) -> Vec<Table> {
     let p = crate::prepare(input, opts, false);
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
@@ -222,8 +223,8 @@ pub fn tables(input: &str, opts: &Options) -> Vec<Table> {
             Kind::GridTable { .. } => src.grid(n, &node.content),
             _ => None,
         };
-        // (gridtables' reading of a crooked grid table can make cells
-        // that overlap, which no grid table's text shows: no model)
+        // (a table whose cells overlap, which no grid table's text shows,
+        // has no model: a guard, as the grid reader makes none)
         let Some(mut t) = t.filter(|t| t.valid().is_ok()) else {
             continue;
         };

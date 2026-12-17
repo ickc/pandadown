@@ -104,6 +104,25 @@ def tilde_in_tilde(n, _ctx) -> bool:
     return n.get("t") in tilde and bool(n["c"]) and isinstance(n["c"][-1], dict) and n["c"][-1].get("t") in tilde
 
 
+def cite_then_bracketed(n, _ctx) -> bool:
+    """An author-in-text citation right before a bracketed one."""
+    if n.get("t") not in ("Para", "Plain") or not isinstance(n.get("c"), list):
+        return False
+    # (a space or a line ending between)
+    xs = [x for x in n["c"] if x.get("t") not in ("Space", "SoftBreak")]
+    return any(
+        a.get("t") == "Cite" and b.get("t") == "Cite"
+        and a["c"][0][-1]["citationMode"]["t"] == "AuthorInText"
+        and b["c"][0][0]["citationMode"]["t"] != "AuthorInText"
+        for a, b in zip(xs, xs[1:])
+    )
+
+
+def empty_para(n, _ctx) -> bool:
+    """A paragraph that is empty or begins with a line ending."""
+    return n.get("t") == "Para" and (n.get("c") == [] or n["c"][:1] == [{"t": "SoftBreak"}])
+
+
 def cause(d1, d2, written: str) -> str:
     a, b, path = first_difference(d1["blocks"], d2["blocks"])
     blocks = d1["blocks"]
@@ -121,6 +140,11 @@ def cause(d1, d2, written: str) -> str:
         return "cannot 21: a grid table with a head and no body"
     if ("Subscript" in path or "Strikeout" in path) and has(blocks, tilde_in_tilde):
         return "cannot 22: a subscript that ends a subscript, before punctuation"
+    if "Cite" in path or path[-1:] in (("Para",), ("Plain",)):
+        if has(blocks, cite_then_bracketed):
+            return "cannot 23: an author-in-text citation right before a bracketed one"
+    if has(blocks, empty_para):
+        return "cannot 24: a paragraph empty or beginning with a line ending"
     where = " / ".join(path[-3:])
     return f"unexplained: {where}: {json.dumps(a)[:60]} -> {json.dumps(b)[:60]}"
 

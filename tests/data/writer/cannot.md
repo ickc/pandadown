@@ -354,3 +354,42 @@ x[^1] y[^2]
 . written again
 ~~a~ \~b~\~\.
 ````````````````````````````````
+
+### 23. An author-in-text citation right before a bracketed one
+
+```````````````````````````````` example flavours=pfm cannot=23
+[@a]: /u
+@c[@a]
+. pfm
+@c[@a]
+. reads back
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"AuthorInText"},"citationNoteNum":1,"citationHash":0},{"citationId":"a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"@c"},{"t":"Space"},{"t":"Str","c":"[@a]"}]]}]}]
+. written again
+@c [@a]
+````````````````````````````````
+
+### 24. A paragraph that is empty or begins with a line ending
+
+```````````````````````````````` example flavours=pfm,commonmark_x cannot=24
+[o]: /u
+{.d}
+. pfm
+. reads back
+[]
+. commonmark_x
+[_]: #
+{.empty}
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm cannot=24
+[o]: /u
+{.d}
+text
+. pfm
+
+text
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"text"}]}]
+. written again
+text
+````````````````````````````````

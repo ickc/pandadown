@@ -639,11 +639,9 @@ pandoc's markdown does not.
     #97). Added 2026-12-17.
 20. **A table's caption that begins with a line ending** (pfm): `: ` and
     a line ending would end the caption, so the text is trimmed, as a
-    heading's (14). pfm reads one where a caption's first line is
-    attributes alone and its text goes on below (`: {#t}`, then `cap`),
-    and drops the attributes there, where pandoc's markdown ends the
-    caption after them (a reader's difference, found 2026-12-17, not
-    yet matched). Added 2026-12-17 (#98).
+    heading's (14). No reader of pfm's makes one since #102 (a caption
+    ends at attributes that end a line, as pandoc's markdown reads it):
+    such an AST comes from elsewhere. Added 2026-12-17 (#98).
 21. **A table with a head and no body that no pipe table holds** (pfm):
     its grid table's `=` line would be its last, which begins the foot;
     pandoc's writer writes the same. Added 2026-12-17.
@@ -651,6 +649,21 @@ pandoc's markdown does not.
     (`~~a~ ~b~~.`; pfm, commonmark_x): the run `~~` before punctuation
     closes the inner subscript only, as pandoc's commonmark_x reads it
     too, and nothing may come between. Added 2026-12-17.
+23. **An author-in-text citation right before a bracketed one** (pfm):
+    pfm reads `@c[@a]` (or `@c [@a]`, or the two on two lines) as two
+    citations only where `[@a]` is a reference definition's label
+    (DEVIATIONS.md, 28), and the writer writes no reference definitions
+    (links inline); written so, it reads back as one citation with `@a`
+    in `@c`'s brackets, as pandoc's markdown reads it. Found by the
+    random round trip, 2026-12-17.
+24. **A paragraph that is empty or begins with a line ending** (pfm):
+    what commonmark_x (pandoc's too) makes of a line of attributes after
+    a reference definition, alone or before a line of text (the
+    attributes dropped). commonmark_x's writer writes an empty one as
+    `[_]: #` then `{.empty}`, which pandoc's markdown reads as text; pfm's
+    writes nothing for an empty one, and for the other the line ending
+    first, which reading trims, as a heading's (14). Found by the random
+    round trip, 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -754,8 +767,8 @@ found once the specs they added had changed its documents:
   - a caption whose text begins with a line ending is trimmed, as a
     heading's (the closed list, 20). pfm makes one from `: {#t}` and the
     text on the next line, where it drops the attributes and pandoc's
-    markdown ends the caption after them: a reader's difference, left
-    for later;
+    markdown ends the caption after them: a reader's difference, matched
+    since (#102, "Before the freeze" below);
   - a grid table whose borders inside a spanning cell trace a cell of
     their own: the reader drops a cell where an earlier one (by its top
     left corner) already is, as pandoc does, so a row has no more cells

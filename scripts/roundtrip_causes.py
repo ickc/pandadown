@@ -128,10 +128,6 @@ def cause(d1, d2, written: str) -> str:
     blocks = d1["blocks"]
     if d1["meta"] != d2["meta"]:
         return "unexplained: metadata"
-    if isinstance(a, int) and "Cite" in path and has(blocks, lambda n, c: n.get("t") == "OrderedList" and n["c"][0][1]["t"] == "Example"):
-        return "cannot 2: an example reference"
-    if isinstance(a, int) and path[-1:] == ("OrderedList",) and has(blocks, lambda n, c: n.get("t") == "OrderedList" and n["c"][0][1]["t"] == "Example"):
-        return "cannot 2: an example list's number"
     if has(blocks, adjacent_code):
         return "cannot 7: two code spans side by side"
     if "Table" in path and has(blocks, caption_line_ending):

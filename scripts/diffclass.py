@@ -58,6 +58,7 @@ NAMES = {
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
     "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
     "63": "DEVIATIONS 63: a note inside a note counts for no citation's note number",
+    "64": "DEVIATIONS 64: a reference to a later example counts for no note number",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -483,6 +484,40 @@ def notes_in_notes(state):
     if not same(without_note_numbers(a), without_note_numbers(b)):
         return None
     return ["63"], None
+
+
+# (an example's marker first on a line, after quotes, list markers, a
+# note's label or a grid table's border)
+EXAMPLE_MARKER = re.compile(
+    r"(?m)^(?:[ \t>|]|[-*+:][ \t]|\d+[.)][ \t]|\[\^[^\]\n]+\]:[ \t])*(?:\(@([\w-]+)\)|@([\w-]+)[.)])(?=[ \t])"
+)
+
+
+def later_examples(state):
+    """64: a reference to an example labelled later is its number in both,
+    and pandoc's markdown counts it as the citation it read first; pfm
+    counts it not. Each such reference (its `@` before the label's first
+    marker) written as its number, where pfm reads the same (then pandoc
+    counts it not either)."""
+    text, f, o = state
+    first = {}
+    for m in EXAMPLE_MARKER.finditer(text):
+        first.setdefault(m.group(1) or m.group(2), m.start())
+    want = pfm(text, f)
+    t = text
+    # (last first, so that the places before stay)
+    refs = [
+        m
+        for k, at in first.items()
+        for m in re.finditer("@" + re.escape(k) + r"(?![\w-])", text[:at])
+    ]
+    for m in sorted(refs, key=lambda m: -m.start()):
+        for n in range(1, len(first) + len(EXAMPLE_MARKER.findall(text)) + 1):
+            u = t[: m.start()] + str(n) + t[m.end() :]
+            if pfm(u, f) == want:
+                t = u
+                break
+    return (["64"], (t, f, o)) if t != text else None
 
 
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
@@ -999,6 +1034,7 @@ STEPS = [
     spaced_scripts,
     tex_over_blank_lines,
     undefined_notes,
+    later_examples,
     labels_with_brackets,
     lazy_lines,
     cite_stars,

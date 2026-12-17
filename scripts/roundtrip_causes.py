@@ -123,6 +123,17 @@ def empty_para(n, _ctx) -> bool:
     return n.get("t") == "Para" and (n.get("c") == [] or n["c"][:1] == [{"t": "SoftBreak"}])
 
 
+def without_cite_text(x):
+    """Every citation's text emptied (its source's spelling)."""
+    if isinstance(x, list):
+        return [without_cite_text(e) for e in x]
+    if isinstance(x, dict):
+        if x.get("t") == "Cite":
+            return {"t": "Cite", "c": [without_cite_text(x["c"][0]), []]}
+        return {k: without_cite_text(v) for k, v in x.items()}
+    return x
+
+
 def cause(d1, d2, written: str) -> str:
     a, b, path = first_difference(d1["blocks"], d2["blocks"])
     blocks = d1["blocks"]
@@ -139,6 +150,8 @@ def cause(d1, d2, written: str) -> str:
     if "Cite" in path or path[-1:] in (("Para",), ("Plain",)):
         if has(blocks, cite_then_bracketed):
             return "cannot 23: an author-in-text citation right before a bracketed one"
+    if without_cite_text(d1["blocks"]) == without_cite_text(d2["blocks"]):
+        return "cannot 26: a citation's text that spells its source otherwise than the writer"
     if has(blocks, empty_para):
         return "cannot 24: a paragraph empty or beginning with a line ending"
     where = " / ".join(path[-3:])

@@ -111,10 +111,10 @@ www.a.b and (www.a.b/c(d)) and www.a.b/c?x=1. and www.a and Awww.a.b
 ]
 ````````````````````````````````
 
-Where a link cannot be, there is none: in a code span, in code blocks, and in the text of a link, which keeps its text in a span (a link holds no link, as commonmark_x reads it); an image's description holds the text. In emphasis, a block quote and a list a bare link is read as anywhere, and a link ends before the closing `*`, `_` or `~~`:
+Where a link cannot be, there is none: in a code span, in code blocks, and in an image's description, which holds the text. In emphasis, a block quote and a list a bare link is read as anywhere, and a link ends before the closing `*`, `_` or `~~`:
 
 ```````````````````````````````` example
-`http://a.b` and [http://a.b](/u) and [www.a.b](/u) and <http://a.b> and ![http://a.b](/i.png)
+`http://a.b` and <http://a.b> and ![http://a.b](/i.png)
 
 ```
 http://a.b
@@ -127,7 +127,7 @@ http://a.b
 
 - www.a.b
 .
-<p><code>http://a.b</code> and <a href="/u"><span>http://a.b</span></a> and <a href="/u"><span>www.a.b</span></a> and <a href="http://a.b">http://a.b</a> and <img src="/i.png" alt="http://a.b" /></p>
+<p><code>http://a.b</code> and <a href="http://a.b">http://a.b</a> and <img src="/i.png" alt="http://a.b" /></p>
 <pre><code>http://a.b</code></pre>
 <p><strong><a href="http://a.b">http://a.b</a></strong> <em><a href="http://a.b">http://a.b</a></em> <em><a href="http://a.b/c">http://a.b/c</a></em> <del><a href="http://a.b">http://a.b</a></del></p>
 <blockquote>

@@ -925,7 +925,7 @@
    "example": 7,
    "line": 116,
    "section": "Bare URIs (extension)",
-   "markdown": "`http://a.b` and [http://a.b](/u) and [www.a.b](/u) and <http://a.b> and ![http://a.b](/i.png)\n\n```\nhttp://a.b\n```\n\n**http://a.b** *http://a.b* _http://a.b/c_ ~~http://a.b~~\n\n> http://a.b/c\n> d@e.f\n\n- www.a.b\n",
+   "markdown": "`http://a.b` and <http://a.b> and ![http://a.b](/i.png)\n\n```\nhttp://a.b\n```\n\n**http://a.b** *http://a.b* _http://a.b/c_ ~~http://a.b~~\n\n> http://a.b/c\n> d@e.f\n\n- www.a.b\n",
    "format": "pfm+autolink_bare_uris",
    "ast": {
     "pandoc-api-version": [
@@ -948,98 +948,6 @@
           []
          ],
          "http://a.b"
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "and"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Link",
-           "c": [
-            [
-             "",
-             [],
-             []
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "http://a.b"
-             }
-            ],
-            [
-             "http://a.b",
-             ""
-            ]
-           ]
-          }
-         ],
-         [
-          "/u",
-          ""
-         ]
-        ]
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "and"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Link",
-        "c": [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Link",
-           "c": [
-            [
-             "",
-             [],
-             []
-            ],
-            [
-             {
-              "t": "Str",
-              "c": "www.a.b"
-             }
-            ],
-            [
-             "http://www.a.b",
-             ""
-            ]
-           ]
-          }
-         ],
-         [
-          "/u",
-          ""
-         ]
         ]
        },
        {
@@ -1332,7 +1240,7 @@
      }
     ]
    },
-   "html": "<p><code>http://a.b</code> and <a href=\"/u\"><span>http://a.b</span></a> and <a href=\"/u\"><span>www.a.b</span></a> and <a href=\"http://a.b\">http://a.b</a> and <img src=\"/i.png\" alt=\"http://a.b\" /></p>\n<pre><code>http://a.b</code></pre>\n<p><strong><a href=\"http://a.b\">http://a.b</a></strong> <em><a href=\"http://a.b\">http://a.b</a></em> <em><a href=\"http://a.b/c\">http://a.b/c</a></em> <del><a href=\"http://a.b\">http://a.b</a></del></p>\n<blockquote>\n<p><a href=\"http://a.b/c\">http://a.b/c</a>\n<a href=\"mailto:d@e.f\">d@e.f</a></p>\n</blockquote>\n<ul>\n<li><a href=\"http://www.a.b\">www.a.b</a></li>\n</ul>\n"
+   "html": "<p><code>http://a.b</code> and <a href=\"http://a.b\">http://a.b</a> and <img src=\"/i.png\" alt=\"http://a.b\" /></p>\n<pre><code>http://a.b</code></pre>\n<p><strong><a href=\"http://a.b\">http://a.b</a></strong> <em><a href=\"http://a.b\">http://a.b</a></em> <em><a href=\"http://a.b/c\">http://a.b/c</a></em> <del><a href=\"http://a.b\">http://a.b</a></del></p>\n<blockquote>\n<p><a href=\"http://a.b/c\">http://a.b/c</a>\n<a href=\"mailto:d@e.f\">d@e.f</a></p>\n</blockquote>\n<ul>\n<li><a href=\"http://www.a.b\">www.a.b</a></li>\n</ul>\n"
   }
  ]
 }

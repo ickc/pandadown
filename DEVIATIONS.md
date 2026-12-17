@@ -849,27 +849,24 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53), pfm's
-own extensions, and one open fault not yet filed (`cell-ids`: a heading
-in a grid table's cell gets no identifier). The issues that had classes
-(#59, #64, #65, #66) read as commonmark_x now: #65 as pandoc's markdown
-too, the others as commonmark_x's dialect. What fits none is
-unexplained, and fails. On seeds 1, 2 and
-3 (3,000 documents each, 2026-12-16, after the change of base): 27, 15
-and 24 differ (85, 77 and 87 before it, mostly dashes and quotes, now
-commonmark_x's):
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58), and
+pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
+and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
+What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
+documents each, 2026-12-17, after the reader's fixes; the documents are
+spliced from the specs' inputs, so they changed with the specs): 17, 22
+and 25 differ:
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 13 | 3 | 10 |
-| alerts | 11 | 8 | 4 |
-| emoji | 1 | 1 | 5 |
-| 6 a tag after a line of text | | | 3 |
-| 38 raw TeX over a blank line | 1 | 1 | |
-| 49 a note reference with no note | | 1 | 1 |
-| 50 a `*` or `_` in a citation's brackets | 1 | | |
-| 53 no lazy lines after a line block or raw TeX | 1 | | 1 |
-| cell-ids | | 1 | |
+| commonmark_x's dialect | 9 | 8 | 10 |
+| alerts | 4 | 1 | 5 |
+| emoji | 2 | 4 | 4 |
+| 33 a character of no width in a grid table | | | 1 |
+| 38 raw TeX over a blank line | | 1 | |
+| 49 a note reference with no note | | 1 | |
+| 53 no lazy lines after a line block or raw TeX | | 3 | 1 |
+| 58 citations in an inline link's text | 2 | 4 | 4 |
 | unexplained | 0 | 0 | 0 |
 
 `scripts/difftest.py --formats pfm --against commonmark_x` holds pfm
@@ -878,9 +875,14 @@ syntax (pfm with markdown's extensions that commonmark_x lacks off,
 pandoc's identifiers kept: gen_expected.py's commonmark_x oracle; the
 entries above that are commonmark_x's skipped by their patterns, and
 pandoc's `#.` items, which pfm keeps). On seeds 1, 2 and 3: 0 of 3,000
-differ each.
+differ each (2026-12-17).
 
-The private corpus (974 files, 2026-12-16): 499 differ from pandoc's
+The private corpus (974 files, 2026-12-17, after the reader's fixes):
+477 differ, none unexplained: the AST conventions in 355 (346 nothing
+else), commonmark_x's dialect in 126 (101 nothing else), smart_x 14,
+attributes 6, 58 in 2, 53 1, emoji 1, 25 1.
+
+Before them (2026-12-16): 499 differ from pandoc's
 markdown (70 before the change of base), none unexplained and none
 sorted by hand (before it, 11 were): commonmark_x's AST conventions in
 303 files (293 of them nothing else), commonmark_x's dialect in 202 (172

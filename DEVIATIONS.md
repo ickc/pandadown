@@ -741,6 +741,20 @@ reads it as pfm does), not an entry:
   before 2026-12-16).
 - **Examples:** `tests/deviations.rs`.
 
+## 54. A new list's `i.` or `I.` is roman, after another list too
+
+- **Formats:** commonmark_x and pfm (fancy_lists).
+- **pandadown:** `1. a`, then `i. b`: a decimal list, then a roman one
+  (`i` is 1); so after a bullet list, or a list of another delimiter.
+- **pandoc:** its commonmark_x reads `i.` as roman only where no list is
+  just before it; after one, it is the ninth letter (`9 , LowerAlpha`).
+  Its markdown reads roman, as pandadown.
+- **Why:** the spec (commonmark-hs's fancy_lists spec: where an item does
+  not go on a list, "we prefer to interpret `i.` and `I.` as Roman
+  numerals"); decided by Claude under the reading rule, 2026-12-17,
+  Kolen's to overrule (ickc/pandadown#88).
+- **Examples:** `tests/deviations.rs`.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

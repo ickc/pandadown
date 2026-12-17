@@ -1478,7 +1478,8 @@ quadratic; each base now resumes where it stopped (same identifiers).
 **Line blocks and example lists (2026-10-02)**, specs `line_blocks.md`
 and `example_lists.md`.
 - A line block is a leaf block of `| ` lines (and lines that begin with a
-  space, which go on the line before); it does not interrupt a paragraph,
+  space or a tab, which go on the line before: a line of only spaces too,
+  as pandoc's markdown, 2026-12-17, #86); it does not interrupt a paragraph,
   and a line whose next line is a pipe table's divider row is a table's
   header instead.
 - Example lists: `(@label)`, `@label.`, `@label)` markers; the block parser

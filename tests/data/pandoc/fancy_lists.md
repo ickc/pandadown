@@ -144,6 +144,25 @@ ii. d
 </ol>
 ````````````````````````````````
 
+A list that begins with `i.` (or `I.`) is roman, whatever follows it, as `i.` alone is: a `#` after it goes on as roman:
+
+```````````````````````````````` example checked
+i. d
+#. e
+
+I.  f
+#.  g
+.
+<ol type="i">
+<li>d</li>
+<li>e</li>
+</ol>
+<ol type="I">
+<li>f</li>
+<li>g</li>
+</ol>
+````````````````````````````````
+
 The marker needs a space (or a tab) after it, and an item may be empty; `##.` and a `#.` after text are text, and a `#.` indented four spaces is code:
 
 ```````````````````````````````` example checked

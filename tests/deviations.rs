@@ -240,6 +240,20 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "[@b _]\n",
         "<p><span class=\"citation\" data-cites=\"b\">[@b _]</span></p>\n",
     ),
+    // fancy_lists: a new list's `i.` or `I.` is roman, after another list
+    // too
+    (
+        54,
+        "commonmark_x",
+        "1. a\ni. b\n\n- x\n\nI.  c\n",
+        "<ol type=\"1\">\n<li>a</li>\n</ol>\n<ol type=\"i\">\n<li>b</li>\n</ol>\n<ul>\n<li>x</li>\n</ul>\n<ol type=\"I\">\n<li>c</li>\n</ol>\n",
+    ),
+    (
+        54,
+        "pfm",
+        "1. a\ni. b\n\n- x\n\nI.  c\n",
+        "<ol type=\"1\">\n<li>a</li>\n</ol>\n<ol type=\"i\">\n<li>b</li>\n</ol>\n<ul>\n<li>x</li>\n</ul>\n<ol type=\"I\">\n<li>c</li>\n</ol>\n",
+    ),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of

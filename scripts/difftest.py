@@ -110,6 +110,8 @@ DEVIATIONS = [
     lambda t: "![[" in t,
     # 15: a heading in a footnote
     lambda t: FOOTNOTE.search(t) and re.search(r"#|^[ \t]*[-=]+[ \t]*$", t, re.M),
+    # 54: a new list's `i.` or `I.` (roman) after another list
+    lambda t: re.search(r"(?m)^[ \t>*+-]*\(?[iI][.)]", t),
     # upstream issue 3: a letter outside ASCII as a list marker
     lambda t: re.search(r"^(?:\s|>)*[^\x00-\x7f][.)](?:\s|$)", t, re.M),
 ]

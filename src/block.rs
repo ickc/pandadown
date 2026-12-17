@@ -1341,11 +1341,11 @@ impl<'a> Parser<'a> {
                 }
             }
             Kind::LineBlock => {
-                // another `| ` line, or one that goes on the last
+                // another `| ` line, or one that goes on the last: one
+                // that begins with a space or a tab, even a line of only
+                // spaces (as pandoc's markdown; an empty line ends it)
                 let rest = &self.line[self.offset.min(self.line.len())..];
-                if self.blank && !rest.starts_with('|') {
-                    Continue::NotMatched
-                } else if line_block_line(rest) || rest.starts_with(' ') && !self.blank {
+                if line_block_line(rest) || rest.starts_with([' ', '\t']) {
                     Continue::Matched
                 } else {
                     Continue::NotMatched
@@ -2832,7 +2832,7 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
             ),
         });
     }
-    let parse = |style: Option<NumStyle>, allow_roman_one: bool| -> Option<(ListType, usize)> {
+    let parse = |style: Option<NumStyle>| -> Option<(ListType, usize)> {
         let paren = s.first() == Some(&b'(');
         let start = paren as usize;
         let we = word_end(start);
@@ -2870,17 +2870,13 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
             };
             match style {
                 Some(st) => try_style(st),
+                // a new list: `i` and `I` are roman (commonmark-hs's
+                // fancy_lists spec; DEVIATIONS.md, 54)
                 None => try_style(NumStyle::Decimal)
-                    .or({
-                        if allow_roman_one {
-                            match w {
-                                b"i" => Some((1, NumStyle::LowerRoman)),
-                                b"I" => Some((1, NumStyle::UpperRoman)),
-                                _ => None,
-                            }
-                        } else {
-                            None
-                        }
+                    .or(match w {
+                        b"i" => Some((1, NumStyle::LowerRoman)),
+                        b"I" => Some((1, NumStyle::UpperRoman)),
+                        _ => None,
                     })
                     .or_else(|| try_style(NumStyle::LowerAlpha))
                     .or_else(|| try_style(NumStyle::UpperAlpha))
@@ -2907,12 +2903,12 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
     };
     // in a list: the same style and delimiter first
     if let Some(ListType::Ordered { style, delim, .. }) = parent
-        && let Some(r @ (ListType::Ordered { delim: d, .. }, _)) = parse(Some(*style), false)
+        && let Some(r @ (ListType::Ordered { delim: d, .. }, _)) = parse(Some(*style))
         && d == *delim
     {
         return Some(r);
     }
-    parse(None, parent.is_none())
+    parse(None)
 }
 
 fn is_thematic_break(s: &[u8]) -> bool {

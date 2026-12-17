@@ -2683,16 +2683,15 @@ impl Writer {
             && self.ext.has(Extension::AutolinkBareUris)
             && attr_is_empty(&l.attr)
             && l.target.title.is_empty()
+            && let [Inline::Str(s)] = l.content.as_slice()
         {
-            if let [Inline::Str(s)] = l.content.as_slice() {
-                let url = &l.target.url;
-                if *s == *url
-                    || url.strip_prefix("http://") == Some(s.as_str()) && s.starts_with("www.")
-                    || url.strip_prefix("mailto:") == Some(s.as_str())
-                {
-                    out.push_str(s);
-                    return;
-                }
+            let url = &l.target.url;
+            if *s == *url
+                || url.strip_prefix("http://") == Some(s.as_str()) && s.starts_with("www.")
+                || url.strip_prefix("mailto:") == Some(s.as_str())
+            {
+                out.push_str(s);
+                return;
             }
         }
         if let Some(text) = text.filter(|_| {
@@ -2876,11 +2875,10 @@ impl Writer {
                 && !self.generous
                 && self.in_table == 0
                 && SMART_CHARS.contains(&c)
+                && let Some(a) = self.smart_ascii(c, out, next)
             {
-                if let Some(a) = self.smart_ascii(c, out, next) {
-                    out.push_str(a);
-                    continue;
-                }
+                out.push_str(a);
+                continue;
             }
             let escape = if self.generous {
                 c.is_ascii_punctuation()

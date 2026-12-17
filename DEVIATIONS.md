@@ -782,6 +782,25 @@ reads it as pfm does), not an entry:
   to overrule (ickc/pandadown#85).
 - **Examples:** pfm.spaced_reference_links:6.
 
+## 57. A line that begins with `#` and is no heading ends no paragraph
+
+- **Formats:** pfm (fancy_lists' `#` items).
+- **pandadown:** `text`, then `#. a`, with lists_without_preceding_blankline
+  off: one paragraph, as for any list marker; `#. a`, then `#.b`: the
+  item's paragraph goes on (a lazy line).
+- **pandoc:** its markdown with blank_before_header off (pfm's dialect)
+  ends a paragraph at any line that begins with `#`, heading or not: the
+  text before is a `Plain`, then the list (`#.` or `#)` interrupts it),
+  or a paragraph of `#.b`.
+- **Why:** the spec (only an ATX heading interrupts a paragraph; pandoc's
+  commonmark_x reads `text`, `#b` as one paragraph, as pfm). pandoc's
+  reading looks like an accident of its parser (a `Plain` where a
+  paragraph's text was). Decided by Claude under the reading rule,
+  2026-12-17, Kolen's to overrule. Where the line is CommonMark's syntax
+  (`text`, then `#b`), the difference is commonmark_x's dialect, not this
+  entry.
+- **Examples:** pfm.fancy_lists:8, pfm.lists_without_preceding_blankline:6.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

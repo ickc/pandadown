@@ -101,6 +101,25 @@ text
 + nor this</p>
 ````````````````````````````````
 
+Nor does a `#` item (fancy_lists), of any delimiter (pandoc's markdown, with blank_before_header off as in pfm, ends the paragraph at a line that begins with `#`: DEVIATIONS.md, 57):
+
+```````````````````````````````` example deviation 57 format=pfm-lists_without_preceding_blankline
+text
+#. not this
+#) nor this
+(#) nor this
+.
+<p>text
+#. not this
+#) nor this
+(#) nor this</p>
+.
+text
+\#. not this
+\#) nor this
+(#) nor this
+````````````````````````````````
+
 After a blank line, or a block that is not a paragraph (a heading, a fenced code block), the list starts as usual:
 
 ```````````````````````````````` example checked format=pfm-lists_without_preceding_blankline

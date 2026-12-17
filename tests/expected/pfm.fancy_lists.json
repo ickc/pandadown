@@ -925,6 +925,61 @@
    "example": 8,
    "line": 195,
    "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "#. a\n#.b\n",
+   "as": "#. a\n\\#.b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           },
+           {
+            "t": "SoftBreak"
+           },
+           {
+            "t": "Str",
+            "c": "#.b"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol>\n<li>a\n#.b</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 210,
+   "section": "Fancy lists: `#` markers (extension)",
    "markdown": "#. a\n   #. b\n   #. c\n#. d\n\n#. e\n\n   f\n\n#. g\n- h\n\n> #. i\n> #. j\n",
    "format": "pfm",
    "ast": {
@@ -1108,8 +1163,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 9,
-   "line": 235,
+   "example": 10,
+   "line": 250,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "(#) a\n(#) b\n#) c\n\n#. d\n(#) e\n\nI. f\n#. g\n\n# h\n#. i\n",
    "format": "pfm",
@@ -1334,8 +1389,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 10,
-   "line": 274,
+   "example": 11,
+   "line": 289,
    "section": "Fancy lists: `#` markers (extension)",
    "markdown": "#. a\n#. b\n\na. c\nb. d\n\n(1) e\n",
    "format": "pfm-fancy_lists",

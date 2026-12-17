@@ -190,6 +190,21 @@ text
 <pre><code>#. d</code></pre>
 ````````````````````````````````
 
+A `#.` with no space after it, on the line after an item, is no item: it is the item's text, a lazy line (pandoc's markdown, with blank_before_header off as in pfm, ends the paragraph at a line that begins with `#`: DEVIATIONS.md, 57):
+
+```````````````````````````````` example deviation 57
+#. a
+#.b
+.
+<ol>
+<li>a
+#.b</li>
+</ol>
+.
+#. a
+\#.b
+````````````````````````````````
+
 An item's content is read as a list item's (CommonMark's rules, the marker's width giving the indentation): a nested list, a second paragraph, a list of another kind after it; a block quote holds a list:
 
 ```````````````````````````````` example checked

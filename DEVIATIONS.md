@@ -858,6 +858,21 @@ reads it as pfm does), not an entry:
   "What the writer cannot write", 19).
 - **Examples:** pfm.inline_notes:15.
 
+## 62. Emphasis around a native span pairs by CommonMark's delimiter rules
+
+- **Formats:** pfm (native_spans).
+- **pandadown:** in `*a <span>b* c</span> *d*`, `*d*` is emphasis and
+  the first `*` text: the span is a unit, as a link's text is, and the
+  delimiters outside it pair by CommonMark's rules.
+- **pandoc:** its markdown pairs the first `*` with the `*` before `d`
+  (`<em>a <span>b* c</span> </em>d*`).
+- **Why:** the reading rule, CommonMark's way: native spans are
+  markdown's syntax, read as a commonmark extension (`<span>` tags as
+  brackets: `native_spans.md`), and with native spans off pfm, pandoc's
+  markdown and commonmark_x read it alike. Claude's call, 2026-12-17,
+  Kolen's to overrule (found by `difftest.py`, seed 3).
+- **Examples:** pfm.native_spans:9.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -865,38 +880,49 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58), and
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62), and
 pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
 and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
 What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
-documents each, 2026-12-17, after the reader's fixes; the documents are
-spliced from the specs' inputs, so they changed with the specs): 17, 22
-and 25 differ:
+documents each, 2026-12-17, after the last faults; the documents are
+spliced from the specs' inputs, so they changed with the specs): 30, 22
+and 28 differ (a document may be in more than one class):
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 9 | 8 | 10 |
-| alerts | 4 | 1 | 5 |
-| emoji | 2 | 4 | 4 |
-| 33 a character of no width in a grid table | | | 1 |
+| commonmark_x's dialect | 13 | 8 | 9 |
+| commonmark_x's AST conventions | 1 | | |
+| alerts | 4 | 7 | 6 |
+| emoji | 3 | 2 | 4 |
+| 6 an HTML block after a line of text | 1 | | |
+| 33 a character of no width in a grid table | 1 | | |
 | 38 raw TeX over a blank line | | 1 | |
-| 49 a note reference with no note | | 1 | |
-| 53 no lazy lines after a line block or raw TeX | | 3 | 1 |
-| 58 citations in an inline link's text | 2 | 4 | 4 |
-| unexplained | 0 | 0 | 0 |
+| 46 a title block's inlines and reference definitions | | 1 | |
+| 49 a note reference with no note | | | 2 |
+| 53 no lazy lines after a line block or raw TeX | | 3 | 3 |
+| 58 citations in an inline link's text | 6 | 5 | 4 |
+| 62 emphasis around a native span | 1 | | 3 |
+| unexplained | 1 | 0 | 0 |
+
+The one unexplained (seed 1) reads the same on `main` before the last
+faults: a control symbol as an accent's argument followed by an
+unclosed brace (`\b\*{`), raw TeX `\b\*` to pfm and `\b` to pandoc's
+markdown; a later task.
 
 `scripts/difftest.py --formats pfm --against commonmark_x` holds pfm
 against pandoc's commonmark_x on random documents of commonmark_x's
 syntax (pfm with markdown's extensions that commonmark_x lacks off,
 pandoc's identifiers kept: gen_expected.py's commonmark_x oracle; the
 entries above that are commonmark_x's skipped by their patterns, and
-pandoc's `#.` items, which pfm keeps). On seeds 1, 2 and 3: 0 of 3,000
-differ each (2026-12-17).
+pandoc's `#.` items, which pfm keeps; a note's reference in a note's
+definition, 61; a heading whose text pandoc's markdown writer does not
+write back, where the oracle's identifier is of other text). On seeds 1,
+2 and 3: 0 of 3,000 differ each (2026-12-17, after the last faults).
 
-The private corpus (974 files, 2026-12-17, after the reader's fixes):
-477 differ, none unexplained: the AST conventions in 355 (346 nothing
-else), commonmark_x's dialect in 126 (101 nothing else), smart_x 14,
-attributes 6, 58 in 2, 53 1, emoji 1, 25 1.
+The private corpus (974 files, 2026-12-17, after the last faults):
+477 differ, none unexplained: the AST conventions in 357 (348 nothing
+else), commonmark_x's dialect in 124 (97 nothing else), smart_x 14,
+attributes 6, 58 in 2, 62 in 2, 53 1, emoji 1, 25 1.
 
 Before them (2026-12-16): 499 differ from pandoc's
 markdown (70 before the change of base), none unexplained and none

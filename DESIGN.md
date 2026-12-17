@@ -537,8 +537,8 @@ pinned examples' diff (Kolen, 2026-12-16).
   entry below has an example, and every example names an entry that is
   there. Faults found while pinning (2026-12-16) were filed, not fixed:
   #68 to #75; their examples showed what was written then, so each fix
-  showed as their diff ("The writer's fixes", below). Faults still open
-  are pinned in `faults.md` (#97, #98).
+  showed as their diff ("The writer's fixes", below). None is open
+  since 2026-12-17 (`faults.md` is empty: "The last faults", below).
 - **A deliberate change** is one command, and the diff is the change:
   `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`. Each changed
   example is read before it is committed, and the pull request says why.
@@ -719,6 +719,77 @@ documents change with the spec inputs they are made from):
 
 `scripts/roundtrip_causes.py` names each random failure's cause (an
 entry of the closed list or an issue); none is unexplained.
+
+### The last faults (2026-12-17)
+
+The three issues left before the freeze, and what the random round trip
+found once the specs they added had changed its documents:
+
+- **#97, a note's reference in a note's definition** (a reading call:
+  Claude's under the reading rule, 2026-12-17, Kolen's to overrule):
+  commonmark-hs's footnote spec has no example of one, so the rule's
+  first level leaves it open and the third settles it: pfm reads the
+  reference as its text, `Str "[^2]"`, as pandoc's markdown does
+  (DEVIATIONS.md, 61; commonmark_x's empty `Str` loses the source's
+  text, an accident by the look of it). The writer escapes it as any
+  text. pandadown's commonmark_x keeps pandoc's empty `Str`, which its
+  writer cannot write back (the closed list, 19).
+- **#96, `: text` before a table after a paragraph**: pandoc's markdown
+  reads a definition list of one term with one `:` definition, after a
+  blank line, that is one paragraph, right before a table (blank lines
+  between), as a paragraph and the table's caption; with no blank line
+  before the `:`, a second definition, a definition of more blocks, `~`,
+  or an earlier item in the list, a definition list (black box, with and
+  without definition_lists, before and after the table). pfm does the
+  same, after the parse (no line's reading can wait for the table): one
+  pass over the blocks turns such a list into a paragraph and a
+  `Caption`, so linear. A list's item that holds them is loose then (a
+  blank line between its blocks). Spec examples in `table_captions.md`.
+- **#98**, three one-offs:
+  - a span around nothing but spaces and line endings (what an
+    attribute line after an inline makes) or right after a `]` (a
+    citation's) is written as a native span: a bracketed span's `[` went
+    with what was before it (`[@a][ ]` a reference link, `\foo[ ]` raw
+    TeX's argument);
+  - a caption whose text begins with a line ending is trimmed, as a
+    heading's (the closed list, 20). pfm makes one from `: {#t}` and the
+    text on the next line, where it drops the attributes and pandoc's
+    markdown ends the caption after them: a reader's difference, left
+    for later;
+  - a grid table whose borders inside a spanning cell trace a cell of
+    their own: the reader drops a cell where an earlier one (by its top
+    left corner) already is, as pandoc does, so a row has no more cells
+    than the table has columns and nothing overlaps (the source spans'
+    and the table model's guards against overlapping cells stay).
+- Found by the random round trip on the new documents, all old:
+  a caption of one `Para` (table_captions_x, after a line of attributes
+  alone) was written as a one-paragraph caption, which reads as `Plain`:
+  now after an empty first paragraph. Three more are in the closed list:
+  an example list whose items did not each take a number (2), a grid
+  table with a head and no body (21), a subscript that ends a subscript
+  before punctuation (22).
+
+- Found by the differential test on the new documents (seed 3), old:
+  pfm pairs emphasis around a native span by CommonMark's delimiter
+  rules, the span a unit as a bracketed span is (`*a <span>b* c</span>
+  *d*`: `*d*` emphasis), where pandoc's markdown closes the first `*` at
+  the `*` after the span. Kept, the reading rule's second level (Claude's
+  call, 2026-12-17, Kolen's to overrule): DEVIATIONS.md, 62, a class of
+  `diffclass.py`. Two artefacts of the checks fixed with it: raw TeX's
+  indentation is taken out before its line endings become spaces
+  (`conventions.py`), and `--against commonmark_x` skips a heading whose
+  text pandoc's markdown writer does not write back (a link's
+  destination ending in a backslash or holding parentheses), whose
+  identifier the oracle then makes of other text.
+
+Measured (20,000 random pfm documents, `random_pfm_documents`; the
+documents change with the spec inputs):
+
+| | before | after |
+|---|---|---|
+| random pfm round trip | 125 fail: 68 example references (cannot 2), 53 #97, 1 cannot 7, 3 #98 | 60 fail: 56 example references and 1 example list's numbers (cannot 2), 1 each of cannot 20, 21 and 22; none unexplained |
+| `check_writer.py`, spec inputs | 418 of 447 | 422 of 451: 19 that pandoc's markdown reads otherwise as input already (18) or DEVIATIONS.md 58 (1), 9 tables' widths (cannot 3), 1 example list (cannot 2) |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 |
 
 ## Extensions
 

@@ -628,10 +628,12 @@ reads it as pfm does), not an entry:
 
 - **Formats:** pfm (mark).
 - **pandadown:** `==a == b==` is a mark around `a == b`: a `==` with
-  spaces on both sides neither opens nor closes.
-- **pandoc:** reads no mark there.
+  spaces on both sides neither opens nor closes. Marks nest, and
+  overlap with emphasis, as delimiters do: `====a====` is a mark in a
+  mark, `==a *b==c*` a mark around `a *b`.
+- **pandoc:** reads no mark there, nor in the others.
 - **Why:** the reading rule (CommonMark's way).
-- **Examples:** pfm.mark:3.
+- **Examples:** pfm.mark:3, pfm.mark:8, pfm.mark:9, pfm.mark:10.
 
 ## 46. A title block's inlines see no reference definitions
 
@@ -653,7 +655,7 @@ reads it as pfm does), not an entry:
   commonmark_x (3.14) makes a link of class `uri` around a second link,
   of no class (a link in a link).
 - **Why:** the reading rule (the spec: `tests/data/ext/autolinks.md`).
-- **Examples:** pfm.autolink_bare_uris:2.
+- **Examples:** pfm.autolink_bare_uris:2, pfm.autolink_bare_uris:6.
 
 ## 48. Withdrawn: Quotes pair by CommonMark's delimiter rules
 

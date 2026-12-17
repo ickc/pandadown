@@ -41,6 +41,26 @@ A value is a word, or in double or single quotes with spaces inside; it may be e
 <p><a href="/u" id="i" class="a b c" data-k="a b" data-k2="c d" data-k3="" data-k4="y">r</a></p>
 ````````````````````````````````
 
+The lines after a definition that hold only `key=value` pairs, indented or not, are the definition's too; a line that begins with pairs and goes on with other text makes the whole no definition, as one word more on its first line does:
+
+```````````````````````````````` example checked
+[r]: /u k=v
+ l=w
+m=n
+
+[s]: /x
+    o=p
+
+[t]: /y
+k=v more
+
+[r] [s] [t]
+.
+<p>[t]: /y
+k=v more</p>
+<p><a href="/u" data-k="v" data-l="w" data-m="n">r</a> <a href="/x" data-o="p">s</a> [t]</p>
+````````````````````````````````
+
 What is not `key=value` ends the definition's reading: one word more on the line, or a space round the `=`, and the line is not a definition, so it is text:
 
 ```````````````````````````````` example checked

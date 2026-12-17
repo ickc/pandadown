@@ -361,6 +361,129 @@
    "example": 4,
    "line": 46,
    "section": "mmd_link_attributes",
+   "markdown": "[r]: /u k=v\n l=w\nm=n\n\n[s]: /x\n    o=p\n\n[t]: /y\nk=v more\n\n[r] [s] [t]\n",
+   "format": "pfm+mmd_link_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[t]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "/y"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "k=v"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "more"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "v"
+           ],
+           [
+            "l",
+            "w"
+           ],
+           [
+            "m",
+            "n"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "o",
+            "p"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "s"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[t]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[t]: /y\nk=v more</p>\n<p><a href=\"/u\" data-k=\"v\" data-l=\"w\" data-m=\"n\">r</a> <a href=\"/x\" data-o=\"p\">s</a> [t]</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 66,
+   "section": "mmd_link_attributes",
    "markdown": "[r]: /u k=v extra\n\n[s]: /u \"t\" a=b c = d\n\n[r] [s]\n",
    "format": "pfm+mmd_link_attributes",
    "ast": {
@@ -485,8 +608,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 5,
-   "line": 60,
+   "example": 6,
+   "line": 80,
    "section": "mmd_link_attributes",
    "markdown": "[r]: /u \"t\" k=v\n\n[r]\n",
    "format": "pfm",

@@ -1444,7 +1444,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         let mut brackets = None;
         if self.ext.has(Extension::SpacedReferenceLinks) && b.get(after) != Some(&b'[') {
             let k = scan::skip_spaces_one_newline(b, after);
-            if b.get(k) == Some(&b'[') {
+            // (not brackets that are a citation or a note's reference:
+            // those follow a shortcut reference, as pandoc's markdown)
+            if b.get(k) == Some(&b'[')
+                && !scan::scan_link_label(b, k).is_some_and(|(ls, le, _)| self.cite_or_note(ls, le))
+            {
                 at = k;
             }
         }
@@ -1496,6 +1500,20 @@ impl<'a, 'c> Parser<'a, 'c> {
             },
             def.attrs.clone(),
         ))
+    }
+
+    /// Is the text of brackets, `s[ls..le]`, a note's reference (`^...`)
+    /// or does it hold a citation's key (`@key` not after a word)?
+    fn cite_or_note(&self, ls: usize, le: usize) -> bool {
+        let t = &self.s[ls..le];
+        if t.starts_with('^') && self.ext.has(Extension::Footnotes) {
+            return true;
+        }
+        self.ext.has(Extension::Citations)
+            && t.match_indices('@').any(|(k, _)| {
+                !crate::cite::after_word(t[..k].chars().next_back())
+                    && crate::cite::key(self.s, ls + k).is_some()
+            })
     }
 
     /// An inline link's `(destination "title")`, from just after the `(`:

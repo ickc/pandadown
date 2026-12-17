@@ -47,6 +47,36 @@ The label has to be defined: a spaced `[nodef]` leaves both brackets as text, ev
 <p>[a] [nodef] and <a href="/u">a</a> <a href="/u">r</a> and <a href="/x">a</a> [r]</p>
 ````````````````````````````````
 
+Brackets after the space that are a citation or a note's reference are no label: the first brackets are a shortcut reference on their own, then the citation or the note:
+
+```````````````````````````````` example
+[a] [@c] and [a] [see @c] and [a] [^1]
+
+[a]: /x
+[^1]: n
+.
+<p><a href="/x">a</a> <span class="citation" data-cites="c">[@c]</span> and <a href="/x">a</a> <span class="citation" data-cites="c">[see @c]</span> and <a href="/x">a</a> <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>n<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+````````````````````````````````
+
+A link's text holds no link, with the space as without it (CommonMark's precedence: the inner brackets are a link first, so the outer ones are text; pandoc's markdown makes the outer brackets the link, DEVIATIONS.md, 56):
+
+```````````````````````````````` example deviation 56
+[a [b] c] [r]
+
+[b]: /y
+[r]: /u
+.
+<p>[a <a href="/y">b</a> c] <a href="/u">r</a></p>
+.
+\[a [b](/y) c\] [r](/u)
+````````````````````````````````
+
 Off (pfm's default, as commonmark_x), the space ends the first reference: `[a]` is a shortcut link if defined, and `[r]` another:
 
 ```````````````````````````````` example checked oracle=commonmark_x format=pfm

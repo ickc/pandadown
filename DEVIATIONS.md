@@ -769,6 +769,19 @@ reads it as pfm does), not an entry:
   2026-12-17, Kolen's to overrule (ickc/pandadown#79).
 - **Examples:** pfm.abbreviations:7.
 
+## 56. A reference link's text holds no link, with spaced_reference_links too
+
+- **Formats:** pfm (spaced_reference_links).
+- **pandadown:** `[a [b] c] [r]`, with `[b]` and `[r]` defined: `[a `, a
+  link `b`, `c] `, a link `r`, as `[a [b] c][r]` reads without the space.
+- **pandoc:** its markdown makes one link, text `a [b] c`, to `r`'s
+  destination (and so for `[a [b] c][r]`).
+- **Why:** CommonMark's way (links are read from the innermost brackets,
+  and a link holds no link: spec, "Links"); the space changes nothing
+  of that. Decided by Claude under the reading rule, 2026-12-17, Kolen's
+  to overrule (ickc/pandadown#85).
+- **Examples:** pfm.spaced_reference_links:6.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

@@ -485,9 +485,278 @@
    "html": "<p>[a] [nodef] and <a href=\"/u\">a</a> <a href=\"/u\">r</a> and <a href=\"/x\">a</a> [r]</p>\n"
   },
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 5,
    "line": 52,
+   "section": "spaced_reference_links",
+   "markdown": "[a] [@c] and [a] [see @c] and [a] [^1]\n\n[a]: /x\n[^1]: n\n",
+   "format": "pfm+spaced_reference_links",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@c]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@c]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "n"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/x\">a</a> <span class=\"citation\" data-cites=\"c\">[@c]</span> and <a href=\"/x\">a</a> <span class=\"citation\" data-cites=\"c\">[see @c]</span> and <a href=\"/x\">a</a> <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 69,
+   "section": "spaced_reference_links",
+   "markdown": "[a [b] c] [r]\n\n[b]: /y\n[r]: /u\n",
+   "as": "\\[a [b](/y) c\\] [r](/u)\n",
+   "format": "pfm+spaced_reference_links",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/y",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a <a href=\"/y\">b</a> c] <a href=\"/u\">r</a></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 82,
    "section": "spaced_reference_links",
    "markdown": "[a] [r]\n\n[a]: /x\n[r]: /u\n",
    "format": "pfm",

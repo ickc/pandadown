@@ -3284,14 +3284,15 @@ fn abbreviation(s: &str) -> Option<usize> {
 }
 
 /// A `key=value` pair after spaces at `i` (MultiMarkdown's link
-/// attributes): the pair and where it ends.
-fn key_value(s: &str, mut i: usize) -> Option<((String, String), usize)> {
+/// attributes; with `first`, the spaces may be none): the pair and where
+/// it ends.
+fn key_value(s: &str, mut i: usize, first: bool) -> Option<((String, String), usize)> {
     let b = s.as_bytes();
     let s0 = i;
     while i < b.len() && is_space_or_tab(b[i]) {
         i += 1;
     }
-    if i == s0 {
+    if i == s0 && !first {
         return None;
     }
     let ks = i;
@@ -3362,7 +3363,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         }
         // mmd_link_attributes: `key=value` pairs
         if ext.has(Extension::MmdLinkAttributes) {
-            while let Some((kv, end)) = key_value(s, j) {
+            while let Some((kv, end)) = key_value(s, j, false) {
                 a.push(kv);
                 j = end;
             }
@@ -3381,16 +3382,35 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title_raw = Some((i, tend));
         found = Some(r);
     }
-    let (end, a) = match found {
+    let (end, mut a) = match found {
         Some(r) => r,
         None => with_attrs(dest_end)?,
     };
-    let mut end = end;
-    if end < b.len() {
-        if b[end] == b'\r' && b.get(end + 1) == Some(&b'\n') {
+    let past_line_end = |mut end: usize| {
+        if end < b.len() {
+            if b[end] == b'\r' && b.get(end + 1) == Some(&b'\n') {
+                end += 1;
+            }
             end += 1;
         }
-        end += 1;
+        end
+    };
+    let mut end = past_line_end(end);
+    // mmd_link_attributes: the lines after it that are only `key=value`
+    // pairs are its too; a line that begins with pairs and goes on with
+    // something else makes it no definition (as pandoc's markdown)
+    while ext.has(Extension::MmdLinkAttributes) && end < b.len() {
+        let mut j = end;
+        let mut pairs = Vec::new();
+        while let Some((kv, e)) = key_value(s, j, pairs.is_empty()) {
+            pairs.push(kv);
+            j = e;
+        }
+        if pairs.is_empty() {
+            break;
+        }
+        a.extend(pairs);
+        end = past_line_end(at_line_end(j)?);
     }
     let label = scan::normalize_label(&s[ls..le]);
     if label.is_empty() {

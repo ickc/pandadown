@@ -291,12 +291,12 @@ fn tree_spans(
     let root = c.root().tree;
     let in_note = &ctx.in_note;
     // the note being read, as `footnote` decides: a reference in a note
-    // to another note is one, to the note itself is text
+    // to another note is one (in pfm text, as to the note itself)
     let footnote = |label: &str| {
         let &n = root.footnotes.get(&scan::normalize_label(label))?;
         match in_note.get() {
             None => Some(Vec::new()),
-            Some(m) => (m != n).then(Vec::new),
+            Some(m) => (m != n && !ext.is_pfm()).then(Vec::new),
         }
     };
     // a text's spans, each offset of the text mapped to the document's
@@ -555,9 +555,9 @@ fn grid_spans(
             push(l, at.byte(l, a), at.byte(l, b), SpanKind::TableBorder, 3);
         }
     }
-    // the cells; one that overlaps a cell before it (gridtables' reading
-    // of a crooked table can make them: the AST has their text twice) has
-    // none, as its spans would cross the other's
+    // the cells; one that overlaps a cell before it has none, as its
+    // spans would cross the other's (a guard: the grid reader drops such
+    // a cell, as pandoc does, since 2026-12-17)
     let mut taken: Vec<Vec<(usize, usize)>> = vec![Vec::new(); lines.len()];
     let cells = t
         .rows
@@ -1061,16 +1061,15 @@ impl Converter<'_> {
             return p.footnote(label);
         }
         let &n = self.tree.footnotes.get(&scan::normalize_label(label))?;
-        // pfm: a note's reference in a note is its text (pandoc's markdown
-        // reads a note's text apart, with no notes to refer to); an inline
-        // note there stays
         if !self.notes_in_progress.borrow().is_empty() {
-            // A note's reference in a note comes to nothing (an empty
-            // `Str`: `denote_blocks`), and one to the note itself is text:
-            // the note named is not converted for that (notes that each
-            // name the next twice took 2^n conversions).
+            // A note's reference in a note: in pfm its text, as pandoc's
+            // markdown reads it (DEVIATIONS.md, 61); in commonmark_x it
+            // comes to nothing (an empty `Str`: `denote_blocks`), and one
+            // to the note itself is text. The note named is not converted
+            // for that (notes that each name the next twice took 2^n
+            // conversions). An inline note there stays.
             let named_itself = self.notes_in_progress.borrow().contains(&n);
-            return (!named_itself).then(Vec::new);
+            return (!named_itself && !self.ext.is_pfm()).then(Vec::new);
         }
         if self.naming.get() {
             return Some(Vec::new());

@@ -842,6 +842,22 @@ reads it as pfm does), not an entry:
   the same in both.
 - **Examples:** `tests/deviations.rs`.
 
+## 61. A note's reference in a note's definition is its text
+
+- **Formats:** pfm (footnotes).
+- **pandadown:** in `[^1]: a [^2] b`, with a note `[^2]`, the reference
+  is its text, `Str "[^2]"`, as a reference to the note itself is.
+- **pandoc:** its commonmark_x reads an empty `Str` there (nothing of the
+  source kept); its markdown reads the text, as pandadown.
+- **Why:** decided by Claude under the reading rule, 2026-12-17, Kolen's
+  to overrule (#97): commonmark-hs's footnote spec has no example of a
+  reference inside a definition, so the first level leaves it open, and
+  the third (pandoc's markdown) settles it. commonmark_x's empty `Str`
+  looks like an accident: it loses the source's text, and no text writes
+  it back. pandadown's commonmark_x keeps pandoc's empty `Str` (DESIGN.md,
+  "What the writer cannot write", 19).
+- **Examples:** pfm.inline_notes:15.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

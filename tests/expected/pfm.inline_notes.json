@@ -1121,11 +1121,12 @@
    "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a <a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 15,
    "line": 224,
    "section": "In a note",
    "markdown": "x[^1]\n\n[^1]: a [^2]\n\n    [^1]\n\n[^2]: c\n",
+   "as": "x[^1]\n\n[^1]: a \\[^2]\n\n    [^1]\n\n[^2]: c\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -1158,7 +1159,7 @@
            },
            {
             "t": "Str",
-            "c": ""
+            "c": "[^2]"
            }
           ]
          },
@@ -1177,12 +1178,12 @@
      }
     ]
    },
-   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a </p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+   "html": "<p>x<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>a [^2]</p>\n<p>[^1]<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
    "oracle": "markdown",
    "example": 16,
-   "line": 248,
+   "line": 256,
    "section": "Citations",
    "markdown": "^[see @a] [@b] ^[x [@c]] [^1] and ^[n @d] @e\n\n[^1]: y [@f]\n",
    "format": "pfm",
@@ -1435,7 +1436,7 @@
   {
    "oracle": "markdown",
    "example": 17,
-   "line": 270,
+   "line": 278,
    "section": "Smart quotes",
    "markdown": "\"a ^[b \"c] d\"\n",
    "format": "pfm",
@@ -1505,7 +1506,7 @@
   {
    "oracle": "markdown",
    "example": 18,
-   "line": 290,
+   "line": 298,
    "section": "Deviation: superscript first",
    "markdown": "H^2^[n]\n",
    "as": "H\\^2^[n]\n",
@@ -1549,7 +1550,7 @@
   {
    "oracle": "markdown",
    "example": 19,
-   "line": 306,
+   "line": 314,
    "section": "After a superscript",
    "markdown": "H^2^^[n]\n",
    "format": "pfm",

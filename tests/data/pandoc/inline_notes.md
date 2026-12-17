@@ -218,10 +218,10 @@ x[^1]
 </section>
 ````````````````````````````````
 
-A reference to another note there comes to nothing (an empty `Str`), as
-in commonmark_x:
+A reference to another note there is its text too, as pandoc's markdown
+reads it (commonmark_x reads an empty `Str`: DEVIATIONS.md, 61):
 
-```````````````````````````````` example oracle=commonmark_x
+```````````````````````````````` example deviation 61
 x[^1]
 
 [^1]: a [^2]
@@ -234,10 +234,18 @@ x[^1]
 <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
 <hr />
 <ol>
-<li id="fn1"><p>a </p>
+<li id="fn1"><p>a [^2]</p>
 <p>[^1]<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>
+.
+x[^1]
+
+[^1]: a \[^2]
+
+    [^1]
+
+[^2]: c
 ````````````````````````````````
 
 ### Citations

@@ -391,6 +391,24 @@ fn linear_time_writer_style() {
             "indented line blocks",
             Box::new(|n| "|    x\n".repeat(n / 7)),
         ),
+        // the writer's fixes (2026-12-17): smart's ASCII on one long line,
+        // line blocks' empty lines, notes in notes, links in links
+        (
+            "smart's dashes, apostrophes and ellipses on one line",
+            Box::new(|n| "a -- it's ... ".repeat(n / 14)),
+        ),
+        (
+            "line blocks' empty lines and continuations",
+            Box::new(|n| "| a\n|\n  b\n".repeat(n / 10)),
+        ),
+        (
+            "inline notes in inline notes",
+            Box::new(|n| "a^[b^[c]] ".repeat(n / 10)),
+        ),
+        (
+            "tight items of a div with attributes and two lists",
+            Box::new(|n| "- a\n  ::: d\n  b\n  :::\n  - c\n  * d\n".repeat(n / 38)),
+        ),
     ];
     let mut bad = Vec::new();
     for format in ["pfm", "commonmark_x"] {

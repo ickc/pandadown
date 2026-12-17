@@ -2901,10 +2901,13 @@ impl Writer {
     /// character itself is written). pandoc's writers write the ASCII too.
     fn smart_ascii(&self, c: char, out: &str, next: Option<char>) -> Option<&'static str> {
         let prev = out.chars().next_back();
-        let line = out.rsplit('\n').next().unwrap_or("");
         // (a dash at a line's start could be a list's marker, a rule or a
-        // setext heading's line)
-        let line_start = line.chars().all(|x| x == ' ') && (!out.is_empty() || self.inline_depth <= 1);
+        // setext heading's line; only the spaces at the end are looked at,
+        // so that a long line is not scanned again at each character)
+        let line_start = match out.trim_end_matches(' ').chars().next_back() {
+            None => !out.is_empty() || self.inline_depth <= 1,
+            Some(c) => c == '\n',
+        };
         let alnum = |x: Option<char>| x.is_some_and(char::is_alphanumeric);
         match c {
             // (between letters an apostrophe opens nothing, but could close

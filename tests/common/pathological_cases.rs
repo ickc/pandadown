@@ -169,5 +169,9 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
         ("closing fences of nested divs", "commonmark_x", Box::new(|n| ":::: a\n".repeat(100) + &"::: b\n".repeat(20) + &"> :::\n".repeat(n / 6))),
         // (each key was compared with every key before it, 2026-12-11)
         ("a metadata block of many keys", "commonmark_x", Box::new(|n| "---\n".to_owned() + &(0..n / 16).map(|i| format!("k{i}: v {i}\n")).collect::<String>() + "---\n\nx\n")),
+        // (a line block's line: is the last one empty? 2026-12-17)
+        ("a line block's long line, then continuations", "pfm", Box::new(|n| "| ".to_owned() + &"a".repeat(n / 2) + &"\n  b".repeat(n / 8))),
+        // (only an HTML block's tags make a div, 2026-12-17)
+        ("div tags in raw fences", "pfm", Box::new(|n| "```{=html}\n<div>\n```\n\n".repeat(n / 24))),
     ]
 }

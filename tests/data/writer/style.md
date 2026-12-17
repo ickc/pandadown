@@ -176,6 +176,23 @@ In a tight item, after its text:
 - b
 ````````````````````````````````
 
+With yaml_metadata_block, right before a div's closing fence (pandoc's
+markdown would try `---` and the lines after it as a metadata block):
+
+```````````````````````````````` example flavours=pfm
+::: d
+a
+
+***
+:::
+. pfm
+::: d
+a
+
+___
+:::
+````````````````````````````````
+
 ### Lists side by side
 
 The bullet alternates `-` and `*`:

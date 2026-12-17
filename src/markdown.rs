@@ -1394,7 +1394,7 @@ impl Writer {
             let inner = self.block(&d.content[0], bullet_alt);
             return format!("{}\n{inner}", attr_text(&without_wrapper(&d.attr)));
         }
-        let body = self.blocks(&d.content, false);
+        let mut body = self.blocks(&d.content, false);
         // (pfm: a div without attributes as a native div; `::: {}` is a
         // div of class `{}` in commonmark_x)
         if attr_is_empty(&d.attr) && self.ext.is_pfm() && self.ext.has(Extension::NativeDivs) {
@@ -1402,6 +1402,16 @@ impl Writer {
                 true => "<div>\n\n</div>".to_owned(),
                 false => format!("<div>\n\n{body}\n\n</div>"),
             };
+        }
+        // a rule right before the closing fence: `___`, as `---` with a
+        // line after it could open a metadata block (pandoc's markdown
+        // tries one, and fails on what follows: "The writer's style")
+        if matches!(d.content.last(), Some(Block::HorizontalRule))
+            && self.ext.has(Extension::YamlMetadataBlock)
+            && body.ends_with("---")
+        {
+            body.truncate(body.len() - 3);
+            body.push_str("___");
         }
         let fence = ":".repeat(3 + longest_fence_colons(&body));
         let open = if attr_is_empty(&d.attr) {

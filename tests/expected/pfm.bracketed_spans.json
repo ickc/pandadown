@@ -1174,6 +1174,124 @@
    "example": 7,
    "line": 93,
    "section": "Spans, links and references",
+   "markdown": "x ![a]{.x} and y![a b]{#i}\n\n![b]{.y}\n\n[b]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "!"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "x"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y!"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "i",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "!"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "y"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x !<span class=\"x\">a</span> and y!<span id=\"i\">a b</span></p>\n<p>!<span class=\"y\">b</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 106,
+   "section": "Spans, links and references",
    "markdown": "[a]{.x} at the line\n[b]{.y}\n\n- [c]{.x}\n\n> [d]{.x}\n\n# [e]{.x}\n\n| [f]{.x} |\n|---|\n| [g]{.y} |\n",
    "format": "pfm",
    "ast": {

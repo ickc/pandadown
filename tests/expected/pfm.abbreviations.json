@@ -247,6 +247,113 @@
    "example": 6,
    "line": 83,
    "section": "abbreviations",
+   "markdown": "*[a[b]c]: d\n\n*[a\\]]: e\n\n*[f\ng]: h\n\n*[i]: j\n *[k]: l\nm\n\n *[n]: o\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*[k]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "l"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "m"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*[n]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "o"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>*[k]: l\nm</p>\n<p>*[n]: o</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 104,
+   "section": "abbreviations",
+   "markdown": "- x\n- y\n\n  *[a]: b\n",
+   "as": "- x\n\n- y\n",
+   "format": "pfm+abbreviations",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "x"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "y"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><p>x</p></li>\n<li><p>y</p></li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 122,
+   "section": "abbreviations",
    "markdown": "\\*[a]: b\n\n*[a] b\n\n*[a]*: b\n\n**[a]: b\n\n    *[a]: b\n",
    "format": "pfm+abbreviations",
    "ast": {

@@ -56,7 +56,7 @@ NAMES = {
     "49": "DEVIATIONS 49: a note reference with no note takes no note number",
     "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
-    "cell-ids": "open fault: a heading in a grid table's cell gets no identifier (found 2026-12-16)",
+    "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -435,8 +435,36 @@ def undefined_notes(state):
     text written escaped (pfm reads the same; pandoc then counts it not)."""
     text, f, o = state
     want = pfm(text, f)
-    t = rewrite_each(text, NOTE_REF, lambda m: "\\" + m.group(), lambda t: pfm(t, f) == want)
+    # (both brackets escaped: an escaped `[` alone leaves its `]` to close
+    # a bracket before it)
+    t = rewrite_each(text, NOTE_REF, lambda m: "\\" + m.group()[:-1] + "\\]", lambda t: pfm(t, f) == want)
     return (["49"], (t, f, o)) if t != text else None
+
+
+def without_note_numbers(x):
+    """A reading with every citation's note number 0."""
+    if isinstance(x, dict):
+        return {k: 0 if k == "citationNoteNum" else without_note_numbers(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [without_note_numbers(v) for v in x]
+    return x
+
+
+def link_numbers(state):
+    """58: pfm counts citations and notes in an inline link's text for the
+    note numbers after it; pandoc's markdown forgets them. Where the
+    readings differ only in note numbers, and pfm has a citation or a note
+    in a link's text."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None:
+        return None
+    links = nodes_where(a["blocks"], lambda y: y.get("t") == "Link")
+    if not any(nodes_where(link, lambda y: y.get("t") in ("Cite", "Note")) for link in links):
+        return None
+    if not same(without_note_numbers(a), without_note_numbers(b)):
+        return None
+    return ["58"], None
 
 
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
@@ -761,34 +789,6 @@ def definitions(state):
     return (names, (t, f, o)) if names else None
 
 
-def cell_ids(state):
-    """An open fault (found 2026-12-16, not yet filed): a heading in a
-    grid table's cell gets no identifier from pfm; pandoc's markdown gives
-    it one, unique with the document's. Where pfm's only difference is
-    there: headings in cells given the ones pandoc's markdown gives them,
-    and the headings after them theirs."""
-    text, f, o = state
-    a, b = pfm(text, f), pandoc(text, o)
-    if a is None or b is None:
-        return None
-    heads = lambda x: nodes_where(x["blocks"], lambda y: y.get("t") == "Header")  # noqa: E731
-
-    def in_cells(x):
-        return [h for t in nodes_where(x["blocks"], lambda y: y.get("t") == "Table") for h in nodes_where(t, lambda y: y.get("t") == "Header")]
-
-    if not any(h["c"][1][0] == "" for h in in_cells(a)):
-        return None
-    ha, hb = heads(a), heads(b)
-    if len(ha) != len(hb):
-        return None
-    a = json.loads(json.dumps(a))
-    for x, y in zip(heads(a), hb):
-        x["c"][1][0] = y["c"][1][0]
-    if not same(a, b):
-        return None
-    return ["cell-ids"], None
-
-
 # a reference definition whose title goes on past its line
 OPEN_TITLE = re.compile(r"(?m)^( {0,3}\[[^\]\n]+\]:[ \t]*\S+[ \t]+)([\"'(])([^\n]*)\n")
 
@@ -893,7 +893,8 @@ SHARED = [
 ]
 
 
-CITE_KEY = re.compile(r"(?<![\w@])@(?=[\w])[\w:.#$%&+?<>~/-]*\w|(?<![\w@])@\w")
+# (a key may begin with `*`)
+CITE_KEY = re.compile(r"(?<![\w@])@\*?(?=[\w])[\w:.#$%&+?<>~/-]*\w|(?<![\w@])@\*?\w")
 
 
 def cite_marks(x):
@@ -966,9 +967,9 @@ STEPS = [
     cmx_extensions,
     smart,
     pipe_bars,
-    cell_ids,
     commonmark,
     dialect_switches,
+    link_numbers,
     shared_syntax,
     base,
 ]

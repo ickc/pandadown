@@ -88,6 +88,19 @@ A span is where a link would be, if no link is: `[a]{.x}` is a span even when a 
 </figure>
 ````````````````````````````````
 
+An `!` before a span is text: `![a]{.x}` is no image (an image needs a destination or a reference), so the `!` stays, then the span, even when a reference `[a]` is defined:
+
+```````````````````````````````` example
+x ![a]{.x} and y![a b]{#i}
+
+![b]{.y}
+
+[b]: /u
+.
+<p>x !<span class="x">a</span> and y!<span id="i">a b</span></p>
+<p>!<span class="y">b</span></p>
+````````````````````````````````
+
 A span is read where text is: at the start of a line, of a list item and of a block quote, in a heading and in a table's cell:
 
 ```````````````````````````````` example

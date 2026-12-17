@@ -173,6 +173,41 @@ A caption may come before the table, after a blank line:
 </table>
 ````````````````````````````````
 
+The marker may be indented one to three spaces, before or after the table:
+
+```````````````````````````````` example
+ : before
+
+| a |
+|---|
+
+| b |
+|---|
+
+   : after
+.
+<table>
+<caption>before</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<table>
+<caption>after</caption>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+````````````````````````````````
+
 A marker alone makes no caption, and a marker indented four spaces is code:
 
 ```````````````````````````````` example

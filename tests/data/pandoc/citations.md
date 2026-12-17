@@ -139,6 +139,15 @@ With markup in it [*compare* @marsh88 page **7**] and [@b, `p;q` r].
 <p>With markup in it <span class="citation" data-cites="marsh88">[*compare* @marsh88 page **7**]</span> and <span class="citation" data-cites="b">[@b, `p;q` r]</span>.</p>
 ````````````````````````````````
 
+Nor does a `;` written `\;` or as an entity: it is text, and the key
+after it is a citation nested in the suffix:
+
+```````````````````````````````` example
+[@a, x\; and @b] [@c, y&#59; and @d]
+.
+<p><span class="citation" data-cites="a">[@a, x\; and @b]</span> <span class="citation" data-cites="c">[@c, y&amp;#59; and @d]</span></p>
+````````````````````````````````
+
 Curly braces force a locator, or keep a suffix from being one:
 
 ```````````````````````````````` example
@@ -203,10 +212,14 @@ Brackets followed by a link destination, a reference, or attributes (with
 bracketed_spans) are a link or a span, not a citation; the key in them is
 an author-in-text citation:
 
-```````````````````````````````` example
+```````````````````````````````` example deviation 58
 [@a](/u) [@a]{.x}
 .
 <p><a href="/u"><span class="citation" data-cites="a">@a</span></a> <span class="x"><span class="citation" data-cites="a">@a</span></span></p>
+.
+[@a][r] [@a]{.x}
+
+[r]: /u
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -219,10 +232,14 @@ an author-in-text citation:
 
 A citation is a link's text, or an image's description:
 
-```````````````````````````````` example
+```````````````````````````````` example deviation 58
 [see [@a]](/u) [link @a](/u)
 .
 <p><a href="/u">see <span class="citation" data-cites="a">[@a]</span></a> <a href="/u">link <span class="citation" data-cites="a">@a</span></a></p>
+.
+[see [@a]][r] [link @a][r]
+
+[r]: /u
 ````````````````````````````````
 
 The brackets of a citation are like a link's: emphasis does not cross them.
@@ -446,13 +463,11 @@ x*@a
 
 ### Note numbers after links, spans and images
 
-An inline link's citations take numbers, but the count after the link
-is what it was before it; after a reference link, a span or an image
-that is not alone in its paragraph, the count goes on.
+Citations and notes are counted in document order, in a link's text
+too: after a reference link, a span or an image that is not alone in its
+paragraph, the count goes on.
 
 ```````````````````````````````` example
-[x @a](u) @b
-
 [y @c]{.s} @d
 
 <span>@e</span> @f
@@ -463,9 +478,23 @@ that is not alone in its paragraph, the count goes on.
 
 [r]: u
 .
-<p><a href="u">x <span class="citation" data-cites="a">@a</span></a> <span class="citation" data-cites="b">@b</span></p>
 <p><span class="s">y <span class="citation" data-cites="c">@c</span></span> <span class="citation" data-cites="d">@d</span></p>
 <p><span><span class="citation" data-cites="e">@e</span></span> <span class="citation" data-cites="f">@f</span></p>
 <p><a href="u">x <span class="citation" data-cites="g">@g</span></a> <span class="citation" data-cites="h">@h</span></p>
 <p><img src="p.png" alt="i @i" /> <span class="citation" data-cites="j">@j</span></p>
+````````````````````````````````
+
+So after an inline link: its citations count, and the count goes on
+(pandoc's markdown forgets, after an inline link, what was counted in
+its text, so that `@b` below would be 1; a reference link it counts as
+here: DEVIATIONS.md, 58):
+
+```````````````````````````````` example deviation 58
+[x @a](u) @b
+.
+<p><a href="u">x <span class="citation" data-cites="a">@a</span></a> <span class="citation" data-cites="b">@b</span></p>
+.
+[x @a][r] @b
+
+[r]: u
 ````````````````````````````````

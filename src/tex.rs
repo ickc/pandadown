@@ -74,6 +74,52 @@ const UNITS: &[&str] = &[
     "bp", "cc", "cm", "dd", "em", "ex", "in", "mm", "mu", "pc", "pt", "px", "sp",
 ];
 
+/// biblatex's commands for several citations at once, which pandoc's
+/// markdown reads with `multi_cite`'s arguments (found by asking it each
+/// name; sorted).
+const MULTI_CITES: &[&str] = &[
+    "Autocites",
+    "Cites",
+    "Footcites",
+    "Footcitetexts",
+    "Parencites",
+    "Supercites",
+    "Textcites",
+    "autocites",
+    "cites",
+    "footcites",
+    "footcitetexts",
+    "parencites",
+    "supercites",
+    "textcites",
+];
+
+/// An argument of a command with a fixed shape (`arg_shape`).
+#[derive(Clone, Copy)]
+enum Arg {
+    /// optional arguments, then a brace group
+    OptGroup,
+    /// optional arguments, then an argument (`Tex::argument`)
+    OptAny,
+    /// an argument
+    Any,
+}
+
+/// The commands whose arguments pandoc's markdown reads by a shape of
+/// their own (asked of it); each argument may follow whitespace. Without
+/// one of them, the command is text. (Where pandoc's reading of a last
+/// argument without braces runs on to the line's end, `\SI{1} m s`, pfm
+/// reads one argument: DEVIATIONS.md, 60.)
+fn arg_shape(name: &str) -> Option<&'static [Arg]> {
+    use Arg::*;
+    Some(match name {
+        "SI" | "qty" => &[OptGroup, OptAny],
+        "SIrange" | "qtyrange" => &[OptGroup, OptGroup, OptAny],
+        "texorpdfstring" => &[Any, Any],
+        _ => return None,
+    })
+}
+
 /// Nested commands (a command as another's argument) deeper than this are
 /// none: the scan recurses.
 const MAX_DEPTH: usize = 64;
@@ -414,6 +460,27 @@ impl<'a> Tex<'a> {
         if self.byte(j) == Some(b'*') {
             j = self.skip_spaces(j + 1);
         }
+        if is(MULTI_CITES, name) {
+            return self.multi_cite(j);
+        }
+        if let Some(shape) = arg_shape(name) {
+            let mut k = j;
+            for arg in shape {
+                k = match arg {
+                    Arg::OptGroup => {
+                        let o = self.options(k);
+                        let g = self.skip_ws(o);
+                        self.group(g)?
+                    }
+                    Arg::OptAny => {
+                        let o = self.options(k);
+                        self.argument(o, false)?
+                    }
+                    Arg::Any => self.argument(k, false)?,
+                };
+            }
+            return Some(k);
+        }
         if is(ZERO_ARGS, name) {
             return Some(j);
         }
@@ -464,6 +531,57 @@ impl<'a> Tex<'a> {
             k = self.group(k)?;
         }
         Some(k)
+    }
+
+    /// A multi-citation's arguments from `i` (biblatex's `\cites(pre)(post)
+    /// [p][s]{key}[p][s]{key}`): up to two notes in parentheses, the second
+    /// right after the first, then citations, each up to two options and a
+    /// brace group, whitespace between them. Its end, after the last whole
+    /// citation; None without one (then pandoc's markdown reads it all as
+    /// text).
+    fn multi_cite(&mut self, i: usize) -> Option<usize> {
+        let mut k = self.skip_ws(i);
+        if let Some(e) = self.parenthesised(k) {
+            k = self.parenthesised(e).unwrap_or(e);
+            k = self.skip_ws(k);
+        }
+        let mut end = None;
+        loop {
+            let mut g = self.skip_ws(k);
+            for _ in 0..2 {
+                match self.option(g) {
+                    Some(e) => g = self.skip_ws(e),
+                    None => break,
+                }
+            }
+            match self.group(g) {
+                Some(e) => {
+                    end = Some(e);
+                    k = e;
+                }
+                None => return end,
+            }
+        }
+    }
+
+    /// A note in parentheses at `i` (`(`): its end, after the first `)`
+    /// that braces, an escape or a comment does not hide; none if a
+    /// brace closes in it that it did not open.
+    fn parenthesised(&mut self, i: usize) -> Option<usize> {
+        if self.byte(i) != Some(b'(') {
+            return None;
+        }
+        let mut j = i + 1;
+        loop {
+            match self.byte(j)? {
+                b')' => return Some(j + 1),
+                b'{' => j = self.group(j)?,
+                b'}' => return None,
+                b'\\' => j += 1 + self.char_at(j + 1).map_or(0, char::len_utf8),
+                b'%' => j = self.comment_end(j)?,
+                _ => j += 1,
+            }
+        }
     }
 
     /// From `i`: to the end of the text, or to a `}` that closes a group

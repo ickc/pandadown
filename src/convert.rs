@@ -122,14 +122,10 @@ pub(crate) fn convert_each(
     if ext.is_pfm() && ext.has(Extension::TableCaptions) {
         c.find_captions();
     }
-    if ext.is_pfm() && ext.has(Extension::AutoIdentifiers) {
-        c.assign_pandoc_identifiers();
-    } else if !ext.is_pfm() && ext.has(Extension::GfmAutoIdentifiers) {
+    if !ext.is_pfm() && ext.has(Extension::GfmAutoIdentifiers) {
         c.assign_identifiers();
     }
-    if ext.has(Extension::ImplicitHeaderReferences) {
-        c.add_heading_references();
-    }
+    c.find_headings(ext.is_pfm() && ext.has(Extension::AutoIdentifiers));
     let mut divs = ext.has(Extension::NativeDivs).then(|| Divs::new(0));
     // the lines: where an attribute block just before begins, where the
     // blocks not given to `f` yet begin (a `<div>` held open), and where
@@ -229,9 +225,7 @@ pub(crate) fn inline_spans(
     if ext.is_pfm() && ext.has(Extension::TableCaptions) {
         c.find_captions();
     }
-    if ext.has(Extension::ImplicitHeaderReferences) {
-        c.add_heading_references();
-    }
+    c.find_headings(false);
     let ctx = SpanCtx {
         in_note: std::cell::Cell::new(None),
         expansion: inline::Expansion::new(tree.text_len),
@@ -647,7 +641,7 @@ fn cell_spans(
     if let Some(r) = &tree.rec {
         out.extend_from_slice(&r.spans);
     }
-    let cc = c.cell_converter(&tree, ext);
+    let cc = c.cell_converter(&tree, ext, None);
     tree_spans(ctx, &cc, note, out);
 }
 
@@ -965,6 +959,9 @@ struct Converter<'a> {
     refmap: Option<HashMap<String, LinkDef>>,
     /// automatic identifiers, by heading node
     heading_ids: HashMap<usize, String>,
+    /// pfm: the automatic identifiers of the headings in grid tables'
+    /// cells, by table node
+    cell_ids: HashMap<usize, Vec<CellIds>>,
     /// a heading's inlines from the parse its identifier was made from,
     /// kept for its content where that parse is the same
     /// (`same_inlines`), taken when the heading is converted
@@ -1001,6 +998,7 @@ impl<'a> Converter<'a> {
             sources,
             refmap: None,
             heading_ids: HashMap::new(),
+            cell_ids: HashMap::new(),
             heading_inlines: RefCell::new(HashMap::new()),
             notes_in_progress: RefCell::new(HashSet::new()),
             captions: HashMap::new(),
@@ -1121,9 +1119,8 @@ impl Converter<'_> {
     }
 
     fn heading_text(&self, n: usize) -> &str {
-        self.tree.nodes[n]
-            .content
-            .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'))
+        let all = self.ext.has(Extension::AllSymbolsEscapable);
+        trim_text(&self.tree.nodes[n].content, all)
     }
 
     /// Does a heading's text read the same for its identifier as for its
@@ -1162,7 +1159,7 @@ impl Converter<'_> {
             self.naming.set(true);
             let ils = self.inlines(self.heading_text(n), self.tree.nodes[n].start_line);
             self.naming.set(false);
-            let text = replace_emojis(&plain_text(&ils));
+            let text = replace_emojis(&plain_text(&ils, true));
             if Self::same_inlines(self.heading_text(n)) {
                 self.heading_inlines.get_mut().insert(n, ils);
             }
@@ -1181,75 +1178,140 @@ impl Converter<'_> {
         }
     }
 
-    /// pfm's auto_identifiers, as pandoc's markdown reader: in document
-    /// order, an id for each heading without one, unique among the ids so
-    /// far (explicit or not) by `-1`, `-2`...; pandoc's recipe, or gfm's
-    /// with gfm_auto_identifiers.
-    fn assign_pandoc_identifiers(&mut self) {
-        let gfm = self.ext.has(Extension::GfmAutoIdentifiers);
-        let ascii = self.ext.has(Extension::AsciiIdentifiers);
-        let mut ids = UniqueIds::default();
-        for n in self.preorder() {
-            let node = &self.tree.nodes[n];
-            if !matches!(node.kind, Kind::Heading { .. }) {
-                continue;
+    /// The headings' identifiers and references (implicit_header_references),
+    /// with pfm's auto_identifiers (`pandoc_ids`) made first: see
+    /// `walk_headings`.
+    fn find_headings(&mut self, pandoc_ids: bool) {
+        let refs = self.ext.has(Extension::ImplicitHeaderReferences);
+        if !pandoc_ids && !refs {
+            return;
+        }
+        let mut ids = pandoc_ids.then(UniqueIds::default);
+        let mut found = refs.then(Vec::new);
+        let made = self.walk_headings(&mut ids, &mut found);
+        self.heading_ids.extend(made.headings);
+        self.cell_ids = made.tables;
+        if let Some(found) = found {
+            let mut refmap = self.tree.refmap.clone();
+            for (key, url) in found {
+                refmap.entry(key).or_insert(LinkDef {
+                    url,
+                    title: String::new(),
+                    attrs: Vec::new(),
+                    line: 0,
+                });
             }
-            if let Some((_, id)) = node.attrs.iter().find(|(k, _)| k == "id") {
-                ids.reserve(id);
-                continue;
-            }
-            // (pfm: a note's reference is its text, `[^label]`, as pandoc's
-            // markdown makes the identifier before it reads notes)
-            let ext = match self.ext.is_pfm() {
-                true => self.ext.without(Extension::Footnotes),
-                false => self.ext,
-            };
-            let ils = self.inlines_with(self.heading_text(n), self.tree.nodes[n].start_line, ext);
-            let mut text = plain_text(&ils);
-            if Self::same_inlines(self.heading_text(n)) {
-                self.heading_inlines.get_mut().insert(n, ils);
-            }
-            if gfm || ascii {
-                text = replace_emojis(&text);
-            }
-            let base = if gfm {
-                make_identifier(&text, ascii)
-            } else {
-                pandoc_identifier(&text, ascii)
-            };
-            self.heading_ids.insert(n, ids.unique(&base, ascii));
+            self.refmap = Some(refmap);
         }
     }
 
-    /// implicit_header_references: a heading is a link reference to itself.
-    fn add_heading_references(&mut self) {
-        let mut refmap = self.tree.refmap.clone();
+    /// The headings in document order, a grid table's cells' included
+    /// where the table is (as pandoc's markdown reads them). With `ids`,
+    /// pfm's auto_identifiers, as pandoc's markdown reader: an id for each
+    /// heading without one, unique among the ids so far (explicit or not)
+    /// by `-1`, `-2`...; pandoc's recipe, or gfm's with
+    /// gfm_auto_identifiers. With `refs`, each heading's label and
+    /// destination, for implicit_header_references. Returns the ids made,
+    /// this tree's and its grid tables' cells'.
+    fn walk_headings(
+        &self,
+        ids: &mut Option<UniqueIds>,
+        refs: &mut Option<Vec<(String, String)>>,
+    ) -> CellIds {
+        let mut made = CellIds::default();
         for n in self.preorder() {
             let node = &self.tree.nodes[n];
-            if !matches!(node.kind, Kind::Heading { .. }) {
-                continue;
+            match node.kind {
+                Kind::Heading { .. } => {
+                    let explicit = node.attrs.iter().find(|(k, _)| k == "id").map(|(_, v)| v);
+                    let id = match (explicit, ids.as_mut()) {
+                        (Some(id), Some(ids)) => {
+                            ids.reserve(id);
+                            Some(id.clone())
+                        }
+                        (Some(id), None) => Some(id.clone()),
+                        (None, Some(ids)) => {
+                            let id = self.pandoc_identifier(n, ids);
+                            made.headings.insert(n, id.clone());
+                            Some(id)
+                        }
+                        (None, None) => self.heading_ids.get(&n).cloned(),
+                    };
+                    if let Some(refs) = refs.as_mut() {
+                        let label = node
+                            .content
+                            .trim_start_matches([' ', '\t'])
+                            .trim_end_matches(['\n', '\r']);
+                        let key = scan::normalize_label(label);
+                        if !key.is_empty() {
+                            refs.push((key, format!("#{}", id.unwrap_or_default())));
+                        }
+                    }
+                }
+                Kind::GridTable { .. } => {
+                    let ext = self.cell_ext();
+                    let cells = self
+                        .grid_cell_texts(n)
+                        .iter()
+                        .map(|text| {
+                            let tree = block::parse_blocks(text, ext, &[]);
+                            self.cell_converter(&tree, ext, None)
+                                .walk_headings(ids, refs)
+                        })
+                        .collect();
+                    made.tables.insert(n, cells);
+                }
+                _ => {}
             }
-            let label = node
-                .content
-                .trim_start_matches([' ', '\t'])
-                .trim_end_matches(['\n', '\r']);
-            let key = scan::normalize_label(label);
-            if key.is_empty() {
-                continue;
-            }
-            let id = self
-                .heading_attrs(n)
-                .iter()
-                .find(|(k, _)| k == "id")
-                .map(|(_, v)| v.clone());
-            refmap.entry(key).or_insert(LinkDef {
-                url: format!("#{}", id.unwrap_or_default()),
-                title: String::new(),
-                attrs: Vec::new(),
-                line: 0,
-            });
         }
-        self.refmap = Some(refmap);
+        made
+    }
+
+    /// pfm's automatic identifier of heading `n`, which has none of its own.
+    fn pandoc_identifier(&self, n: usize, ids: &mut UniqueIds) -> String {
+        let gfm = self.ext.has(Extension::GfmAutoIdentifiers);
+        let ascii = self.ext.has(Extension::AsciiIdentifiers);
+        // (pfm: a note's reference is its text, `[^label]`, as pandoc's
+        // markdown makes the identifier before it reads notes)
+        let ext = match self.ext.is_pfm() {
+            true => self.ext.without(Extension::Footnotes),
+            false => self.ext,
+        };
+        let ils = self.inlines_with(self.heading_text(n), self.tree.nodes[n].start_line, ext);
+        let mut text = plain_text(&ils, gfm || ascii);
+        if Self::same_inlines(self.heading_text(n)) {
+            self.heading_inlines.borrow_mut().insert(n, ils);
+        }
+        if gfm || ascii {
+            text = replace_emojis(&text);
+        }
+        let base = if gfm {
+            make_identifier(&text, ascii)
+        } else {
+            pandoc_identifier(&text, ascii)
+        };
+        ids.unique(&base, ascii)
+    }
+
+    /// A grid table's cells' texts, row by row, as `grid_table` reads them
+    /// (grid_tables_x's line of attributes taken off).
+    fn grid_cell_texts(&self, n: usize) -> Vec<String> {
+        let lines: Vec<&str> = self.tree.nodes[n].content.lines().collect();
+        let x = self.ext.has(Extension::GridTablesX);
+        let Some((t, _)) = crate::grid::parse(&lines, x) else {
+            return Vec::new();
+        };
+        t.rows
+            .iter()
+            .flatten()
+            .map(|c| {
+                let text = crate::grid::cell_text(&c.lines);
+                match x.then(|| crate::table_x::cell_attrs(&text)).flatten() {
+                    Some((_, _, body)) => body.to_owned(),
+                    None => text,
+                }
+            })
+            .collect()
     }
 
     /// A heading's attributes, its automatic id first.
@@ -1300,9 +1362,8 @@ impl Converter<'_> {
                 return;
             }
             Kind::Paragraph => {
-                let text = node
-                    .content
-                    .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'));
+                let all = self.ext.has(Extension::AllSymbolsEscapable);
+                let text = trim_text(&node.content, all);
                 Block::Para(self.inlines(text, node.start_line))
             }
             Kind::Heading { level, .. } => {
@@ -1513,6 +1574,7 @@ impl Converter<'_> {
         let (mut t, _) = crate::grid::parse(&lines, x)?;
         let widths = crate::grid::widths(&t, self.columns);
         let to_attr = |a: Option<Attributes>| a.map(|a| attrs::to_attr(&a)).unwrap_or_default();
+        let mut cell_ids = self.cell_ids.get(&n).map(|v| v.iter());
         let mut rows: Vec<Row> = t
             .rows
             .iter()
@@ -1538,7 +1600,8 @@ impl Converter<'_> {
                             alignment,
                             row_span: c.row_span as i64,
                             col_span: c.col_span as i64,
-                            content: self.cell_blocks(text),
+                            content: self
+                                .cell_blocks(text, cell_ids.as_mut().and_then(|i| i.next())),
                         }
                     })
                     .collect(),
@@ -1637,14 +1700,21 @@ impl Converter<'_> {
     /// A grid table cell's converter, for its text read as `tree`, in this
     /// one (references, notes and examples are the document's).
     #[inline]
-    fn cell_converter<'b>(&'b self, tree: &'b BlockTree, ext: Extensions) -> Converter<'b> {
+    fn cell_converter<'b>(
+        &'b self,
+        tree: &'b BlockTree,
+        ext: Extensions,
+        ids: Option<&CellIds>,
+    ) -> Converter<'b> {
+        let ids = ids.cloned().unwrap_or_default();
         let mut c = Converter {
             tree,
             ext,
             columns: self.columns,
             sources: self.sources,
             refmap: None,
-            heading_ids: HashMap::new(),
+            heading_ids: ids.headings,
+            cell_ids: ids.tables,
             heading_inlines: RefCell::new(HashMap::new()),
             notes_in_progress: RefCell::new(HashSet::new()),
             captions: HashMap::new(),
@@ -1665,10 +1735,10 @@ impl Converter<'_> {
 
     /// A grid table cell's blocks: its text read as a document of its own,
     /// in this one (references, notes and examples are the document's).
-    fn cell_blocks(&self, text: &str) -> Vec<Block> {
+    fn cell_blocks(&self, text: &str, ids: Option<&CellIds>) -> Vec<Block> {
         let ext = self.cell_ext();
         let tree = block::parse_blocks(text, ext, &[]);
-        let c = self.cell_converter(&tree, ext);
+        let c = self.cell_converter(&tree, ext, ids);
         let mut out = Vec::new();
         for &k in tree.children(0) {
             c.block(k, &mut out);
@@ -1793,11 +1863,11 @@ impl Converter<'_> {
         let mut items: Vec<Vec<Block>> = Vec::new();
         for &item in self.tree.children(n) {
             let mut bs = self.blocks(item);
-            if data.task {
-                let checked = match &self.tree.nodes[item].kind {
-                    Kind::Item(d) => d.checked,
-                    _ => false,
-                };
+            // (each task item its box: plain items may be in the list too)
+            if let Kind::Item(d) = &self.tree.nodes[item].kind
+                && d.task
+            {
+                let checked = d.checked;
                 let checkbox = Inline::Str(if checked { "\u{2612}" } else { "\u{2610}" }.into());
                 match bs.first_mut() {
                     Some(Block::Plain(x)) | Some(Block::Para(x)) => {
@@ -1908,6 +1978,21 @@ impl Converter<'_> {
     }
 }
 
+/// A block's text without the spaces, tabs and line endings at its ends;
+/// with all_symbols_escapable (`all`), an escaped space at the end keeps
+/// its space (`\ `, a no-break space, as pandoc's markdown).
+fn trim_text(s: &str, all: bool) -> &str {
+    let ws = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
+    let mut end = s.trim_end_matches(ws).len();
+    if all && s[end..].starts_with(' ') {
+        let slashes = s[..end].len() - s[..end].trim_end_matches('\\').len();
+        if slashes % 2 == 1 {
+            end += 1;
+        }
+    }
+    s[..end].trim_start_matches(ws)
+}
+
 /// The text of a table caption: after `:` (not followed by punctuation),
 /// or `Table:` or `table:`.
 fn caption_text(s: &str) -> Option<&str> {
@@ -2012,9 +2097,10 @@ fn denote_blocks(bs: &mut [Block]) {
 }
 
 /// commonmark-pandoc's plain text of inlines (for identifiers): emoji as
-/// `:alias:`, quotes as curly quotes, notes dropped.
-fn plain_text(xs: &[Inline]) -> String {
-    fn go(out: &mut String, xs: &[Inline]) {
+/// `:alias:` (`aliases`; else as their characters, as pandoc's markdown
+/// makes its own identifiers), quotes as curly quotes, notes dropped.
+fn plain_text(xs: &[Inline], aliases: bool) -> String {
+    fn go(out: &mut String, xs: &[Inline], aliases: bool) {
         for x in xs {
             match x {
                 Inline::Str(s) => out.push_str(s),
@@ -2028,7 +2114,8 @@ fn plain_text(xs: &[Inline]) -> String {
                 }
                 Inline::Note(_) => {}
                 Inline::Span(s)
-                    if s.attr.classes == ["emoji"]
+                    if aliases
+                        && s.attr.classes == ["emoji"]
                         && s.attr.identifier.is_empty()
                         && s.attr.attributes.len() == 1
                         && s.attr.attributes[0].0 == "data-emoji" =>
@@ -2043,7 +2130,7 @@ fn plain_text(xs: &[Inline]) -> String {
                         panir::QuoteType::DoubleQuote => ('\u{201c}', '\u{201d}'),
                     };
                     out.push(l);
-                    go(out, &q.content);
+                    go(out, &q.content, aliases);
                     out.push(r);
                 }
                 Inline::Emph(c)
@@ -2052,16 +2139,16 @@ fn plain_text(xs: &[Inline]) -> String {
                 | Inline::Strikeout(c)
                 | Inline::Superscript(c)
                 | Inline::Subscript(c)
-                | Inline::SmallCaps(c) => go(out, c),
-                Inline::Cite(c) => go(out, &c.content),
-                Inline::Link(l) => go(out, &l.content),
-                Inline::Image(i) => go(out, &i.content),
-                Inline::Span(s) => go(out, &s.content),
+                | Inline::SmallCaps(c) => go(out, c, aliases),
+                Inline::Cite(c) => go(out, &c.content, aliases),
+                Inline::Link(l) => go(out, &l.content, aliases),
+                Inline::Image(i) => go(out, &i.content, aliases),
+                Inline::Span(s) => go(out, &s.content, aliases),
             }
         }
     }
     let mut out = String::new();
-    go(&mut out, xs);
+    go(&mut out, xs, aliases);
     out
 }
 
@@ -2104,6 +2191,14 @@ fn make_identifier(s: &str, ascii: bool) -> String {
         }
     }
     out
+}
+
+/// The automatic identifiers of a grid table cell's headings (pfm), by
+/// node of the cell's tree, and of the cells of the grid tables in it.
+#[derive(Default, Clone)]
+struct CellIds {
+    headings: HashMap<usize, String>,
+    tables: HashMap<usize, Vec<CellIds>>,
 }
 
 /// pfm's automatic identifiers made unique, in document order: the
@@ -2211,7 +2306,7 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
     let ascii = ext.has(Extension::AsciiIdentifiers);
     let gfm = ext.has(Extension::GfmAutoIdentifiers);
     if ext.is_pfm() && ext.has(Extension::AutoIdentifiers) {
-        let mut text = plain_text(xs);
+        let mut text = plain_text(xs, gfm || ascii);
         if gfm || ascii {
             text = replace_emojis(&text);
         }
@@ -2221,7 +2316,10 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
             pandoc_identifier(&text, ascii)
         })
     } else if !ext.is_pfm() && gfm {
-        Some(make_identifier(&replace_emojis(&plain_text(xs)), ascii))
+        Some(make_identifier(
+            &replace_emojis(&plain_text(xs, true)),
+            ascii,
+        ))
     } else {
         None
     }

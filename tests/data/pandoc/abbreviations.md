@@ -78,6 +78,45 @@ A definition may be the first line of a paragraph in a block quote or a list ite
 </ul>
 ````````````````````````````````
 
+The label's brackets balance (an escaped one does not count), and the label may go over lines; a definition's `*` is not indented, even by one space (the line is then text, and so are the lines after it):
+
+```````````````````````````````` example checked
+*[a[b]c]: d
+
+*[a\]]: e
+
+*[f
+g]: h
+
+*[i]: j
+ *[k]: l
+m
+
+ *[n]: o
+.
+<p>*[k]: l
+m</p>
+<p>*[n]: o</p>
+````````````````````````````````
+
+A definition after a blank line in a list item is a block of its own, as a link reference definition is, so the list is loose (pandoc's markdown keeps it tight; DEVIATIONS.md, 55):
+
+```````````````````````````````` example deviation 55
+- x
+- y
+
+  *[a]: b
+.
+<ul>
+<li><p>x</p></li>
+<li><p>y</p></li>
+</ul>
+.
+- x
+
+- y
+````````````````````````````````
+
 What is not a definition stays text: an escaped `*`, a missing `]:`, a `*` that closes (emphasis), two `*`, and a line indented four spaces (code):
 
 ```````````````````````````````` example

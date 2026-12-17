@@ -102,6 +102,29 @@ Raw TeX is not read in code, and an escaped backslash is a backslash:
 <p><code>\foo{x}</code> and \foo{x}</p>
 ````````````````````````````````
 
+### Commands with arguments of their own
+
+biblatex's commands for several citations (`\cites`, `\textcites`,
+`\autocites`...) take up to two notes in parentheses, then citations,
+each up to two options and a brace group, with whitespace between; one
+citation at least, or the command is text:
+
+```````````````````````````````` example checked
+a \cites(see)[p. 1]{x}[q]{y} b \textcites{x} {y} c \cites(z) d
+.
+<p>a  b  c \cites(z) d</p>
+````````````````````````````````
+
+`\texorpdfstring` takes two arguments, siunitx's `\SI` and `\qty` an
+optional argument before each of their two, `\SIrange` and `\qtyrange`
+three; without their first, they are text:
+
+```````````````````````````````` example
+a \texorpdfstring {b} {c} d \SI[x]{3}[y]{m} e \SIrange{1}{2}{m} f \SI 1 g
+.
+<p>a  d  e  f \SI 1 g</p>
+````````````````````````````````
+
 ### Environments in text
 
 `\begin{name}` takes everything up to its `\end{name}`, where the

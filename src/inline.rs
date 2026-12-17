@@ -210,9 +210,6 @@ struct Bracket {
     /// inline_notes: a `^[` that may be a note: its `^`'s token, and its
     /// delimiter (with superscript), to take back if it is one
     note: Option<(usize, Option<usize>)>,
-    /// an inline link's (`[x](u)`, not a reference's): pfm's note numbers
-    /// count differently in one (`cite::INLINE_LINK`)
-    inline_link: bool,
     result: Option<BracketResult>,
     /// for the source spans: where it opens (its `[`, `![` or `<span>`),
     /// where it closes (its `]` or `</span>`), where what follows it ends,
@@ -285,6 +282,8 @@ struct Parser<'a, 'c> {
     cite_keys_only: bool,
     /// citations: each `[`'s matching `]`, found once
     cite_close: Option<HashMap<usize, usize>>,
+    /// citations: each `{`'s closing `}` for a braced key, found once
+    brace_ends: Option<HashMap<usize, usize>>,
     /// citations: bytes left to read again as brackets' contents (bounds
     /// the work to linear)
     cite_budget: usize,
@@ -367,6 +366,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             specials: specials(ctx.ext),
             cite_keys_only,
             cite_close: None,
+            brace_ends: None,
             cite_budget: 4 * s.len() + 1024,
             tex_budget: 4 * s.len() + 1024,
             next_close: None,
@@ -524,9 +524,11 @@ impl<'a, 'c> Parser<'a, 'c> {
     fn newline(&mut self) {
         self.pos += 1;
         let mut hard = false;
+        let mut spaced = false;
         if let Some(Tok::Text(t)) = self.toks.last_mut() {
             let trimmed = t.trim_end_matches(' ').len();
             hard = t.len() - trimmed >= 2;
+            spaced = t.len() > trimmed;
             t.truncate(trimmed);
             if t.is_empty() {
                 self.toks.pop();
@@ -545,6 +547,12 @@ impl<'a, 'c> Parser<'a, 'c> {
             }
         } else if !self.ext.has(Extension::IgnoreLineBreaks) {
             self.toks.push(Tok::SoftBreak);
+        } else if spaced || matches!(self.b.get(self.pos), Some(b' ' | b'\t')) {
+            // the line ending is nothing, but a space around it stays
+            self.push_text(" ");
+            while matches!(self.b.get(self.pos), Some(b' ' | b'\t')) {
+                self.pos += 1;
+            }
         }
         self.skip_line_start_spaces();
     }
@@ -579,7 +587,12 @@ impl<'a, 'c> Parser<'a, 'c> {
             }
             Some(&c) if scan::is_ascii_punct(c) => {
                 self.pos += 2;
-                self.toks.push(Tok::Str((c as char).to_string()));
+                // (in citations' brackets, a `;` that separates nothing)
+                let t = match c {
+                    b';' if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.to_string(),
+                    _ => (c as char).to_string(),
+                };
+                self.toks.push(Tok::Str(t));
                 self.atom(at, at + 1, SpanKind::Escape);
             }
             // markdown's all_symbols_escapable: any symbol, and `\ ` is a
@@ -1062,7 +1075,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 return false;
             }
         }
-        let Some((suppress, key, end)) = crate::cite::key(self.s, start) else {
+        let Some((suppress, key, end)) = self.cite_key(start) else {
             return false;
         };
         self.pos = end;
@@ -1190,7 +1203,6 @@ impl<'a, 'c> Parser<'a, 'c> {
             bracket_after: false,
             tag: None,
             note: None,
-            inline_link: false,
             result: None,
             // (a `[` or `![`; a `<span>` sets its own)
             open: text_start.saturating_sub(1 + usize::from(image)),
@@ -1421,7 +1433,6 @@ impl<'a, 'c> Parser<'a, 'c> {
             && let Some((mut t, end, parts)) = self.inline_link(after + 1)
         {
             self.pos = end;
-            self.brackets[opener].inline_link = true;
             self.brackets[opener].parts = parts;
             if let Some(r) = self.ctx.rebase {
                 t.url = r(&t.url, self.ctx.line).into();
@@ -1436,7 +1447,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         let mut brackets = None;
         if self.ext.has(Extension::SpacedReferenceLinks) && b.get(after) != Some(&b'[') {
             let k = scan::skip_spaces_one_newline(b, after);
-            if b.get(k) == Some(&b'[') {
+            // (not brackets that are a citation or a note's reference:
+            // those follow a shortcut reference, as pandoc's markdown)
+            if b.get(k) == Some(&b'[')
+                && !scan::scan_link_label(b, k).is_some_and(|(ls, le, _)| self.cite_or_note(ls, le))
+            {
                 at = k;
             }
         }
@@ -1490,6 +1505,29 @@ impl<'a, 'c> Parser<'a, 'c> {
         ))
     }
 
+    /// Is the text of brackets, `s[ls..le]`, a note's reference (`^...`)
+    /// or does it hold a citation's key (`@key` not after a word)?
+    fn cite_or_note(&mut self, ls: usize, le: usize) -> bool {
+        let s = self.s;
+        let t = &s[ls..le];
+        if t.starts_with('^') && self.ext.has(Extension::Footnotes) {
+            return true;
+        }
+        self.ext.has(Extension::Citations)
+            && t.match_indices('@').any(|(k, _)| {
+                !crate::cite::after_word(t[..k].chars().next_back())
+                    && self.cite_key(ls + k).is_some()
+            })
+    }
+
+    /// `cite::key` at `pos`, braced keys' ends found once for the text.
+    fn cite_key(&mut self, pos: usize) -> Option<(bool, String, usize)> {
+        let ends = self
+            .brace_ends
+            .get_or_insert_with(|| crate::cite::brace_ends(self.s));
+        crate::cite::key_with(self.s, pos, &|i| ends.get(&i).copied())
+    }
+
     /// An inline link's `(destination "title")`, from just after the `(`:
     /// the target, the end, and where its parts are.
     fn inline_link(&self, i: usize) -> Option<(Target, usize, LinkParts)> {
@@ -1504,13 +1542,22 @@ impl<'a, 'c> Parser<'a, 'c> {
         } else {
             let (ds, de, dend) = scan::scan_link_destination(b, i)?;
             parts.dest = Some((i, dend));
-            (scan::unescape(&self.s[ds..de]), dend)
+            (
+                scan::unescape_with(
+                    &self.s[ds..de],
+                    self.ext.has(Extension::AllSymbolsEscapable),
+                ),
+                dend,
+            )
         };
         let k = skip_ws(b, j);
         let mut title = String::new();
         if k > j {
             if let Some((ts, te, tend)) = scan::scan_link_title(b, k) {
-                title = scan::title_text(&self.s[ts..te]);
+                title = scan::title_text(
+                    &self.s[ts..te],
+                    self.ext.has(Extension::AllSymbolsEscapable),
+                );
                 parts.title = Some((k, tend));
                 j = skip_ws(b, tend);
             } else {
@@ -1581,6 +1628,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         match scan::scan_entity(self.b, self.pos) {
             Some((t, n)) => {
                 self.pos += n;
+                // (in citations' brackets, a `;` that separates nothing)
+                let t = match t.as_ref() {
+                    ";" if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.into(),
+                    _ => t,
+                };
                 self.toks.push(Tok::Entity(t));
                 self.atom(self.pos - n, self.pos, SpanKind::Entity);
             }
@@ -2336,7 +2388,6 @@ impl<'a, 'c> Parser<'a, 'c> {
     // ------------------------------------------------------------ build
 
     fn build(self) -> Vec<Inline> {
-        let pfm = self.ext.is_pfm();
         let short = self.ext.has(Extension::ShortSubsuperscripts);
         let smart_x = self.ext.has(Extension::SmartX) && self.ext.has(Extension::Smart);
         let Parser {
@@ -2396,6 +2447,12 @@ impl<'a, 'c> Parser<'a, 'c> {
                     }
                 }
                 Tok::Open(i) => {
+                    // `![a]{.x}`: the `!` is text before the span
+                    if brackets[i].image
+                        && matches!(brackets[i].result, Some(BracketResult::Span(_)))
+                    {
+                        b.emit_one(Inline::Str("!".into()));
+                    }
                     if brackets[i].result.is_some()
                         && (b.flat > 0 || b.stack.len() >= MAX_INLINE_NESTING)
                     {
@@ -2417,21 +2474,11 @@ impl<'a, 'c> Parser<'a, 'c> {
                 Tok::Close(i) => {
                     let content = b.close();
                     let x = match brackets[i].result.take() {
-                        Some(BracketResult::Link(target, a)) => {
-                            let mut attr = attrs::to_attr(&a);
-                            // (marked for the note numbers, which take the
-                            // mark off: see `cite::INLINE_LINK`)
-                            if pfm && brackets[i].inline_link && self.ext.has(Extension::Citations)
-                            {
-                                attr.attributes
-                                    .push((crate::cite::INLINE_LINK.into(), "".into()));
-                            }
-                            Inline::Link(Box::new(Link {
-                                attr,
-                                content,
-                                target,
-                            }))
-                        }
+                        Some(BracketResult::Link(target, a)) => Inline::Link(Box::new(Link {
+                            attr: attrs::to_attr(&a),
+                            content,
+                            target,
+                        })),
                         Some(BracketResult::Image(target, a)) => Inline::Image(Box::new(Image {
                             attr: attrs::to_attr(&a),
                             content,
@@ -2506,6 +2553,8 @@ impl Bracket {
                 }
             }
             Some(BracketResult::Span(_)) => {
+                // (after an image's `!`, which is text)
+                let open = open + usize::from(self.image);
                 put(open, end, SpanKind::Span, 0);
                 put(open, text, SpanKind::LinkMarker, 1);
                 put(close, close + 1, SpanKind::LinkMarker, 1);

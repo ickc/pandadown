@@ -441,6 +441,99 @@
    "example": 6,
    "line": 106,
    "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n#. not this\n#) nor this\n(#) nor this\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "as": "text\n\\#. not this\n\\#) nor this\n(#) nor this\n",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "(#)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n#. not this\n#) nor this\n(#) nor this</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 125,
+   "section": "Off (pandoc's markdown's dialect)",
    "markdown": "text\n\n- a list\n\n# heading\n- another\n\n```\ncode\n```\n1. and another\n",
    "format": "pfm-lists_without_preceding_blankline",
    "ast": {
@@ -568,8 +661,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 7,
-   "line": 135,
+   "example": 8,
+   "line": 154,
    "section": "Off (pandoc's markdown's dialect)",
    "markdown": "- a\n  - sub\n  1. ordered sub\n- b\n  text\n  - c\n  - d\n\n> quote\n> - not a list\n",
    "format": "pfm-lists_without_preceding_blankline",
@@ -741,8 +834,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 8,
-   "line": 170,
+   "example": 9,
+   "line": 189,
    "section": "Off (pandoc's markdown's dialect)",
    "markdown": "- a\nb\n- c\n",
    "format": "pfm-lists_without_preceding_blankline",
@@ -795,8 +888,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 9,
-   "line": 184,
+   "example": 10,
+   "line": 203,
    "section": "Off (pandoc's markdown's dialect)",
    "markdown": "text\n   - indented\n\nother\n-\n",
    "format": "pfm-lists_without_preceding_blankline",
@@ -855,8 +948,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 10,
-   "line": 198,
+   "example": 11,
+   "line": 217,
    "section": "Off (pandoc's markdown's dialect)",
    "markdown": "text\n- a list\n\ntext\n1. another\n\n> quote\n> - a list\n",
    "format": "pfm",
@@ -980,8 +1073,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 11,
-   "line": 226,
+   "example": 12,
+   "line": 245,
    "section": "Off (pandoc's markdown's dialect)",
    "markdown": "text\n2. not a list\n",
    "format": "pfm",

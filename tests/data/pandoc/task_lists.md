@@ -2,28 +2,40 @@
 
 `task_lists` (on in pfm) reads a bullet or ordered list item that begins
 with `[ ]`, `[x]` or `[X]` and a space as a task, as commonmark_x does
-(`../ext/task_lists.md`): a box (☐, ☒) instead, in a list of task items.
-(pandoc's markdown reads the box from the item's text after parsing, in
-any list and in a definition, and task items and others make one list:
-commonmark_x's dialect against it.) The expected outputs are `pandoc -f
-commonmark_x`'s.
+(`../ext/task_lists.md`): a box (☐, ☒) instead. (pandoc's markdown reads
+the box from the item's text after parsing, in any list and in a
+definition: commonmark_x's dialect against it.) The expected outputs are
+`pandoc -f commonmark_x`'s.
 
-```````````````````````````````` example checked
+Task items and plain items are one list, as GFM's spec has it (a task
+list item is a list item) and cmark-gfm reads it; pandoc's commonmark_x
+starts a new list where a task item meets a plain one, and its markdown
+keeps one list (DEVIATIONS.md, 59):
+
+```````````````````````````````` example deviation 59 oracle=markdown
 - [ ] a
 - [x] b
 - c
+- [ ] d
+.
+<ul>
+<li><label><input type="checkbox" />a</label></li>
+<li><label><input type="checkbox" checked="" />b</label></li>
+<li>c</li>
+<li><label><input type="checkbox" />d</label></li>
+</ul>
+.
+- [ ] a
+- [x] b
+- c
+- [ ] d
+````````````````````````````````
 
+```````````````````````````````` example
 1. [X] d
 2. [ ]
 3. [ ]e
 .
-<ul class="task-list">
-<li><label><input type="checkbox" />a</label></li>
-<li><label><input type="checkbox" checked="" />b</label></li>
-</ul>
-<ul>
-<li>c</li>
-</ul>
 <ol type="1">
 <li>[X] d</li>
 <li>[ ]</li>
@@ -43,20 +55,23 @@ An escaped bracket is text, as everywhere in CommonMark: no box.
 
 ### Boxes in ordered lists too
 
-```````````````````````````````` example checked
+```````````````````````````````` example deviation 59 oracle=markdown
 - [ ] a
 - [x] b
 - [X] c
 - [y] d
 .
-<ul class="task-list">
+<ul>
 <li><label><input type="checkbox" />a</label></li>
 <li><label><input type="checkbox" checked="" />b</label></li>
 <li><label><input type="checkbox" checked="" />c</label></li>
-</ul>
-<ul>
 <li>[y] d</li>
 </ul>
+.
+- [ ] a
+- [x] b
+- [X] c
+- [y] d
 ````````````````````````````````
 
 ```````````````````````````````` example

@@ -297,6 +297,9 @@ struct Parser<'a> {
     /// reference definitions, and whether the text after them can no
     /// longer be one
     refdef_cache: std::cell::Cell<(usize, usize, bool)>,
+    /// abbreviations (pfm): the paragraph at the tip, and where in its
+    /// text each line that was indented begins (a definition is not)
+    indented_lines: (usize, Vec<usize>),
 }
 
 /// A line block's line: `|` and a space, or `|` alone.
@@ -467,6 +470,7 @@ fn parse_blocks_with(
         colon_cache: (usize::MAX, 0, 0, false),
         eof_unterminated: false,
         refdef_cache: std::cell::Cell::new((usize::MAX, 0, false)),
+        indented_lines: (usize::MAX, Vec::new()),
         rec: record.then(|| {
             let mut r = Box::<BlockRec>::default();
             r.node(0, 0);
@@ -753,8 +757,31 @@ impl<'a> Parser<'a> {
                 self.nodes[tip].content.push(' ');
             }
         }
-        let from = self.offset;
+        let mut from = self.offset;
+        // ignore_line_breaks: a paragraph's line that is indented keeps a
+        // space of it, which the line ending leaves (as pandoc's markdown)
+        if self.ext.has(Extension::IgnoreLineBreaks)
+            && matches!(self.nodes[tip].kind, Kind::Paragraph)
+            && self.nodes[tip].lines > 0
+            && self.indent > 0
+            && from == self.next_nonspace
+            && from > 0
+            && matches!(self.line.as_bytes()[from - 1], b' ' | b'\t')
+        {
+            from -= 1;
+        }
         let rest = &self.line[from..];
+        if self.ext.is_pfm()
+            && self.ext.has(Extension::Abbreviations)
+            && matches!(self.nodes[tip].kind, Kind::Paragraph)
+        {
+            if self.indented_lines.0 != tip {
+                self.indented_lines = (tip, Vec::new());
+            }
+            if self.indent > 0 {
+                self.indented_lines.1.push(self.nodes[tip].content.len());
+            }
+        }
         if let Some(r) = &mut self.rec {
             let at = self.line_start + from;
             r.pieces[tip].push(self.nodes[tip].content.len(), at, true);
@@ -1046,14 +1073,33 @@ impl<'a> Parser<'a> {
         }
         let mut pos = if known { at } else { 0 };
         let mut last = pos;
-        while c.as_bytes().get(pos) == Some(&b'[') {
-            match parse_reference(&c[pos..], self.ext) {
-                Some((_, _, len, _)) => {
-                    last = pos;
-                    pos += len;
+        let mmd = self.ext.has(Extension::MmdLinkAttributes);
+        loop {
+            if c.as_bytes().get(pos) == Some(&b'[') {
+                match parse_reference(&c[pos..], self.ext) {
+                    Some((_, _, len, _)) => {
+                        // (one whose last line is mmd_link_attributes' pairs
+                        // takes no title after: not read again, so that many
+                        // such lines stay linear)
+                        let def = c[pos..pos + len].trim_end_matches(['\n', '\r']);
+                        let more = def.rfind('\n').is_some_and(|k| pairs_line(&def[k + 1..]));
+                        last = if mmd && more { pos + len } else { pos };
+                        pos += len;
+                        continue;
+                    }
+                    None => break,
                 }
-                None => break,
             }
+            // more pairs after a definition read before (see above)
+            if mmd && pos > 0 && pos == last {
+                let line_end = c[pos..].find('\n').map_or(c.len(), |k| pos + k + 1);
+                if pairs_line(c[pos..line_end].trim_end_matches(['\n', '\r'])) {
+                    pos = line_end;
+                    last = pos;
+                    continue;
+                }
+            }
+            break;
         }
         let rest = &c[pos..];
         let only = pos > 0
@@ -1341,11 +1387,11 @@ impl<'a> Parser<'a> {
                 }
             }
             Kind::LineBlock => {
-                // another `| ` line, or one that goes on the last
+                // another `| ` line, or one that goes on the last: one
+                // that begins with a space or a tab, even a line of only
+                // spaces (as pandoc's markdown; an empty line ends it)
                 let rest = &self.line[self.offset.min(self.line.len())..];
-                if self.blank && !rest.starts_with('|') {
-                    Continue::NotMatched
-                } else if line_block_line(rest) || rest.starts_with(' ') && !self.blank {
+                if line_block_line(rest) || rest.starts_with([' ', '\t']) {
                     Continue::Matched
                 } else {
                     Continue::NotMatched
@@ -1554,7 +1600,7 @@ impl<'a> Parser<'a> {
                 self.advance_offset(level, false);
                 self.close_unmatched_blocks();
                 let rest = &self.line[self.offset..];
-                let content = atx_content(rest);
+                let content = atx_content(rest, self.ext.has(Extension::AllSymbolsEscapable));
                 let id = self.add_child(Kind::Heading { level: level as u8 });
                 self.nodes[id].content = content.to_owned();
                 if self.rec.is_some() {
@@ -1775,8 +1821,10 @@ impl<'a> Parser<'a> {
                     *start = n;
                 }
             }
+            // (task items and plain ones are one list: GFM's spec,
+            // DEVIATIONS.md, 59)
             let tip_matches = match &self.nodes[self.tip].kind {
-                Kind::List(l) => !l.task && l.ty_matches(&data),
+                Kind::List(l) => l.ty_matches(&data),
                 _ => false,
             };
             if !tip_matches {
@@ -2079,7 +2127,7 @@ impl<'a> Parser<'a> {
         };
         self.close_unmatched_blocks();
         let tip_matches = match &self.nodes[self.tip].kind {
-            Kind::List(l) => l.task && l.ty_matches(&data),
+            Kind::List(l) => l.ty_matches(&data),
             _ => false,
         };
         if !tip_matches {
@@ -2227,14 +2275,22 @@ impl<'a> Parser<'a> {
         match &self.nodes[n].kind {
             Kind::Paragraph => {
                 let mut content = std::mem::take(&mut self.nodes[n].content);
-                // abbreviations: definition lines at the start go
+                // abbreviations: definitions at the start go (each on a
+                // line that is not indented)
                 if self.ext.is_pfm() && self.ext.has(Extension::Abbreviations) {
-                    while abbreviation(&content) {
-                        let cut = content.find('\n').map_or(content.len(), |k| k + 1);
-                        content.drain(..cut);
-                        if let Some(r) = &mut self.rec {
-                            r.cut[n] += cut;
-                        }
+                    let indented = match self.indented_lines.0 == n {
+                        true => std::mem::take(&mut self.indented_lines.1),
+                        false => Vec::new(),
+                    };
+                    let mut cut = 0;
+                    while indented.binary_search(&cut).is_err()
+                        && let Some(len) = abbreviation(&content[cut..])
+                    {
+                        cut += len;
+                    }
+                    content.drain(..cut);
+                    if let Some(r) = &mut self.rec {
+                        r.cut[n] += cut;
                     }
                 }
                 let before = content.len();
@@ -2286,16 +2342,17 @@ impl<'a> Parser<'a> {
                         None => self.nodes[n].content = content,
                     }
                 }
-                // mmd_header_identifiers: `# Heading [id]`
+                // mmd_header_identifiers: `# Heading [id]`; attributes of
+                // its own win (its label then gives no identifier)
                 if self.ext.is_pfm() && self.ext.has(Extension::MmdHeaderIdentifiers) {
                     let text = self.nodes[n].content.trim_end().to_owned();
-                    if let Some(open) = text.strip_suffix(']').and_then(|t| t.rfind('[')) {
+                    if let Some(open) = mmd_label(&text) {
                         let label = &text[open + 1..text.len() - 1];
-                        if !label.contains(['[', ']']) && open > 0 {
-                            let id: String = label.to_lowercase().split_whitespace().collect();
+                        let id: String = label.to_lowercase().split_whitespace().collect();
+                        if !id.is_empty() && self.nodes[n].attrs.is_empty() {
                             self.nodes[n].attrs.push(("id".to_owned(), id));
-                            self.nodes[n].content = text[..open].trim_end().to_owned();
                         }
+                        self.nodes[n].content = text[..open].trim_end().to_owned();
                     }
                 }
             }
@@ -2832,7 +2889,7 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
             ),
         });
     }
-    let parse = |style: Option<NumStyle>, allow_roman_one: bool| -> Option<(ListType, usize)> {
+    let parse = |style: Option<NumStyle>| -> Option<(ListType, usize)> {
         let paren = s.first() == Some(&b'(');
         let start = paren as usize;
         let we = word_end(start);
@@ -2870,17 +2927,13 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
             };
             match style {
                 Some(st) => try_style(st),
+                // a new list: `i` and `I` are roman (commonmark-hs's
+                // fancy_lists spec; DEVIATIONS.md, 54)
                 None => try_style(NumStyle::Decimal)
-                    .or({
-                        if allow_roman_one {
-                            match w {
-                                b"i" => Some((1, NumStyle::LowerRoman)),
-                                b"I" => Some((1, NumStyle::UpperRoman)),
-                                _ => None,
-                            }
-                        } else {
-                            None
-                        }
+                    .or(match w {
+                        b"i" => Some((1, NumStyle::LowerRoman)),
+                        b"I" => Some((1, NumStyle::UpperRoman)),
+                        _ => None,
                     })
                     .or_else(|| try_style(NumStyle::LowerAlpha))
                     .or_else(|| try_style(NumStyle::UpperAlpha))
@@ -2907,12 +2960,12 @@ fn fancy_marker(s: &[u8], parent: Option<&ListType>, hash: bool) -> Option<(List
     };
     // in a list: the same style and delimiter first
     if let Some(ListType::Ordered { style, delim, .. }) = parent
-        && let Some(r @ (ListType::Ordered { delim: d, .. }, _)) = parse(Some(*style), false)
+        && let Some(r @ (ListType::Ordered { delim: d, .. }, _)) = parse(Some(*style))
         && d == *delim
     {
         return Some(r);
     }
-    parse(None, parent.is_none())
+    parse(None)
 }
 
 fn is_thematic_break(s: &[u8]) -> bool {
@@ -2933,16 +2986,49 @@ fn is_thematic_break(s: &[u8]) -> bool {
     n >= 3
 }
 
-/// The text of an ATX heading, without its closing sequence.
-fn atx_content(s: &str) -> &str {
-    let t = s.trim_matches(|c| c == ' ' || c == '\t');
+/// mmd_header_identifiers: where the `[label]` at the end of a heading's
+/// text begins. Its brackets are not escaped, nor right after another `]`
+/// (`[a][b]` is a reference); in it, only escaped brackets.
+fn mmd_label(text: &str) -> Option<usize> {
+    let b = text.as_bytes();
+    let escaped = |i: usize| b[..i].iter().rev().take_while(|&&c| c == b'\\').count() % 2 == 1;
+    let close = b
+        .len()
+        .checked_sub(1)
+        .filter(|&i| b[i] == b']' && !escaped(i))?;
+    let mut i = close;
+    while i > 0 {
+        i -= 1;
+        match b[i] {
+            b'[' | b']' if escaped(i) => {}
+            b'[' => return (i == 0 || b[i - 1] != b']').then_some(i),
+            b']' => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The text of an ATX heading, without its closing sequence; with
+/// all_symbols_escapable (`all`), an escaped space at its end stays.
+fn atx_content(s: &str, all: bool) -> &str {
+    let trim_end = |x: &'_ str| -> usize {
+        let e = x.trim_end_matches([' ', '\t']).len();
+        let slashes = e - x[..e].trim_end_matches('\\').len();
+        match all && x[e..].starts_with(' ') && slashes % 2 == 1 {
+            true => e + 1,
+            false => e,
+        }
+    };
+    let s = s.trim_start_matches([' ', '\t']);
+    let t = &s[..trim_end(s)];
     // a closing sequence of #s, preceded by a space (or the whole content)
     let without = t.trim_end_matches('#');
     if without.is_empty() {
         return "";
     }
     if without.len() < t.len() && without.ends_with([' ', '\t']) {
-        return without.trim_end_matches([' ', '\t']);
+        return &without[..trim_end(without)];
     }
     t
 }
@@ -3192,23 +3278,42 @@ pub(crate) fn pipe_dividers(s: &str) -> Option<(Vec<Align>, Vec<usize>)> {
 }
 
 /// An abbreviation's definition (PHP Markdown Extra's, which pandoc reads
-/// and drops): `*[label]: text`.
-fn abbreviation(s: &str) -> bool {
-    s.strip_prefix('*').is_some_and(|r| {
-        scan::scan_link_label(r.as_bytes(), 0)
-            .is_some_and(|(_, _, e)| r.as_bytes().get(e) == Some(&b':'))
-    })
+/// and drops) at the start of `s`: `*[label]: text`, to the end of its
+/// line; its length. The label's brackets balance (a backslash escapes
+/// one), and it may go over lines.
+fn abbreviation(s: &str) -> Option<usize> {
+    let b = s.as_bytes();
+    if !b.starts_with(b"*[") {
+        return None;
+    }
+    let mut depth = 0usize;
+    let mut i = 2;
+    loop {
+        match b.get(i)? {
+            b'\\' => i += 1,
+            b'[' => depth += 1,
+            b']' if depth == 0 => break,
+            b']' => depth -= 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    if b.get(i + 1) != Some(&b':') {
+        return None;
+    }
+    Some(s[i..].find('\n').map_or(s.len(), |k| i + k + 1))
 }
 
 /// A `key=value` pair after spaces at `i` (MultiMarkdown's link
-/// attributes): the pair and where it ends.
-fn key_value(s: &str, mut i: usize) -> Option<((String, String), usize)> {
+/// attributes; with `first`, the spaces may be none): the pair and where
+/// it ends.
+fn key_value(s: &str, mut i: usize, first: bool) -> Option<((String, String), usize)> {
     let b = s.as_bytes();
     let s0 = i;
     while i < b.len() && is_space_or_tab(b[i]) {
         i += 1;
     }
-    if i == s0 {
+    if i == s0 && !first {
         return None;
     }
     let ks = i;
@@ -3235,6 +3340,17 @@ fn key_value(s: &str, mut i: usize) -> Option<((String, String), usize)> {
         }
     };
     Some(((key, s[vs..ve].to_owned()), end))
+}
+
+/// Is `line` only mmd_link_attributes' `key=value` pairs?
+fn pairs_line(line: &str) -> bool {
+    let mut j = 0;
+    let mut any = false;
+    while let Some((_, e)) = key_value(line, j, !any) {
+        any = true;
+        j = e;
+    }
+    any && line[j..].bytes().all(is_space_or_tab)
 }
 
 /// A link reference definition at the start of `s`: (normalized label,
@@ -3279,7 +3395,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         }
         // mmd_link_attributes: `key=value` pairs
         if ext.has(Extension::MmdLinkAttributes) {
-            while let Some((kv, end)) = key_value(s, j) {
+            while let Some((kv, end)) = key_value(s, j, false) {
                 a.push(kv);
                 j = end;
             }
@@ -3298,16 +3414,35 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title_raw = Some((i, tend));
         found = Some(r);
     }
-    let (end, a) = match found {
+    let (end, mut a) = match found {
         Some(r) => r,
         None => with_attrs(dest_end)?,
     };
-    let mut end = end;
-    if end < b.len() {
-        if b[end] == b'\r' && b.get(end + 1) == Some(&b'\n') {
+    let past_line_end = |mut end: usize| {
+        if end < b.len() {
+            if b[end] == b'\r' && b.get(end + 1) == Some(&b'\n') {
+                end += 1;
+            }
             end += 1;
         }
-        end += 1;
+        end
+    };
+    let mut end = past_line_end(end);
+    // mmd_link_attributes: the lines after it that are only `key=value`
+    // pairs are its too; a line that begins with pairs and goes on with
+    // something else makes it no definition (as pandoc's markdown)
+    while ext.has(Extension::MmdLinkAttributes) && end < b.len() {
+        let mut j = end;
+        let mut pairs = Vec::new();
+        while let Some((kv, e)) = key_value(s, j, pairs.is_empty()) {
+            pairs.push(kv);
+            j = e;
+        }
+        if pairs.is_empty() {
+            break;
+        }
+        a.extend(pairs);
+        end = past_line_end(at_line_end(j)?);
     }
     let label = scan::normalize_label(&s[ls..le]);
     if label.is_empty() {
@@ -3320,9 +3455,10 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title: title_raw,
         end: s[..end].trim_end_matches([' ', '\t', '\n', '\r']).len(),
     };
-    let url = scan::unescape(&s[ds..de]);
+    let all = ext.has(Extension::AllSymbolsEscapable);
+    let url = scan::unescape_with(&s[ds..de], all);
     let title = title
-        .map(|(a, b)| scan::title_text(&s[a..b]))
+        .map(|(a, b)| scan::title_text(&s[a..b], all))
         .unwrap_or_default();
     Some((
         label,

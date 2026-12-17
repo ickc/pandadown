@@ -51,8 +51,6 @@ Not here:
 - **The HTML writer** on ASTs pandoc's writer gets wrong (DESIGN.md, "The
   HTML writer on any AST", `tests/html_writer_known.txt`), but for the
   macro definitions of 35, a choice about pfm's own documents.
-- **Citations' note numbers** around an inline link, which a later change
-  decides (DESIGN.md, "Citations: implemented"); but 49.
 - **Bugs**: pandadown's issues labelled `bug`, each with its closing
   condition.
 
@@ -76,7 +74,7 @@ reads it as pfm does), not an entry:
   spaces, task lists, a backslash at a block's end, reference
   definitions (titles over lines, a space before the title), metadata
   strings read as commonmark_x reads them, where a metadata block may
-  be.
+  be in a file (in several files: entry 26).
   markdown's four dialect extensions switch the paragraph rules and
   escapes back (`pfm+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable`).
 - **commonmark_x's AST conventions** (DESIGN.md, "The AST conventions"):
@@ -386,22 +384,22 @@ reads it as pfm does), not an entry:
   tables.
 - **Examples:** `tests/deviations.rs`.
 
-## 26. Withdrawn: A YAML metadata block only at the top
+## 26. A YAML metadata block at the top of each file, and nowhere else
 
 - **Formats:** pfm.
-- **pandadown:** a `---` block after the document's first line is a
-  thematic break and what follows.
-- **pandoc:** its markdown reads a metadata block anywhere.
-- **Why:** decided by Claude under the reading rule, 2026-12-16, Kolen's
-  to overrule: commonmark_x's reading of the extension, which pfm keeps
-  (`tests/data/pandoc/EXTENSIONS.md` records markdown's); a `---` line in
-  prose never turns into metadata; none of the private corpus's 974 files
-  has a block below the top that pandoc reads.
-- **Withdrawn:** 2026-12-16, with pfm's base (Kolen, 2026-12-16): pfm
-  reads commonmark_x's here, and pandoc's commonmark_x reads the same;
-  against pandoc's markdown it is of the class commonmark_x's dialect
-  ("pfm against pandoc's markdown", above).
-- **Examples:** none: withdrawn.
+- **pandadown:** a metadata block is read at the start of each input file
+  (`pandadown a.md b.md`; text from stdin is one file), a later file's
+  keys replacing an earlier one's; a `---` block after a file's first
+  line is a thematic break and what follows.
+- **pandoc:** its markdown reads a metadata block anywhere (after a blank
+  line), so at the top of each file too, merged the same way; its
+  commonmark_x reads one only at the top of the first file.
+- **Why:** Kolen, 2026-12-16: the top of each file, as several files
+  given to pandoc are read; a `---` line in prose never turns into
+  metadata. (From 2026-12-16 to 2026-12-17 this entry was withdrawn, pfm
+  reading commonmark_x's: the top of the first file only.) None of the
+  private corpus's 974 files has a block below the top that pandoc reads.
+- **Examples:** `tests/deviations.rs`.
 
 ## 27. Withdrawn: A link destination with spaces needs angle brackets
 
@@ -423,7 +421,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads a citation and text.
 - **Why:** the reading rule (the spec reads definitions before any
   inline); Kolen, 2026-10-02.
-- **Examples:** pfm.citations:40.
+- **Examples:** pfm.citations:41.
 
 ## 29. Withdrawn: Attributes as CommonMark's attributes spec writes them
 
@@ -488,7 +486,7 @@ reads it as pfm does), not an entry:
   border right after a mark.
 - **Why:** Unicode's combining marks follow their base (DESIGN.md,
   "Upstream issues", 1).
-- **Examples:** pfm.grid_tables:7.
+- **Examples:** pfm.grid_tables:8.
 
 ## 34. An inline note after a superscript's opener
 
@@ -507,7 +505,7 @@ reads it as pfm does), not an entry:
   The AST is pandoc's (`-latex_macros`: nothing expanded).
 - **pandoc:** drops raw TeX from HTML.
 - **Why:** Kolen, 2026-10-02 (math is left to its renderer).
-- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.latex_macros:3, pfm.latex_macros:4, pfm.latex_macros:5, pfm.raw_tex:16.
+- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.latex_macros:3, pfm.latex_macros:4, pfm.latex_macros:5, pfm.raw_tex:18.
 
 ## 36. Withdrawn: A run of backticks in a pipe table's row is a code span or text, whole
 
@@ -526,12 +524,12 @@ reads it as pfm does), not an entry:
 
 - **Formats:** pfm.
 - **pandadown:** an environment that is not math, or a command pandoc
-  knows as a block (`\section`, `\item`), in a paragraph's text is raw
-  TeX in the text.
+  knows as a block (`\section`, `\item`, `\rule`, `\hrule`), in a
+  paragraph's text is raw TeX in the text.
 - **pandoc:** splits the paragraph there, and ends a raw block after such
   a command with text after it on the line.
 - **Why:** CommonMark's way (blocks first).
-- **Examples:** pfm.raw_tex:21, pfm.raw_tex:22.
+- **Examples:** pfm.raw_tex:23, pfm.raw_tex:24.
 
 ## 38. Raw TeX does not cross a blank line
 
@@ -542,7 +540,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads the group, or the command's argument, over the blank
   line, so the paragraph goes on.
 - **Why:** CommonMark's way (blocks first).
-- **Examples:** pfm.raw_tex:23, `tests/deviations.rs`.
+- **Examples:** pfm.raw_tex:25, `tests/deviations.rs`.
 
 ## 39. Withdrawn: Dashes as CommonMark's smart spec splits them
 
@@ -741,6 +739,109 @@ reads it as pfm does), not an entry:
   before 2026-12-16).
 - **Examples:** `tests/deviations.rs`.
 
+## 54. A new list's `i.` or `I.` is roman, after another list too
+
+- **Formats:** commonmark_x and pfm (fancy_lists).
+- **pandadown:** `1. a`, then `i. b`: a decimal list, then a roman one
+  (`i` is 1); so after a bullet list, or a list of another delimiter.
+- **pandoc:** its commonmark_x reads `i.` as roman only where no list is
+  just before it; after one, it is the ninth letter (`9 , LowerAlpha`).
+  Its markdown reads roman, as pandadown.
+- **Why:** the spec (commonmark-hs's fancy_lists spec: where an item does
+  not go on a list, "we prefer to interpret `i.` and `I.` as Roman
+  numerals"); decided by Claude under the reading rule, 2026-12-17,
+  Kolen's to overrule (ickc/pandadown#88).
+- **Examples:** `tests/deviations.rs`.
+
+## 55. An abbreviation's definition is a block, as a link reference definition
+
+- **Formats:** pfm (abbreviations).
+- **pandadown:** `- x`, `- y`, a blank line, `  *[a]: b`: the definition is a
+  block of the item, after a blank line, so the list is loose (`Para`),
+  as a link reference definition there makes it in commonmark_x.
+- **pandoc:** its markdown drops the definition and keeps the list tight
+  (`Plain`).
+- **Why:** CommonMark's way (a list is loose where an item's blocks have
+  a blank line between them, and a definition is a block, as a link
+  reference definition is); decided by Claude under the reading rule,
+  2026-12-17, Kolen's to overrule (ickc/pandadown#79).
+- **Examples:** pfm.abbreviations:7.
+
+## 56. A reference link's text holds no link, with spaced_reference_links too
+
+- **Formats:** pfm (spaced_reference_links).
+- **pandadown:** `[a [b] c] [r]`, with `[b]` and `[r]` defined: `[a `, a
+  link `b`, `c] `, a link `r`, as `[a [b] c][r]` reads without the space.
+- **pandoc:** its markdown makes one link, text `a [b] c`, to `r`'s
+  destination (and so for `[a [b] c][r]`).
+- **Why:** CommonMark's way (links are read from the innermost brackets,
+  and a link holds no link: spec, "Links"); the space changes nothing
+  of that. Decided by Claude under the reading rule, 2026-12-17, Kolen's
+  to overrule (ickc/pandadown#85).
+- **Examples:** pfm.spaced_reference_links:6.
+
+## 57. A line that begins with `#` and is no heading ends no paragraph
+
+- **Formats:** pfm (fancy_lists' `#` items).
+- **pandadown:** `text`, then `#. a`, with lists_without_preceding_blankline
+  off: one paragraph, as for any list marker; `#. a`, then `#.b`: the
+  item's paragraph goes on (a lazy line).
+- **pandoc:** its markdown with blank_before_header off (pfm's dialect)
+  ends a paragraph at any line that begins with `#`, heading or not: the
+  text before is a `Plain`, then the list (`#.` or `#)` interrupts it),
+  or a paragraph of `#.b`.
+- **Why:** the spec (only an ATX heading interrupts a paragraph; pandoc's
+  commonmark_x reads `text`, `#b` as one paragraph, as pfm). pandoc's
+  reading looks like an accident of its parser (a `Plain` where a
+  paragraph's text was). Decided by Claude under the reading rule,
+  2026-12-17, Kolen's to overrule. Where the line is CommonMark's syntax
+  (`text`, then `#b`), the difference is commonmark_x's dialect, not this
+  entry.
+- **Examples:** pfm.fancy_lists:8, pfm.lists_without_preceding_blankline:6.
+
+## 58. Citations in an inline link's text count for the note numbers after it
+
+- **Formats:** pfm (citations).
+- **pandadown:** citations and notes are numbered in document order
+  everywhere: in `[x @a](u) @b`, `@a` is 1 and `@b` 2, as with a
+  reference link (`[x @a][r] @b`).
+- **pandoc:** its markdown numbers `@b` 1: after an inline link, the count
+  is what it was before the link (what was counted in its text is
+  forgotten); after a reference link it goes on.
+- **Why:** Kolen, 2026-12-16: one rule, document order. pandoc's reading
+  looks like an accident of its parser (an inline link's text is read
+  again, and the count with it, where a reference link's is not), and
+  the AST does not say which kind a link was, so a writer could not give
+  pandoc's numbers back.
+- **Examples:** pfm.citations:23, pfm.citations:25, pfm.citations:44.
+
+## 59. Task items and plain items are one list
+
+- **Formats:** pfm, commonmark_x, gfm (task_lists).
+- **pandadown:** `- [ ] a`, `- b`, `- [x] c` is one bullet list of
+  three items, the first and last with a box.
+- **pandoc:** its commonmark_x and gfm start a new list wherever a task
+  item meets a plain one (three lists here); its markdown keeps one list.
+- **Why:** GFM's spec: "a task list item" is a list item whose paragraph
+  begins with a task list item marker, so it continues a list as any
+  item does, and cmark-gfm reads one list. commonmark-hs contradicts the
+  spec, so the reading rule takes the spec (Claude's call, 2026-12-17).
+- **Examples:** pfm.task_lists:1, pfm.task_lists:4, `tests/deviations.rs`.
+
+## 60. siunitx's last argument without braces is one argument
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** `\SI`, `\qty`, `\SIrange` and `\qtyrange` take one
+  argument last, a brace group or else one token or command, as any
+  command does: in `a \SI{1}\metre b`, the raw TeX is `\SI{1}\metre `,
+  and `b` is text.
+- **pandoc:** its markdown reads the rest of the line into the raw TeX
+  there (`\SI{1}\metre b`).
+- **Why:** an accident of its LaTeX reader (the unit read as text to the
+  end), which no LaTeX does; braces, which siunitx's manual uses, read
+  the same in both.
+- **Examples:** `tests/deviations.rs`.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -748,27 +849,24 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53), pfm's
-own extensions, and one open fault not yet filed (`cell-ids`: a heading
-in a grid table's cell gets no identifier). The issues that had classes
-(#59, #64, #65, #66) read as commonmark_x now: #65 as pandoc's markdown
-too, the others as commonmark_x's dialect. What fits none is
-unexplained, and fails. On seeds 1, 2 and
-3 (3,000 documents each, 2026-12-16, after the change of base): 27, 15
-and 24 differ (85, 77 and 87 before it, mostly dashes and quotes, now
-commonmark_x's):
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58), and
+pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
+and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
+What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
+documents each, 2026-12-17, after the reader's fixes; the documents are
+spliced from the specs' inputs, so they changed with the specs): 17, 22
+and 25 differ:
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 13 | 3 | 10 |
-| alerts | 11 | 8 | 4 |
-| emoji | 1 | 1 | 5 |
-| 6 a tag after a line of text | | | 3 |
-| 38 raw TeX over a blank line | 1 | 1 | |
-| 49 a note reference with no note | | 1 | 1 |
-| 50 a `*` or `_` in a citation's brackets | 1 | | |
-| 53 no lazy lines after a line block or raw TeX | 1 | | 1 |
-| cell-ids | | 1 | |
+| commonmark_x's dialect | 9 | 8 | 10 |
+| alerts | 4 | 1 | 5 |
+| emoji | 2 | 4 | 4 |
+| 33 a character of no width in a grid table | | | 1 |
+| 38 raw TeX over a blank line | | 1 | |
+| 49 a note reference with no note | | 1 | |
+| 53 no lazy lines after a line block or raw TeX | | 3 | 1 |
+| 58 citations in an inline link's text | 2 | 4 | 4 |
 | unexplained | 0 | 0 | 0 |
 
 `scripts/difftest.py --formats pfm --against commonmark_x` holds pfm
@@ -777,9 +875,14 @@ syntax (pfm with markdown's extensions that commonmark_x lacks off,
 pandoc's identifiers kept: gen_expected.py's commonmark_x oracle; the
 entries above that are commonmark_x's skipped by their patterns, and
 pandoc's `#.` items, which pfm keeps). On seeds 1, 2 and 3: 0 of 3,000
-differ each.
+differ each (2026-12-17).
 
-The private corpus (974 files, 2026-12-16): 499 differ from pandoc's
+The private corpus (974 files, 2026-12-17, after the reader's fixes):
+477 differ, none unexplained: the AST conventions in 355 (346 nothing
+else), commonmark_x's dialect in 126 (101 nothing else), smart_x 14,
+attributes 6, 58 in 2, 53 1, emoji 1, 25 1.
+
+Before them (2026-12-16): 499 differ from pandoc's
 markdown (70 before the change of base), none unexplained and none
 sorted by hand (before it, 11 were): commonmark_x's AST conventions in
 303 files (293 of them nothing else), commonmark_x's dialect in 202 (172

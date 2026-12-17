@@ -48,6 +48,22 @@ An escaped space is a no-break space wherever text is: in emphasis, in the text 
 <h1 id="g-h">g h</h1>
 ````````````````````````````````
 
+An escaped space at the end of a paragraph or a heading stays, though the spaces at a block's end go; and a link's destination and title escape as text does:
+
+```````````````````````````````` example checked
+a\ 
+
+# b\ 
+
+[c](/u\—v "t\—w") and [d]
+
+[d]: /x\—y "z\—"
+.
+<p>a </p>
+<h1 id="b">b </h1>
+<p><a href="/u—v" title="t—w">c</a> and <a href="/x—y" title="z—">d</a></p>
+````````````````````````````````
+
 A backslash stays a backslash in a code span, an indented or a fenced code block and in math, where nothing is escaped, and in the attribute of raw HTML; in the text between raw HTML's tags it escapes:
 
 ```````````````````````````````` example checked

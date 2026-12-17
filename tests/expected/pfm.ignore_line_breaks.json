@@ -49,6 +49,77 @@
    "example": 2,
    "line": 19,
    "section": "ignore_line_breaks",
+   "markdown": "a \nb\nc\n  d\n中 \n文\n\n> e\n>  f\n",
+   "format": "pfm+ignore_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "bc"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d中"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "文"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "e"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "f"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a bc d中 文</p>\n<blockquote>\n<p>e f</p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 38,
+   "section": "ignore_line_breaks",
    "markdown": "a *b\nc* d [e\nf](/u) ![g\nh](/i)\n\n`j\nk` and $l\nm$\n\n> n\n> o\n\n- p\n  q\n",
    "format": "pfm+ignore_line_breaks",
    "ast": {
@@ -205,8 +276,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 3,
-   "line": 48,
+   "example": 4,
+   "line": 67,
    "section": "ignore_line_breaks",
    "markdown": "a\\\nb  \nc\n# d\ne<br>\nf\n",
    "format": "pfm+ignore_line_breaks",
@@ -285,8 +356,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 4,
-   "line": 65,
+   "example": 5,
+   "line": 84,
    "section": "ignore_line_breaks",
    "markdown": "# a\nb\n\n| c | d |\n|---|---|\n| e | f |\n\n```\ng\nh\n```\n\n> i\n> j\n",
    "format": "pfm+ignore_line_breaks",
@@ -528,8 +599,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 5,
-   "line": 106,
+   "example": 6,
+   "line": 125,
    "section": "ignore_line_breaks",
    "markdown": "a\nb\n",
    "format": "pfm",

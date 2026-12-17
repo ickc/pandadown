@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 11,
+   "line": 12,
    "section": "Line blocks (extension)",
    "markdown": "| A heron stood in the shallows\n| Still as a post in the rain.\n|    The fish did not notice\n|        Until it was late\n| And the heron flew off again\n\n| 14 Quay Lane\n| Harbourtown, ZZ 00123\n",
    "format": "pfm",
@@ -272,7 +272,7 @@
   {
    "oracle": "markdown",
    "example": 2,
-   "line": 30,
+   "line": 31,
    "section": "Line blocks (extension)",
    "markdown": "| The Honourable Society of Amateur Lighthouse Keepers Limited,\n  Northern Branch.\n| 14 Quay Lane\n|\n| *Harbourtown*, ZZ 00123\n",
    "format": "pfm",
@@ -416,7 +416,7 @@
   {
    "oracle": "markdown",
    "example": 3,
-   "line": 43,
+   "line": 44,
    "section": "Line blocks (extension)",
    "markdown": "| a | b |\n|---|---|\n\n| a | b |\n\ntext\n| not a line block\n",
    "format": "pfm",
@@ -628,7 +628,7 @@
   {
    "oracle": "markdown",
    "example": 4,
-   "line": 69,
+   "line": 70,
    "section": "Line blocks (extension)",
    "markdown": "|a\n|b\n\n| *a* `b` [c](/u) $d$ \\* &amp; <b>x</b>\n| ![i](/i) and a pipe |\n\ntext\n| not a line\n",
    "format": "pfm",
@@ -851,7 +851,7 @@
   {
    "oracle": "markdown",
    "example": 5,
-   "line": 89,
+   "line": 90,
    "section": "Line blocks (extension)",
    "markdown": "|  indented\n|    more\n|\ttab\n\n| a\n b\n  c\n\td\n   | e\n",
    "format": "pfm",
@@ -940,7 +940,7 @@
   {
    "oracle": "markdown",
    "example": 6,
-   "line": 108,
+   "line": 109,
    "section": "Line blocks (extension)",
    "markdown": "|\n| a\n|\n| b  \n| c\\\n|\n",
    "format": "pfm",
@@ -986,7 +986,73 @@
   {
    "oracle": "markdown",
    "example": 7,
-   "line": 126,
+   "line": 127,
+   "section": "Line blocks (extension)",
+   "markdown": "| a\n \n| b\n\t\n  c\n\n> | d\n>  \n> | e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "c"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "LineBlock",
+        "c": [
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "e"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">a<br />\nb c</div>\n<blockquote>\n<div class=\"line-block\">d<br />\ne</div>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 148,
    "section": "Line blocks (extension)",
    "markdown": "| a\ntext\n\n| b\n# h\n\n| c\n- d\n\n| e\n\n| f\n\n> | g\n> | h\n\n- | i\n  | j\n",
    "format": "pfm",
@@ -1148,8 +1214,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 8,
-   "line": 168,
+   "example": 9,
+   "line": 190,
    "section": "Line blocks (extension)",
    "markdown": "| a\n| b\n",
    "format": "pfm-line_blocks",

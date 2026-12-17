@@ -80,7 +80,7 @@ Within a kind, the order is the order of work.
 | fenced_divs | + | cmx | markdown: a `:::` inside fenced code, raw HTML or `$$` math in the div is that block's text, and a div does not interrupt a paragraph; pfm: commonmark_x's (the `:::` closes the div), but a raw TeX block, whose end is known, keeps it (spec `raw_tex.md`); any fence of three colons closes a div, where pfm, as commonmark-hs's spec, needs one at least as long as the opening (DEVIATIONS.md, 52) |
 | bracketed_spans | + | cmx | markdown: classes `smallcaps`, `ul`, `underline` make `SmallCaps`, `Underline`; pfm: a `Span`, as commonmark_x (native_spans' `<span>` still makes them) |
 | fancy_lists | + | cmx | markdown: `#.` items (pfm reads them, markdown's syntax commonmark_x lacks: spec `fancy_lists.md`); a capital letter followed by `.` needs two spaces; off, pfm reads CommonMark's lists, as commonmark_x |
-| task_lists | + | cmx | markdown: the box read after parsing, in any list and in definitions; pfm: commonmark_x's (list items only) |
+| task_lists | + | cmx | markdown: the box read after parsing, in any list and in definitions; pfm: commonmark_x's (list items only), but task and plain items are one list, as GFM's spec (DEVIATIONS.md, 59) |
 | attributes | + | cmx | commonmark_x's: on any inline (a wrapper span where the AST has no attributes) and as a block attribute line; where it meets pfm's own syntax: spec `attributes.md` |
 | header_attributes | + | cmx | `attributes`, on headings; off with `attributes`, markdown's narrow position |
 | fenced_code_attributes | + | cmx | `attributes`, on fenced code; off with `attributes`, markdown's narrow position |
@@ -95,7 +95,7 @@ Within a kind, the order is the order of work.
 | subscript | + | cmx | |
 | superscript | + | cmx | markdown: no spaces inside (also subscript); pfm follows CommonMark's spec (spaces allowed; a deviation, spec), but not with short_subsuperscripts |
 | tex_math_dollars | + | cmx | markdown: display math over lines is not interrupted by blocks and keeps its indentation; `$` math's text trimmed; pfm: commonmark_x's (math is inline, in its paragraph) |
-| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top; pfm: at the top only, as commonmark_x (DEVIATIONS.md, 26) |
+| yaml_metadata_block | + | cmx | markdown: a block anywhere in the document, not only at the top; commonmark_x: at the top of the first file; pfm: at the top of each file, a later file's keys winning (Kolen, 2026-12-16; DEVIATIONS.md, 26) |
 | alerts | + | cmx | on in pfm, as commonmark_x |
 | ascii_identifiers | - | cmx | |
 | autolink_bare_uris | - | cmx | markdown: the links have the class `uri` or `email`, as autolinks; a scheme or an email address only; pfm: commonmark_x's |

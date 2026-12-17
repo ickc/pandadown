@@ -270,6 +270,55 @@ struct Prepared<'a> {
     parts: Vec<(usize, usize)>,
 }
 
+/// pfm: the metadata blocks at the top of each file after the first
+/// (`opts.sources`), merged into `meta` in order, a later file's key
+/// replacing an earlier one's (as pandoc's markdown). The text with each
+/// block's lines left empty, if there was one.
+#[cfg(feature = "yaml")]
+fn file_metadata(
+    text: &str,
+    body: usize,
+    opts: &Options,
+    meta: &mut panir::Meta,
+) -> Option<String> {
+    // where each line begins
+    let mut starts = vec![0];
+    starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
+    let start = |line: usize| starts.get(line - 1).copied().unwrap_or(text.len());
+    let inner = opts.inner();
+    let parse = |s: &str, unterminated: bool| read(s, &inner, unterminated).blocks;
+    let mut cuts = Vec::new();
+    for (k, file) in opts.sources.iter().enumerate().skip(1) {
+        let from = start(file.first_line.max(1));
+        // (a block ends within its file: an unclosed one is no block)
+        let to = opts
+            .sources
+            .get(k + 1)
+            .map_or(text.len(), |next| start(next.first_line.max(1)));
+        if from < body || from >= to {
+            continue;
+        }
+        if let Some((yaml_text, end)) = yaml::front_matter(&text[from..to])
+            && let Some(m) = yaml::metadata(yaml_text, &parse)
+        {
+            meta.extend(m);
+            cuts.push((from, from + end));
+        }
+    }
+    if cuts.is_empty() {
+        return None;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    for (a, b) in cuts {
+        out.push_str(&text[at..a]);
+        out.extend(std::iter::repeat_n('\n', text[a..b].matches('\n').count()));
+        at = b;
+    }
+    out.push_str(&text[at..]);
+    Some(out)
+}
+
 /// With `unterminated`, the text is a metadata value, read as it is; a
 /// document's last line is ended if the input does not end it.
 fn prepare<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepared<'a> {
@@ -361,6 +410,19 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
                 meta.insert(k, v);
             }
         }
+    }
+    // pfm: a metadata block at the top of each later file too (Kolen,
+    // 2026-12-16), a later file's keys winning, as pandoc's markdown
+    // merges them; its lines are left blank, so that lines keep their
+    // numbers
+    #[cfg(feature = "yaml")]
+    if ext.is_pfm()
+        && ext.has(Extension::YamlMetadataBlock)
+        && fragments.is_none()
+        && opts.sources.len() > 1
+        && let Some(blanked) = file_metadata(&text, body, opts, &mut meta)
+    {
+        text = std::borrow::Cow::Owned(blanked);
     }
     let lines = text[..body].matches('\n').count();
     // the fragments in the body's lines

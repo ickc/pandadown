@@ -374,6 +374,139 @@
    "example": 4,
    "line": 61,
    "section": "mmd_header_identifiers",
+   "markdown": "# Head \\[id]\n\n# Head [a\\]]\n\n# Head [a][b]\n\n# Head [ ]\n\n# [only]\n\n# Head [x] {.c}\n",
+   "format": "pfm+mmd_header_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-id",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "[id]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a\\]",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-ab",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "[a][b]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "only",
+        [],
+        []
+       ],
+       []
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-1",
+        [
+         "c"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"head-id\">Head [id]</h1>\n<h1 id=\"a\\]\">Head</h1>\n<h1 id=\"head-ab\">Head [a][b]</h1>\n<h1 id=\"head\">Head</h1>\n<h1 id=\"only\"></h1>\n<h1 class=\"c\" id=\"head-1\">Head</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 84,
+   "section": "mmd_header_identifiers",
    "markdown": "# Head [id]\n\n# Head [id]\n\n## Other [o]\n\n[Other]\n",
    "format": "pfm+mmd_header_identifiers",
    "ast": {
@@ -467,8 +600,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 5,
-   "line": 78,
+   "example": 6,
+   "line": 101,
    "section": "mmd_header_identifiers",
    "markdown": "# Head [myid]\n",
    "format": "pfm",

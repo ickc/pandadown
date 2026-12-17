@@ -14,6 +14,25 @@ c
 c中文</p>
 ````````````````````````````````
 
+Only the line ending is dropped: a space before it (one: two are a hard break) or the next line's indentation stays, as one space:
+
+```````````````````````````````` example
+a 
+b
+c
+  d
+中 
+文
+
+> e
+>  f
+.
+<p>a bc d中 文</p>
+<blockquote>
+<p>e f</p>
+</blockquote>
+````````````````````````````````
+
 It is the soft line break that is dropped, wherever it is within a paragraph's inlines: in emphasis, a link's text, an image's description (code spans and math keep it, as text), in a block quote and in a list item:
 
 ```````````````````````````````` example

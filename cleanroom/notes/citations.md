@@ -47,3 +47,8 @@ contract's keys, characters before `@`, brackets, and all of the above)
 through both, compared with `cites.py` and as native ASTs without note
 numbers: the same, but one emphasis pandoc's markdown makes across a
 line (`a _@k ...⏎_@k`), the emphasis rules' (kept), not this site's.
+
+Since 2026-12-17 (#91, #92): a `;` written `\;` or as an entity reaches
+the split as `cite::TEXT_SEMICOLON` and separates nothing, as pandoc's;
+a braced key has no bound, each `{`'s closing `}` found once per text
+(`cite::brace_ends`), which keeps many unclosed `@{` linear.

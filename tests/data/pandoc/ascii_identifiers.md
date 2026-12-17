@@ -52,6 +52,14 @@ Characters that have a decomposition (an accent) are the letter; those that have
 <h1 id="cafe-au-lait">Café au lait!</h1>
 ````````````````````````````````
 
+An emoji is its name:
+
+```````````````````````````````` example
+# Gems :gem: x
+.
+<h1 id="gems-gem-x">Gems <span class="emoji" data-emoji="gem">💎</span> x</h1>
+````````````````````````````````
+
 A heading's own identifier is kept as written, and an implicit reference to a heading, `[Résumé]`, links to its ASCII identifier:
 
 ```````````````````````````````` example checked

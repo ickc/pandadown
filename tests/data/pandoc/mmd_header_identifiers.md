@@ -56,6 +56,29 @@ Only the last bracket counts, and only a plain one at the end: a link, brackets 
 <h1 id="b"><a href="/u">a</a> Head</h1>
 ````````````````````````````````
 
+An escaped bracket is no label's, but a label may hold one; brackets right after another `]` are a reference's, not a label; an empty label is taken off and leaves the usual identifier; a label alone is an empty heading's; and attributes of the heading's own (`{.c}`) win over the label, which is taken off all the same:
+
+```````````````````````````````` example checked
+# Head \[id]
+
+# Head [a\]]
+
+# Head [a][b]
+
+# Head [ ]
+
+# [only]
+
+# Head [x] {.c}
+.
+<h1 id="head-id">Head [id]</h1>
+<h1 id="a\]">Head</h1>
+<h1 id="head-ab">Head [a][b]</h1>
+<h1 id="head">Head</h1>
+<h1 id="only"></h1>
+<h1 class="c" id="head-1">Head</h1>
+````````````````````````````````
+
 Two headings with the same label have the same identifier, as the labels are the author's: they are not made unique. An implicit reference to a heading (`[Head]`) goes to its label's identifier:
 
 ```````````````````````````````` example checked

@@ -3,7 +3,8 @@
 With `line_blocks` (on in pfm), lines that begin with `|` and a space
 are a `LineBlock`: each a line of its own, with the spaces after `| `
 kept (as non-breaking spaces). A line that begins with a space goes on
-the line before it; `|` alone is an empty line. A line block does not
+the line before it, even a line of only spaces; `|` alone is an empty
+line. A line block does not
 interrupt a paragraph, and a pipe table's header comes first. These
 examples exercise the rules of pandoc's MANUAL ("Line blocks"); the expected outputs are
 `pandoc -f markdown-latex_macros`'s.
@@ -119,6 +120,27 @@ a<br />
 b<br />
 c\<br />
 </div>
+````````````````````````````````
+
+A line of only spaces or tabs begins with a space, so it goes on the line before, adding nothing; only an empty line (in a block quote, one with nothing after `>` and its space) ends the block:
+
+```````````````````````````````` example checked
+| a
+ 
+| b
+	
+  c
+
+> | d
+>  
+> | e
+.
+<div class="line-block">a<br />
+b c</div>
+<blockquote>
+<div class="line-block">d<br />
+e</div>
+</blockquote>
 ````````````````````````````````
 
 A line block ends at a blank line, or at a line that does not begin with `|` or a space: a paragraph's text, a heading or a list. It does not take the line after it as a lazy line, in a block quote or a list item either (DEVIATIONS.md, 53). Two blocks with a blank line between are two blocks:

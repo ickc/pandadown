@@ -310,6 +310,107 @@
    "example": 6,
    "line": 53,
    "section": "All symbols escapable (extension)",
+   "markdown": "a\\ \n\n# b\\ \n\n[c](/u\\—v \"t\\—w\") and [d]\n\n[d]: /x\\—y \"z\\—\"\n",
+   "format": "pfm+all_symbols_escapable",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a "
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "b",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b "
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ],
+         [
+          "/u—v",
+          "t—w"
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "/x—y",
+          "z—"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a </p>\n<h1 id=\"b\">b </h1>\n<p><a href=\"/u—v\" title=\"t—w\">c</a> and <a href=\"/x—y\" title=\"z—\">d</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 69,
+   "section": "All symbols escapable (extension)",
    "markdown": "`a\\—b` and $a\\—b$ and <span title=\"x\\—y\">z\\—w</span>\n\n    a\\—b\n\n~~~\na\\—b\n~~~\n",
    "format": "pfm+all_symbols_escapable",
    "ast": {
@@ -415,8 +516,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 7,
-   "line": 69,
+   "example": 8,
+   "line": 85,
    "section": "All symbols escapable (extension)",
    "markdown": "x\\\\\\—y \\* \\# \\< \\> \\[ \\~ \\^ \\| \\¿ \\§ \\© \\… \\“ \\’ \\😀\n",
    "format": "pfm+all_symbols_escapable",
@@ -549,8 +650,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 8,
-   "line": 77,
+   "example": 9,
+   "line": 93,
    "section": "All symbols escapable (extension)",
    "markdown": "a\\\n\nb\n",
    "format": "pfm+all_symbols_escapable",
@@ -587,8 +688,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 9,
-   "line": 88,
+   "example": 10,
+   "line": 104,
    "section": "All symbols escapable (extension)",
    "markdown": "a\\—b and \\«c\\» and \\£5, i.e.\\ the and 5\\ kg, \\* is escaped\n",
    "format": "pfm",

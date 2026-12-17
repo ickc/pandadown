@@ -95,7 +95,7 @@ not 152 and 360, and the JSON is the same.
 ```
 input ─ tabs to spaces (as the pandoc command: tab stop 4)
       ─ NFC, NUL → U+FFFD (as commonmark-hs)
-      ─ YAML front matter split off (yaml_metadata_block)
+      ─ YAML front matter split off (yaml_metadata_block; pfm: each file's)
       │
 blocks: one pass over lines (src/block.rs)
       ─ a tree of blocks in an arena (Vec<Node>, indices; no Rc, no unsafe)
@@ -997,6 +997,15 @@ lacks; fancy_lists' `#.` items and startnum. commonmark_x's own defaults
 are on too: alerts, attributes, emoji, task_lists and the rest
 (`tests/data/pandoc/EXTENSIONS.md`, kinds and defaults).
 
+**Metadata at the top of each file** (Kolen, 2026-12-16): `pandadown
+a.md b.md` in pfm reads a YAML block at the start of each file (where
+`join_files` says it begins; stdin is one file), a later file's keys
+replacing an earlier one's, as pandoc's markdown merges them; the
+block's lines are left blank, so lines keep their numbers. Nowhere else:
+pandoc's markdown reads a block anywhere, its commonmark_x only at the
+top of the first file, and the CommonMark flavours keep that
+(DEVIATIONS.md, 26).
+
 **What went** (code deleted where it was only markdown's): smart's
 no-break space after `Mr.`, `p.` and the rest (and the abbreviation list
 with its generator); markdown's `Plain`/`Para` choice and item
@@ -1272,10 +1281,11 @@ and spoiled its lookup, which now searches instead of moving a cursor). How (`sr
   (4 bytes re-read per byte of the paragraph, plus 1 KiB), the work stays
   linear (five pathological inputs).
 - Note numbers: a pass over each top-level block, after parsing (it
-  streams). Rules found by comparing with pandoc, beyond the spec's: a
-  link, image or span forgets what was counted in it, and an implicit
-  figure's image shares its caption's numbers. (2026-11-22, the clean
-  room: in pandoc 3.14 only an inline link forgets;
+  streams), in document order (Kolen, 2026-12-16: an inline link's text
+  counts as a reference link's does; pandoc's markdown forgets it,
+  DEVIATIONS.md, 58). An implicit figure's image shares its caption's
+  numbers. (2026-11-22, the clean room: in pandoc 3.14 only an inline
+  link forgets;
   `cleanroom/contracts/note-numbers.md`.)
 
 On the private corpus, leaving out the files that use what pfm does not
@@ -1478,7 +1488,8 @@ quadratic; each base now resumes where it stopped (same identifiers).
 **Line blocks and example lists (2026-10-02)**, specs `line_blocks.md`
 and `example_lists.md`.
 - A line block is a leaf block of `| ` lines (and lines that begin with a
-  space, which go on the line before); it does not interrupt a paragraph,
+  space or a tab, which go on the line before: a line of only spaces too,
+  as pandoc's markdown, 2026-12-17, #86); it does not interrupt a paragraph,
   and a line whose next line is a pipe table's divider row is a table's
   header instead.
 - Example lists: `(@label)`, `@label.`, `@label)` markers; the block parser
@@ -3770,11 +3781,23 @@ The integrator's checks, each run on the branch against `main` as it was:
 - `scripts/ci-local` (tests, the Lua reader against pandoc, lint, the
   minimum Rust, wasm) passes. Fuzzing: the `read` target, four minutes on six workers (about 217,000 runs each), found no panic and no hang; the `roundtrip` target found six inputs the writer cannot express, each failing on `main` in the same way.
 
-Not matched, each in its site's note: an escaped or entity `;` still
-separates authors and citations; a braced citation key is read for at most
-1 KB; a line block's continuation after an empty line; some rarer raw TeX
-commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font declarations).
-Random command soups differ from pandoc in 52 of 600 inline and 87 of 500
+Not matched then, each in its site's note: an escaped or entity `;`
+still separated authors and citations; a braced citation key was read
+for at most 1 KB; a line block's continuation after an empty line; some
+rarer raw TeX commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font
+declarations). Matched since (2026-12-17, #86, #91 to #93): a `;` written
+`\;` or as an entity is text in citations' brackets
+(`cite::TEXT_SEMICOLON`); a braced key has any length, each `{`'s closing
+`}` found once per text (`cite::brace_ends`); a line block takes a line
+of spaces as a continuation; biblatex's multi-citation commands
+(`tex::multi_cite`), `\texorpdfstring`, and siunitx's `\SI`, `\qty`,
+`\SIrange` and `\qtyrange` (`tex::arg_shape`) read their arguments as
+pandoc's markdown does (but the last one without braces: DEVIATIONS.md,
+60); `\rule` and `\hrule` are DEVIATIONS.md, 37; `\si` and the font
+declarations were already pandoc's. Still not matched, as rare: a
+title block's `\;` between authors (`cleanroom/notes/title-block.md`); siunitx's
+`\SIlist`, `\qtylist` and `\numrange`, a size declaration's empty groups
+(`\tiny{}`), and `\(` or `\[` in a multi-citation's note. Random command soups differ from pandoc in 52 of 600 inline and 87 of 500
 block cases; common commands agree, and on the private corpus nothing
 changed.
 

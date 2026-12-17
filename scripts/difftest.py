@@ -170,9 +170,9 @@ def compare_cmx(text: str, fmt: str) -> tuple[str, str, str, str] | None:
         return None
     fmt = cmx_syntax(fmt)
     try:
-        want, _ = oracle_ast("pandoc", fmt, "commonmark_x", text)
+        want, _ = oracle_ast("pandoc", fmt, "commonmark_x", text, strict=True)
     except (RuntimeError, ValueError):
-        return None  # pandoc refused (e.g. bad YAML): skip
+        return None  # pandoc refused (e.g. bad YAML), or no oracle: skip
     got = run([str(PANDADOWN), "-f", fmt, "-t", "json"], text)
     if got is None or json.loads(got) != want:
         return (fmt, text, json.dumps(want), got or "<pandadown failed>")

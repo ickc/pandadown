@@ -3756,14 +3756,16 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
     // goes where its start is the next number, and the others (their
     // first item a label used again) where the next block cannot be read
     // without the count they add
-    let mut notes: Vec<(i64, usize, Items)> = notes
+    // (each with the least count it can be read from: `need`'s first, a
+    // block's or a note's checked in one step)
+    let mut notes: Vec<(i64, i64, usize, Items)> = notes
         .into_iter()
-        .filter_map(|(note, own)| Some((start(own.first()?.0), note, own)))
+        .filter_map(|(note, own)| Some((start(own.first()?.0), back(&own).0[0], note, own)))
         .collect();
-    notes.sort_by_key(|&(s, _, _)| s);
+    notes.sort_by_key(|&(s, _, _, _)| s);
     let at_end = notes
         .iter()
-        .fold(fits(&body, Some(0)), |c, (_, _, own)| fits(own, c))
+        .fold(fits(&body, Some(0)), |c, (_, _, _, own)| fits(own, c))
         .is_some();
     let mut gaps = HashMap::new();
     let mut at: Vec<Vec<Items>> = vec![Vec::new(); ends.len() + 1];
@@ -3778,18 +3780,19 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
             if block.is_empty() {
                 continue;
             }
+            let least = back(block).0[0];
             loop {
-                let next = if let Some(n) = notes.next_if(|&(s, _, _)| s <= count + 1) {
-                    if n.0 == count + 1 && fits(&n.2, Some(count)).is_some() {
+                let next = if let Some(n) = notes.next_if(|&(s, _, _, _)| s <= count + 1) {
+                    if n.0 == count + 1 && count >= n.1 {
                         n
                     } else {
                         // (a lower start waits: a label reads it)
                         waiting.push_back(n);
                         continue;
                     }
-                } else if fits(block, Some(count)).is_none() {
+                } else if count < least {
                     match waiting.pop_front() {
-                        Some(n) if fits(&n.2, Some(count)).is_some() => n,
+                        Some(n) if count >= n.1 => n,
                         Some(n) => {
                             waiting.push_front(n);
                             break;
@@ -3799,7 +3802,7 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
                 } else {
                     break;
                 };
-                let (_, note, own) = next;
+                let (_, _, note, own) = next;
                 count = reach(&own, count);
                 gaps.insert(note, (g, gaps.len() as i64));
                 at[g].push(own);
@@ -3808,7 +3811,7 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
         }
         notes = waiting.into_iter().chain(notes).collect::<Vec<_>>().into_iter().peekable();
     }
-    for (_, note, own) in notes {
+    for (_, _, note, own) in notes {
         gaps.insert(note, (ends.len(), gaps.len() as i64));
         at[ends.len()].push(own);
     }

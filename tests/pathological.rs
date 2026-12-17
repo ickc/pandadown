@@ -409,6 +409,25 @@ fn linear_time_writer_style() {
             "tight items of a div with attributes and two lists",
             Box::new(|n| "- a\n  ::: d\n  b\n  :::\n  - c\n  * d\n".repeat(n / 38)),
         ),
+        // example lists (2026-12-17): labels used again and `(#)` items;
+        // notes that hold examples placed among the blocks, where their
+        // starts are the next number, or where a block needs their count
+        (
+            "example lists starting at labels used again",
+            Box::new(|n| (0..n / 40).map(|i| format!("(@l{i}) a\n(#) b\n\nT\n\n(@l{i}) c\n\n")).collect()),
+        ),
+        (
+            "notes with examples read before the body's",
+            Box::new(|n| (0..n / 40).map(|i| format!("[^{i}]: (@) a\n\nT[^{i}].\n\n(@) b\n\n")).collect()),
+        ),
+        (
+            "notes with examples that a last list needs",
+            Box::new(|n| {
+                let notes: String =
+                    (0..n / 40).map(|i| format!("T[^{i}].\n\n[^{i}]: (@x) n\n    (@) m\n\n")).collect();
+                format!("(@x) a\n\n{notes}(@) z\n")
+            }),
+        ),
     ];
     let mut bad = Vec::new();
     for format in ["pfm", "commonmark_x"] {

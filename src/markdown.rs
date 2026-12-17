@@ -911,7 +911,19 @@ impl Writer {
                             line[0] = Inline::Str(s[2 * lead..].into());
                             format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
                         }
-                        _ => self.inline_seq(l),
+                        // (a space at an end, which the reader would drop
+                        // or make indentation: `{.a} b` reads so)
+                        _ => {
+                            let (lead, rest) = match l.split_first() {
+                                Some((Inline::Space, rest)) => ("&#32;", rest),
+                                _ => ("", l.as_slice()),
+                            };
+                            let (rest, trail) = match rest.split_last() {
+                                Some((Inline::Space, init)) => (init, "&#32;"),
+                                _ => (rest, ""),
+                            };
+                            format!("{lead}{}{trail}", self.inline_seq(rest))
+                        }
                     };
                     if t.is_empty() {
                         "|".to_owned()
@@ -1013,7 +1025,10 @@ impl Writer {
                         // swallowed (as commonmark-hs does): one more
                         let empty_task = self.ext.has(Extension::TaskLists)
                             && task_item(&items[i - 1]).is_some_and(|(_, rest)| rest.is_empty())
-                            && items[i - 1].len() == 1;
+                            && items[i - 1].len() == 1
+                            // (pfm writes a box alone as its character, but
+                            // in a `Plain` of a loose list: see `bullet_item`)
+                            && (!self.ext.is_pfm() || matches!(items[i - 1][0], Block::Plain(_)));
                         if empty_task && !tight {
                             out.push('\n');
                         }
@@ -1363,7 +1378,12 @@ impl Writer {
         // paragraph's line)
         if self.ext.has(Extension::TaskLists)
             && let Some((checked, rest_first)) = task_item(item)
-            && !(self.ext.is_pfm() && rest_first.is_empty())
+            && !(self.ext.is_pfm()
+                && rest_first.is_empty()
+                // (in a loose list, a `Plain` is what the box alone reads
+                // as, with the blank line after it swallowed; its
+                // character would be a `Para`)
+                && (tight || !matches!(item, [Block::Plain(_)])))
         {
             let mut item = item.to_vec();
             match &mut item[0] {
@@ -3092,12 +3112,22 @@ impl Writer {
         let [Inline::Cite(d)] = xs.as_slice() else {
             return false;
         };
-        let strip = |c: &panir::Cite| {
-            let mut c = c.clone();
-            for x in &mut c.citations {
-                x.note_num = 0;
+        // (the citations in its prefixes and suffixes too: `[@c, and @d]`)
+        struct Strip;
+        impl panir::VisitMut for Strip {
+            fn visit_inline(&mut self, x: &mut Inline) {
+                if let Inline::Cite(c) = x {
+                    for k in &mut c.citations {
+                        k.note_num = 0;
+                    }
+                }
+                panir::walk_inline(self, x);
             }
-            c
+        }
+        let strip = |c: &panir::Cite| {
+            let mut x = Inline::Cite(Box::new(c.clone()));
+            panir::VisitMut::visit_inline(&mut Strip, &mut x);
+            x
         };
         strip(d) == strip(c)
     }

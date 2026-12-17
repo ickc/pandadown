@@ -30,12 +30,15 @@ pub(crate) fn command<'s>(s: &'s str, i: usize, budget: &mut usize) -> Option<(&
     Some((t.name(i), end))
 }
 
-/// A raw TeX block at `i`, the start of a line: where it ends (after its
-/// line ending). Each byte read is taken from `budget`.
+/// A raw TeX block at `i`, the start of a line's content, in `quotes`
+/// block quotes: where it ends (after its line ending). A command's
+/// arguments go on to the next line after the quotes' markers (`> \foo`,
+/// then `> [a]`). Each byte read is taken from `budget`.
 ///
 /// The clean room's site `raw-tex`: cleanroom/contracts/raw-tex.md.
-pub(crate) fn block(s: &str, i: usize, budget: &mut usize) -> Option<usize> {
+pub(crate) fn block(s: &str, i: usize, quotes: usize, budget: &mut usize) -> Option<usize> {
     let mut t = Tex::new(s, i, *budget);
+    t.quotes = quotes;
     let r = t.block(i);
     *budget = budget.saturating_sub(t.read(i));
     r
@@ -192,6 +195,12 @@ struct Tex<'a> {
     limit: usize,
     far: usize,
     depth: usize,
+    /// the block quotes the TeX is in (a block's), whose markers begin
+    /// each later line
+    quotes: usize,
+    /// the last line whitespace went on to: its start, and where its
+    /// content begins (after the quotes' markers)
+    line: (usize, usize),
 }
 
 impl<'a> Tex<'a> {
@@ -202,6 +211,8 @@ impl<'a> Tex<'a> {
             limit: start.saturating_add(budget).min(s.len()),
             far: start,
             depth: 0,
+            quotes: 0,
+            line: (0, 0),
         }
     }
 
@@ -273,12 +284,31 @@ impl<'a> Tex<'a> {
             },
             _ => return j,
         };
-        let k = self.skip_spaces(nl + 1);
-        if self.byte(k) != Some(b'\n') {
-            return k;
+        let m = self.quote_markers(nl + 1);
+        let k = self.skip_spaces(m);
+        if self.byte(k) == Some(b'\n') {
+            // (a blank line: a comment's line is still read)
+            return if nl > j { nl + 1 } else { j };
         }
-        // (a blank line: a comment's line is still read)
-        if nl > j { nl + 1 } else { j }
+        self.line = (nl + 1, m);
+        k
+    }
+
+    /// From a line's start `i`, the markers of the block quotes the TeX is
+    /// in, each after spaces, with a space after it (fewer on a lazy line):
+    /// where the line's content begins.
+    fn quote_markers(&mut self, mut i: usize) -> usize {
+        for _ in 0..self.quotes {
+            let k = self.skip_spaces(i);
+            if self.byte(k) != Some(b'>') {
+                break;
+            }
+            i = k + 1;
+            if matches!(self.byte(i), Some(b' ' | b'\t')) {
+                i += 1;
+            }
+        }
+        i
     }
 
     /// Spaces and line endings, blank lines too (between definitions).
@@ -865,9 +895,21 @@ impl<'a> Tex<'a> {
                 }
             }
             let end = self.command(j)?;
-            // (options take the line ending after them: the line is done)
-            if end > i && self.b[end - 1] == b'\n' {
-                return Some(end);
+            // options take the line ending after them: the line is done, a
+            // block if the next line is blank (or there is none), else the
+            // raw TeX is a paragraph's
+            let next_line = if end > i && self.b[end - 1] == b'\n' {
+                Some(end)
+            } else {
+                (self.quotes > 0 && self.line.1 == end && end > i).then_some(self.line.0)
+            };
+            if let Some(start) = next_line {
+                let k = self.skip_spaces(end);
+                return match self.byte(k) {
+                    Some(b'\n') => Some(start),
+                    None if k >= self.s.len() => Some(start),
+                    _ => None,
+                };
             }
             j = self.skip_spaces(end);
             match self.byte(j) {

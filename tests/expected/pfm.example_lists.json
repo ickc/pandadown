@@ -1447,7 +1447,249 @@
   {
    "oracle": "markdown",
    "example": 11,
-   "line": 200,
+   "line": 204,
+   "section": "An item's later lines",
+   "markdown": "(@a) x\n\n    y\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li><p>x</p>\n<p>y</p></li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 12,
+   "line": 215,
+   "section": "An item's later lines",
+   "markdown": "@later. two\n    - x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "two"
+           }
+          ]
+         },
+         {
+          "t": "BulletList",
+          "c": [
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "x"
+              }
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>two\n<ul>\n<li>x</li>\n</ul></li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 13,
+   "line": 227,
+   "section": "An item's later lines",
+   "markdown": "  (@a) x\n\n    y\n\n        z\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "y"
+           }
+          ]
+         },
+         {
+          "t": "CodeBlock",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "z"
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li><p>x</p>\n<p>y</p>\n<pre><code>z</code></pre></li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 14,
+   "line": 243,
+   "section": "An item's later lines",
+   "markdown": "@. x\n\n   y\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "y"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n<p>y</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 15,
+   "line": 259,
    "section": "Labels",
    "markdown": "@_a) x\n@-a) y\n",
    "format": "pfm",
@@ -1504,8 +1746,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 12,
-   "line": 210,
+   "example": 16,
+   "line": 269,
    "section": "Labels",
    "markdown": "@a-) y\n@a--b) z\n@-) w\n",
    "format": "pfm",
@@ -1614,8 +1856,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 13,
-   "line": 220,
+   "example": 17,
+   "line": 279,
    "section": "Labels",
    "markdown": "(@é) x\n(@中2) y\n\nSee (@é) and (@中2).\n",
    "format": "pfm",

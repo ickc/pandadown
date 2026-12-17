@@ -327,6 +327,43 @@ line (a paragraph's end in TeX):
 
 ````````````````````````````````
 
+In a block quote, they may follow on the next quoted line (after its
+`>`), as at the top level:
+
+```````````````````````````````` example
+> \foo
+> [a]
+
+> > \foo
+> > [b]
+.
+<blockquote>
+
+</blockquote>
+<blockquote>
+<blockquote>
+
+</blockquote>
+</blockquote>
+````````````````````````````````
+
+Where they take the line ending after them, and a line of text follows,
+the raw TeX is the start of a paragraph, not a block:
+
+```````````````````````````````` example
+\foo[a]
+b
+
+> \foo
+> [a]
+> \bar
+.
+<p>b</p>
+<blockquote>
+
+</blockquote>
+````````````````````````````````
+
 A command that takes one argument takes it without braces too, after
 spaces and a line ending: the next command or a
 control symbol (`\*`; `\\` with the spaces after it), one letter or digit,

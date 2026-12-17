@@ -1341,14 +1341,24 @@ impl<'a> Parser<'a> {
         next.trim_start_matches([' ', '\t', '>']).is_empty()
     }
 
-    /// A raw TeX block starting here, with no indentation: where it ends.
-    fn tex_block_here(&mut self) -> Option<usize> {
+    /// A raw TeX block starting here, with no indentation, in `container`:
+    /// where it ends.
+    fn tex_block_here(&mut self, container: usize) -> Option<usize> {
         self.find_next_nonspace();
         if self.blank || self.indent > 0 || self.peek(self.next_nonspace) != Some(b'\\') {
             return None;
         }
         let at = self.line_start + self.next_nonspace;
-        crate::tex::block(self.doc, at, &mut self.tex_budget)
+        // (its later lines begin with the markers of the quotes it is in)
+        let mut quotes = 0;
+        let mut c = container;
+        while c != 0 {
+            if matches!(self.nodes[c].kind, Kind::BlockQuote | Kind::Alert(_)) {
+                quotes += 1;
+            }
+            c = self.nodes[c].parent;
+        }
+        crate::tex::block(self.doc, at, quotes, &mut self.tex_budget)
     }
 
     /// Could a block start at `i`? (A cheap filter before trying them all.)
@@ -1512,7 +1522,7 @@ impl<'a> Parser<'a> {
                 let end = *end;
                 if self.line_start < end {
                     Continue::Matched
-                } else if let Some(e) = self.tex_block_here() {
+                } else if let Some(e) = self.tex_block_here(self.nodes[n].parent) {
                     self.nodes[n].kind = Kind::TexBlock { end: e };
                     Continue::Matched
                 } else {
@@ -1786,7 +1796,7 @@ impl<'a> Parser<'a> {
         if c == Some(b'\\')
             && ext.has(Extension::RawTex)
             && !md_para(self)
-            && let Some(end) = self.tex_block_here()
+            && let Some(end) = self.tex_block_here(container)
         {
             self.close_unmatched_blocks();
             self.add_child(Kind::TexBlock { end });
@@ -2280,6 +2290,7 @@ impl<'a> Parser<'a> {
             .has(Extension::ExampleLists)
             .then(|| example_marker(&b[nn..]))
             .flatten();
+        let is_example = example.is_some();
         let (ty, marker_len) = match b.get(nn) {
             _ if example.is_some() => {
                 let (label, delim, len) = example.expect("an example marker");
@@ -2376,6 +2387,10 @@ impl<'a> Parser<'a> {
         } else {
             marker_len + spaces_after
         };
+        // an example item's later lines are its own from the fourth column
+        // of its container, whatever the marker's width and indentation
+        // (`(@a) x`, `@. x`, `  (@a) x`): pandoc's markdown's reading (#110)
+        let padding = if is_example { 4 - self.indent } else { padding };
         Some(ListData {
             ty,
             tight: true,

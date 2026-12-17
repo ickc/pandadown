@@ -94,7 +94,6 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         note_depth: 0,
         tex_start_code: false,
         tex_code: false,
-        quote_depth: 0,
         at_block_start: false,
         item_depth: 0,
         generous: false,
@@ -363,8 +362,6 @@ struct Writer {
     tex_start_code: bool,
     /// every raw TeX in a code span (see `block_inlines_at`)
     tex_code: bool,
-    /// how many block quotes the text is in
-    quote_depth: usize,
     /// how many list items the text is in (pfm: there a list ends a
     /// `Plain` with no blank line)
     item_depth: usize,
@@ -1075,9 +1072,7 @@ impl Writer {
             }
             Block::BlockQuote(bs) => {
                 self.margin += 2;
-                self.quote_depth += 1;
                 let inner = self.blocks(bs, false);
-                self.quote_depth -= 1;
                 self.margin -= 2;
                 if inner.is_empty() {
                     ">".into()
@@ -1133,7 +1128,13 @@ impl Writer {
                         a.delimiter,
                         ListNumberDelim::Period | ListNumberDelim::DefaultDelim
                     );
-                    let width = marker.chars().count() + if two { 2 } else { 1 };
+                    // (an example item's later lines are its own from four
+                    // columns, whatever its marker: `(@x3) a`, `@. a`)
+                    let width = if marker.contains('@') {
+                        4
+                    } else {
+                        marker.chars().count() + if two { 2 } else { 1 }
+                    };
                     out.push_str(&self.item_with(&marker, width, item, tight));
                 }
                 out
@@ -1599,8 +1600,13 @@ impl Writer {
         if body.starts_with(' ') {
             return format!("{marker}\n{}", indent(&body, &pad, true));
         }
-        // (a task item's box is not part of the indentation)
-        let gap = " ".repeat(width.saturating_sub(marker.chars().count()).max(1));
+        // (a task item's box is not part of the indentation; an example's
+        // marker, `@.`, is followed by one space, its later lines indented
+        // four columns all the same)
+        let gap = match marker.contains('@') {
+            true => " ".to_owned(),
+            false => " ".repeat(width.saturating_sub(marker.chars().count()).max(1)),
+        };
         format!("{marker}{gap}{}", indent(&body, &pad, false))
     }
 
@@ -2155,15 +2161,8 @@ impl Writer {
             Some(Inline::RawInline(r)) if matches!(r.format.as_str(), "tex" | "latex") => Some(r),
             _ => None,
         };
-        // (in a block quote, a raw TeX block's arguments end at the line's
-        // end, where the next line's `>` is: raw TeX over lines first in a
-        // paragraph there is a block of its first line, which the block's
-        // text read alone does not show)
-        let quoted_lines = self.quote_depth > 0 && first.is_some_and(|r| r.text.contains('\n'));
         let mut tries = Vec::with_capacity(3);
-        if !quoted_lines {
-            tries.push((false, false));
-        }
+        tries.push((false, false));
         if first.is_some() {
             tries.push((true, false));
         }

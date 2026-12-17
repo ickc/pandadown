@@ -192,6 +192,65 @@ list after it:
 </ol>
 ````````````````````````````````
 
+### An item's later lines
+
+An example item's later lines are its own from the fourth column of its
+container, whatever the width of its marker or its indentation (as
+pandoc's markdown reads them; other lists' items go by where their text
+begins, as CommonMark's). So a paragraph after a blank line, or a list
+right after the text, indented four spaces under `(@a)` or `@later.`, is
+the item's:
+
+```````````````````````````````` example
+(@a) x
+
+    y
+.
+<ol class="example" type="1">
+<li><p>x</p>
+<p>y</p></li>
+</ol>
+````````````````````````````````
+
+```````````````````````````````` example
+@later. two
+    - x
+.
+<ol class="example" type="1">
+<li>two
+<ul>
+<li>x</li>
+</ul></li>
+</ol>
+````````````````````````````````
+
+```````````````````````````````` example
+  (@a) x
+
+    y
+
+        z
+.
+<ol class="example" type="1">
+<li><p>x</p>
+<p>y</p>
+<pre><code>z</code></pre></li>
+</ol>
+````````````````````````````````
+
+And under `@.`, three spaces are not enough:
+
+```````````````````````````````` example
+@. x
+
+   y
+.
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p>y</p>
+````````````````````````````````
+
 ### Labels
 
 A label may begin with `_` or `-` (followed by a letter or digit), but

@@ -289,6 +289,40 @@ title: |
 +-------+
 ````````````````````````````````
 
+An example item's later lines are indented four columns, whatever its
+marker's width (the reader takes them from there, as pandoc's markdown
+does: #110), and its marker has one space after it:
+
+```````````````````````````````` example flavours=pfm
+(@a) one
+
+text
+
+(@a) again
+
+    more
+
+        code
+
+@. two
+    - x
+. pfm
+(@1) one
+
+text
+
+(@1) again
+
+    more
+
+    ```
+    code
+    ```
+
+@. two
+    - x
+````````````````````````````````
+
 ### Spans
 
 `[...]{}`, spaces at the text's ends included (pandoc's markdown keeps
@@ -737,15 +771,16 @@ b `\foo`{=tex}[l](/u)
 ````````````````````````````````
 
 In a block quote, raw TeX over lines first in a paragraph (a lazy line's
-options here) is in a raw code span: there the next line's `>` would end
-a raw TeX block's arguments, and its first line be a block:
+options here) is written as it is: its arguments go on over the next
+quoted line, as at the top level (#111), and the line of text after them
+keeps it from being a block:
 
 ```````````````````````````````` example flavours=pfm
 > \foo
 [a][b] c
 . pfm
-> `\foo
-> [a][b] `{=tex}c
+> \foo
+> [a][b] c
 ````````````````````````````````
 
 An empty task item with raw TeX after it, or in a loose list with any

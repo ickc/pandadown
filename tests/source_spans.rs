@@ -1396,12 +1396,13 @@ fn where_the_spans_and_the_ast_differ() {
     // a footnote's definition that nothing refers to has its spans; the
     // AST has no note
     assert!(kinds("[^n]: *x*\n", "gfm").contains(&SpanKind::Emphasis));
-    // a crooked grid table whose cells overlap (as gridtables reads it):
-    // the AST has the text of both, the spans the first's
+    // a crooked grid table whose borders trace a cell where an earlier
+    // one is: that cell is none (as pandoc reads it, since 2026-12-17,
+    // #98), so the AST has the text once, as the spans do
     let t =
         "+-+\n|   +----------+-+\n|   +----------++\n|   |rong** and `e`\n|   +----------+----+\n+";
     let pfm = Extensions::from_format("pfm").unwrap();
-    assert!(overlapping_cells(t, pfm));
+    assert!(!overlapping_cells(t, pfm));
     assert_eq!(
         kinds(t, "pfm")
             .iter()
@@ -1413,7 +1414,7 @@ fn where_the_spans_and_the_ast_differ() {
         pandadown::panir::to_string(&pandadown::parse(t, pfm))
             .matches("\"Code\"")
             .count(),
-        2
+        1
     );
     // a line block's text is read as the converter makes it: its lines
     // joined, a backslash at a line's end escaped by one it adds (so that

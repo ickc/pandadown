@@ -76,6 +76,10 @@ def random_doc(rng: random.Random, inputs: list[str]) -> str:
 SUPER_NOTE = re.compile(r"\^[^\s^]+\^\[")
 TEX_SPLIT = re.compile(r"\\(begin\{(?!(?:align|equation|gather|multline|flalign|alignat|eqnarray|math|displaymath)\*?\})|section|subsection|chapter|item|par\b|newcommand|def\b)")
 CITE_DEF = re.compile(r"^\s*\[-?@[^\]]*\]:", re.M)
+# DEVIATIONS.md 61: a note's reference in a note's definition (on its first
+# line, or an indented one), which pfm reads as text and commonmark_x as an
+# empty Str
+NOTE_IN_NOTE = re.compile(r"^\[\^[^\]\n]+\]:[^\n]*\[\^|^(?: {4}|\t)[^\n]*\[\^", re.M)
 
 
 # The deliberate deviations of DESIGN.md that a pattern can find, by their
@@ -162,11 +166,13 @@ def compare_cmx(text: str, fmt: str) -> tuple[str, str, str, str] | None:
 
     if known_deviation(text, "commonmark_x") or HASH_ITEM.search(text):
         return None
+    if FOOTNOTE.search(text) and NOTE_IN_NOTE.search(text):
+        return None
     fmt = cmx_syntax(fmt)
     try:
-        want, _ = oracle_ast("pandoc", fmt, "commonmark_x", text)
+        want, _ = oracle_ast("pandoc", fmt, "commonmark_x", text, strict=True)
     except (RuntimeError, ValueError):
-        return None  # pandoc refused (e.g. bad YAML): skip
+        return None  # pandoc refused (e.g. bad YAML), or no oracle: skip
     got = run([str(PANDADOWN), "-f", fmt, "-t", "json"], text)
     if got is None or json.loads(got) != want:
         return (fmt, text, json.dumps(want), got or "<pandadown failed>")

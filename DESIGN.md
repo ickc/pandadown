@@ -537,8 +537,8 @@ pinned examples' diff (Kolen, 2026-12-16).
   entry below has an example, and every example names an entry that is
   there. Faults found while pinning (2026-12-16) were filed, not fixed:
   #68 to #75; their examples showed what was written then, so each fix
-  showed as their diff ("The writer's fixes", below). Faults still open
-  are pinned in `faults.md` (#97, #98).
+  showed as their diff ("The writer's fixes", below). None is open
+  since 2026-12-17 (`faults.md` is empty: "The last faults", below).
 - **A deliberate change** is one command, and the diff is the change:
   `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`. Each changed
   example is read before it is committed, and the pull request says why.
@@ -563,6 +563,9 @@ pandoc's markdown does not.
 2. **An example reference** (pfm): the AST has its number, not its label,
    so it is written as the number; a reference before its list was read
    as a citation first, so the citations after it lose a note number.
+   Likewise an example list whose items did not each take a number (a
+   `#` item in it): the AST has the next list's number, not which items
+   counted, and each item is written `(@)` (added 2026-12-17).
 3. **Table widths, with table_width_attributes off** (pfm): pandoc's
    widths come from the drawing, and the writer draws a table for its
    text.
@@ -628,6 +631,26 @@ pandoc's markdown does not.
     pfm. Added 2026-12-17 (the writer's fixes): the heading and the
     quote were written so before, unlisted; the div and the lists were
     written loose.
+19. **A note's reference in a note's definition, in commonmark_x**:
+    commonmark_x reads it as an empty `Str` (as pandoc's does), which no
+    text but such a reference writes, and the writer does not make up a
+    reference to another note for it: it writes nothing. pfm reads the
+    reference as its text, which is written back (DEVIATIONS.md, 61;
+    #97). Added 2026-12-17.
+20. **A table's caption that begins with a line ending** (pfm): `: ` and
+    a line ending would end the caption, so the text is trimmed, as a
+    heading's (14). pfm reads one where a caption's first line is
+    attributes alone and its text goes on below (`: {#t}`, then `cap`),
+    and drops the attributes there, where pandoc's markdown ends the
+    caption after them (a reader's difference, found 2026-12-17, not
+    yet matched). Added 2026-12-17 (#98).
+21. **A table with a head and no body that no pipe table holds** (pfm):
+    its grid table's `=` line would be its last, which begins the foot;
+    pandoc's writer writes the same. Added 2026-12-17.
+22. **A subscript that ends a subscript, before punctuation**
+    (`~~a~ ~b~~.`; pfm, commonmark_x): the run `~~` before punctuation
+    closes the inner subscript only, as pandoc's commonmark_x reads it
+    too, and nothing may come between. Added 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -696,6 +719,77 @@ documents change with the spec inputs they are made from):
 
 `scripts/roundtrip_causes.py` names each random failure's cause (an
 entry of the closed list or an issue); none is unexplained.
+
+### The last faults (2026-12-17)
+
+The three issues left before the freeze, and what the random round trip
+found once the specs they added had changed its documents:
+
+- **#97, a note's reference in a note's definition** (a reading call:
+  Claude's under the reading rule, 2026-12-17, Kolen's to overrule):
+  commonmark-hs's footnote spec has no example of one, so the rule's
+  first level leaves it open and the third settles it: pfm reads the
+  reference as its text, `Str "[^2]"`, as pandoc's markdown does
+  (DEVIATIONS.md, 61; commonmark_x's empty `Str` loses the source's
+  text, an accident by the look of it). The writer escapes it as any
+  text. pandadown's commonmark_x keeps pandoc's empty `Str`, which its
+  writer cannot write back (the closed list, 19).
+- **#96, `: text` before a table after a paragraph**: pandoc's markdown
+  reads a definition list of one term with one `:` definition, after a
+  blank line, that is one paragraph, right before a table (blank lines
+  between), as a paragraph and the table's caption; with no blank line
+  before the `:`, a second definition, a definition of more blocks, `~`,
+  or an earlier item in the list, a definition list (black box, with and
+  without definition_lists, before and after the table). pfm does the
+  same, after the parse (no line's reading can wait for the table): one
+  pass over the blocks turns such a list into a paragraph and a
+  `Caption`, so linear. A list's item that holds them is loose then (a
+  blank line between its blocks). Spec examples in `table_captions.md`.
+- **#98**, three one-offs:
+  - a span around nothing but spaces and line endings (what an
+    attribute line after an inline makes) or right after a `]` (a
+    citation's) is written as a native span: a bracketed span's `[` went
+    with what was before it (`[@a][ ]` a reference link, `\foo[ ]` raw
+    TeX's argument);
+  - a caption whose text begins with a line ending is trimmed, as a
+    heading's (the closed list, 20). pfm makes one from `: {#t}` and the
+    text on the next line, where it drops the attributes and pandoc's
+    markdown ends the caption after them: a reader's difference, left
+    for later;
+  - a grid table whose borders inside a spanning cell trace a cell of
+    their own: the reader drops a cell where an earlier one (by its top
+    left corner) already is, as pandoc does, so a row has no more cells
+    than the table has columns and nothing overlaps (the source spans'
+    and the table model's guards against overlapping cells stay).
+- Found by the random round trip on the new documents, all old:
+  a caption of one `Para` (table_captions_x, after a line of attributes
+  alone) was written as a one-paragraph caption, which reads as `Plain`:
+  now after an empty first paragraph. Three more are in the closed list:
+  an example list whose items did not each take a number (2), a grid
+  table with a head and no body (21), a subscript that ends a subscript
+  before punctuation (22).
+
+- Found by the differential test on the new documents (seed 3), old:
+  pfm pairs emphasis around a native span by CommonMark's delimiter
+  rules, the span a unit as a bracketed span is (`*a <span>b* c</span>
+  *d*`: `*d*` emphasis), where pandoc's markdown closes the first `*` at
+  the `*` after the span. Kept, the reading rule's second level (Claude's
+  call, 2026-12-17, Kolen's to overrule): DEVIATIONS.md, 62, a class of
+  `diffclass.py`. Two artefacts of the checks fixed with it: raw TeX's
+  indentation is taken out before its line endings become spaces
+  (`conventions.py`), and `--against commonmark_x` skips a heading whose
+  text pandoc's markdown writer does not write back (a link's
+  destination ending in a backslash or holding parentheses), whose
+  identifier the oracle then makes of other text.
+
+Measured (20,000 random pfm documents, `random_pfm_documents`; the
+documents change with the spec inputs):
+
+| | before | after |
+|---|---|---|
+| random pfm round trip | 125 fail: 68 example references (cannot 2), 53 #97, 1 cannot 7, 3 #98 | 60 fail: 56 example references and 1 example list's numbers (cannot 2), 1 each of cannot 20, 21 and 22; none unexplained |
+| `check_writer.py`, spec inputs | 418 of 447 | 422 of 451: 19 that pandoc's markdown reads otherwise as input already (18) or DEVIATIONS.md 58 (1), 9 tables' widths (cannot 3), 1 example list (cannot 2) |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 |
 
 ## Extensions
 
@@ -3043,8 +3137,9 @@ other entry point), and nothing about them is put in the AST:
   later ones `Span::continued`, all but the last `Span::continues`. Such
   pieces nest in the line's `TableCell`, which nests in the row (or, on a
   line between rows that a cell spanning rows goes through, in the part).
-  A cell that overlaps one before it (gridtables' reading of a crooked
-  table can make them) has no spans: they would cross the other's.
+  A cell that overlaps one before it has no spans: they would cross the
+  other's (a guard since 2026-12-17: the grid reader drops a cell where
+  an earlier one is, as pandoc does, #98).
 - An escape's backslash, an entity, a hard break's backslash or trailing
   spaces (or the tab the reader made them from), and attributes (on a line
   of their own, or after the word, link or code they are for) belong to
@@ -3123,7 +3218,8 @@ a test:
 - an element that a grid table's cell cuts at its lines is a span on
   each line (counted once: the first, which is not continued);
 - a grid table's cell that overlaps one before it (a crooked table's)
-  has no spans, and the AST has its text twice (`overlapping_cells`);
+  had no spans, and the AST its text twice (`overlapping_cells`); since
+  2026-12-17 the reader drops such a cell, as pandoc does (#98);
 - what is not covered (above): a table's short caption (an attribute's
   value read as inlines).
 
@@ -3272,8 +3368,9 @@ blocks (a pipe table's, as its inlines), its first line `{...}` its
 attributes (grid_tables_x). The texts are those of the text as the
 reader prepared it (tabs expanded, NFC, `\n`); the ranges are the input's
 as given, as the source spans' are. A grid table whose cells overlap
-(gridtables' reading of a crooked table can make them, and no grid's
-text can show them) is not read: the editor shows it as text.
+(no grid's text can show them) is not read: the editor shows it as
+text. Since 2026-12-17 the reader makes none (a cell where an earlier one
+is is dropped, as pandoc does, #98).
 
 **The grid writer** (`Table::to_grid`) writes the table where it was:
 its later lines after the prefix, its caption and the text between kept

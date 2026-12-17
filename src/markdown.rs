@@ -1694,11 +1694,21 @@ impl Writer {
             return String::new();
         }
         let x = self.ext.has(Extension::TableCaptionsX);
+        // a caption's text that begins with a line ending is trimmed, as a
+        // heading's: `: ` and a line ending would end the caption
+        // (DESIGN.md, "What the writer cannot write", 20)
+        let lead = |w: &mut Self, xs: &[Inline]| match xs {
+            [Inline::SoftBreak, rest @ ..] => w.block_inlines(rest),
+            _ => w.block_inlines(xs),
+        };
         let (text, rest) = match t.caption.content.as_slice() {
             [] => (String::new(), String::new()),
-            [Block::Plain(xs)] | [Block::Para(xs)] => (self.block_inlines(xs), String::new()),
-            [Block::Plain(xs) | Block::Para(xs), bs @ ..] if x => {
-                (self.block_inlines(xs), self.blocks(bs, false))
+            [Block::Plain(xs)] => (lead(self, xs), String::new()),
+            // (with table_captions_x, a caption of one paragraph that is
+            // a `Para` is one after an empty first paragraph)
+            [Block::Para(xs)] if !x => (lead(self, xs), String::new()),
+            [Block::Plain(xs) | Block::Para(xs), bs @ ..] if x && !bs.is_empty() => {
+                (lead(self, xs), self.blocks(bs, false))
             }
             bs if x => (String::new(), self.blocks(bs, false)),
             bs => (self.blocks(bs, true).replace('\n', " "), String::new()),
@@ -2777,9 +2787,19 @@ impl Writer {
             return;
         }
         // (pfm: a span without attributes as a native span; `[x]{}` is
-        // no span in commonmark_x)
-        if attr_is_empty(&s.attr) && self.ext.is_pfm() && self.ext.has(Extension::NativeSpans) {
-            out.push_str("<span>");
+        // no span in commonmark_x. A native span too after a `]`, a
+        // citation's (`][` would make a reference link), and around
+        // nothing but spaces and line endings, an attribute line's after
+        // an inline (its `[` would go with raw TeX or emphasis before it))
+        let blank = s
+            .content
+            .iter()
+            .all(|x| matches!(x, Inline::Space | Inline::SoftBreak));
+        if self.ext.is_pfm()
+            && self.ext.has(Extension::NativeSpans)
+            && (attr_is_empty(&s.attr) || out.ends_with(']') || blank)
+        {
+            out.push_str(&format!("<span{}>", html_attrs(&s.attr)));
             out.push_str(&self.inline_seq(&s.content));
             out.push_str("</span>");
             return;

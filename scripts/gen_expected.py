@@ -340,7 +340,33 @@ def headers(x, out):
     return out
 
 
-def oracle_ast(pandoc: str, fmt: str, oracle_name: str, md: str):
+def heading_text(x) -> str:
+    """A heading's text, as its identifier is made from it: its words,
+    code and math, whitespace as single spaces (the invisible separator
+    left out)."""
+
+    def go(x) -> str:
+        if isinstance(x, list):
+            return "".join(go(e) for e in x)
+        if isinstance(x, dict):
+            t = x.get("t")
+            if t == "Str":
+                return x["c"].replace("\u2063", "")
+            if t in ("Space", "SoftBreak", "LineBreak"):
+                return " "
+            if t in ("Code", "Math"):
+                return x["c"][1]
+            if t in ("Link", "Image"):
+                return go(x["c"][1])
+            if t in ("RawInline", "Note"):
+                return ""
+            return go(x.get("c"))
+        return ""
+
+    return " ".join(go(x).split())
+
+
+def oracle_ast(pandoc: str, fmt: str, oracle_name: str, md: str, strict: bool = False):
     """The oracle's AST for pfm's `fmt`, and whether its identifiers were
     made here: with commonmark_x (read without identifiers), each heading
     with no identifier of its own gets the one pandoc's markdown gives a
@@ -387,6 +413,11 @@ def oracle_ast(pandoc: str, fmt: str, oracle_name: str, md: str):
     if len(theirs) != len(mine):
         print(f"{fmt}: the headings of {md!r} read back otherwise", file=sys.stderr)
         return ast, False
+    # (strict: a heading whose text pandoc's markdown writer does not write
+    # back, a link's destination ending in a backslash or holding
+    # parentheses, gives no oracle)
+    if strict and any(heading_text(a["c"][2]) != heading_text(b["c"][2]) for a, b in zip(mine, theirs)):
+        raise ValueError("the headings read back otherwise")
     # implicit header references: commonmark_x without identifiers links
     # to `#`; with gfm's, to the heading's gfm identifier, which maps to
     # pandoc's (a heading of its own identifier keeps it)

@@ -91,11 +91,17 @@ def caption_line_ending(n, _ctx) -> bool:
     return bool(blocks) and blocks[0].get("t") in ("Plain", "Para") and blocks[0]["c"][:1] == [{"t": "SoftBreak"}]
 
 
-def overfull_row(n, _ctx) -> bool:
+def head_alone(n, _ctx) -> bool:
     if n.get("t") != "Table":
         return False
-    columns = len(n["c"][2])
-    return any(sum(cell[3] for cell in row[1]) > columns for body in n["c"][4] for row in body[3])
+    _attr, _caption, _cols, head, bodies, foot = n["c"]
+    return bool(head[1]) and not foot[1] and all(not b[2] and not b[3] for b in bodies)
+
+
+def tilde_in_tilde(n, _ctx) -> bool:
+    """A subscript or strikeout that ends with another."""
+    tilde = ("Subscript", "Strikeout")
+    return n.get("t") in tilde and bool(n["c"]) and isinstance(n["c"][-1], dict) and n["c"][-1].get("t") in tilde
 
 
 def cause(d1, d2, written: str) -> str:
@@ -103,20 +109,18 @@ def cause(d1, d2, written: str) -> str:
     blocks = d1["blocks"]
     if d1["meta"] != d2["meta"]:
         return "unexplained: metadata"
-    if has(blocks, lambda n, c: n.get("t") == "Str" and n["c"] == "" and "Note" in c):
-        return "#97: a note's reference in a note (an empty Str)"
     if isinstance(a, int) and "Cite" in path and has(blocks, lambda n, c: n.get("t") == "OrderedList" and n["c"][0][1]["t"] == "Example"):
         return "cannot 2: an example reference"
+    if isinstance(a, int) and path[-1:] == ("OrderedList",) and has(blocks, lambda n, c: n.get("t") == "OrderedList" and n["c"][0][1]["t"] == "Example"):
+        return "cannot 2: an example list's number"
     if has(blocks, adjacent_code):
         return "cannot 7: two code spans side by side"
     if "Table" in path and has(blocks, caption_line_ending):
-        return "#98: a table's caption that begins with a line ending"
-    if "Table" in path and has(blocks, overfull_row):
-        return "#98: a grid table's row wider than the table"
-    if "][" in written and has(blocks, lambda n, c: n.get("t") == "Span" and ["wrapper", "1"] in n["c"][0][2]) and has(
-        blocks, lambda n, c: n.get("t") == "Cite"
-    ):
-        return "#98: a bracketed span right after a citation's ]"
+        return "cannot 20: a table's caption that begins with a line ending"
+    if "Table" in path and has(blocks, head_alone):
+        return "cannot 21: a grid table with a head and no body"
+    if ("Subscript" in path or "Strikeout" in path) and has(blocks, tilde_in_tilde):
+        return "cannot 22: a subscript that ends a subscript, before punctuation"
     where = " / ".join(path[-3:])
     return f"unexplained: {where}: {json.dumps(a)[:60]} -> {json.dumps(b)[:60]}"
 

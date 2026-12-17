@@ -447,3 +447,35 @@ the header as one cell over both columns, `नमस्ते| b`. A deviation.
     (TableFoot ( "" , [] , [] ) [])
 ]
 ````````````````````````````````
+
+Where borders drawn inside a cell that spans rows and columns trace a
+cell of their own (here, one of no height under the header's line, where
+the first cell is), that cell is none: a cell is read by its top left
+corner, in order, and one where an earlier cell already is is dropped, so
+a row has no more cells than the table has columns, as pandoc reads it:
+
+```````````````````````````````` example checked format=pfm-table_width_attributes-smart
++-------------+-------+----------+
++=============+=======+==========+
+| Tide height +-------+----------+
+| 2020-2024   | mean  | 2.5 m    |
++---------------------+----------+
+.
+<table style="width:45%;">
+<colgroup>
+<col style="width: 19%" />
+<col style="width: 11%" />
+<col style="width: 15%" />
+</colgroup>
+<tbody>
+<tr>
+<td colspan="2" rowspan="2">Tide height +-------
+2020-2024 | mean</td>
+<td></td>
+</tr>
+<tr>
+<td>2.5 m</td>
+</tr>
+</tbody>
+</table>
+````````````````````````````````

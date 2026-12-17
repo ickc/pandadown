@@ -89,6 +89,8 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
             "| a |\n|---|\n| b |\n\n: c {short-caption=\"d\"}\n\n  e\n\n  - f\n\n".repeat(n)
         })),
         ("grid without corners", "pfm", Box::new(|n| "+-+-+\n| + |\n".repeat(n))),
+        ("captions before tables, after paragraphs (pfm)", "pfm", Box::new(|n| "a\n\n: b\n\n| c |\n|---|\n\n".repeat(n / 24))),
+        ("grid cells traced inside a spanning one", "pfm", Box::new(|n| "+---+---+\n+===+===+\n".to_owned() + &"| a +---+\n".repeat(n / 10) + "+-------+\n")),
         ("backslash math openers", "pfm+tex_math_single_backslash+tex_math_double_backslash", Box::new(|n| "\\( \\[ \\\\( a ".repeat(n))),
         ("backslash math, comments without a newline", "pfm+tex_math_single_backslash", Box::new(|n| "\\( a %".repeat(n) + "\\)")),
         ("backslash math, unclosed groups", "pfm+tex_math_single_backslash", Box::new(|n| "\\( {a ".repeat(n) + "\\)")),

@@ -173,6 +173,25 @@ them since 3.12.1):
 [a]{.b} and <span class="c"> d </span>
 ````````````````````````````````
 
+A span around nothing but spaces and line endings (what an attribute
+line after an inline makes), or right after a citation's `]`, is a native span: a
+`[` there would go with what is before it (raw TeX's argument, a
+reference link):
+
+```````````````````````````````` example flavours=pfm
+[@lee, p. 3]
+{.c}
+
+a \FloatBarrier
+{.d}
+. pfm
+[@lee, p. 3]<span class="c" wrapper="1">
+</span>
+
+a \FloatBarrier<span class="d" wrapper="1">
+</span>
+````````````````````````````````
+
 ### Divs
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
@@ -359,6 +378,23 @@ title: A^[b]
 ---
 
 c
+````````````````````````````````
+
+A note's reference in a note's definition is its text, which pfm
+reads (DEVIATIONS.md, 61), escaped:
+
+```````````````````````````````` example flavours=pfm
+x[^1] y[^2]
+
+[^1]: a [^2] b
+
+[^2]: c
+. pfm
+x[^1] y[^2]
+
+[^1]: a \[^2] b
+
+[^2]: c
 ````````````````````````````````
 
 ### Figures

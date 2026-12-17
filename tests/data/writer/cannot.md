@@ -36,6 +36,24 @@ See (1) and [@k].
 [{"t":"Para","c":[{"t":"Str","c":"See"},{"t":"Space"},{"t":"Str","c":"(1)"},{"t":"Space"},{"t":"Str","c":"and"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"k","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@k]"}]]},{"t":"Str","c":"."}]},{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"One."}]}]]]}]
 ````````````````````````````````
 
+An example list whose items did not each take a number (a `#` item in
+it): the AST has the next list's number, not which items counted, and
+each item is written `(@)`:
+
+```````````````````````````````` example flavours=pfm cannot=2
+(@) e
+(#) f
+
+@x. one
+. pfm
+(@) e
+(@) f
+
+@. one
+. reads back
+[{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"e"}]}],[{"t":"Plain","c":[{"t":"Str","c":"f"}]}]]]},{"t":"OrderedList","c":[[3,{"t":"Example"},{"t":"Period"}],[[{"t":"Plain","c":[{"t":"Str","c":"one"}]}]]]}]
+````````````````````````````````
+
 ### 3. Table widths, with table_width_attributes off
 
 ```````````````````````````````` example flavours=pfm-table_width_attributes cannot=3
@@ -258,4 +276,81 @@ a b \[u]{.underline}
 
 c\
 d
+````````````````````````````````
+
+### 19. A note's reference in a note's definition, in commonmark_x
+
+commonmark_x reads it as an empty `Str`, which no text but such a
+reference writes; the writer writes nothing for it:
+
+```````````````````````````````` example flavours=commonmark_x cannot=19
+x[^1] y[^2]
+
+[^1]: a [^2] b
+
+[^2]: c
+. commonmark_x
+x[^1] y[^2]
+
+[^1]: a  b
+
+[^2]: c
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"}]}]},{"t":"Space"},{"t":"Str","c":"y"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"c"}]}]}]}]
+. written again
+x[^1] y[^2]
+
+[^1]: a b
+
+[^2]: c
+````````````````````````````````
+
+### 20. A table's caption that begins with a line ending
+
+```````````````````````````````` example json flavours=pfm cannot=20
+[{"t":"Table","c":[["",[],[]],[null,[{"t":"Plain","c":[{"t":"SoftBreak"},{"t":"Str","c":"cap"}]}]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]]]],[[["",[],[]],0,[],[]]],[["",[],[]],[]]]}]
+. pfm
++---+
+| a |
++===+
+
+: cap
+. reads back
+[{"t":"Table","c":[["",[],[]],[null,[{"t":"Plain","c":[{"t":"Str","c":"cap"}]}]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]]]],[[["",[],[]],0,[],[]]],[["",[],[]],[]]]}]
+. written again
+| a |
+|---|
+
+: cap
+````````````````````````````````
+
+### 21. A table with a head and no body that no pipe table holds
+
+```````````````````````````````` example flavours=pfm cannot=21
++-----+---+---+
++=============+=======+==========+
+. pfm
++-+-+-+
+|     |
++=====+
+. reads back
+[{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}],[{"t":"AlignDefault"},{"t":"ColWidthDefault"}],[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[]],[[["",[],[]],0,[],[]]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,3,[]]]]]]]}]
+. written again
++--+--+--+
+|  |  |  |
++==+==+==+
+|        |
++========+
+````````````````````````````````
+
+### 22. A subscript that ends a subscript, before punctuation
+
+```````````````````````````````` example json flavours=pfm,commonmark_x cannot=22
+[{"t":"Para","c":[{"t":"Subscript","c":[{"t":"Subscript","c":[{"t":"Str","c":"a"}]},{"t":"Space"},{"t":"Subscript","c":[{"t":"Str","c":"b"}]}]},{"t":"Str","c":"."}]}]
+. pfm commonmark_x
+~~a~ ~b~~\.
+. reads back
+[{"t":"Para","c":[{"t":"Subscript","c":[{"t":"Subscript","c":[{"t":"Str","c":"a"}]},{"t":"Space"},{"t":"Str","c":"~b"}]},{"t":"Str","c":"~."}]}]
+. written again
+~~a~ \~b~\~\.
 ````````````````````````````````

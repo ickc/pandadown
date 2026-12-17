@@ -391,6 +391,8 @@ CONVENTIONS = [
     plain_para,
     autolink_class,
     url_encoding,
+    # (before code_spaces, which makes raw TeX's line endings spaces)
+    raw_tex_indent,
     code_spaces,
     pipe_escapes,
     raw_line_ending,
@@ -403,7 +405,6 @@ CONVENTIONS = [
     small_caps,
     task_boxes,
     empty_head,
-    raw_tex_indent,
     text_runs,
     dashes,
 ]

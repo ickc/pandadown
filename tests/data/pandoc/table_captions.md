@@ -173,6 +173,90 @@ A caption may come before the table, after a blank line:
 </table>
 ````````````````````````````````
 
+After a paragraph and a blank line, a caption before a table is the
+table's, not a definition of the paragraph: pandoc's markdown reads a
+definition list of one term with one definition, after a blank line,
+that is one paragraph right before a table so:
+
+```````````````````````````````` example
+Some text.
+
+: before
+
+| a |
+|---|
+| 1 |
+.
+<p>Some text.</p>
+<table>
+<caption>before</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+````````````````````````````````
+
+With no blank line before the `:`, or a second definition, or a definition
+of more blocks, it is a definition list, and the table has no caption:
+
+```````````````````````````````` example
+Some text.
+: a definition
+
+| a |
+|---|
+
+Some text.
+
+: one
+
+: two
+
+| b |
+|---|
+.
+<dl>
+<dt>Some text.</dt>
+<dd>
+a definition
+</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<dl>
+<dt>Some text.</dt>
+<dd>
+<p>one</p>
+</dd>
+<dd>
+<p>two</p>
+</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+````````````````````````````````
+
 The marker may be indented one to three spaces, before or after the table:
 
 ```````````````````````````````` example

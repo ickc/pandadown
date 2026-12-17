@@ -1193,7 +1193,445 @@
   {
    "oracle": "markdown",
    "example": 7,
-   "line": 178,
+   "line": 181,
+   "section": "Table captions (extension)",
+   "markdown": "Some text.\n\n: before\n\n| a |\n|---|\n| 1 |\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Some"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "text."
+       }
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "before"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "1"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>Some text.</p>\n<table>\n<caption>before</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 209,
+   "section": "Table captions (extension)",
+   "markdown": "Some text.\n: a definition\n\n| a |\n|---|\n\nSome text.\n\n: one\n\n: two\n\n| b |\n|---|\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "Some"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "text."
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "definition"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "Some"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "text."
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "one"
+            }
+           ]
+          }
+         ],
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "two"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<dl>\n<dt>Some text.</dt>\n<dd>\na definition\n</dd>\n</dl>\n<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n<dl>\n<dt>Some text.</dt>\n<dd>\n<p>one</p>\n</dd>\n<dd>\n<p>two</p>\n</dd>\n</dl>\n<table>\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 262,
    "section": "Table captions (extension)",
    "markdown": " : before\n\n| a |\n|---|\n\n| b |\n|---|\n\n   : after\n",
    "format": "pfm",
@@ -1402,8 +1840,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 8,
-   "line": 213,
+   "example": 10,
+   "line": 297,
    "section": "Table captions (extension)",
    "markdown": "| a |\n|---|\n\n:\n\n| b |\n|---|\n\n    : code\n",
    "format": "pfm",
@@ -1603,8 +2041,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 9,
-   "line": 247,
+   "example": 11,
+   "line": 331,
    "section": "Table captions (extension)",
    "markdown": "> | a |\n> |---|\n> | 1 |\n>\n> : in a quote\n\n- | b |\n  |---|\n\n  : in an item\n",
    "format": "pfm",
@@ -1886,8 +2324,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 10,
-   "line": 290,
+   "example": 12,
+   "line": 374,
    "section": "Table captions (extension)",
    "markdown": "| a |\n|---|\n| 1 |\n\nTable: not a caption\n",
    "format": "pfm-table_captions",

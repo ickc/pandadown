@@ -8,4 +8,4 @@ pfm.grid_tables:5:ast
 pfm.grid_tables:6:ast
 pfm.grid_tables:7:ast
 pfm.grid_tables:8:ast
-pfm.inline_notes:15:ast  # a note reference inside a note is an empty `Str` (as commonmark_x reads it), which no text writes (#97)
+pfm.grid_tables:9:ast

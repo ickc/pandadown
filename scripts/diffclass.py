@@ -484,7 +484,7 @@ def labels_with_brackets(state):
 
 
 EMPTY_ITEM = re.compile(r"(?m)^[ \t>]*(?:[-+*]|\d{1,9}[.)]|[A-Za-z][.)]|#[.)])[ \t]*\n(?=[ \t]*\S)")
-LINE_BLOCK_LINE = re.compile(r"(?m)^[^\n]*\|[^\n]*\n(?=\S)")
+LINE_BLOCK_LINE = re.compile(r"(?m)^[^\n]*\|[^\n]*\n(?=[ \t]*\S)")
 RAW_TEX_LINE = re.compile(r"(?m)^[^\n]*\\[A-Za-z][^\n]*\n(?=[ \t]*\S)")
 
 
@@ -538,6 +538,34 @@ def cite_stars(state):
         lambda t: without_cite_text(pfm(t, f)) == want,
     )
     return (["50"], (t, f, o)) if t != text else None
+
+
+SPAN_TAG = re.compile(r"<span(?:\s[^<>]*)?>|</span>")
+
+
+def without_span_attrs(x):
+    if isinstance(x, list):
+        return [without_span_attrs(e) for e in x]
+    if isinstance(x, dict):
+        if x.get("t") == "Span":
+            return {"t": "Span", "c": [["", [], []], without_span_attrs(x["c"][1])]}
+        return {k: without_span_attrs(v) for k, v in x.items()}
+    return x
+
+
+def span_brackets(state):
+    """62: emphasis around a native span pairs by CommonMark's delimiter
+    rules, the span a unit as a bracketed span is: each span written as a
+    bracketed one, pfm reads the same (attributes aside), and pandoc's
+    markdown reads the bracketed span so too."""
+    text, f, o = state
+    if not SPAN_TAG.search(text) or switched_off("native_spans", f):
+        return None
+    t = SPAN_TAG.sub(lambda m: "]{.s}" if m.group().startswith("</") else "[", text)
+    a, a2 = pfm(text, f), pfm(t, f)
+    if a is None or a2 is None or without_span_attrs(a) != without_span_attrs(a2):
+        return None
+    return ["62"], (t, f, o)
 
 
 ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
@@ -956,6 +984,7 @@ STEPS = [
     labels_with_brackets,
     lazy_lines,
     cite_stars,
+    span_brackets,
     title_block,
     grid_marks,
     roman_letters,

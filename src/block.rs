@@ -121,6 +121,8 @@ pub(crate) enum Kind {
     },
     Definition {
         indent: usize,
+        /// its marker is `:` (else `~`)
+        colon: bool,
     },
     /// a `:` caption after a table, of any blocks indented as a
     /// definition's (table_captions_x)
@@ -406,6 +408,94 @@ fn end_lines(nodes: &mut [Node], text: &str, lines: usize) {
     }
 }
 
+/// pfm (table_captions): a definition list of one term with one
+/// definition, after a blank line, that is one paragraph, right before a
+/// table (blank lines between), is a paragraph and the table's caption, as
+/// pandoc's markdown reads it (`tests/data/pandoc/table_captions.md`).
+/// After the parse, as no line's reading can wait for the table: one pass
+/// over the blocks, the term made a paragraph and the definition a
+/// `Caption`.
+fn captions_before_tables(nodes: &mut [Node], rec: &mut Option<Box<BlockRec>>) {
+    // the list's item and definition, if it is such a list
+    let caption_list = |nodes: &[Node], l: usize| {
+        let [item] = nodes[l].children[..] else {
+            return None;
+        };
+        let [def] = nodes[item].children[..] else {
+            return None;
+        };
+        let [para] = nodes[def].children[..] else {
+            return None;
+        };
+        let one_paragraph =
+            matches!(nodes[para].kind, Kind::Paragraph) && nodes[para].attrs.is_empty();
+        (matches!(nodes[l].kind, Kind::DefList)
+            && matches!(nodes[item].kind, Kind::DefItem { tight: false })
+            && matches!(nodes[def].kind, Kind::Definition { colon: true, .. })
+            && one_paragraph)
+            .then_some((item, def))
+    };
+    // where the definitions' markers begin, now no construct's
+    let mut markers = std::collections::HashSet::new();
+    for parent in 0..nodes.len() {
+        let kids = &nodes[parent].children;
+        let found = kids.windows(2).any(|w| {
+            matches!(nodes[w[1]].kind, Kind::Table(_) | Kind::GridTable { .. })
+                && caption_list(nodes, w[0]).is_some()
+        });
+        if !found {
+            continue;
+        }
+        let kids = std::mem::take(&mut nodes[parent].children);
+        let mut out = Vec::with_capacity(kids.len() + 1);
+        for (j, &l) in kids.iter().enumerate() {
+            let table_next = kids
+                .get(j + 1)
+                .is_some_and(|&t| matches!(nodes[t].kind, Kind::Table(_) | Kind::GridTable { .. }));
+            let Some((item, def)) = table_next.then(|| caption_list(nodes, l)).flatten() else {
+                out.push(l);
+                continue;
+            };
+            let Kind::Definition { indent, .. } = nodes[def].kind else {
+                unreachable!("a definition list item holds definitions")
+            };
+            let (line, offset, depth) = (nodes[l].start_line, nodes[l].offset, nodes[l].depth);
+            let attrs = std::mem::take(&mut nodes[l].attrs);
+            nodes[l].children.clear();
+            let term = &mut nodes[item];
+            term.kind = Kind::Paragraph;
+            term.children.clear();
+            term.parent = parent;
+            term.depth = depth;
+            // (where the list began: the term's first line)
+            term.start_line = line;
+            term.offset = offset;
+            term.attrs = attrs;
+            nodes[def].kind = Kind::Caption { indent };
+            (nodes[def].parent, nodes[def].depth) = (parent, depth);
+            let para = nodes[def].children[0];
+            nodes[para].depth = depth + 1;
+            if let Some(r) = rec.as_deref() {
+                markers.insert(r.start[def]);
+            }
+            out.extend([item, def]);
+        }
+        nodes[parent].children = out;
+        // (a list's item of two blocks a blank line apart: loose)
+        if let Kind::Item(_) = nodes[parent].kind
+            && let Kind::List(d) = &mut nodes[nodes[parent].parent].kind
+        {
+            d.tight = false;
+        }
+    }
+    if let Some(r) = rec.as_deref_mut()
+        && !markers.is_empty()
+    {
+        r.spans
+            .retain(|x| !(x.kind == SpanKind::DefinitionMarker && markers.contains(&x.start)));
+    }
+}
+
 /// Where each line of `input` begins (a line ends at `\n`, `\r\n` or a lone
 /// `\r`).
 fn line_starts(input: &str) -> Vec<usize> {
@@ -570,6 +660,9 @@ fn parse_blocks_with(
         p.finalize(p.tip);
     }
     p.finalize(0);
+    if ext.is_pfm() && ext.has(Extension::TableCaptions) {
+        captions_before_tables(&mut p.nodes, &mut p.rec);
+    }
     // (a final line ending's empty line, which `line_number` counts, is
     // no line of the text)
     let lines = if parts.is_empty() || in_part {
@@ -1326,7 +1419,7 @@ impl<'a> Parser<'a> {
                     Continue::NotMatched
                 }
             }
-            Kind::Definition { indent } | Kind::Caption { indent } => {
+            Kind::Definition { indent, .. } | Kind::Caption { indent } => {
                 let indent = *indent;
                 if self.indent >= indent {
                     self.advance_offset(indent, true);
@@ -2014,7 +2107,8 @@ impl<'a> Parser<'a> {
                 self.nodes[item].content = text;
             }
         }
-        let id = self.add_child(Kind::Definition { indent });
+        let colon = b[nn] == b':';
+        let id = self.add_child(Kind::Definition { indent, colon });
         self.rec_mark(id, nn, nn + 1, SpanKind::DefinitionMarker);
         Some(Start::Container)
     }

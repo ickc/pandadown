@@ -78,3 +78,18 @@ span around them. (A bracketed span, commonmark_x's syntax, stays a
 .
 <p><span class="smallcaps">a</span> <span id="i"><u>b</u></span> <span class="smallcaps">c</span> <span class="smallcaps"><u>d</u></span></p>
 ````````````````````````````````
+
+### Emphasis around a span
+
+Emphasis pairs by CommonMark's delimiter rules, the span a unit as a
+link is: an opener before a span closes at a closer after it, the nearest
+first; pandoc's markdown closes it at the first `*` after the span, one
+that opens other emphasis too (DEVIATIONS.md, 62):
+
+```````````````````````````````` example deviation 62
+*a <span>b* c</span> *d*
+.
+<p>*a <span>b* c</span> <em>d</em></p>
+.
+\*a <span>b* c</span> *d*
+````````````````````````````````

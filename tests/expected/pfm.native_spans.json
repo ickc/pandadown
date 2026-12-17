@@ -592,6 +592,74 @@
     ]
    },
    "html": "<p><span class=\"smallcaps\">a</span> <span id=\"i\"><u>b</u></span> <span class=\"smallcaps\">c</span> <span class=\"smallcaps\"><u>d</u></span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 89,
+   "section": "Emphasis around a span",
+   "markdown": "*a <span>b* c</span> *d*\n",
+   "as": "\\*a <span>b* c</span> *d*\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b*"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "d"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>*a <span>b* c</span> <em>d</em></p>\n"
   }
  ]
 }

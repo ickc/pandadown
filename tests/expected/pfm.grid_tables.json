@@ -2982,6 +2982,217 @@
     ]
    },
    "html": "<table style=\"width:13%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 5%\" />\n</colgroup>\n<thead>\n<tr>\n<th>नमस्ते</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td>y</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 457,
+   "section": "Grid tables (extension)",
+   "markdown": "+-------------+-------+----------+\n+=============+=======+==========+\n| Tide height +-------+----------+\n| 2020-2024   | mean  | 2.5 m    |\n+---------------------+----------+\n",
+   "format": "pfm-table_width_attributes-smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.19444444444444445
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1111111111111111
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1527777777777778
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             2,
+             2,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "Tide"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "height"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "+-------"
+                },
+                {
+                 "t": "SoftBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "2020-2024"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "|"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "mean"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "2.5"
+                },
+                {
+                 "t": "Space"
+                },
+                {
+                 "t": "Str",
+                 "c": "m"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:45%;\">\n<colgroup>\n<col style=\"width: 19%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 15%\" />\n</colgroup>\n<tbody>\n<tr>\n<td colspan=\"2\" rowspan=\"2\">Tide height +-------\n2020-2024 | mean</td>\n<td></td>\n</tr>\n<tr>\n<td>2.5 m</td>\n</tr>\n</tbody>\n</table>\n"
   }
  ]
 }

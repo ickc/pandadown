@@ -272,8 +272,10 @@ fn merge_strs(mut doc: panir::Pandoc) -> panir::Pandoc {
 /// Random pfm documents, spliced from pfm's spec inputs (and the other
 /// test inputs): they should round-trip through the pfm writer.
 /// `PANDADOWN_RANDOM=n` for more (default 2000); `PANDADOWN_RANDOM_DIR=dir`
-/// saves the failures. Not run by default (`--ignored`): about 1.7% fail,
-/// for what the writer cannot express (STATUS.md, DESIGN.md "pfm writer").
+/// saves the failures. Not run by default (`--ignored`): about 0.6% fail,
+/// for what the writer cannot express or a filed issue
+/// (`scripts/roundtrip_causes.py` names each: DESIGN.md, "The writer's
+/// fixes").
 #[test]
 #[ignore]
 fn random_pfm_documents() {

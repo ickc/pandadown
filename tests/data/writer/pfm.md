@@ -58,15 +58,13 @@ a
 \end{x}
 ````````````````````````````````
 
-A command right before a letter is written as it is, and reads back as
-a longer command:
+A command right before a letter is written in a raw code span, as a
+longer command would be read otherwise (#75):
 
-```````````````````````````````` example flavours=pfm issue=75
+```````````````````````````````` example flavours=pfm
 a `\foo`{=tex}c
 . pfm
-a \fooc
-. reads back
-[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"RawInline","c":["tex","\\fooc"]}]}]
+a `\foo`{=tex}c
 ````````````````````````````````
 
 An environment that is not math, mid-paragraph, in a raw code span:
@@ -215,6 +213,15 @@ With no class, as commonmark_x reads them (2026-12-16):
 <http://a.b> and <me@a.b> and https://c.d
 ````````````````````````````````
 
+With autolink_bare_uris, a bare URI in a link's text is a link in the
+link (as commonmark_x reads it), and is written bare there (#89):
+
+```````````````````````````````` example flavours=pfm+autolink_bare_uris,commonmark_x+autolink_bare_uris
+[http://a.b](/u) and [www.a.b](/u) and [x d@e.f](/u)
+. pfm+autolink_bare_uris commonmark_x+autolink_bare_uris
+[http://a.b](/u) and [www.a.b](/u) and [x d@e.f](/u)
+````````````````````````````````
+
 ### Attributes
 
 On headings, code, links, images and tables, as each reads them;
@@ -240,30 +247,102 @@ a
 ```
 ````````````````````````````````
 
+A heading with no text has its attributes on a line before it, which
+pfm reads as commonmark_x does (attributes after no text are none); with
+mmd_header_identifiers, an identifier alone as the label, which pandoc's
+markdown reads too ("What the writer cannot write", 17):
+
+```````````````````````````````` example flavours=pfm,pfm+mmd_header_identifiers cannot=17 pandoc
+{#only}
+#
+. pfm
+{#only}
+#
+. pfm+mmd_header_identifiers
+# [only]
+````````````````````````````````
+
+With mmd_header_identifiers, text that ends in `[...]` is escaped
+generously, so as not to be read as a label, by pfm or pandoc's markdown
+(#95):
+
+```````````````````````````````` example flavours=pfm+mmd_header_identifiers
+# Head \[id]
+
+# Head [a\]]
+
+# Head [a][b]
+. pfm+mmd_header_identifiers
+# Head \[id\]
+
+# Head {id="a&#92;]"}
+
+# Head \[a\]\[b\]
+````````````````````````````````
+
+In a tight list's item, a heading, a block quote or a div with
+attributes right after the text is on the next line (the div fenced),
+and two bullet lists side by side are kept apart by their bullets alone:
+blank lines would make the item loose ("What the writer cannot write",
+18):
+
+```````````````````````````````` example flavours=pfm cannot=18 pandoc
+- a
+  ::: d
+  b
+  :::
+- c
+  - d
+  * e
+- f
+  # g
+- h
+  > i
+. pfm
+- a
+  ::: d
+  b
+  :::
+- c
+  - d
+  * e
+- f
+  # g
+- h
+  > i
+````````````````````````````````
+
 ### Notes
 
 At the end, as definitions; inline (`^[...]`) in a note, after a
 superscript, with a space or line ending at an end of its text, or when
 empty:
 
-```````````````````````````````` example flavours=pfm issue=74
+An image alone in a note is written inline (in a definition it would be
+a figure):
+
+```````````````````````````````` example flavours=pfm
+a^[![b](c.png)]
+. pfm
+a^[![b](c.png)]
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
 a^[b] and c^d^^[e] and f[^1]
 
 [^1]: g^[h]
 . pfm
-a[^1] and c^d^^[e] and f^[g[^2]]
+a[^1] and c^d^^[e] and f^[g^[h]]
 
 [^1]: b
-
-[^2]: h
 ````````````````````````````````
 
-```````````````````````````````` example json flavours=pfm issue=74
+```````````````````````````````` example json flavours=pfm
 [{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Note","c":[{"t":"Para","c":[{"t":"Space"},{"t":"Str","c":"b"}]}]},{"t":"Str","c":"c"},{"t":"Note","c":[]},{"t":"Str","c":"d"},{"t":"Note","c":[{"t":"Para","c":[]}]}]}]
 . pfm
 a^[ b]c[^1]d^[]
 
-[^1]: 
+[^1]:
 ````````````````````````````````
 
 A note in metadata is written inline:

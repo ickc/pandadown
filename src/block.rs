@@ -1390,8 +1390,16 @@ impl<'a> Parser<'a> {
                 // another `| ` line, or one that goes on the last: one
                 // that begins with a space or a tab, even a line of only
                 // spaces (as pandoc's markdown; an empty line ends it)
+                // (not after an empty line, which nothing continues: there
+                // the line block ends, as in pandoc's markdown)
                 let rest = &self.line[self.offset.min(self.line.len())..];
-                if line_block_line(rest) || rest.starts_with([' ', '\t']) {
+                let after_empty = || {
+                    let last = self.nodes[n].content.trim_end_matches('\n');
+                    let last = last.rsplit('\n').next().unwrap_or(last);
+                    last.strip_prefix('|')
+                        .is_some_and(|r| r.trim_matches([' ', '\t']).is_empty())
+                };
+                if line_block_line(rest) || rest.starts_with([' ', '\t']) && !after_empty() {
                     Continue::Matched
                 } else {
                     Continue::NotMatched

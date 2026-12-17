@@ -183,9 +183,10 @@ pub(crate) fn convert_each(
             east_asian_line_breaks(&mut blocks);
         }
         if let Some(d) = &mut divs {
+            let html = matches!(node.kind, Kind::HtmlBlock(_));
             let mut out = Vec::new();
             for b in blocks {
-                d.feed(b, &mut out);
+                d.feed(b, html, &mut out);
             }
             blocks = out;
         }
@@ -782,8 +783,10 @@ impl Divs {
     /// The next block among these: what is final goes to `out`.
     ///
     /// The clean room's site `native-divs`: cleanroom/contracts/native-divs.md.
-    pub(crate) fn feed(&mut self, b: Block, out: &mut Vec<Block>) {
-        match div_tag(&b) {
+    /// `html`: the block is an HTML block's (a `{=html}` fence's raw
+    /// block is no tag: pandoc's markdown keeps it raw).
+    pub(crate) fn feed(&mut self, b: Block, html: bool, out: &mut Vec<Block>) {
+        match div_tag(&b).filter(|_| html) {
             // (not past the nesting cap: the blocks inside would be deeper
             // than the parser allows; the tag stays raw HTML)
             Some(DivTag::Open(attr)) if self.depth + self.open.len() < block::MAX_NESTING => {
@@ -823,11 +826,12 @@ impl Divs {
     }
 }
 
-fn fold_divs(bs: Vec<Block>, depth: usize) -> Vec<Block> {
+/// Blocks, each with whether it is an HTML block's, with native_divs.
+fn fold_divs(bs: Vec<(Block, bool)>, depth: usize) -> Vec<Block> {
     let mut d = Divs::new(depth);
     let mut out = Vec::new();
-    for b in bs {
-        d.feed(b, &mut out);
+    for (b, html) in bs {
+        d.feed(b, html, &mut out);
     }
     d.finish(&mut out);
     out
@@ -1326,11 +1330,17 @@ impl Converter<'_> {
 
     pub fn blocks(&self, n: usize) -> Vec<Block> {
         let mut out = Vec::new();
+        if self.ext.has(Extension::NativeDivs) {
+            let mut tagged = Vec::new();
+            for &c in self.tree.children(n) {
+                self.block(c, &mut out);
+                let html = matches!(self.tree.nodes[c].kind, Kind::HtmlBlock(_));
+                tagged.extend(out.drain(..).map(|b| (b, html)));
+            }
+            return fold_divs(tagged, self.tree.nodes[n].depth);
+        }
         for &c in self.tree.children(n) {
             self.block(c, &mut out);
-        }
-        if self.ext.has(Extension::NativeDivs) {
-            out = fold_divs(out, self.tree.nodes[n].depth);
         }
         out
     }
@@ -1740,14 +1750,18 @@ impl Converter<'_> {
         let tree = block::parse_blocks(text, ext, &[]);
         let c = self.cell_converter(&tree, ext, ids);
         let mut out = Vec::new();
+        let mut html = Vec::new();
         for &k in tree.children(0) {
+            let before = out.len();
             c.block(k, &mut out);
+            let is_html = matches!(tree.nodes[k].kind, Kind::HtmlBlock(_));
+            html.extend(std::iter::repeat_n(is_html, out.len() - before));
         }
         if ext.has(Extension::ImplicitFigures) {
             implicit_figures(&mut out);
         }
         if ext.has(Extension::NativeDivs) {
-            out = fold_divs(out, self.depth + 1);
+            out = fold_divs(out.into_iter().zip(html).collect(), self.depth + 1);
         }
         out
     }

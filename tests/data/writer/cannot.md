@@ -254,7 +254,7 @@ d
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"},{"t":"Space"},{"t":"Str","c":"[u]{.underline}"}]},{"t":"Para","c":[{"t":"Str","c":"c"},{"t":"LineBreak"},{"t":"Str","c":"d"}]}]
 . written again
-a b \[u]\{.underline}
+a b \[u]{.underline}
 
 c\
 d

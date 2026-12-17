@@ -104,3 +104,25 @@ scope):
 **a**
 </div>
 ````````````````````````````````
+
+### Raw HTML in a fence
+
+A tag in a `{=html}` fence is raw HTML, as written: only an HTML block's
+tags make a div (found by the writer's round trip, 2026-12-17). The raw
+blocks keep their final line ending, as commonmark_x's do:
+
+```````````````````````````````` example checked oracle=commonmark_x
+```{=html}
+<div class="x">
+```
+
+a
+
+```{=html}
+</div>
+```
+.
+<div class="x">
+<p>a</p>
+</div>
+````````````````````````````````

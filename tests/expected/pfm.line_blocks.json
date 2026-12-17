@@ -1054,6 +1054,61 @@
    "example": 8,
    "line": 148,
    "section": "Line blocks (extension)",
+   "markdown": "| a\n|\n  c\n| d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ],
+       []
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">a<br />\n</div>\n<p>c\n| d</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 162,
+   "section": "Line blocks (extension)",
    "markdown": "| a\ntext\n\n| b\n# h\n\n| c\n- d\n\n| e\n\n| f\n\n> | g\n> | h\n\n- | i\n  | j\n",
    "format": "pfm",
    "ast": {
@@ -1214,8 +1269,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 9,
-   "line": 190,
+   "example": 10,
+   "line": 204,
    "section": "Line blocks (extension)",
    "markdown": "| a\n| b\n",
    "format": "pfm-line_blocks",

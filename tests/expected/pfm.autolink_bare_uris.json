@@ -11,7 +11,7 @@
   {
    "oracle": "commonmark_x",
    "example": 1,
-   "line": 10,
+   "line": 12,
    "section": "Bare URIs (extension)",
    "markdown": "See http://example.com/a, or write to foo@bar.baz.\n",
    "format": "pfm+autolink_bare_uris",
@@ -115,7 +115,7 @@
   {
    "oracle": "commonmark_x",
    "example": 2,
-   "line": 21,
+   "line": 23,
    "section": "Bare URIs (extension)",
    "markdown": "Visit www.commonmark.org.\n",
    "format": "pfm+autolink_bare_uris",
@@ -167,6 +167,1080 @@
     ]
    },
    "html": "<p>Visit <a href=\"http://www.commonmark.org\">www.commonmark.org</a>.</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 3,
+   "line": 42,
+   "section": "Bare URIs (extension)",
+   "markdown": "http://a.b/c. (http://a.b/c) http://a.b/c, http://a.b/c: http://a.b/c?\nirc://h/c file:///tmp/x HTTP://A.B xhttp://a.b ssh://a.b\na http://a.b/(c) and http://a.b/c) and http://a.b/c(d\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "("
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ")"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ","
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ":"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "?"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "irc://h/c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "file:///tmp/x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "HTTP://A.B"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "xhttp://a.b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ssh://a.b"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/(c)"
+          }
+         ],
+         [
+          "http://a.b/(c)",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ")"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c(d"
+          }
+         ],
+         [
+          "http://a.b/c(d",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"http://a.b/c\">http://a.b/c</a>. (<a href=\"http://a.b/c\">http://a.b/c</a>) <a href=\"http://a.b/c\">http://a.b/c</a>, <a href=\"http://a.b/c\">http://a.b/c</a>: <a href=\"http://a.b/c\">http://a.b/c</a>?\nirc://h/c file:///tmp/x HTTP://A.B xhttp://a.b ssh://a.b\na <a href=\"http://a.b/(c)\">http://a.b/(c)</a> and <a href=\"http://a.b/c\">http://a.b/c</a>) and <a href=\"http://a.b/c(d\">http://a.b/c(d</a></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 4,
+   "line": 54,
+   "section": "Bare URIs (extension)",
+   "markdown": "http://b and http://a.b:80/c?x=1&y=2#f and http://a.b/c\"d\nhttp://a.b/c&amp;d and http://a.b/c&amp;\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "http://b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b:80/c?x=1&y=2#f"
+          }
+         ],
+         [
+          "http://a.b:80/c?x=1&y=2#f",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c\"d"
+          }
+         ],
+         [
+          "http://a.b/c\"d",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c&amp;d"
+          }
+         ],
+         [
+          "http://a.b/c&amp;d",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b/c"
+          }
+         ],
+         [
+          "http://a.b/c",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "&"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>http://b and <a href=\"http://a.b:80/c?x=1&amp;y=2#f\">http://a.b:80/c?x=1&amp;y=2#f</a> and <a href=\"http://a.b/c&quot;d\">http://a.b/c\"d</a>\n<a href=\"http://a.b/c&amp;amp;d\">http://a.b/c&amp;amp;d</a> and <a href=\"http://a.b/c\">http://a.b/c</a>&amp;</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 64,
+   "section": "Bare URIs (extension)",
+   "markdown": "x@y.z. and x.y+z@a-b.c.d and x@y and x@y.z- and x@y-.z and mailto:x@y.z\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x@y.z"
+          }
+         ],
+         [
+          "mailto:x@y.z",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x.y+z@a-b.c.d"
+          }
+         ],
+         [
+          "mailto:x.y+z@a-b.c.d",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x@y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x@y.z-"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x@y-.z"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "mailto:"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x@y.z"
+          }
+         ],
+         [
+          "mailto:x@y.z",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"mailto:x@y.z\">x@y.z</a>. and <a href=\"mailto:x.y+z@a-b.c.d\">x.y+z@a-b.c.d</a> and x@y and x@y.z- and x@y-.z and mailto:<a href=\"mailto:x@y.z\">x@y.z</a></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 72,
+   "section": "Bare URIs (extension)",
+   "markdown": "www.a.b and (www.a.b/c(d)) and www.a.b/c?x=1. and www.a and Awww.a.b\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "www.a.b"
+          }
+         ],
+         [
+          "http://www.a.b",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "("
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "www.a.b/c(d)"
+          }
+         ],
+         [
+          "http://www.a.b/c(d)",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ")"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "www.a.b/c?x=1"
+          }
+         ],
+         [
+          "http://www.a.b/c?x=1",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "www.a"
+          }
+         ],
+         [
+          "http://www.a",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Awww.a.b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"http://www.a.b\">www.a.b</a> and (<a href=\"http://www.a.b/c(d)\">www.a.b/c(d)</a>) and <a href=\"http://www.a.b/c?x=1\">www.a.b/c?x=1</a>. and <a href=\"http://www.a\">www.a</a> and Awww.a.b</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 116,
+   "section": "Bare URIs (extension)",
+   "markdown": "`http://a.b` and <http://a.b> and ![http://a.b](/i.png)\n\n```\nhttp://a.b\n```\n\n**http://a.b** *http://a.b* _http://a.b/c_ ~~http://a.b~~\n\n> http://a.b/c\n> d@e.f\n\n- www.a.b\n",
+   "format": "pfm+autolink_bare_uris",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "http://a.b"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "http://a.b"
+          }
+         ],
+         [
+          "http://a.b",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "http://a.b"
+             }
+            ],
+            [
+             "http://a.b",
+             ""
+            ]
+           ]
+          }
+         ],
+         [
+          "/i.png",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "http://a.b"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "http://a.b"
+            }
+           ],
+           [
+            "http://a.b",
+            ""
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "http://a.b"
+            }
+           ],
+           [
+            "http://a.b",
+            ""
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "http://a.b/c"
+            }
+           ],
+           [
+            "http://a.b/c",
+            ""
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "http://a.b"
+            }
+           ],
+           [
+            "http://a.b",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "http://a.b/c"
+            }
+           ],
+           [
+            "http://a.b/c",
+            ""
+           ]
+          ]
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "d@e.f"
+            }
+           ],
+           [
+            "mailto:d@e.f",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "www.a.b"
+             }
+            ],
+            [
+             "http://www.a.b",
+             ""
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>http://a.b</code> and <a href=\"http://a.b\">http://a.b</a> and <img src=\"/i.png\" alt=\"http://a.b\" /></p>\n<pre><code>http://a.b</code></pre>\n<p><strong><a href=\"http://a.b\">http://a.b</a></strong> <em><a href=\"http://a.b\">http://a.b</a></em> <em><a href=\"http://a.b/c\">http://a.b/c</a></em> <del><a href=\"http://a.b\">http://a.b</a></del></p>\n<blockquote>\n<p><a href=\"http://a.b/c\">http://a.b/c</a>\n<a href=\"mailto:d@e.f\">d@e.f</a></p>\n</blockquote>\n<ul>\n<li><a href=\"http://www.a.b\">www.a.b</a></li>\n</ul>\n"
   }
  ]
 }

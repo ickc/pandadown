@@ -112,6 +112,445 @@
     ]
    },
    "html": "<p><a href=\"/u\">a</a> and <a href=\"/u\">a</a> and <a href=\"/u\">a</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 17,
+   "section": "spaced_reference_links",
+   "markdown": "[a]\t[r] and [a]\n  [R] and ![i] [r] and *[a] [r]*\n\n[r]: /u\n",
+   "format": "pfm+spaced_reference_links",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "i"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Link",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ],
+           [
+            "/u",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">a</a> and <a href=\"/u\">a</a> and <img src=\"/u\" alt=\"i\" /> and <em><a href=\"/u\">a</a></em></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 28,
+   "section": "spaced_reference_links",
+   "markdown": "[a] [] and [b] [c] and [d] [e]\n\n[a]: /x\n[c]: /y\n[d]: /z\n[e]: /w\n",
+   "format": "pfm+spaced_reference_links",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/y",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "/w",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/x\">a</a> and <a href=\"/y\">b</a> and <a href=\"/w\">d</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 41,
+   "section": "spaced_reference_links",
+   "markdown": "[a] [nodef] and [a](/u) [r] and [a] \\[r]\n\n[a]: /x\n[r]: /u\n",
+   "format": "pfm+spaced_reference_links",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[a]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[nodef]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[r]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[a] [nodef] and <a href=\"/u\">a</a> <a href=\"/u\">r</a> and <a href=\"/x\">a</a> [r]</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 52,
+   "section": "spaced_reference_links",
+   "markdown": "[a] [r]\n\n[a]: /x\n[r]: /u\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/x",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/x\">a</a> <a href=\"/u\">r</a></p>\n"
   }
  ]
 }

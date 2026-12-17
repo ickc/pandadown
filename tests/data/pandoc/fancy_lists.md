@@ -106,3 +106,164 @@ text
 </ul>
 <h1 id="a-heading">. a heading</h1>
 ````````````````````````````````
+
+A `#` item takes the style and the number of the list it goes on (a list that is numbered from 3 goes on at 4; a roman or a lettered list goes on as one); a list that begins with `#` and goes on with numbers is one list that has no style:
+
+```````````````````````````````` example checked
+3. a
+#. b
+#. c
+
+ii. d
+#. e
+
+(a) f
+(#) g
+
+#. h
+2. i
+3. j
+.
+<ol start="3" type="1">
+<li>a</li>
+<li>b</li>
+<li>c</li>
+</ol>
+<ol start="2" type="i">
+<li>d</li>
+<li>e</li>
+</ol>
+<ol type="a">
+<li>f</li>
+<li>g</li>
+</ol>
+<ol>
+<li>h</li>
+<li>i</li>
+<li>j</li>
+</ol>
+````````````````````````````````
+
+The marker needs a space (or a tab) after it, and an item may be empty; `##.` and a `#.` after text are text, and a `#.` indented four spaces is code:
+
+```````````````````````````````` example checked
+#.a
+
+x #. a
+
+##. b
+
+#.
+#.	c
+
+text
+
+    #. d
+.
+<p>#.a</p>
+<p>x #. a</p>
+<p>##. b</p>
+<ol>
+<li></li>
+<li>c</li>
+</ol>
+<p>text</p>
+<pre><code>#. d</code></pre>
+````````````````````````````````
+
+An item's content is read as a list item's (CommonMark's rules, the marker's width giving the indentation): a nested list, a second paragraph, a list of another kind after it; a block quote holds a list:
+
+```````````````````````````````` example checked
+#. a
+   #. b
+   #. c
+#. d
+
+#. e
+
+   f
+
+#. g
+- h
+
+> #. i
+> #. j
+.
+<ol>
+<li><p>a</p>
+<ol>
+<li>b</li>
+<li>c</li>
+</ol></li>
+<li><p>d</p></li>
+<li><p>e</p>
+<p>f</p></li>
+<li><p>g</p></li>
+</ol>
+<ul>
+<li>h</li>
+</ul>
+<blockquote>
+<ol>
+<li>i</li>
+<li>j</li>
+</ol>
+</blockquote>
+````````````````````````````````
+
+Lists of different delimiters are different lists, and so are `(#)` and `#)`, a `#.` list and one that begins with a capital letter and a period (`I. a` is text, with one space; the capital needs two); a heading's `#` is not a marker:
+
+```````````````````````````````` example checked
+(#) a
+(#) b
+#) c
+
+#. d
+(#) e
+
+I. f
+#. g
+
+# h
+#. i
+.
+<ol>
+<li>a</li>
+<li>b</li>
+</ol>
+<ol>
+<li>c</li>
+</ol>
+<ol>
+<li>d</li>
+</ol>
+<ol>
+<li>e</li>
+</ol>
+<p>I. f</p>
+<ol>
+<li>g</li>
+</ol>
+<h1 id="h">h</h1>
+<ol>
+<li>i</li>
+</ol>
+````````````````````````````````
+
+Off (`-fancy_lists`), pfm reads CommonMark's lists, as commonmark_x: `#.` is text, and letters and parentheses make no list:
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm-fancy_lists
+#. a
+#. b
+
+a. c
+b. d
+
+(1) e
+.
+<p>#. a
+#. b</p>
+<p>a. c
+b. d</p>
+<p>(1) e</p>
+````````````````````````````````

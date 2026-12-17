@@ -97,6 +97,460 @@
     ]
    },
    "html": "<p><a href=\"/u\" class=\"x\" width=\"10\" height=\"20\" title=\"t\">a</a> <img src=\"/u\" title=\"t\" class=\"x\" width=\"10\" height=\"20\" alt=\"i\" /></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 16,
+   "section": "mmd_link_attributes",
+   "markdown": "[r]: /u width=10 height=20\n\n[a][r] and [r][] and [r]\n\n[s]: /s 'single' k=v\n\n[s]\n\n[t]: /t (paren) k=v\n\n[t]\n",
+   "format": "pfm+mmd_link_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "10"
+           ],
+           [
+            "height",
+            "20"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "10"
+           ],
+           [
+            "height",
+            "20"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "width",
+            "10"
+           ],
+           [
+            "height",
+            "20"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "s"
+          }
+         ],
+         [
+          "/s",
+          "single"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "k",
+            "v"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ],
+         [
+          "/t",
+          "paren"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\" width=\"10\" height=\"20\">a</a> and <a href=\"/u\" width=\"10\" height=\"20\">r</a> and <a href=\"/u\" width=\"10\" height=\"20\">r</a></p>\n<p><a href=\"/s\" data-k=\"v\" title=\"single\">s</a></p>\n<p><a href=\"/t\" data-k=\"v\" title=\"paren\">t</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 36,
+   "section": "mmd_link_attributes",
+   "markdown": "[r]: /u k=\"a b\" k2='c d' k3= k4=x k4=y class=\"a b\" class=c id=i\n\n[r]\n",
+   "format": "pfm+mmd_link_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "i",
+          [
+           "a",
+           "b",
+           "c"
+          ],
+          [
+           [
+            "k",
+            "a b"
+           ],
+           [
+            "k2",
+            "c d"
+           ],
+           [
+            "k3",
+            ""
+           ],
+           [
+            "k4",
+            "y"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "r"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\" id=\"i\" class=\"a b c\" data-k=\"a b\" data-k2=\"c d\" data-k3=\"\" data-k4=\"y\">r</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 46,
+   "section": "mmd_link_attributes",
+   "markdown": "[r]: /u k=v extra\n\n[s]: /u \"t\" a=b c = d\n\n[r] [s]\n",
+   "format": "pfm+mmd_link_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[r]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "/u"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "k=v"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "extra"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[s]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "/u"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a=b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[r]"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[s]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[r]: /u k=v extra</p>\n<p>[s]: /u “t” a=b c = d</p>\n<p>[r] [s]</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 60,
+   "section": "mmd_link_attributes",
+   "markdown": "[r]: /u \"t\" k=v\n\n[r]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[r]:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "/u"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "t"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "k=v"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "[r]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>[r]: /u “t” k=v</p>\n<p>[r]</p>\n"
   }
  ]
 }

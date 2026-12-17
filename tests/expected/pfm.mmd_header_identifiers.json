@@ -78,6 +78,436 @@
     ]
    },
    "html": "<h1 id=\"myid\">Head</h1>\n<h2 id=\"xy\">Two</h2>\n<h2 id=\"z\">Three</h2>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 20,
+   "section": "mmd_header_identifiers",
+   "markdown": "# Head [Id.X-y_z:1]\n\n# Head [ü] ##\n\n# Head[touching]  \n\n- # In an item [item]\n\n# Head [own] {#other}\n",
+   "format": "pfm+mmd_header_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id.x-y_z:1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ü",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "touching",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Header",
+         "c": [
+          1,
+          [
+           "item",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "In"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "an"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "item"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "other",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"id.x-y_z:1\">Head</h1>\n<h1 id=\"ü\">Head</h1>\n<h1 id=\"touching\">Head</h1>\n<ul>\n<li><h1 id=\"item\">In an item</h1></li>\n</ul>\n<h1 id=\"other\">Head</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 42,
+   "section": "mmd_header_identifiers",
+   "markdown": "# Head [id](/u)\n\n# Head [id]x\n\n# Head [a] [last]\n\n# [a] Head [b]\n\n[a]: /u\n",
+   "format": "pfm+mmd_header_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-id",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "id"
+           }
+          ],
+          [
+           "/u",
+           ""
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-idx",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "[id]x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "last",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ],
+          [
+           "/u",
+           ""
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "b",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ],
+          [
+           "/u",
+           ""
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"head-id\">Head <a href=\"/u\">id</a></h1>\n<h1 id=\"head-idx\">Head [id]x</h1>\n<h1 id=\"last\">Head <a href=\"/u\">a</a></h1>\n<h1 id=\"b\"><a href=\"/u\">a</a> Head</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 61,
+   "section": "mmd_header_identifiers",
+   "markdown": "# Head [id]\n\n# Head [id]\n\n## Other [o]\n\n[Other]\n",
+   "format": "pfm+mmd_header_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "id",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "o",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Other"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Other"
+          }
+         ],
+         [
+          "#o",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"id\">Head</h1>\n<h1 id=\"id\">Head</h1>\n<h2 id=\"o\">Other</h2>\n<p><a href=\"#o\">Other</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 78,
+   "section": "mmd_header_identifiers",
+   "markdown": "# Head [myid]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "head-myid",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Head"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "[myid]"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"head-myid\">Head [myid]</h1>\n"
   }
  ]
 }

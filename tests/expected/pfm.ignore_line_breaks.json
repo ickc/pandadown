@@ -43,6 +43,524 @@
     ]
    },
    "html": "<p>ab<br />\nc中文</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 19,
+   "section": "ignore_line_breaks",
+   "markdown": "a *b\nc* d [e\nf](/u) ![g\nh](/i)\n\n`j\nk` and $l\nm$\n\n> n\n> o\n\n- p\n  q\n",
+   "format": "pfm+ignore_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "bc"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "ef"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "gh"
+          }
+         ],
+         [
+          "/i",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "j k"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "l\nm"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "no"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "pq"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a <em>bc</em> d <a href=\"/u\">ef</a> <img src=\"/i\" alt=\"gh\" /></p>\n<p><code>j k</code> and <span class=\"math inline\">\\(l\nm\\)</span></p>\n<blockquote>\n<p>no</p>\n</blockquote>\n<ul>\n<li>pq</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 48,
+   "section": "ignore_line_breaks",
+   "markdown": "a\\\nb  \nc\n# d\ne<br>\nf\n",
+   "format": "pfm+ignore_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "d",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "d"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "e"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "html",
+         "<br>"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "f"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<br />\nb<br />\nc</p>\n<h1 id=\"d\">d</h1>\n<p>e<br>f</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 65,
+   "section": "ignore_line_breaks",
+   "markdown": "# a\nb\n\n| c | d |\n|---|---|\n| e | f |\n\n```\ng\nh\n```\n\n> i\n> j\n",
+   "format": "pfm+ignore_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "d"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "e"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "f"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "g\nh"
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "ij"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">a</h1>\n<p>b</p>\n<table>\n<thead>\n<tr>\n<th>c</th>\n<th>d</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>e</td>\n<td>f</td>\n</tr>\n</tbody>\n</table>\n<pre><code>g\nh</code></pre>\n<blockquote>\n<p>ij</p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 106,
+   "section": "ignore_line_breaks",
+   "markdown": "a\nb\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a\nb</p>\n"
   }
  ]
 }

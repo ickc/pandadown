@@ -10,3 +10,58 @@ The expected outputs are `pandoc -f markdown-latex_macros`'s (with the extension
 .
 <p><a href="/u" class="x" width="10" height="20" title="t">a</a> <img src="/u" title="t" class="x" width="10" height="20" alt="i" /></p>
 ````````````````````````````````
+
+Every kind of reference takes them (full `[a][r]`, collapsed `[r][]` and shortcut `[r]`), and a definition without a title takes them too; a title may be in any of its three forms before them. A key that is not a known attribute becomes `data-` in HTML:
+
+```````````````````````````````` example checked
+[r]: /u width=10 height=20
+
+[a][r] and [r][] and [r]
+
+[s]: /s 'single' k=v
+
+[s]
+
+[t]: /t (paren) k=v
+
+[t]
+.
+<p><a href="/u" width="10" height="20">a</a> and <a href="/u" width="10" height="20">r</a> and <a href="/u" width="10" height="20">r</a></p>
+<p><a href="/s" data-k="v" title="single">s</a></p>
+<p><a href="/t" data-k="v" title="paren">t</a></p>
+````````````````````````````````
+
+A value is a word, or in double or single quotes with spaces inside; it may be empty. A key repeated takes the last value, and `class` accumulates:
+
+```````````````````````````````` example checked
+[r]: /u k="a b" k2='c d' k3= k4=x k4=y class="a b" class=c id=i
+
+[r]
+.
+<p><a href="/u" id="i" class="a b c" data-k="a b" data-k2="c d" data-k3="" data-k4="y">r</a></p>
+````````````````````````````````
+
+What is not `key=value` ends the definition's reading: one word more on the line, or a space round the `=`, and the line is not a definition, so it is text:
+
+```````````````````````````````` example checked
+[r]: /u k=v extra
+
+[s]: /u "t" a=b c = d
+
+[r] [s]
+.
+<p>[r]: /u k=v extra</p>
+<p>[s]: /u “t” a=b c = d</p>
+<p>[r] [s]</p>
+````````````````````````````````
+
+Off (pfm's default), a definition with `key=value` after its destination is not a definition:
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm
+[r]: /u "t" k=v
+
+[r]
+.
+<p>[r]: /u “t” k=v</p>
+<p>[r]</p>
+````````````````````````````````

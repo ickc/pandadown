@@ -36,3 +36,57 @@ b
 <p>a<br />
 b</p>
 ````````````````````````````````
+
+An escaped space is a no-break space wherever text is: in emphasis, in the text of a link and in an image's description, in a heading (and so in its identifier, which has none of it), and twice in a row:
+
+```````````````````````````````` example checked
+**a\ b** and [c\ d](/u) and ![e\ f](/i.png) a\ \ b
+
+# g\ h
+.
+<p><strong>a b</strong> and <a href="/u">c d</a> and <img src="/i.png" alt="e f" /> a  b</p>
+<h1 id="g-h">g h</h1>
+````````````````````````````````
+
+A backslash stays a backslash in a code span, an indented or a fenced code block and in math, where nothing is escaped, and in the attribute of raw HTML; in the text between raw HTML's tags it escapes:
+
+```````````````````````````````` example checked
+`a\—b` and $a\—b$ and <span title="x\—y">z\—w</span>
+
+    a\—b
+
+~~~
+a\—b
+~~~
+.
+<p><code>a\—b</code> and <span class="math inline">\(a\—b\)</span> and <span title="x\—y">z—w</span></p>
+<pre><code>a\—b</code></pre>
+<pre><code>a\—b</code></pre>
+````````````````````````````````
+
+A backslash escapes what is escapable, once: `\\` is a backslash, and what follows it is read on its own. ASCII punctuation is escapable, as in CommonMark, and so are the other punctuation and symbols of Unicode:
+
+```````````````````````````````` example checked
+x\\\—y \* \# \< \> \[ \~ \^ \| \¿ \§ \© \… \“ \’ \😀
+.
+<p>x\—y * # &lt; &gt; [ ~ ^ | ¿ § © … “ ’ 😀</p>
+````````````````````````````````
+
+A backslash before the end of a paragraph is text, as commonmark_x reads it (pandoc's markdown makes a line break of it; the dialect, `core.md`):
+
+```````````````````````````````` example checked oracle=commonmark_x
+a\
+
+b
+.
+<p>a\</p>
+<p>b</p>
+````````````````````````````````
+
+Off (pfm's default, as commonmark_x), a backslash before anything but ASCII punctuation is text:
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm
+a\—b and \«c\» and \£5, i.e.\ the and 5\ kg, \* is escaped
+.
+<p>a\—b and \«c\» and \£5, i.e.\ the and 5\ kg, * is escaped</p>
+````````````````````````````````

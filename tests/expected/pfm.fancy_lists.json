@@ -513,6 +513,824 @@
     ]
    },
    "html": "<p>text</p>\n<ol>\n<li>no list</li>\n</ol>\n<ul>\n<li>item\n<ol>\n<li>sub</li>\n<li>list</li>\n</ol></li>\n</ul>\n<h1 id=\"a-heading\">. a heading</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 112,
+   "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "3. a\n#. b\n#. c\n\nii. d\n#. e\n\n(a) f\n(#) g\n\n#. h\n2. i\n3. j\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        3,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        2,
+        {
+         "t": "LowerRoman"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "e"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "LowerAlpha"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "f"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "g"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "h"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "i"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "j"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol start=\"3\" type=\"1\">\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ol>\n<ol start=\"2\" type=\"i\">\n<li>d</li>\n<li>e</li>\n</ol>\n<ol type=\"a\">\n<li>f</li>\n<li>g</li>\n</ol>\n<ol>\n<li>h</li>\n<li>i</li>\n<li>j</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 149,
+   "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "#.a\n\nx #. a\n\n##. b\n\n#.\n#.\tc\n\ntext\n\n    #. d\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "#.a"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "#."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "##."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "#. d"
+      ]
+     }
+    ]
+   },
+   "html": "<p>#.a</p>\n<p>x #. a</p>\n<p>##. b</p>\n<ol>\n<li></li>\n<li>c</li>\n</ol>\n<p>text</p>\n<pre><code>#. d</code></pre>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 176,
+   "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "#. a\n   #. b\n   #. c\n#. d\n\n#. e\n\n   f\n\n#. g\n- h\n\n> #. i\n> #. j\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         },
+         {
+          "t": "OrderedList",
+          "c": [
+           [
+            1,
+            {
+             "t": "DefaultStyle"
+            },
+            {
+             "t": "DefaultDelim"
+            }
+           ],
+           [
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ],
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "e"
+           }
+          ]
+         },
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "f"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "g"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "h"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "OrderedList",
+        "c": [
+         [
+          1,
+          {
+           "t": "DefaultStyle"
+          },
+          {
+           "t": "DefaultDelim"
+          }
+         ],
+         [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "i"
+             }
+            ]
+           }
+          ],
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "j"
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol>\n<li><p>a</p>\n<ol>\n<li>b</li>\n<li>c</li>\n</ol></li>\n<li><p>d</p></li>\n<li><p>e</p>\n<p>f</p></li>\n<li><p>g</p></li>\n</ol>\n<ul>\n<li>h</li>\n</ul>\n<blockquote>\n<ol>\n<li>i</li>\n<li>j</li>\n</ol>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 216,
+   "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "(#) a\n(#) b\n#) c\n\n#. d\n(#) e\n\nI. f\n#. g\n\n# h\n#. i\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "OneParen"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "e"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "I."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "f"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "g"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "DefaultStyle"
+        },
+        {
+         "t": "DefaultDelim"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "i"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol>\n<li>a</li>\n<li>b</li>\n</ol>\n<ol>\n<li>c</li>\n</ol>\n<ol>\n<li>d</li>\n</ol>\n<ol>\n<li>e</li>\n</ol>\n<p>I. f</p>\n<ol>\n<li>g</li>\n</ol>\n<h1 id=\"h\">h</h1>\n<ol>\n<li>i</li>\n</ol>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 9,
+   "line": 255,
+   "section": "Fancy lists: `#` markers (extension)",
+   "markdown": "#. a\n#. b\n\na. c\nb. d\n\n(1) e\n",
+   "format": "pfm-fancy_lists",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "#."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "#."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "(1)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>#. a\n#. b</p>\n<p>a. c\nb. d</p>\n<p>(1) e</p>\n"
   }
  ]
 }

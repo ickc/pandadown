@@ -270,6 +270,1023 @@
     ]
    },
    "html": "<p><mark>a == b</mark></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 32,
+   "section": "mark",
+   "markdown": "a==b== and ==a==b and ==a\nb== and ==a=b==\n\n# ==c==\n\n- ==d== ~~e~~ ^f^ [==g==](/u) ![==h==](/i)\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a=b"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "c",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "",
+           [
+            "mark"
+           ],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "mark"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "d"
+             }
+            ]
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Strikeout",
+           "c": [
+            {
+             "t": "Str",
+             "c": "e"
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Superscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "f"
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Link",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Span",
+              "c": [
+               [
+                "",
+                [
+                 "mark"
+                ],
+                []
+               ],
+               [
+                {
+                 "t": "Str",
+                 "c": "g"
+                }
+               ]
+              ]
+             }
+            ],
+            [
+             "/u",
+             ""
+            ]
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Image",
+           "c": [
+            [
+             "",
+             [],
+             []
+            ],
+            [
+             {
+              "t": "Span",
+              "c": [
+               [
+                "",
+                [
+                 "mark"
+                ],
+                []
+               ],
+               [
+                {
+                 "t": "Str",
+                 "c": "h"
+                }
+               ]
+              ]
+             }
+            ],
+            [
+             "/i",
+             ""
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<mark>b</mark> and <mark>a</mark>b and <mark>a\nb</mark> and <mark>a=b</mark></p>\n<h1 id=\"c\"><mark>c</mark></h1>\n<ul>\n<li><mark>d</mark> <del>e</del> <sup>f</sup> <a href=\"/u\"><mark>g</mark></a> <img src=\"/i\" alt=\"h\" /></li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 50,
+   "section": "mark",
+   "markdown": "==*a*== and *==a==* and **==a==** and ==**a**== and ==[a]{.x}== and [==a==]{.y}\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "",
+            [
+             "mark"
+            ],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "",
+            [
+             "mark"
+            ],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Strong",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            }
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "x"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "y"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "mark"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark><em>a</em></mark> and <em><mark>a</mark></em> and <strong><mark>a</mark></strong> and <mark><strong>a</strong></mark> and <mark><span class=\"x\">a</span></mark> and <span class=\"y\"><mark>a</mark></span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 58,
+   "section": "mark",
+   "markdown": "=a= and ===a== and ==a=== and == and ==== and \\==a== and `==a==` and $==a==$\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "=a="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "="
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "=="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "===="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "==a=="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "==a=="
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "==a=="
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>=a= and =<mark>a</mark> and <mark>a</mark>= and == and ==== and ==a== and <code>==a==</code> and <span class=\"math inline\">\\(==a==\\)</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 66,
+   "section": "mark",
+   "markdown": "==a==b== and ==a== b==\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b=="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b=="
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark>a</mark>b== and <mark>a</mark> b==</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 74,
+   "section": "mark",
+   "markdown": "====a====\n",
+   "as": "[[a]{.mark}]{.mark}\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "mark"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "a"
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark><mark>a</mark></mark></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 82,
+   "section": "mark",
+   "markdown": "==a ==b== c==\n",
+   "as": "[a [b]{.mark} c]{.mark}\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Span",
+           "c": [
+            [
+             "",
+             [
+              "mark"
+             ],
+             []
+            ],
+            [
+             {
+              "t": "Str",
+              "c": "b"
+             }
+            ]
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark>a <mark>b</mark> c</mark></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 10,
+   "line": 90,
+   "section": "mark",
+   "markdown": "==a*b==c*\n",
+   "as": "[a\\*b]{.mark}c\\*\n",
+   "format": "pfm+mark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [
+           "mark"
+          ],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a*b"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c*"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><mark>a*b</mark>c*</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 11,
+   "line": 100,
+   "section": "mark",
+   "markdown": "==a== and ==b c==\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "==a=="
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "==b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c=="
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>==a== and ==b c==</p>\n"
   }
  ]
 }

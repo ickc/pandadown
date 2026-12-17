@@ -128,6 +128,797 @@
     ]
    },
    "html": "<p>x<sup>2</sup> H<sub>2</sub>O a<sup>bc</sup> x<sup>2</sup>.5 e^-1 y<sub>i</sub>,j</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 14,
+   "section": "short_subsuperscripts",
+   "markdown": "x^2 y^3 and x^ab cd and 10^th and x^é x^日 x^αβ1\n\nx^a_b and x^a.b and x^(2) and x^-2 and x^*a*\n\n^1 and x ^4 and a~1 and H~2O and ~1\n",
+   "format": "pfm+short_subsuperscripts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "3"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "ab"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cd"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "10"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "th"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "é"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "日"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "αβ1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "_b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": ".b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x^(2)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x^-2"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x^"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "4"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "H"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2O"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<sup>2</sup> y<sup>3</sup> and x<sup>ab</sup> cd and 10<sup>th</sup> and x<sup>é</sup> x<sup>日</sup> x<sup>αβ1</sup></p>\n<p>x<sup>a</sup>_b and x<sup>a</sup>.b and x^(2) and x^-2 and x^<em>a</em></p>\n<p><sup>1</sup> and x <sup>4</sup> and a<sub>1</sub> and H<sub>2O</sub> and <sub>1</sub></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 28,
+   "section": "short_subsuperscripts",
+   "markdown": "x^2^ and x^2^3 and x^ab^c^d and x~1~2 and a~~1~~ and a^b c^ d\n",
+   "format": "pfm+short_subsuperscripts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "3"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "ab"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "d"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Subscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "2"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Strikeout",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "c^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x<sup>2</sup> and x<sup>2</sup>3 and x<sup>ab</sup>c<sup>d</sup> and x<sub>1</sub>2 and a<del>1</del> and a<sup>b</sup> c^ d</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 36,
+   "section": "short_subsuperscripts",
+   "markdown": "x\\^a and x^\\^a and `x^2` and $x^2$ and [x^2](/u) and ![x^2](/i)\nx^1\ny^2\n",
+   "format": "pfm+short_subsuperscripts",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x^a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x^^a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "x^2"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x^2"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          },
+          {
+           "t": "Superscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "2"
+            }
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "x"
+          },
+          {
+           "t": "Superscript",
+           "c": [
+            {
+             "t": "Str",
+             "c": "2"
+            }
+           ]
+          }
+         ],
+         [
+          "/i",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "1"
+         }
+        ]
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x^a and x^^a and <code>x^2</code> and <span class=\"math inline\">\\(x^2\\)</span> and <a href=\"/u\">x<sup>2</sup></a> and <img src=\"/i\" alt=\"x2\" />\nx<sup>1</sup>\ny<sup>2</sup></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 48,
+   "section": "short_subsuperscripts",
+   "markdown": "x^2 and H~2O\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x^2"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "H~2O"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x^2 and H~2O</p>\n"
   }
  ]
 }

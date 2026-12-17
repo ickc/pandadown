@@ -137,6 +137,388 @@
     ]
    },
    "html": "<p>Not a title block</p>\n<p>text</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 28,
+   "section": "mmd_title_block",
+   "markdown": "Title: a\n\nAuthor: b\n\ntext\n\nKey: v\n\nmore\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Author:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Key:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "more"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Author: b</p>\n<p>text</p>\n<p>Key: v</p>\n<p>more</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 47,
+   "section": "mmd_title_block",
+   "markdown": " Title: a\nTitle: b\nAuthor:\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "author": {
+      "t": "MetaInlines",
+      "c": []
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    },
+    "blocks": []
+   },
+   "html": "\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 57,
+   "section": "mmd_title_block",
+   "markdown": "Title: a\ntext\n\nTitle: a\nKey.With.Dots: v\n\nTitle: a\n: b\n\nTitle: a\n---\n\nTitle:\n\nx\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "Key.With.Dots:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "Title:"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "b"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "title-a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Title:"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title:"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Title: a\ntext</p>\n<p>Title: a\nKey.With.Dots: v</p>\n<dl>\n<dt>Title: a</dt>\n<dd>\nb\n</dd>\n</dl>\n<h2 id=\"title-a\">Title: a</h2>\n<p>Title:</p>\n<p>x</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 91,
+   "section": "mmd_title_block",
+   "markdown": "Some Key: v\nOther-Key_1: *w*\n    and [x](/u)\n\ntext\n",
+   "format": "pfm+mmd_title_block",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "other-key_1": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "*w*"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[x](/u)"
+       }
+      ]
+     },
+     "somekey": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 103,
+   "section": "mmd_title_block",
+   "markdown": "Title: a\nAuthor: b\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Title:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "Author:"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>Title: a\nAuthor: b</p>\n<p>text</p>\n"
   }
  ]
 }

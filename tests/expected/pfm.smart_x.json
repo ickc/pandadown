@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 13,
+   "line": 11,
    "section": "smart_x (pfm's own)",
    "markdown": "a 33\" TV, 5'11\", a 3.5' beam, 1/2\" and 5.25\"x\n",
    "as": "a 33″ TV, 5′11″, a 3.5′ beam, 1/2″ and 5.25″x\n",
@@ -104,7 +104,7 @@
   {
    "oracle": "markdown",
    "example": 2,
-   "line": 21,
+   "line": 19,
    "section": "smart_x (pfm's own)",
    "markdown": "the 70's, \"911\" and '7', 28'' x\n",
    "format": "pfm",
@@ -195,6 +195,509 @@
     ]
    },
    "html": "<p>the 70’s, “911” and ‘7’, 28’’ x</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 27,
+   "section": "smart_x (pfm's own)",
+   "markdown": "12\"-14\", 3'-4', a5\" and the 5'.\n",
+   "as": "12″-14″, 3′-4′, a5″ and the 5′.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "12″-14″,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "3′-4′,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a5″"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5′."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>12″-14″, 3′-4′, a5″ and the 5′.</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 35,
+   "section": "smart_x (pfm's own)",
+   "markdown": "[5\"](/u) and *5\"* and 6' **7\"** and 5'a and 5\"a\n",
+   "as": "[5″](/u) and *5″* and 6′ **7″** and 5’a and 5″a\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "5″"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "5″"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "6′"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Str",
+          "c": "7″"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5’a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5″a"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">5″</a> and <em>5″</em> and 6′ <strong>7″</strong> and 5’a and 5″a</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 5,
+   "line": 45,
+   "section": "smart_x (pfm's own)",
+   "markdown": "\"a 5\" b\" and the \"5\" and 'a 5' b'\n\n5 \" and 5 ' and \"5 and '5 and 5\\\" and 5\\' and `5\"` and $5\"$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "5"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b“"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "DoubleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "5"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Quoted",
+        "c": [
+         {
+          "t": "SingleQuote"
+         },
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "5"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b’"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "“"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "’"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "“5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "’5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5\""
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5'"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "5\""
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "5\""
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>“a 5” b“ and the “5” and ‘a 5’ b’</p>\n<p>5 “ and 5 ’ and “5 and ’5 and 5\" and 5' and <code>5\"</code> and <span class=\"math inline\">\\(5&quot;\\)</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 56,
+   "section": "smart_x (pfm's own)",
+   "markdown": "a 33\" TV, 5'11\" and 3.5'\n",
+   "format": "pfm-smart_x",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "33“"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "TV,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5’11“"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "3.5’"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a 33“ TV, 5’11“ and 3.5’</p>\n"
   }
  ]
 }

@@ -186,6 +186,517 @@
     ]
    },
    "html": "<p>a<br />\nb</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 42,
+   "section": "All symbols escapable (extension)",
+   "markdown": "**a\\ b** and [c\\ d](/u) and ![e\\ f](/i.png) a\\ \\ b\n\n# g\\ h\n",
+   "format": "pfm+all_symbols_escapable",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Str",
+          "c": "a b"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c d"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "e f"
+          }
+         ],
+         [
+          "/i.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a  b"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "g-h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "g h"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p><strong>a b</strong> and <a href=\"/u\">c d</a> and <img src=\"/i.png\" alt=\"e f\" /> a  b</p>\n<h1 id=\"g-h\">g h</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 53,
+   "section": "All symbols escapable (extension)",
+   "markdown": "`a\\—b` and $a\\—b$ and <span title=\"x\\—y\">z\\—w</span>\n\n    a\\—b\n\n~~~\na\\—b\n~~~\n",
+   "format": "pfm+all_symbols_escapable",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "a\\—b"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\—b"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "title",
+            "x\\—y"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "z—w"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "a\\—b"
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "a\\—b"
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>a\\—b</code> and <span class=\"math inline\">\\(a\\—b\\)</span> and <span title=\"x\\—y\">z—w</span></p>\n<pre><code>a\\—b</code></pre>\n<pre><code>a\\—b</code></pre>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 69,
+   "section": "All symbols escapable (extension)",
+   "markdown": "x\\\\\\—y \\* \\# \\< \\> \\[ \\~ \\^ \\| \\¿ \\§ \\© \\… \\“ \\’ \\😀\n",
+   "format": "pfm+all_symbols_escapable",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "x\\—y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "*"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "#"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "<"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": ">"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "["
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "~"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "|"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "¿"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "§"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "©"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "…"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "“"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "’"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "😀"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>x\\—y * # &lt; &gt; [ ~ ^ | ¿ § © … “ ’ 😀</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 77,
+   "section": "All symbols escapable (extension)",
+   "markdown": "a\\\n\nb\n",
+   "format": "pfm+all_symbols_escapable",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a\\"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a\\</p>\n<p>b</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 9,
+   "line": 88,
+   "section": "All symbols escapable (extension)",
+   "markdown": "a\\—b and \\«c\\» and \\£5, i.e.\\ the and 5\\ kg, \\* is escaped\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a\\—b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\«c\\»"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\£5,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "i.e.\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "kg,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "*"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "is"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "escaped"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a\\—b and \\«c\\» and \\£5, i.e.\\ the and 5\\ kg, * is escaped</p>\n"
   }
  ]
 }

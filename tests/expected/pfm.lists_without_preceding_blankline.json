@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 11,
+   "line": 12,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "text\n- a list\n",
    "format": "pfm",
@@ -63,7 +63,7 @@
   {
    "oracle": "markdown",
    "example": 2,
-   "line": 24,
+   "line": 25,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "a\n: b\n1. c\n",
    "format": "pfm",
@@ -136,7 +136,7 @@
   {
    "oracle": "markdown",
    "example": 3,
-   "line": 40,
+   "line": 41,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "a\n  ~ b\n   3. c\n",
    "format": "pfm",
@@ -209,7 +209,7 @@
   {
    "oracle": "markdown",
    "example": 4,
-   "line": 56,
+   "line": 57,
    "section": "Lists without preceding blank line (extension)",
    "markdown": "a\n  ~ b\n- c\n",
    "format": "pfm",
@@ -267,6 +267,773 @@
     ]
    },
    "html": "<dl>\n<dt>a</dt>\n<dd>\nb\n</dd>\n</dl>\n<ul>\n<li>c</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 79,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n- not a list\n\ntext\n1. nor this\n\ntext\n2. nor this\n\ntext\n* nor this\n+ nor this\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "-"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "1."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "2."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "*"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "+"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "nor"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "this"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n- not a list</p>\n<p>text\n1. nor this</p>\n<p>text\n2. nor this</p>\n<p>text\n* nor this\n+ nor this</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 106,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n\n- a list\n\n# heading\n- another\n\n```\ncode\n```\n1. and another\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "heading",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "heading"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "another"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "CodeBlock",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "code"
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "and"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "another"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<ul>\n<li>a list</li>\n</ul>\n<h1 id=\"heading\">heading</h1>\n<ul>\n<li>another</li>\n</ul>\n<pre><code>code</code></pre>\n<ol type=\"1\">\n<li>and another</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 135,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "- a\n  - sub\n  1. ordered sub\n- b\n  text\n  - c\n  - d\n\n> quote\n> - not a list\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "sub"
+             }
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "t": "OrderedList",
+         "c": [
+          [
+           1,
+           {
+            "t": "Decimal"
+           },
+           {
+            "t": "Period"
+           }
+          ],
+          [
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "ordered"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "sub"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "b"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "text"
+          }
+         ]
+        },
+        {
+         "t": "BulletList",
+         "c": [
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "c"
+             }
+            ]
+           }
+          ],
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "d"
+             }
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "quote"
+         },
+         {
+          "t": "SoftBreak"
+         },
+         {
+          "t": "Str",
+          "c": "-"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "not"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "list"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>a\n<ul>\n<li>sub</li>\n</ul>\n<ol type=\"1\">\n<li>ordered sub</li>\n</ol></li>\n<li>b\ntext\n<ul>\n<li>c</li>\n<li>d</li>\n</ul></li>\n</ul>\n<blockquote>\n<p>quote\n- not a list</p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 170,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "- a\nb\n- c\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "SoftBreak"
+          },
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li>a\nb</li>\n<li>c</li>\n</ul>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 9,
+   "line": 184,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n   - indented\n\nother\n-\n",
+   "format": "pfm-lists_without_preceding_blankline",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "-"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "indented"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       2,
+       [
+        "other",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "other"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n- indented</p>\n<h2 id=\"other\">other</h2>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 10,
+   "line": 198,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n- a list\n\ntext\n1. another\n\n> quote\n> - a list\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "list"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Decimal"
+        },
+        {
+         "t": "Period"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "another"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "quote"
+         }
+        ]
+       },
+       {
+        "t": "BulletList",
+        "c": [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "a"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "list"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n<ul>\n<li>a list</li>\n</ul>\n<p>text</p>\n<ol type=\"1\">\n<li>another</li>\n</ol>\n<blockquote>\n<p>quote</p>\n<ul>\n<li>a list</li>\n</ul>\n</blockquote>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 11,
+   "line": 226,
+   "section": "Off (pandoc's markdown's dialect)",
+   "markdown": "text\n2. not a list\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "2."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "not"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "list"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text\n2. not a list</p>\n"
   }
  ]
 }

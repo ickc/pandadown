@@ -108,3 +108,168 @@ A `:` followed by punctuation does not begin a caption:
 </table>
 <p>:: not a caption</p>
 ````````````````````````````````
+
+The caption's marker is `:` or `Table:` (also `table:`) and then a space or none for `Table:`; the paragraph is read as inlines, and may take several lines; a caption may follow the table at once, with no blank line, or after one:
+
+```````````````````````````````` example checked
+| a |
+|---|
+| 1 |
+Table: first *caption*
+over two lines
+
+| b |
+|---|
+
+table:second {#t2}
+.
+<table>
+<caption>first <em>caption</em>
+over two lines</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<table id="t2">
+<caption>second</caption>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+````````````````````````````````
+
+A caption may come before the table, after a blank line:
+
+```````````````````````````````` example
+: before
+
+| a |
+|---|
+| 1 |
+.
+<table>
+<caption>before</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+````````````````````````````````
+
+A marker alone makes no caption, and a marker indented four spaces is code:
+
+```````````````````````````````` example
+| a |
+|---|
+
+:
+
+| b |
+|---|
+
+    : code
+.
+<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<pre><code>: code</code></pre>
+````````````````````````````````
+
+A caption may be in a block quote or a list item with its table:
+
+```````````````````````````````` example checked
+> | a |
+> |---|
+> | 1 |
+>
+> : in a quote
+
+- | b |
+  |---|
+
+  : in an item
+.
+<blockquote>
+<table>
+<caption>in a quote</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<ul>
+<li><table>
+<caption>in an item</caption>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></li>
+</ul>
+````````````````````````````````
+
+Off (`-table_captions`), the paragraph is text, or a definition list's (commonmark_x):
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm-table_captions
+| a |
+|---|
+| 1 |
+
+Table: not a caption
+.
+<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Table: not a caption</p>
+````````````````````````````````

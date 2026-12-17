@@ -63,7 +63,7 @@ Within a kind, the order is the order of work.
 | native_spans | + | new | `<span>` tags as brackets around a `Span`; read (spec) |
 | auto_identifiers | + | new | pandoc's own identifier recipe (not gfm's): leading non-letters dropped, `section` if empty; read (DESIGN: pandoc identifiers) |
 | pandoc_title_block | + | new | `% title`, `% author`, `% date` at the top; read (spec) |
-| abbreviations | - | new | PHP Markdown Extra's `*[HTML]: ...` definitions, which pandoc skips; read (spec) |
+| abbreviations | - | new | PHP Markdown Extra's `*[HTML]: ...` definitions, which pandoc skips; read and dropped, and nothing else (smart reads no abbreviation list since 2026-12-16); read (spec) |
 | mark | - | new | `==text==`; `Span` with class `mark`; read (spec) |
 | short_subsuperscripts | - | new | `x^2`, `H~2` without a closing delimiter; read (spec) |
 | tex_math_single_backslash | - | new | `\(...\)`, `\[...\]`; read (spec) |

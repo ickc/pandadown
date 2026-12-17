@@ -123,6 +123,21 @@ def empty_para(n, _ctx) -> bool:
     return n.get("t") == "Para" and (n.get("c") == [] or n["c"][:1] == [{"t": "SoftBreak"}])
 
 
+def span_in_emph(n, _ctx) -> bool:
+    """Emphasis that holds a native span (#113)."""
+    return n.get("t") in ("Emph", "Strong") and any(
+        isinstance(x, dict) and x.get("t") == "Span" for x in n["c"]
+    )
+
+
+def head_span_past(n, _ctx) -> bool:
+    """A table's head cell that spans past the head's rows (#115)."""
+    if n.get("t") != "Table":
+        return False
+    rows = n["c"][3][1]
+    return any(c[3] > len(rows) - i for i, r in enumerate(rows) for c in r[1])
+
+
 def without_cite_text(x):
     """Every citation's text emptied (its source's spelling)."""
     if isinstance(x, list):
@@ -150,6 +165,12 @@ def cause(d1, d2, written: str) -> str:
     if "Cite" in path or path[-1:] in (("Para",), ("Plain",)):
         if has(blocks, cite_then_bracketed):
             return "cannot 23: an author-in-text citation right before a bracketed one"
+    if "Table" in path and has(blocks, head_span_past):
+        return "#115: a head cell that spans past the line of `=`"
+    if "Cite" in path and "Note" in path:
+        return "#114: an inline note's citations inside a citation's brackets"
+    if isinstance(a, dict) and a.get("t") == "Cite" and has(blocks, span_in_emph):
+        return "#113: a citation right after emphasis around a native span"
     if without_cite_text(d1["blocks"]) == without_cite_text(d2["blocks"]):
         return "cannot 26: a citation's text that spells its source otherwise than the writer"
     if has(blocks, empty_para):

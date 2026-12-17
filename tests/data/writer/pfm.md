@@ -772,3 +772,19 @@ line of text that the raw TeX goes on, or a `Para`):
 - [ ]
   > x
 ````````````````````````````````
+
+A paragraph that begins `Table:` or `table:` next to a table has its `:`
+escaped (it would be the table's caption; found by the random round
+trip):
+
+```````````````````````````````` example flavours=pfm
+| b |
+|---|
+
+table\: a
+. pfm
+| b |
+|---|
+
+table\: a
+````````````````````````````````

@@ -3265,6 +3265,9 @@ impl Writer {
             ':' => {
                 line_start && !next.is_some_and(char::is_alphanumeric)
                     || has(Extension::Emoji) && opens_emoji(rest, after)
+                    // (`Table:` or `table:` first on a line: a caption)
+                    || has(Extension::TableCaptions)
+                        && line.is_some_and(|l| matches!(l.trim_start(), "Table" | "table"))
             }
             '#' => line_start || ws(prev) && next.is_none_or(|n| n.is_whitespace() || n == '#'),
             '@' => {

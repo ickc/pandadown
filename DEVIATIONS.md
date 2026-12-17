@@ -488,7 +488,7 @@ reads it as pfm does), not an entry:
   border right after a mark.
 - **Why:** Unicode's combining marks follow their base (DESIGN.md,
   "Upstream issues", 1).
-- **Examples:** pfm.grid_tables:7.
+- **Examples:** pfm.grid_tables:8.
 
 ## 34. An inline note after a superscript's opener
 

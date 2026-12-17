@@ -2396,6 +2396,12 @@ impl<'a, 'c> Parser<'a, 'c> {
                     }
                 }
                 Tok::Open(i) => {
+                    // `![a]{.x}`: the `!` is text before the span
+                    if brackets[i].image
+                        && matches!(brackets[i].result, Some(BracketResult::Span(_)))
+                    {
+                        b.emit_one(Inline::Str("!".into()));
+                    }
                     if brackets[i].result.is_some()
                         && (b.flat > 0 || b.stack.len() >= MAX_INLINE_NESTING)
                     {
@@ -2506,6 +2512,8 @@ impl Bracket {
                 }
             }
             Some(BracketResult::Span(_)) => {
+                // (after an image's `!`, which is text)
+                let open = open + usize::from(self.image);
                 put(open, end, SpanKind::Span, 0);
                 put(open, text, SpanKind::LinkMarker, 1);
                 put(close, close + 1, SpanKind::LinkMarker, 1);

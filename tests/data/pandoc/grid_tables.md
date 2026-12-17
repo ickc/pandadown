@@ -229,6 +229,46 @@ A cell's text may use the document's references and notes:
 </section>
 ````````````````````````````````
 
+A heading in a cell gets its identifier where the table is, in document
+order, unique with the document's (and a reference to it, with
+implicit_header_references, reaches it from anywhere):
+
+```````````````````````````````` example checked
+# H
+
++-----+-----+
+| a   | b   |
++=====+=====+
+| # H | # A |
++-----+-----+
+
+# H
+
+See [A].
+.
+<h1 id="h">H</h1>
+<table style="width:16%;">
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr>
+<th><p>a</p></th>
+<th><p>b</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><h1 id="h-1">H</h1></td>
+<td><h1 id="a">A</h1></td>
+</tr>
+</tbody>
+</table>
+<h1 id="h-2">H</h1>
+<p>See <a href="#a">A</a>.</p>
+````````````````````````````````
+
 A `+` in a border marks a column's edge even inside a cell that spans
 it: a column that no cell's side shows, and alignments under a cell that
 spans columns, are read so (the pfm writer draws them so):

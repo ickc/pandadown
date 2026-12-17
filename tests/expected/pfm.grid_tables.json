@@ -1735,6 +1735,286 @@
    "example": 5,
    "line": 236,
    "section": "Grid tables (extension)",
+   "markdown": "# H\n\n+-----+-----+\n| a   | b   |\n+=====+=====+\n| # H | # A |\n+-----+-----+\n\n# H\n\nSee [A].\n",
+   "format": "pfm-table_width_attributes",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "H"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.08333333333333333
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Para",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Header",
+               "c": [
+                1,
+                [
+                 "h-1",
+                 [],
+                 []
+                ],
+                [
+                 {
+                  "t": "Str",
+                  "c": "H"
+                 }
+                ]
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Header",
+               "c": [
+                1,
+                [
+                 "a",
+                 [],
+                 []
+                ],
+                [
+                 {
+                  "t": "Str",
+                  "c": "A"
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h-2",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "H"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "A"
+          }
+         ],
+         [
+          "#a",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"h\">H</h1>\n<table style=\"width:16%;\">\n<colgroup>\n<col style=\"width: 8%\" />\n<col style=\"width: 8%\" />\n</colgroup>\n<thead>\n<tr>\n<th><p>a</p></th>\n<th><p>b</p></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><h1 id=\"h-1\">H</h1></td>\n<td><h1 id=\"a\">A</h1></td>\n</tr>\n</tbody>\n</table>\n<h1 id=\"h-2\">H</h1>\n<p>See <a href=\"#a\">A</a>.</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 276,
+   "section": "Grid tables (extension)",
    "markdown": "+-----+---+---+\n| 1 and 2 | 3 |\n+-----+---+---+\n| 4, 5, and 6 |\n+-----+---+---+\n\n+-------+-------+-----------+\n| a             | b         |\n+:======+======:+:=========:+\n| 1     | 2     | 3         |\n+-------+-------+-----------+\n",
    "format": "pfm-table_width_attributes",
    "ast": {
@@ -2152,8 +2432,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 6,
-   "line": 291,
+   "example": 7,
+   "line": 331,
    "section": "Grid tables (extension)",
    "markdown": "+----+----+----+----+\n| a  | b       | c  |\n+:===+:=======:+===:+\n| 1  | 2       | 3  |\n+----+----+----+----+\n| 4  | 5  | 6  | 7  |\n+----+----+----+----+\n",
    "format": "pfm-table_width_attributes",
@@ -2511,8 +2791,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 7,
-   "line": 336,
+   "example": 8,
+   "line": 376,
    "section": "Grid tables (extension)",
    "markdown": "+-----+---+\n| नमस्ते| b |\n+=====+===+\n| x   | y |\n+-----+---+\n",
    "format": "pfm-table_width_attributes",

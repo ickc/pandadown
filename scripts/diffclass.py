@@ -56,7 +56,6 @@ NAMES = {
     "49": "DEVIATIONS 49: a note reference with no note takes no note number",
     "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
-    "cell-ids": "open fault: a heading in a grid table's cell gets no identifier (found 2026-12-16)",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -761,34 +760,6 @@ def definitions(state):
     return (names, (t, f, o)) if names else None
 
 
-def cell_ids(state):
-    """An open fault (found 2026-12-16, not yet filed): a heading in a
-    grid table's cell gets no identifier from pfm; pandoc's markdown gives
-    it one, unique with the document's. Where pfm's only difference is
-    there: headings in cells given the ones pandoc's markdown gives them,
-    and the headings after them theirs."""
-    text, f, o = state
-    a, b = pfm(text, f), pandoc(text, o)
-    if a is None or b is None:
-        return None
-    heads = lambda x: nodes_where(x["blocks"], lambda y: y.get("t") == "Header")  # noqa: E731
-
-    def in_cells(x):
-        return [h for t in nodes_where(x["blocks"], lambda y: y.get("t") == "Table") for h in nodes_where(t, lambda y: y.get("t") == "Header")]
-
-    if not any(h["c"][1][0] == "" for h in in_cells(a)):
-        return None
-    ha, hb = heads(a), heads(b)
-    if len(ha) != len(hb):
-        return None
-    a = json.loads(json.dumps(a))
-    for x, y in zip(heads(a), hb):
-        x["c"][1][0] = y["c"][1][0]
-    if not same(a, b):
-        return None
-    return ["cell-ids"], None
-
-
 # a reference definition whose title goes on past its line
 OPEN_TITLE = re.compile(r"(?m)^( {0,3}\[[^\]\n]+\]:[ \t]*\S+[ \t]+)([\"'(])([^\n]*)\n")
 
@@ -966,7 +937,6 @@ STEPS = [
     cmx_extensions,
     smart,
     pipe_bars,
-    cell_ids,
     commonmark,
     dialect_switches,
     shared_syntax,

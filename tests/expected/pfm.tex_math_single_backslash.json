@@ -325,6 +325,539 @@
     ]
    },
    "html": "<p>a () b [] c <span class=\"math inline\">\\(\\)</span> d ()) e</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 30,
+   "section": "tex_math_single_backslash",
+   "markdown": "\\( x \\) and \\[  y  \\] and a\\(b\\)c and $5 \\(a\\) and \\(x\\)\\(y\\)\n\na \\(x\ny\\) b\n\n\\[\nz\n\\]\n\n*\\(x\\)* and **\\[y\\]** and [\\(x\\)](/u)\n\n- \\(x\\)\n\n> \\[y\\]\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "y"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "b"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "$5"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x"
+        ]
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "y"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "x\ny"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "z"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "InlineMath"
+           },
+           "x"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "y"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "InlineMath"
+            },
+            "x"
+           ]
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "InlineMath"
+            },
+            "x"
+           ]
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "y"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(x\\)</span> and <span class=\"math display\">\\[y\\]</span> and a<span class=\"math inline\">\\(b\\)</span>c and $5 <span class=\"math inline\">\\(a\\)</span> and <span class=\"math inline\">\\(x\\)</span><span class=\"math inline\">\\(y\\)</span></p>\n<p>a <span class=\"math inline\">\\(x\ny\\)</span> b</p>\n<p><span class=\"math display\">\\[z\\]</span></p>\n<p><em><span class=\"math inline\">\\(x\\)</span></em> and <strong><span class=\"math display\">\\[y\\]</span></strong> and <a href=\"/u\"><span class=\"math inline\">\\(x\\)</span></a></p>\n<ul>\n<li><span class=\"math inline\">\\(x\\)</span></li>\n</ul>\n<blockquote>\n<p><span class=\"math display\">\\[y\\]</span></p>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 61,
+   "section": "tex_math_single_backslash",
+   "markdown": "\\(a\\(b\\)c\\) and \\(a\\\\\\) b\\) and \\(a { \\) } \\)\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\(b"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a\\\\"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a { \\) }"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"math inline\">\\(a\\(b\\)</span>c) and <span class=\"math inline\">\\(a\\\\\\)</span> b) and <span class=\"math inline\">\\(a { \\) }\\)</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 69,
+   "section": "tex_math_single_backslash",
+   "markdown": "\\(x and [y\n\n\\(a\\) \\(b\n\n`\\(x\\)` and $\\(x\\)$ and \\\\(x\\\\)\n",
+   "format": "pfm+tex_math_single_backslash",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "(x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[y"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "a"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(b"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "\\(x\\)"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "\\(x\\)"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\(x\\)"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>(x and [y</p>\n<p><span class=\"math inline\">\\(a\\)</span> (b</p>\n<p><code>\\(x\\)</code> and <span class=\"math inline\">\\(\\(x\\)\\)</span> and \\(x\\)</p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 83,
+   "section": "tex_math_single_backslash",
+   "markdown": "\\(x\\) and \\[y\\]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "(x)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "[y]"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>(x) and [y]</p>\n"
   }
  ]
 }

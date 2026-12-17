@@ -24,3 +24,64 @@ a \(\) b \[\] c \( \) d \(\)\) e
 .
 <p>a () b [] c <span class="math inline">\(\)</span> d ()) e</p>
 ````````````````````````````````
+
+The math is the text between, trimmed of spaces; it may span lines (a display one does too), and it is read in emphasis, a link's text, a list item and a block quote, where it is any inline. Math may follow a word, a `$` or another math:
+
+```````````````````````````````` example checked
+\( x \) and \[  y  \] and a\(b\)c and $5 \(a\) and \(x\)\(y\)
+
+a \(x
+y\) b
+
+\[
+z
+\]
+
+*\(x\)* and **\[y\]** and [\(x\)](/u)
+
+- \(x\)
+
+> \[y\]
+.
+<p><span class="math inline">\(x\)</span> and <span class="math display">\[y\]</span> and a<span class="math inline">\(b\)</span>c and $5 <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span><span class="math inline">\(y\)</span></p>
+<p>a <span class="math inline">\(x
+y\)</span> b</p>
+<p><span class="math display">\[z\]</span></p>
+<p><em><span class="math inline">\(x\)</span></em> and <strong><span class="math display">\[y\]</span></strong> and <a href="/u"><span class="math inline">\(x\)</span></a></p>
+<ul>
+<li><span class="math inline">\(x\)</span></li>
+</ul>
+<blockquote>
+<p><span class="math display">\[y\]</span></p>
+</blockquote>
+````````````````````````````````
+
+The first `\)` closes the math (or the first `\]`, for a display one), unless the backslash that begins it is itself taken by one before it, or it is in `{...}` or after a `%` comment. So a math cannot hold an inner `\(`, and a `\)` after it is text:
+
+```````````````````````````````` example checked
+\(a\(b\)c\) and \(a\\\) b\) and \(a { \) } \)
+.
+<p><span class="math inline">\(a\(b\)</span>c) and <span class="math inline">\(a\\\)</span> b) and <span class="math inline">\(a { \) }\)</span></p>
+````````````````````````````````
+
+No closer in the paragraph, no math: the opener is then a `(` or a `[`, as CommonMark's escape. Neither is math in a code span, in `$` math, or where the backslash is itself escaped:
+
+```````````````````````````````` example checked
+\(x and [y
+
+\(a\) \(b
+
+`\(x\)` and $\(x\)$ and \\(x\\)
+.
+<p>(x and [y</p>
+<p><span class="math inline">\(a\)</span> (b</p>
+<p><code>\(x\)</code> and <span class="math inline">\(\(x\)\)</span> and \(x\)</p>
+````````````````````````````````
+
+Off (pfm's default), the backslash escapes the bracket:
+
+```````````````````````````````` example checked oracle=commonmark_x format=pfm
+\(x\) and \[y\]
+.
+<p>(x) and [y]</p>
+````````````````````````````````

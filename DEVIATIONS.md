@@ -507,7 +507,7 @@ reads it as pfm does), not an entry:
   The AST is pandoc's (`-latex_macros`: nothing expanded).
 - **pandoc:** drops raw TeX from HTML.
 - **Why:** Kolen, 2026-10-02 (math is left to its renderer).
-- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.raw_tex:16.
+- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.latex_macros:3, pfm.latex_macros:4, pfm.latex_macros:5, pfm.raw_tex:16.
 
 ## 36. Withdrawn: A run of backticks in a pipe table's row is a code span or text, whole
 

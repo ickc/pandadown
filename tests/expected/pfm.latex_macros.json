@@ -105,6 +105,217 @@
     ]
    },
    "html": "<p>Let <span class=\"math inline\">\\(\\def\\N{\\mathbb{N}}\\)</span> <span class=\"math inline\">\\(n \\in \\N\\)</span>.</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 39,
+   "section": "LaTeX macros (extension)",
+   "markdown": "\\renewcommand{\\R}{\\mathbb{R}}\n\n\\providecommand{\\Z}{\\mathbb{Z}}\n\n\\def\\N{\\mathbb{N}}\n\n\\newcommand\\Q{\\mathbb{Q}}\n\n\\newenvironment{foo}{<b>}{</b>}\n\n\\newcommand{\\a}{\n  b}\n\n\\newcommand{\\f}[1]{#1}\n",
+   "as_html": "```{=html}\n<span class=\"math inline\">\\(\\renewcommand{\\R}{\\mathbb{R}}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\providecommand{\\Z}{\\mathbb{Z}}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\def\\N{\\mathbb{N}}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\newcommand\\Q{\\mathbb{Q}}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\newenvironment{foo}{&lt;b&gt;}{&lt;/b&gt;}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\a}{\n  b}\\)</span>\n```\n\n```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\f}[1]{#1}\\)</span>\n```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\renewcommand{\\R}{\\mathbb{R}}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\providecommand{\\Z}{\\mathbb{Z}}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\def\\N{\\mathbb{N}}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand\\Q{\\mathbb{Q}}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newenvironment{foo}{<b>}{</b>}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand{\\a}{\n  b}"
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand{\\f}[1]{#1}"
+      ]
+     }
+    ]
+   },
+   "html": "<span class=\"math inline\">\\(\\renewcommand{\\R}{\\mathbb{R}}\\)</span>\n<span class=\"math inline\">\\(\\providecommand{\\Z}{\\mathbb{Z}}\\)</span>\n<span class=\"math inline\">\\(\\def\\N{\\mathbb{N}}\\)</span>\n<span class=\"math inline\">\\(\\newcommand\\Q{\\mathbb{Q}}\\)</span>\n<span class=\"math inline\">\\(\\newenvironment{foo}{&lt;b&gt;}{&lt;/b&gt;}\\)</span>\n<span class=\"math inline\">\\(\\newcommand{\\a}{\n  b}\\)</span>\n<span class=\"math inline\">\\(\\newcommand{\\f}[1]{#1}\\)</span>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 96,
+   "section": "LaTeX macros (extension)",
+   "markdown": "\\newcommand{\\a}{b}\n\\newcommand{\\c}{d}\n\n> \\newcommand{\\q}{b}\n\n- \\def\\l{b}\n\n$$x \\in \\R$$ and $\\a$\n",
+   "as_html": "```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\a}{b}\n\\newcommand{\\c}{d}\\)</span>\n```\n\n> ```{=html}\n> <span class=\"math inline\">\\(\\newcommand{\\q}{b}\\)</span>\n> ```\n\n-   ```{=html}\n    <span class=\"math inline\">\\(\\def\\l{b}\\)</span>\n    ```\n\n$$x \\in \\R$$ and $\\a$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\newcommand{\\a}{b}\n\\newcommand{\\c}{d}"
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "RawBlock",
+        "c": [
+         "tex",
+         "\\newcommand{\\q}{b}"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "RawBlock",
+         "c": [
+          "tex",
+          "\\def\\l{b}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "DisplayMath"
+         },
+         "x \\in \\R"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "\\a"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<span class=\"math inline\">\\(\\newcommand{\\a}{b}\n\\newcommand{\\c}{d}\\)</span>\n<blockquote>\n<span class=\"math inline\">\\(\\newcommand{\\q}{b}\\)</span>\n</blockquote>\n<ul>\n<li><span class=\"math inline\">\\(\\def\\l{b}\\)</span></li>\n</ul>\n<p><span class=\"math display\">\\[x \\in \\R\\]</span> and <span class=\"math inline\">\\(\\a\\)</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 134,
+   "section": "LaTeX macros (extension)",
+   "markdown": "`\\newcommand{\\a}{b}` and \\newcommand{\\a}{b}\n",
+   "as_html": "`\\newcommand{\\a}{b}` and `<span class=\"math inline\">\\(\\newcommand{\\a}{b}\\)</span>`{=html}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "\\newcommand{\\a}{b}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\newcommand{\\a}{b}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>\\newcommand{\\a}{b}</code> and <span class=\"math inline\">\\(\\newcommand{\\a}{b}\\)</span></p>\n"
   }
  ]
 }

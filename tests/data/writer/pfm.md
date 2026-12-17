@@ -275,11 +275,43 @@ not to be read as a label (#95):
 # Head {id="a&#92;]"}
 ````````````````````````````````
 
+In a tight list's item, a div with attributes right after the text is
+fenced on the next line, and two bullet lists side by side are kept
+apart by their bullets alone: blank lines would make the item loose
+("What the writer cannot write", 18):
+
+```````````````````````````````` example flavours=pfm cannot=18 pandoc
+- a
+  ::: d
+  b
+  :::
+- c
+  - d
+  * e
+. pfm
+- a
+  ::: d
+  b
+  :::
+- c
+  - d
+  * e
+````````````````````````````````
+
 ### Notes
 
 At the end, as definitions; inline (`^[...]`) in a note, after a
 superscript, with a space or line ending at an end of its text, or when
 empty:
+
+An image alone in a note is written inline (in a definition it would be
+a figure):
+
+```````````````````````````````` example flavours=pfm
+a^[![b](c.png)]
+. pfm
+a^[![b](c.png)]
+````````````````````````````````
 
 ```````````````````````````````` example flavours=pfm
 a^[b] and c^d^^[e] and f[^1]

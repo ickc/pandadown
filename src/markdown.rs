@@ -761,9 +761,21 @@ impl Writer {
                 }
                 _ => false,
             };
-            // pfm: so does a div (its tags, the first alone on its line)
+            // pfm: so does a div (its tags, the first alone on its line);
+            // but in a tight item, where the blank lines in the tags would
+            // make the list loose, a div with attributes is fenced, right
+            // after the text (as pfm reads it, after commonmark_x;
+            // pandoc's markdown reads text: "What the writer cannot
+            // write", 18)
+            let fenced_after_plain = self.ext.is_pfm()
+                && self.ext.has(Extension::FencedDivs)
+                && tight
+                && self.item_depth > 0
+                && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(d))
+                    if !attr_is_empty(&d.attr) && alert_type(d).is_none());
             let div_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::NativeDivs)
+                && !fenced_after_plain
                 && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(_)));
             let text = match b {
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
@@ -827,6 +839,7 @@ impl Writer {
                     || (text_next && open_before))
                     && !html_after_plain
                     && !div_after_plain
+                    && !fenced_after_plain
                     && !plain_list
                     && !open_html_before;
                 // (`---` with a line of text right after it could open a
@@ -856,7 +869,13 @@ impl Writer {
                         &l2.list_attributes,
                         self.hash_list(&l2.list_attributes),
                     ),
-                    (Block::BulletList(_), Some(Block::BulletList(_))) => self.ext.is_pfm(),
+                    // (not in a tight item, which the definition's blank
+                    // lines would make loose: the bullets alone, which pfm
+                    // reads as two lists, as commonmark_x; "What the writer
+                    // cannot write", 18)
+                    (Block::BulletList(_), Some(Block::BulletList(_))) => {
+                        self.ext.is_pfm() && !(tight && self.item_depth > 0)
+                    }
                     (Block::DefinitionList(_), Some(Block::DefinitionList(_))) => true,
                     _ => false,
                 };
@@ -2524,6 +2543,9 @@ impl Writer {
                         if self.note_depth > 0
                             || (self.ext.is_pfm() && self.in_meta)
                             || xs.iter().any(has_note)
+                            // (an image alone: a definition's would be a
+                            // figure)
+                            || matches!(xs.as_slice(), [Inline::Image(_)])
                             || matches!(prev, Some(Inline::Superscript(_)))
                             || (self.ext.is_pfm() && edge_space(xs))) =>
             {

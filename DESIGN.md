@@ -546,8 +546,8 @@ pinned examples' diff (Kolen, 2026-12-16).
 
 The closed list: an AST below is written as near as the format allows,
 and reads back otherwise. Each has its example in `tests/data/writer/`
-(in `cannot.md`, numbered as here, but for 16 in `tables.md` and 17 in
-`pfm.md`): input,
+(in `cannot.md`, numbered as here, but for 16 in `tables.md` and 17
+and 18 in `pfm.md`): input,
 text written, what reads back;
 "pandoc only" marks those that pandadown reads back as they were, and
 pandoc's markdown does not.
@@ -615,6 +615,15 @@ pandoc's markdown does not.
     both (with mmd_header_identifiers, `# [id]` does, and is written).
     Added 2026-12-17 (the writer's fixes, #95): before, `# {#id}` was
     written, which pfm did not read back.
+18. **In a tight list's item, what pandoc's markdown needs a blank line
+    for** (pfm; pandoc only): a div with attributes right after the
+    item's text is fenced on the next line, and two bullet lists side by
+    side are kept apart by their bullets alone. pfm reads both so, as
+    commonmark_x does; pandoc's markdown reads the fence as text and the
+    bullets as one list. What pandoc's markdown would read (a native
+    div's tags, a reference definition between the lists) needs blank
+    lines, which make the item loose in pfm. Added 2026-12-17 (the
+    writer's fixes): before, the item was written loose.
 
 ## Extensions
 
@@ -1605,13 +1614,17 @@ commonmark_x's writer:
   HTML blocks in a `{=html}` fence (pandoc reads markdown in HTML
   blocks); `<span>`, `<div>`, `<script>`-like tags in code spans; raw
   HTML lines after a paragraph's first indented; a paragraph's
-  interrupting HTML block or `<div>` right after it;
+  interrupting HTML block or `<div>` right after it (in a tight item, a
+  div with attributes fenced right after it: "What the writer cannot
+  write", 18);
 - line blocks, example lists (`(@)`), spans as `[...]{}` (spaces at
   the ends included: pandoc's markdown keeps them since 3.12.1), divs `::: {}`, autolinks with their classes,
   attributes per construct (header, code, link, table attributes),
   `class="..."`/`id="..."` where `.class`/`#id` would not read;
-- notes inline (`^[...]`) in a note, after a superscript, with a space
-  or line ending at an end, or when empty;
+- notes inline (`^[...]`) in a note (an inline note's too), after a
+  superscript, with a space or line ending at an end, when empty, or
+  when an image alone (a definition's would be a figure; 2026-12-17); an
+  empty note (`Note []`) as a definition with nothing after `[^1]:`;
 - tables: a pipe table if one holds it and reads back (cells of one line,
   no spans, no footer); else a grid table, drawn on a canvas
   (`src/write_table.rs`), spans, header and footer included; then the
@@ -1624,7 +1637,9 @@ commonmark_x's writer:
   when the first line would read as `Key: value` (`- a: b`; escaping the
   colon would change code, emoji and bare URIs; 2026-10-30); a backslash for a break ending a block;
   `` ` ` `` for an empty code span; bullet lists apart with a reference
-  definition between (pandoc's markdown reads any bullets as one list);
+  definition between (pandoc's markdown reads any bullets as one list;
+  in a tight item the bullets alone, as the definition's blank lines
+  would make it loose: "What the writer cannot write", 18);
   a blank line before headings and block quotes; emphasis with the
   other character inside first (`***x***` is read differently by the
   two).

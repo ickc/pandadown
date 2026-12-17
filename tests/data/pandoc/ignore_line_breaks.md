@@ -60,6 +60,47 @@ c</p>
 <p>e<br>f</p>
 ````````````````````````````````
 
+Only the line endings inside a paragraph's text are dropped: the ones that end a block, a heading's, a table's row and a code block's lines are as always, and so are those inside code (an indented or a fenced block, code spans keep theirs as spaces):
+
+```````````````````````````````` example checked
+# a
+b
+
+| c | d |
+|---|---|
+| e | f |
+
+```
+g
+h
+```
+
+> i
+> j
+.
+<h1 id="a">a</h1>
+<p>b</p>
+<table>
+<thead>
+<tr>
+<th>c</th>
+<th>d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e</td>
+<td>f</td>
+</tr>
+</tbody>
+</table>
+<pre><code>g
+h</code></pre>
+<blockquote>
+<p>ij</p>
+</blockquote>
+````````````````````````````````
+
 Off (pfm's default), a line ending is a soft line break, which HTML shows as a line ending:
 
 ```````````````````````````````` example checked oracle=commonmark_x format=pfm

@@ -155,6 +155,12 @@ pub(crate) fn scan_entity(s: &[u8], i: usize) -> Option<(String, usize)> {
 /// Resolve backslash escapes and entities (in link destinations, titles,
 /// info strings).
 pub(crate) fn unescape(s: &str) -> String {
+    unescape_with(s, false)
+}
+
+/// `unescape`, and with `all` (all_symbols_escapable) a backslash escapes
+/// any character that is not alphanumeric or whitespace, as in text.
+pub(crate) fn unescape_with(s: &str, all: bool) -> String {
     let b = s.as_bytes();
     if !b.iter().any(|&c| c == b'\\' || c == b'&') {
         return s.to_owned();
@@ -169,6 +175,17 @@ pub(crate) fn unescape(s: &str) -> String {
                 i += 1;
                 start = i;
                 i += 1;
+            }
+            b'\\'
+                if all
+                    && s[i + 1..]
+                        .chars()
+                        .next()
+                        .is_some_and(|c| !c.is_ascii() && !c.is_alphanumeric()) =>
+            {
+                out.push_str(&s[start..i]);
+                i += 1;
+                start = i;
             }
             b'&' => {
                 if let Some((t, n)) = scan_entity(b, i) {
@@ -189,8 +206,8 @@ pub(crate) fn unescape(s: &str) -> String {
 
 /// A link title's text: backslash escapes and entities resolved (its
 /// line endings kept, as CommonMark's and commonmark_x's).
-pub(crate) fn title_text(raw: &str) -> String {
-    unescape(raw)
+pub(crate) fn title_text(raw: &str, all: bool) -> String {
+    unescape_with(raw, all)
 }
 
 /// A link label normalized for matching: case folded, internal whitespace

@@ -1119,9 +1119,8 @@ impl Converter<'_> {
     }
 
     fn heading_text(&self, n: usize) -> &str {
-        self.tree.nodes[n]
-            .content
-            .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'))
+        let all = self.ext.has(Extension::AllSymbolsEscapable);
+        trim_text(&self.tree.nodes[n].content, all)
     }
 
     /// Does a heading's text read the same for its identifier as for its
@@ -1363,9 +1362,8 @@ impl Converter<'_> {
                 return;
             }
             Kind::Paragraph => {
-                let text = node
-                    .content
-                    .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'));
+                let all = self.ext.has(Extension::AllSymbolsEscapable);
+                let text = trim_text(&node.content, all);
                 Block::Para(self.inlines(text, node.start_line))
             }
             Kind::Heading { level, .. } => {
@@ -1978,6 +1976,21 @@ impl Converter<'_> {
             },
         }))
     }
+}
+
+/// A block's text without the spaces, tabs and line endings at its ends;
+/// with all_symbols_escapable (`all`), an escaped space at the end keeps
+/// its space (`\ `, a no-break space, as pandoc's markdown).
+fn trim_text(s: &str, all: bool) -> &str {
+    let ws = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
+    let mut end = s.trim_end_matches(ws).len();
+    if all && s[end..].starts_with(' ') {
+        let slashes = s[..end].len() - s[..end].trim_end_matches('\\').len();
+        if slashes % 2 == 1 {
+            end += 1;
+        }
+    }
+    s[..end].trim_start_matches(ws)
 }
 
 /// The text of a table caption: after `:` (not followed by punctuation),

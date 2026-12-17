@@ -1581,7 +1581,7 @@ impl<'a> Parser<'a> {
                 self.advance_offset(level, false);
                 self.close_unmatched_blocks();
                 let rest = &self.line[self.offset..];
-                let content = atx_content(rest);
+                let content = atx_content(rest, self.ext.has(Extension::AllSymbolsEscapable));
                 let id = self.add_child(Kind::Heading { level: level as u8 });
                 self.nodes[id].content = content.to_owned();
                 if self.rec.is_some() {
@@ -2321,16 +2321,17 @@ impl<'a> Parser<'a> {
                         None => self.nodes[n].content = content,
                     }
                 }
-                // mmd_header_identifiers: `# Heading [id]`
+                // mmd_header_identifiers: `# Heading [id]`; attributes of
+                // its own win (its label then gives no identifier)
                 if self.ext.is_pfm() && self.ext.has(Extension::MmdHeaderIdentifiers) {
                     let text = self.nodes[n].content.trim_end().to_owned();
-                    if let Some(open) = text.strip_suffix(']').and_then(|t| t.rfind('[')) {
+                    if let Some(open) = mmd_label(&text) {
                         let label = &text[open + 1..text.len() - 1];
-                        if !label.contains(['[', ']']) && open > 0 {
-                            let id: String = label.to_lowercase().split_whitespace().collect();
+                        let id: String = label.to_lowercase().split_whitespace().collect();
+                        if !id.is_empty() && self.nodes[n].attrs.is_empty() {
                             self.nodes[n].attrs.push(("id".to_owned(), id));
-                            self.nodes[n].content = text[..open].trim_end().to_owned();
                         }
+                        self.nodes[n].content = text[..open].trim_end().to_owned();
                     }
                 }
             }
@@ -2964,16 +2965,49 @@ fn is_thematic_break(s: &[u8]) -> bool {
     n >= 3
 }
 
-/// The text of an ATX heading, without its closing sequence.
-fn atx_content(s: &str) -> &str {
-    let t = s.trim_matches(|c| c == ' ' || c == '\t');
+/// mmd_header_identifiers: where the `[label]` at the end of a heading's
+/// text begins. Its brackets are not escaped, nor right after another `]`
+/// (`[a][b]` is a reference); in it, only escaped brackets.
+fn mmd_label(text: &str) -> Option<usize> {
+    let b = text.as_bytes();
+    let escaped = |i: usize| b[..i].iter().rev().take_while(|&&c| c == b'\\').count() % 2 == 1;
+    let close = b
+        .len()
+        .checked_sub(1)
+        .filter(|&i| b[i] == b']' && !escaped(i))?;
+    let mut i = close;
+    while i > 0 {
+        i -= 1;
+        match b[i] {
+            b'[' | b']' if escaped(i) => {}
+            b'[' => return (i == 0 || b[i - 1] != b']').then_some(i),
+            b']' => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The text of an ATX heading, without its closing sequence; with
+/// all_symbols_escapable (`all`), an escaped space at its end stays.
+fn atx_content(s: &str, all: bool) -> &str {
+    let trim_end = |x: &'_ str| -> usize {
+        let e = x.trim_end_matches([' ', '\t']).len();
+        let slashes = e - x[..e].trim_end_matches('\\').len();
+        match all && x[e..].starts_with(' ') && slashes % 2 == 1 {
+            true => e + 1,
+            false => e,
+        }
+    };
+    let s = s.trim_start_matches([' ', '\t']);
+    let t = &s[..trim_end(s)];
     // a closing sequence of #s, preceded by a space (or the whole content)
     let without = t.trim_end_matches('#');
     if without.is_empty() {
         return "";
     }
     if without.len() < t.len() && without.ends_with([' ', '\t']) {
-        return without.trim_end_matches([' ', '\t']);
+        return &without[..trim_end(without)];
     }
     t
 }
@@ -3369,9 +3403,10 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title: title_raw,
         end: s[..end].trim_end_matches([' ', '\t', '\n', '\r']).len(),
     };
-    let url = scan::unescape(&s[ds..de]);
+    let all = ext.has(Extension::AllSymbolsEscapable);
+    let url = scan::unescape_with(&s[ds..de], all);
     let title = title
-        .map(|(a, b)| scan::title_text(&s[a..b]))
+        .map(|(a, b)| scan::title_text(&s[a..b], all))
         .unwrap_or_default();
     Some((
         label,

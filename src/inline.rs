@@ -1512,13 +1512,22 @@ impl<'a, 'c> Parser<'a, 'c> {
         } else {
             let (ds, de, dend) = scan::scan_link_destination(b, i)?;
             parts.dest = Some((i, dend));
-            (scan::unescape(&self.s[ds..de]), dend)
+            (
+                scan::unescape_with(
+                    &self.s[ds..de],
+                    self.ext.has(Extension::AllSymbolsEscapable),
+                ),
+                dend,
+            )
         };
         let k = skip_ws(b, j);
         let mut title = String::new();
         if k > j {
             if let Some((ts, te, tend)) = scan::scan_link_title(b, k) {
-                title = scan::title_text(&self.s[ts..te]);
+                title = scan::title_text(
+                    &self.s[ts..te],
+                    self.ext.has(Extension::AllSymbolsEscapable),
+                );
                 parts.title = Some((k, tend));
                 j = skip_ws(b, tend);
             } else {

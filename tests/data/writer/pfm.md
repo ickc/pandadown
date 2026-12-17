@@ -152,12 +152,141 @@ c
 
 ### Example lists
 
+The AST keeps each example list's start, not its items' markers, nor
+labels (a reference is its number). Each item is `(@)` (`@.`, `@)`:
+the list's delimiter), which takes the next number, but where the
+numbers need otherwise: a later item `(#)`, which takes none, where the
+next list starts lower than the count would be; a first item that
+starts at a number already taken uses that number's label again, and
+the item that took it is given one (its number, or with `x`s before it
+where a citation has that key).
+
 ```````````````````````````````` example flavours=pfm
 (@) a
 (@b) b
 . pfm
 (@) a
 (@) b
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+(@) a
+(#) b
+(@) c
+
+Text.
+
+(@) d
+. pfm
+(@) a
+(@) b
+(#) c
+
+Text.
+
+(@) d
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+@x. a
+@. b
+
+- c
+
+@x. d
+#. e
+
+@. f
+
+As @x says.
+. pfm
+@1. a
+#. b
+
+- c
+
+@1. d
+
+@. e
+
+@. f
+
+As 1 says.
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+(@a) a
+
+See @1 [p. 3].
+
+(@a) b
+. pfm
+(@x1) a
+
+See @1 [p. 3].
+
+(@x1) b
+````````````````````````````````
+
+A note's definition is written at the end, unless the examples in it
+were read before the body's: then among the top-level blocks, where
+its numbers come (`example_plan`). A grid table's cell, and a metadata
+value, number their examples apart (DEVIATIONS.md, 65).
+
+```````````````````````````````` example flavours=pfm
+Text[^1].
+
+[^1]: (@) in a note
+
+(@) b
+. pfm
+Text[^1].
+
+[^1]: (@) in a note
+
+(@) b
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+Text[^1].
+
+(@) b
+
+[^1]: (@) in a note
+. pfm
+Text[^1].
+
+(@) b
+
+[^1]: (@) in a note
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+---
+title: |
+  (@) a
+
+  (@) b
+...
+
+(@) c
+
++-------+
+| (@) d |
++-------+
+. pfm
+---
+title: |
+  (@) a
+
+  (@) b
+---
+
+(@) c
+
++-------+
+| (@) d |
++-------+
 ````````````````````````````````
 
 ### Spans

@@ -6,9 +6,10 @@ through the whole document, across lists. An example may have a label,
 `(@ice)`, letters and digits with `_` or `-` between; `@ice` in text
 is then the example's number. A label from earlier in the document is
 never a citation; one from later is, unless nothing in brackets follows
-it (as pandoc reads them). These examples exercise the rules of pandoc's
-MANUAL ("Numbered example lists"); the expected outputs are `pandoc -f
-markdown-latex_macros`'s.
+it (as pandoc reads them). In a citation's brackets, a label is a
+citation's key, from earlier or later. These examples exercise the rules
+of pandoc's MANUAL ("Numbered example lists"); the expected outputs are
+`pandoc -f markdown-latex_macros`'s.
 
 ```````````````````````````````` example checked
 (@)  Water boils at a lower heat up a mountain.
@@ -39,7 +40,12 @@ As (@ice) shows, ...
 <p>As (1) shows, …</p>
 ````````````````````````````````
 
-```````````````````````````````` example checked
+A reference before its label, read as the number, counts for no
+citation's note number: here `@later [page 3]` is the first citation
+(pandoc's markdown, which read the reference as a citation first,
+counts it: DEVIATIONS.md, 64).
+
+```````````````````````````````` example deviation 64
 See @later and @later [page 3].
 
 (@first) one
@@ -51,6 +57,84 @@ See @later and @later [page 3].
 </ol>
 <ol start="2" class="example" type="1">
 <li>two</li>
+</ol>
+.
+See 2 and @later [page 3].
+
+(@first) one
+@later. two
+````````````````````````````````
+
+```````````````````````````````` example deviation 64
+See (@a) and [@b].
+
+(@a) x
+.
+<p>See (1) and <span class="citation" data-cites="b">[@b]</span>.</p>
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+.
+See (1) and [@b].
+
+(@a) x
+````````````````````````````````
+
+In brackets, a label is a citation's key:
+
+```````````````````````````````` example
+(@a) x
+
+See [@a] and [see @a, page 3] and @a [@b].
+.
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p>See <span class="citation" data-cites="a">[@a]</span> and <span class="citation" data-cites="a">[see @a, page 3]</span> and 1 <span class="citation" data-cites="b">[@b]</span>.</p>
+````````````````````````````````
+
+```````````````````````````````` example
+See [@a] and [see @a, page 3].
+
+(@a) x
+.
+<p>See <span class="citation" data-cites="a">[@a]</span> and <span class="citation" data-cites="a">[see @a, page 3]</span>.</p>
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+````````````````````````````````
+
+An item `#` (`(#)`, `#.`, `#)`, the list's delimiter) goes on an example
+list and takes no number, and a label used again takes its number again
+(the list then starts at it):
+
+```````````````````````````````` example checked
+(@x) a
+(#) b
+(@) c
+
+Text.
+
+(@x) d
+(@) e
+
+Text.
+
+(@) f
+.
+<ol class="example" type="1">
+<li>a</li>
+<li>b</li>
+<li>c</li>
+</ol>
+<p>Text.</p>
+<ol class="example" type="1">
+<li>d</li>
+<li>e</li>
+</ol>
+<p>Text.</p>
+<ol start="4" class="example" type="1">
+<li>f</li>
 </ol>
 ````````````````````````````````
 

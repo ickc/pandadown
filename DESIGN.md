@@ -560,12 +560,19 @@ pandoc's markdown does not.
    corpus, MultiMarkdown headers read as a paragraph (`HTML Header:
    <script ...>`); a `<script>` block over several lines at a line's
    start is written and read back (2026-10-16).
-2. **An example reference** (pfm): the AST has its number, not its label,
-   so it is written as the number; a reference before its list was read
-   as a citation first, so the citations after it lose a note number.
-   Likewise an example list whose items did not each take a number (a
-   `#` item in it): the AST has the next list's number, not which items
-   counted, and each item is written `(@)` (added 2026-12-17).
+2. *Withdrawn* (2026-12-17): example references and example lists. A
+   reference is written as its number, and a reference before its list
+   counts for no citation's note number now (DEVIATIONS.md, 64), so the
+   citations after it keep theirs. Each example list is written so that
+   the count reaches its start: `(#)` items where the next list starts
+   lower, a label used again where a list starts at a number already
+   taken, and a note's definition that holds examples among the
+   top-level blocks where its numbers come ("Example lists
+   round-trip", below). An AST whose starts no text gives (a start
+   below 1, or above the next number with no item before it that could
+   have counted) is not one that pfm reads, and is written as near as
+   it goes. Left: a note's examples between two of one top-level
+   block's (25).
 3. **Table widths, with table_width_attributes off** (pfm): pandoc's
    widths come from the drawing, and the writer draws a table for its
    text.
@@ -664,6 +671,15 @@ pandoc's markdown does not.
     writes nothing for an empty one, and for the other the line ending
     first, which reading trims, as a heading's (14). Found by the random
     round trip, 2026-12-17.
+25. **A note's examples between two examples of one top-level block**
+    (pfm): a note's definition inside a list item, a block quote or a
+    div, whose examples come between examples of the same top-level
+    block (`- (@) a`, the item's `[^1]: (@) n`, then `- (@) b`). The
+    writer writes notes' definitions between top-level blocks only
+    (2 and "Example lists round-trip"), so no place keeps the count.
+    Writing them inside containers too, with their prefixes, costs more
+    than so rare a shape is worth (Claude, 2026-12-17, Kolen's to
+    overrule). Found by hand, 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -868,6 +884,91 @@ change with the spec inputs):
 | `check_writer.py`, spec inputs | 429 of 458 (the 29 as before: 18 read otherwise as input, 1 DEVIATIONS.md 58, 9 widths, 1 example list) |
 | `check_writer.py --real` | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
 | "The writer's style" | each of its 11 rows has a section of pinned examples in `style.md` (tables also in `tables.md`) |
+
+### Example lists round-trip (2026-12-17)
+
+Kolen (2026-12-17): example lists are to round-trip exactly, so entry 2
+of the closed list is withdrawn: every AST that pfm reads from example
+lists and their references is written as text that pfm reads back to
+it.
+
+**How pandoc numbers examples** (black box, and pfm reads the same): one
+count through the document, in the order the text is read. `(@)` (`@.`,
+`@)`) and a label not used before take the next number; a label used
+again takes its number again, and takes none; an item `#` with the
+list's delimiter (`(#)`, `#.`, `#)`) goes on an example list and takes
+none. A list's start is its first item's number. So the AST, which
+keeps the starts only, does not say which items counted, nor which
+labels there were (a reference is its number).
+
+**The reader**, two changes:
+
+- A reference to an example labelled later (`(@a)` before `(@a) x`) is
+  the number, as before, and counts for no note number now: pandoc's
+  markdown reads it as a citation first, which counts, so the citations
+  after it were numbered one higher, and the writer, which writes the
+  number, could not give that back. Claude's call under Kolen's call of
+  document order (DEVIATIONS.md, 58), Kolen's to overrule:
+  DEVIATIONS.md, 64.
+- In a citation's brackets, a label is a citation's key, before its list
+  or after (`[@a]`, `[see @a, page 3]`), as pandoc's markdown reads it.
+  pfm read the key as the number: `[1]`, and before the label
+  `[see @a, p. 3]` became `1.`, its text lost.
+
+**The writer** (`example_plan`, one pass back and one forward over the
+items, linear): each list's first item is `(@)` where its start is the
+next number, else a label used again (the item that took that number is
+given a label: its number, with `x`s before it where a citation has that
+key, `(@x3)`); its other items are `(@)` while the count is short of what
+the lists after need, then `(#)`. The order is the written text's: the
+top-level blocks, then the notes' definitions. A note's definition that
+holds examples stays at the end where every start can be read so;
+otherwise, block by block, it goes before the first top-level block
+where its start is the next number, and one that starts at a label used
+again goes before the first block that cannot be read without the count
+it adds. A grid table's cell and a metadata value are read apart, each
+from 1 (DEVIATIONS.md, 65), and planned apart.
+
+An AST whose starts no text gives (a start below 1, or above the next
+number with no item before it that could have counted) is not one that
+pfm reads; it is written as near as it goes, and is not in the promise.
+One that pfm reads is left (closed list, 25): a note's definition inside
+a container whose examples come between two of one top-level block's;
+the writer puts definitions between top-level blocks only.
+
+**Checked**: a generator of documents of example lists, labels, `#`
+items and references in every container (block quotes, items, divs,
+definitions, headings, pipe and grid tables, notes defined before and
+after their references, metadata): 10,000 documents, all read back and
+written again the same. Pinned examples in `pfm.md` ("Example lists")
+and `cannot.md` (2, withdrawn); spec examples in `example_lists.md`;
+three linear-time cases (`linear_time_writer_style`).
+
+**Found on the way, older, not fixed here** (for a later task):
+
+- pandoc's markdown reads `-@a` with a label from later as the number
+  (the `-` dropped), and `x@a` (after a word) as `x` and the number;
+  pfm reads a citation and text. Neither is in the random documents.
+- The random round trip's documents changed with the new spec examples
+  (they are spliced from the specs' inputs), and 7 of the new 20,000
+  fail on `main`'s build as on this one, none by example lists: raw TeX
+  right before a note's reference, an empty task item's box, raw TeX in
+  a block quote's lazy line, a table's foot.
+- `difftest.py`, seed 2: a pipe table's caption in a list item, followed
+  by a line that ends in a raw attribute, is the caption's text in pfm;
+  pandoc's markdown gives the table no caption (at the top level both
+  read the caption). Unexplained on `main` too.
+
+Measured:
+
+| check | before | after |
+|---|---|---|
+| random pfm round trip, 20,000 | 51 fail: 49 example references and lists (cannot 2), 1 cannot 23, 1 cannot 24 | the same documents: 2 fail (cannot 23, 24); the documents of the new specs: 7 fail, none by example lists, all 7 on `main`'s build too |
+| `check_writer.py`, spec inputs | 429 of 458 | 434 of 462: 19 pandoc's markdown reads otherwise (18 as input, 1 DEVIATIONS.md 58), 9 tables' widths (cannot 3) |
+| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 13, 28, 32 differ, 0 unexplained | 17, 31, 33 differ; 64 in 1, 4 and 1; unexplained 0, 1 (the caption above), 0 |
+| `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ | 0 differ |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained | the same |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
 
 ## Extensions
 

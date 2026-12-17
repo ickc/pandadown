@@ -281,6 +281,7 @@ const OTHER_TESTS: &[(u32, &str)] = &[
     (20, "a_metadata_value_ends_where_the_spec_says"),
     (49, "a_note_reference_with_no_note_takes_no_number"),
     (63, "a_note_inside_a_note_takes_no_number"),
+    (65, "a_cell_and_a_metadata_value_number_examples_apart"),
     (26, "a_metadata_block_at_the_top_of_each_file"),
 ];
 
@@ -517,6 +518,23 @@ fn a_note_inside_a_note_takes_no_number() {
         .map(|(i, k)| &json[i + k.len()..i + k.len() + 1])
         .collect();
     assert_eq!(numbers, ["1", "2"]);
+}
+
+/// A grid table's cell and a metadata value number their examples apart,
+/// from 1 (pandoc's markdown numbers on through them: the cell's lists
+/// would start at 2 and 3, the metadata's at 1, the body's at 2, 4, 5).
+#[test]
+fn a_cell_and_a_metadata_value_number_examples_apart() {
+    use pandadown::parse;
+    let text = "---\ntitle: |\n  (@) m\n...\n\n(@) a\n\n\
+                +-------+-------+\n| (@) b | (@) c |\n+-------+-------+\n\n(@) d\n";
+    let json = serde_json::to_string(&parse(text, Extensions::PFM)).unwrap();
+    // (the metadata first, then the blocks)
+    let starts: Vec<_> = json
+        .match_indices("\"t\":\"OrderedList\",\"c\":[[")
+        .map(|(i, k)| json[i + k.len()..].split(',').next().unwrap())
+        .collect();
+    assert_eq!(starts, ["1", "1", "1", "1", "2"]);
 }
 
 /// pfm reads a metadata block at the top of each file (a later file's

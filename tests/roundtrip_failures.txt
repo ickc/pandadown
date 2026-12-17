@@ -1,5 +1,4 @@
 # Inputs that do not round-trip yet (see tests/roundtrip.rs).
-pfm.example_lists:3:ast
 pfm.grid_tables:1:ast
 pfm.grid_tables:2:ast
 pfm.grid_tables:3:ast

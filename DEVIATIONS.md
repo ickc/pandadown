@@ -891,6 +891,39 @@ reads it as pfm does), not an entry:
   documents.
 - **Examples:** `tests/deviations.rs` (`a_note_inside_a_note_takes_no_number`).
 
+## 64. A reference to a later example counts for no note number
+
+- **Formats:** pfm (example_lists, citations).
+- **pandadown:** in `See (@a) and [@b].` before `(@a) x`, the reference
+  is the example's number, `(1)`, and `@b` is the first citation (note
+  number 1).
+- **pandoc:** its markdown reads the reference as a citation first, which
+  counts, then makes it the number: `@b` is 2. A reference after its
+  label counts for nothing, in both.
+- **Why:** Claude, 2026-12-17, under Kolen's call of document order (58),
+  Kolen's to overrule: pandoc's count is an accident of its parser (the
+  AST holds a number, no citation), and the writer, which writes the
+  number, could not give its note numbers back.
+- **Examples:** pfm.example_lists:3, pfm.example_lists:4.
+
+## 65. A grid table's cell and a metadata value number their examples apart
+
+- **Formats:** pfm (example_lists, grid_tables, yaml_metadata_block).
+- **pandadown:** each cell of a grid table, and each metadata value, is
+  read as a document of its own: its example lists are numbered from 1,
+  and its labels are its own (a label of the body's is still read in
+  it).
+- **pandoc:** its markdown numbers examples on through the metadata, the
+  cells and the body, in document order, and a label anywhere is known
+  after it.
+- **Why:** known, accepted (Claude, 2026-12-17, Kolen's to overrule): the
+  reader reads cells and metadata after the body's blocks, as documents
+  of their own (the body streams, and each is read in linear time); to
+  count through them, the block parser would have to read every cell's
+  text as it meets the table. Example lists in a cell or in metadata are
+  rare. The writer numbers them apart too, so they read back.
+- **Examples:** `tests/deviations.rs` (`a_cell_and_a_metadata_value_number_examples_apart`).
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -898,30 +931,40 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63), and
-pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
-and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
-What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
-documents each, 2026-12-17, before the freeze, after #101 and #102; the
-documents are spliced from the specs' inputs, so they changed with the
-specs): 13, 28 and 32 differ (a document may be in more than one class):
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63,
+64), and pfm's own extensions. The issues that had classes (#59, #64,
+#65, #66, and `cell-ids`, #78) read as commonmark_x or as pandoc's
+markdown now. What fits none is unexplained, and fails. On seeds 1, 2
+and 3 (3,000 documents each, 2026-12-17, after example lists were made
+to round-trip; the documents are spliced from the specs' inputs, so they
+changed with the specs): 17, 31 and 33 differ (a document may be in more
+than one class):
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 6 | 10 | 11 |
-| commonmark_x's AST conventions | | | 1 |
-| alerts | 1 | 7 | 9 |
-| emoji | | 1 | |
-| 6 an HTML block after a line of text | | 1 | 1 |
+| commonmark_x's dialect | 6 | 11 | 17 |
+| commonmark_x's AST conventions | | 1 | |
+| alerts | 2 | 5 | 5 |
+| emoji | 3 | | 4 |
+| 6 an HTML block after a line of text | 1 | 2 | |
 | 7 a declaration without whitespace | | 1 | |
-| 38 raw TeX over a blank line | 1 | | 1 |
-| 49 a note reference with no note | 1 | | |
-| 50 a `*` or `_` in a citation's brackets | | 1 | |
-| 53 no lazy lines after a line block or raw TeX | 3 | 3 | 2 |
-| 58 citations in an inline link's text | 1 | 6 | 6 |
-| 62 emphasis around a native span | 1 | 2 | 3 |
+| 25 simple and multiline tables | | 1 | |
+| 33 a character of no width in a grid table | | 1 | 1 |
+| 38 raw TeX over a blank line | 1 | 2 | |
+| 49 a note reference with no note | 1 | | 2 |
+| 53 no lazy lines after a line block or raw TeX | 1 | | 1 |
+| 58 citations in an inline link's text | 2 | 4 | 2 |
+| 62 emphasis around a native span | 1 | 1 | 4 |
 | 63 a note inside a note | | | 1 |
-| unexplained | 0 | 0 | 0 |
+| 64 a reference to a later example | 1 | 4 | 1 |
+| unexplained | 0 | 1 | 0 |
+
+The one unexplained, older than this work (`main`'s build reads it so
+too): a pipe table's caption in a list item, followed by a line that
+ends in a raw attribute, is the caption's text in pfm, and pandoc's
+markdown gives the table no caption (DESIGN.md, "Example lists
+round-trip"). Before the freeze (the documents of then): 13, 28 and 32
+differed, none unexplained.
 
 After the last faults (the documents of then): 30, 22 and 28 differed,
 one unexplained (`\b\*{`, #101, matched since).

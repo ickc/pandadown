@@ -4,8 +4,6 @@
 
 use panir::{Block, Citation, CitationMode, Cite, Inline, MetaValue};
 
-use crate::builder::Inlines;
-
 use crate::scan;
 
 /// A citation key at `pos` (`@` or `-@`): whether the author is suppressed,
@@ -398,24 +396,9 @@ impl NoteNumbers {
         }
     }
 
-    fn inlines(&mut self, xs: &mut Vec<Inline>, note: Option<i64>) {
-        let mut numbered = false;
+    fn inlines(&mut self, xs: &mut [Inline], note: Option<i64>) {
         for x in xs.iter_mut() {
             match x {
-                // a bare reference to an example defined later: a citation
-                // to count, then its number
-                Inline::Cite(c)
-                    if c.citations.len() == 1
-                        && c.citations[0].hash < 0
-                        && c.citations[0].hash > i64::MIN =>
-                {
-                    let n = -c.citations[0].hash;
-                    if note.is_none() {
-                        self.count += 1;
-                    }
-                    *x = Inline::Str(n.to_string().into());
-                    numbered = true;
-                }
                 Inline::Cite(c) => self.cite(c, note),
                 Inline::Note(bs) => {
                     // (a note in a note counts for nothing: pfm keeps none
@@ -441,12 +424,6 @@ impl NoteNumbers {
                 | Inline::SmallCaps(ys) => self.inlines(ys, note),
                 _ => {}
             }
-        }
-        // an example's number joins the `Str`s around it
-        if numbered {
-            let mut out = Inlines::new();
-            std::mem::take(xs).into_iter().for_each(|x| out.push(x));
-            *xs = out.into_vec();
         }
     }
 

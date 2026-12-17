@@ -209,6 +209,21 @@ its text, not an inline note's:
 </section>
 ````````````````````````````````
 
+An emoji is its character in the identifier, as pandoc's markdown has
+it (a symbol, so dropped), not its name, as commonmark_x's gfm
+identifiers have it (with ascii_identifiers, its name: as pandoc's
+markdown, `ascii_identifiers.md`):
+
+```````````````````````````````` example checked oracle=markdown
+# Gems :gem: x
+
+:zero: header
+=====
+.
+<h1 id="gems-x">Gems <span class="emoji" data-emoji="gem">💎</span> x</h1>
+<h1 id="header"><span class="emoji" data-emoji="zero">0️⃣</span> header</h1>
+````````````````````````````````
+
 An automatic identifier already taken, by an earlier heading's or by an
 explicit one given earlier, gets `-1`, `-2`... (the first number not
 taken); an explicit identifier is taken where it comes, so a later

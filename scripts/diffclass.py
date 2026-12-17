@@ -435,7 +435,9 @@ def undefined_notes(state):
     text written escaped (pfm reads the same; pandoc then counts it not)."""
     text, f, o = state
     want = pfm(text, f)
-    t = rewrite_each(text, NOTE_REF, lambda m: "\\" + m.group(), lambda t: pfm(t, f) == want)
+    # (both brackets escaped: an escaped `[` alone leaves its `]` to close
+    # a bracket before it)
+    t = rewrite_each(text, NOTE_REF, lambda m: "\\" + m.group()[:-1] + "\\]", lambda t: pfm(t, f) == want)
     return (["49"], (t, f, o)) if t != text else None
 
 
@@ -891,7 +893,8 @@ SHARED = [
 ]
 
 
-CITE_KEY = re.compile(r"(?<![\w@])@(?=[\w])[\w:.#$%&+?<>~/-]*\w|(?<![\w@])@\w")
+# (a key may begin with `*`)
+CITE_KEY = re.compile(r"(?<![\w@])@\*?(?=[\w])[\w:.#$%&+?<>~/-]*\w|(?<![\w@])@\*?\w")
 
 
 def cite_marks(x):
@@ -966,8 +969,8 @@ STEPS = [
     pipe_bars,
     commonmark,
     dialect_switches,
-    shared_syntax,
     link_numbers,
+    shared_syntax,
     base,
 ]
 

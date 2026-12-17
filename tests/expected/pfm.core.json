@@ -1642,9 +1642,122 @@
    "html": "<h1 id=\"aref-b\">A<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a> b<a href=\"#fn2\" class=\"footnote-ref\" id=\"fnref2\" role=\"doc-noteref\"><sup>2</sup></a></h1>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>x<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n<li id=\"fn2\"><p>c<a href=\"#fnref2\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
   },
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 17,
-   "line": 218,
+   "line": 217,
+   "section": "Identifiers",
+   "markdown": "# Gems :gem: x\n\n:zero: header\n=====\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "gems-x",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Gems"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Span",
+         "c": [
+          [
+           "",
+           [
+            "emoji"
+           ],
+           [
+            [
+             "data-emoji",
+             "gem"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "💎"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "x"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "header",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "",
+           [
+            "emoji"
+           ],
+           [
+            [
+             "data-emoji",
+             "zero"
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "0️⃣"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "header"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"gems-x\">Gems <span class=\"emoji\" data-emoji=\"gem\">💎</span> x</h1>\n<h1 id=\"header\"><span class=\"emoji\" data-emoji=\"zero\">0️⃣</span> header</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 18,
+   "line": 233,
    "section": "Identifiers",
    "markdown": "# A\n\n# A\n\n# A {#a-1}\n\n# A\n",
    "format": "pfm",
@@ -1731,8 +1844,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 18,
-   "line": 233,
+   "example": 19,
+   "line": 248,
    "section": "Identifiers",
    "markdown": "# x {#x-1}\n\n# x\n\n# x\n",
    "format": "pfm",
@@ -1802,8 +1915,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 19,
-   "line": 245,
+   "example": 20,
+   "line": 260,
    "section": "Identifiers",
    "markdown": "# 1. Intro\n\n# !!!\n\n## !!!\n\n# section\n",
    "format": "pfm",
@@ -1897,8 +2010,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 20,
-   "line": 266,
+   "example": 21,
+   "line": 281,
    "section": "Non-breaking spaces",
    "markdown": "a\n\n \n\nb\n\n|   |\n|---|\n| x |\n\n:  c \n\n| a\n|  \n| b\n",
    "format": "pfm",
@@ -2095,8 +2208,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 21,
-   "line": 309,
+   "example": 22,
+   "line": 324,
    "section": "A backslash at the end",
    "markdown": "# h\\\n\nd\\\n\n> e\\\n",
    "format": "pfm",
@@ -2155,8 +2268,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 22,
-   "line": 329,
+   "example": 23,
+   "line": 344,
    "section": "Code spans",
    "markdown": "` \\x `{=tex} `  c  ` ` d` `a\nb`{=tex}\n",
    "format": "pfm",
@@ -2225,8 +2338,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 23,
-   "line": 342,
+   "example": 24,
+   "line": 357,
    "section": "Fenced code's language",
    "markdown": "```C++\nx\n```\n\n```Python {.a}\ny\n```\n\n``` objective-c\nz\n```\n",
    "format": "pfm",
@@ -2285,8 +2398,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 24,
-   "line": 365,
+   "example": 25,
+   "line": 380,
    "section": "Raw blocks",
    "markdown": "```{=html}\n<!-- a -->\n```\n",
    "format": "pfm",
@@ -2312,8 +2425,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 25,
-   "line": 378,
+   "example": 26,
+   "line": 393,
    "section": "Entities",
    "markdown": "a&#32;b &#32;c e&amp;f\n",
    "format": "pfm",
@@ -2362,8 +2475,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 26,
-   "line": 390,
+   "example": 27,
+   "line": 405,
    "section": "After emphasis",
    "markdown": "*e*@f\n",
    "format": "pfm",
@@ -2400,8 +2513,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 27,
-   "line": 396,
+   "example": 28,
+   "line": 411,
    "section": "After emphasis",
    "markdown": "*a* b*@key\n",
    "format": "pfm",
@@ -2464,8 +2577,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 28,
-   "line": 408,
+   "example": 29,
+   "line": 423,
    "section": "Link destinations",
    "markdown": "[a](<my file.pdf>) [b](x\\|y&lt;) ![c](<a b.png>) [d]\n\n[d]: <p q{}.pdf>\n",
    "format": "pfm",
@@ -2578,8 +2691,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 29,
-   "line": 416,
+   "example": 30,
+   "line": 431,
    "section": "Link destinations",
    "markdown": "[a](my file.pdf)\n",
    "format": "pfm",
@@ -2614,8 +2727,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 30,
-   "line": 422,
+   "example": 31,
+   "line": 437,
    "section": "Link destinations",
    "markdown": "[a](<b c>) [d](e\"f) [g](h|i) [j](é{k})\n",
    "format": "pfm",
@@ -2728,8 +2841,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 31,
-   "line": 431,
+   "example": 32,
+   "line": 446,
    "section": "Link destinations",
    "markdown": "[a](/u \"one\n  two\") and [b]\n\n[b]: /v 'three  \nfour'\n",
    "format": "pfm",
@@ -2803,8 +2916,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 32,
-   "line": 447,
+   "example": 33,
+   "line": 462,
    "section": "Indentation",
    "markdown": "a `b\n   c` f\n   g\n",
    "format": "pfm",
@@ -2860,8 +2973,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 33,
-   "line": 461,
+   "example": 34,
+   "line": 476,
    "section": "Raw HTML",
    "markdown": "<!-- a comment -->\n\ntext\n",
    "format": "pfm",
@@ -2896,8 +3009,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 34,
-   "line": 471,
+   "example": 35,
+   "line": 486,
    "section": "Raw HTML",
    "markdown": "`<noscript>`{=html}b`</noscript>`{=html} c\n\nx `<P>`{=html}b`</P>`{=html} `<note>`{=html}c`<note/>`{=html} `<video>`{=html}\n",
    "format": "pfm",
@@ -3007,8 +3120,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 35,
-   "line": 491,
+   "example": 36,
+   "line": 506,
    "section": "Interrupting a paragraph",
    "markdown": "text\n- not a list\n***\n::: not a div\n> not a quote\n```\ncode\n```\n\n- a\n  - a sublist\n- and an item\n",
    "format": "pfm",
@@ -3202,8 +3315,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 36,
-   "line": 524,
+   "example": 37,
+   "line": 539,
    "section": "Interrupting a paragraph",
    "markdown": "[a]: /u\n- list\n\n[b]: /v\n***\n\n- item\n| not a line block\n",
    "format": "pfm",
@@ -3292,8 +3405,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 37,
-   "line": 544,
+   "example": 38,
+   "line": 559,
    "section": "Interrupting a paragraph",
    "markdown": "1.  a\n\n    > q\nlazy\n1.  b\n\n- c\n\n  ::: d\n  x\n  - y\n  :::\n",
    "format": "pfm",
@@ -3426,8 +3539,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 38,
-   "line": 577,
+   "example": 39,
+   "line": 592,
    "section": "Interrupting a paragraph",
    "markdown": "text\n[^1]: is a reference.\n\n[^1]: one\n[^2]: two\n\nand[^2]\n",
    "format": "pfm",
@@ -3478,8 +3591,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 39,
-   "line": 599,
+   "example": 40,
+   "line": 614,
    "section": "Interrupting a paragraph",
    "markdown": "1.  In:\n    a.  each\n    b.  for\n2.  The\n",
    "format": "pfm",
@@ -3564,8 +3677,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 40,
-   "line": 620,
+   "example": 41,
+   "line": 635,
    "section": "A div's closing fence",
    "markdown": "::: note\n```markdown\n::: {.panel}\ntext\n:::\n```\n:::\n\nafter\n",
    "format": "pfm",
@@ -3622,8 +3735,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 41,
-   "line": 641,
+   "example": 42,
+   "line": 656,
    "section": "A div's closing fence",
    "markdown": "::: a\n<!--\n:::\n-->\n$$\n:::\n$$\n:::\n",
    "format": "pfm",
@@ -3691,8 +3804,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 42,
-   "line": 662,
+   "example": 43,
+   "line": 677,
    "section": "A div's closing fence",
    "markdown": "::: a\n```\n:::\n\nafter\n",
    "format": "pfm",
@@ -3745,8 +3858,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 43,
-   "line": 682,
+   "example": 44,
+   "line": 697,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n    - b\n\n- c\n",
    "format": "pfm",
@@ -3808,8 +3921,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 44,
-   "line": 697,
+   "example": 45,
+   "line": 712,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a\n- b\n\n- c\n\ntext\n",
    "format": "pfm",
@@ -3875,8 +3988,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 45,
-   "line": 713,
+   "example": 46,
+   "line": 728,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "T\n\n: d1,\n:   d2\n\nx\n",
    "format": "pfm",
@@ -3941,8 +4054,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 46,
-   "line": 733,
+   "example": 47,
+   "line": 748,
    "section": "Plain and Para; tight and loose lists",
    "markdown": "- a  \n- b\\\n- c\n",
    "format": "pfm",
@@ -3999,8 +4112,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 47,
-   "line": 751,
+   "example": 48,
+   "line": 766,
    "section": "Metadata values",
    "markdown": "---\na: 1. Unpacking the blowup\nb: \"- x\"\nc: \"# h\"\nd: \"% t\"\ne: \"> q\"\nf: \"1. x\\n2. y\"\ng: |\n  1. z\n---\n\ntext\n",
    "format": "pfm",
@@ -4136,8 +4249,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 48,
-   "line": 774,
+   "example": 49,
+   "line": 789,
    "section": "Metadata values",
    "markdown": "---\na: [yes, no, on, off, y, n, Yes, true, False, TRUE]\nb: [.5, -.5e-1, 5., +.inf, -.Inf, .nan, 0o17, 0x1F, 017, 1_000, 0b1]\nc: [!!bool 'true', !!int '07', !!float 1, !!null '', !local true, ! 1]\nyes: 1\n1.0: 2\n~: 3\n0x1F: 4\n'null': 5\n---\n\ntext\n",
    "format": "pfm",
@@ -4439,8 +4552,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 49,
-   "line": 795,
+   "example": 50,
+   "line": 810,
    "section": "Metadata values",
    "markdown": "---\na: \"one line\"\nb: |\n  two\n\n  paras\nc:\n  - \"- item\"\n  - \"# h\"\nd: \"*e*\\n\\nf\"\n---\n\nt\n",
    "format": "pfm",
@@ -4552,8 +4665,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 50,
-   "line": 817,
+   "example": 51,
+   "line": 832,
    "section": "Note numbers and metadata",
    "markdown": "---\ntitle: x [@k2] ^[m]\n---\n\na[^1] [@k]\n\n[^1]: n\n",
    "format": "pfm",
@@ -4674,8 +4787,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 51,
-   "line": 842,
+   "example": 52,
+   "line": 857,
    "section": "CommonMark's syntax",
    "markdown": "**Time: **overnight\n\n # Heading\n\n> foo\n---\n",
    "format": "pfm",

@@ -30,17 +30,14 @@ written generously:
 [{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 1"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x"},{"t":"Space"},{"t":"Str","c":"@{a.b.},"},{"t":"Space"},{"t":"Str","c":"p\\.&#xA0;1;"},{"t":"Space"},{"t":"Str","c":"-@c]"}]]}]}]
 ````````````````````````````````
 
-A `;` in a prefix or suffix is escaped; pfm's reader still splits the
-citations there (a known fault of the reader, for a later fix):
+A `;` in a prefix or suffix is escaped, which splits no citations (#91):
 
-```````````````````````````````` example json flavours=pfm cannot=15 t6
+```````````````````````````````` example json flavours=pfm cannot=15
 [{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[{"t":"Str","c":"x;"},{"t":"Space"},{"t":"Str","c":"y"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"elsewhere"}]]}]}]
 . pfm
 [x\; y @a]
 . reads back
-[{"t":"Para","c":[{"t":"Str","c":"[x;"},{"t":"Space"},{"t":"Str","c":"y"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"AuthorInText"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"@a"}]]},{"t":"Str","c":"]"}]}]
-. written again
-\[x; y @a]
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[{"t":"Str","c":"x;"},{"t":"Space"},{"t":"Str","c":"y"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x\\;"},{"t":"Space"},{"t":"Str","c":"y"},{"t":"Space"},{"t":"Str","c":"@a]"}]]}]}]
 ````````````````````````````````
 
 ### Raw TeX

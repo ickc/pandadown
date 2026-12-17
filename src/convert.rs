@@ -1159,7 +1159,7 @@ impl Converter<'_> {
             self.naming.set(true);
             let ils = self.inlines(self.heading_text(n), self.tree.nodes[n].start_line);
             self.naming.set(false);
-            let text = replace_emojis(&plain_text(&ils));
+            let text = replace_emojis(&plain_text(&ils, true));
             if Self::same_inlines(self.heading_text(n)) {
                 self.heading_inlines.get_mut().insert(n, ils);
             }
@@ -1278,7 +1278,7 @@ impl Converter<'_> {
             false => self.ext,
         };
         let ils = self.inlines_with(self.heading_text(n), self.tree.nodes[n].start_line, ext);
-        let mut text = plain_text(&ils);
+        let mut text = plain_text(&ils, gfm || ascii);
         if Self::same_inlines(self.heading_text(n)) {
             self.heading_inlines.borrow_mut().insert(n, ils);
         }
@@ -2097,9 +2097,10 @@ fn denote_blocks(bs: &mut [Block]) {
 }
 
 /// commonmark-pandoc's plain text of inlines (for identifiers): emoji as
-/// `:alias:`, quotes as curly quotes, notes dropped.
-fn plain_text(xs: &[Inline]) -> String {
-    fn go(out: &mut String, xs: &[Inline]) {
+/// `:alias:` (`aliases`; else as their characters, as pandoc's markdown
+/// makes its own identifiers), quotes as curly quotes, notes dropped.
+fn plain_text(xs: &[Inline], aliases: bool) -> String {
+    fn go(out: &mut String, xs: &[Inline], aliases: bool) {
         for x in xs {
             match x {
                 Inline::Str(s) => out.push_str(s),
@@ -2113,7 +2114,8 @@ fn plain_text(xs: &[Inline]) -> String {
                 }
                 Inline::Note(_) => {}
                 Inline::Span(s)
-                    if s.attr.classes == ["emoji"]
+                    if aliases
+                        && s.attr.classes == ["emoji"]
                         && s.attr.identifier.is_empty()
                         && s.attr.attributes.len() == 1
                         && s.attr.attributes[0].0 == "data-emoji" =>
@@ -2128,7 +2130,7 @@ fn plain_text(xs: &[Inline]) -> String {
                         panir::QuoteType::DoubleQuote => ('\u{201c}', '\u{201d}'),
                     };
                     out.push(l);
-                    go(out, &q.content);
+                    go(out, &q.content, aliases);
                     out.push(r);
                 }
                 Inline::Emph(c)
@@ -2137,16 +2139,16 @@ fn plain_text(xs: &[Inline]) -> String {
                 | Inline::Strikeout(c)
                 | Inline::Superscript(c)
                 | Inline::Subscript(c)
-                | Inline::SmallCaps(c) => go(out, c),
-                Inline::Cite(c) => go(out, &c.content),
-                Inline::Link(l) => go(out, &l.content),
-                Inline::Image(i) => go(out, &i.content),
-                Inline::Span(s) => go(out, &s.content),
+                | Inline::SmallCaps(c) => go(out, c, aliases),
+                Inline::Cite(c) => go(out, &c.content, aliases),
+                Inline::Link(l) => go(out, &l.content, aliases),
+                Inline::Image(i) => go(out, &i.content, aliases),
+                Inline::Span(s) => go(out, &s.content, aliases),
             }
         }
     }
     let mut out = String::new();
-    go(&mut out, xs);
+    go(&mut out, xs, aliases);
     out
 }
 
@@ -2304,7 +2306,7 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
     let ascii = ext.has(Extension::AsciiIdentifiers);
     let gfm = ext.has(Extension::GfmAutoIdentifiers);
     if ext.is_pfm() && ext.has(Extension::AutoIdentifiers) {
-        let mut text = plain_text(xs);
+        let mut text = plain_text(xs, gfm || ascii);
         if gfm || ascii {
             text = replace_emojis(&text);
         }
@@ -2314,7 +2316,10 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
             pandoc_identifier(&text, ascii)
         })
     } else if !ext.is_pfm() && gfm {
-        Some(make_identifier(&replace_emojis(&plain_text(xs)), ascii))
+        Some(make_identifier(
+            &replace_emojis(&plain_text(xs, true)),
+            ascii,
+        ))
     } else {
         None
     }

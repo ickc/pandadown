@@ -931,30 +931,40 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63), and
-pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
-and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
-What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
-documents each, 2026-12-17, before the freeze, after #101 and #102; the
-documents are spliced from the specs' inputs, so they changed with the
-specs): 13, 28 and 32 differ (a document may be in more than one class):
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63,
+64), and pfm's own extensions. The issues that had classes (#59, #64,
+#65, #66, and `cell-ids`, #78) read as commonmark_x or as pandoc's
+markdown now. What fits none is unexplained, and fails. On seeds 1, 2
+and 3 (3,000 documents each, 2026-12-17, after example lists were made
+to round-trip; the documents are spliced from the specs' inputs, so they
+changed with the specs): 17, 31 and 33 differ (a document may be in more
+than one class):
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 6 | 10 | 11 |
-| commonmark_x's AST conventions | | | 1 |
-| alerts | 1 | 7 | 9 |
-| emoji | | 1 | |
-| 6 an HTML block after a line of text | | 1 | 1 |
+| commonmark_x's dialect | 6 | 11 | 17 |
+| commonmark_x's AST conventions | | 1 | |
+| alerts | 2 | 5 | 5 |
+| emoji | 3 | | 4 |
+| 6 an HTML block after a line of text | 1 | 2 | |
 | 7 a declaration without whitespace | | 1 | |
-| 38 raw TeX over a blank line | 1 | | 1 |
-| 49 a note reference with no note | 1 | | |
-| 50 a `*` or `_` in a citation's brackets | | 1 | |
-| 53 no lazy lines after a line block or raw TeX | 3 | 3 | 2 |
-| 58 citations in an inline link's text | 1 | 6 | 6 |
-| 62 emphasis around a native span | 1 | 2 | 3 |
+| 25 simple and multiline tables | | 1 | |
+| 33 a character of no width in a grid table | | 1 | 1 |
+| 38 raw TeX over a blank line | 1 | 2 | |
+| 49 a note reference with no note | 1 | | 2 |
+| 53 no lazy lines after a line block or raw TeX | 1 | | 1 |
+| 58 citations in an inline link's text | 2 | 4 | 2 |
+| 62 emphasis around a native span | 1 | 1 | 4 |
 | 63 a note inside a note | | | 1 |
-| unexplained | 0 | 0 | 0 |
+| 64 a reference to a later example | 1 | 4 | 1 |
+| unexplained | 0 | 1 | 0 |
+
+The one unexplained, older than this work (`main`'s build reads it so
+too): a pipe table's caption in a list item, followed by a line that
+ends in a raw attribute, is the caption's text in pfm, and pandoc's
+markdown gives the table no caption (DESIGN.md, "Example lists
+round-trip"). Before the freeze (the documents of then): 13, 28 and 32
+differed, none unexplained.
 
 After the last faults (the documents of then): 30, 22 and 28 differed,
 one unexplained (`\b\*{`, #101, matched since).

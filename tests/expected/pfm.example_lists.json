@@ -973,7 +973,146 @@
   {
    "oracle": "markdown",
    "example": 7,
-   "line": 111,
+   "line": 113,
+   "section": "Example lists (extension)",
+   "markdown": "See -@a, x@a and *y*@a.\n\n(@a) x\n\nSee -@a, x@a and *y*@a.\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "1,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x1"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "y"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "1."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "-1,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x1"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "y"
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "1."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>See 1, x1 and <em>y</em>1.</p>\n<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n<p>See -1, x1 and <em>y</em>1.</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 131,
    "section": "Example lists (extension)",
    "markdown": "(@x) a\n(#) b\n(@) c\n\nText.\n\n(@x) d\n(@) e\n\nText.\n\n(@) f\n",
    "format": "pfm",
@@ -1124,8 +1263,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 8,
-   "line": 144,
+   "example": 9,
+   "line": 164,
    "section": "Example lists (extension)",
    "markdown": "@x. one\n@y) two\n1. three\n",
    "format": "pfm",
@@ -1225,8 +1364,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 9,
-   "line": 164,
+   "example": 10,
+   "line": 184,
    "section": "Example lists (extension)",
    "markdown": "@a.b x\n\n1. y\n",
    "format": "pfm",
@@ -1307,8 +1446,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 10,
-   "line": 180,
+   "example": 11,
+   "line": 200,
    "section": "Labels",
    "markdown": "@_a) x\n@-a) y\n",
    "format": "pfm",
@@ -1365,8 +1504,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 11,
-   "line": 190,
+   "example": 12,
+   "line": 210,
    "section": "Labels",
    "markdown": "@a-) y\n@a--b) z\n@-) w\n",
    "format": "pfm",
@@ -1475,8 +1614,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 12,
-   "line": 200,
+   "example": 13,
+   "line": 220,
    "section": "Labels",
    "markdown": "(@é) x\n(@中2) y\n\nSee (@é) and (@中2).\n",
    "format": "pfm",

@@ -924,6 +924,26 @@ reads it as pfm does), not an entry:
   rare. The writer numbers them apart too, so they read back.
 - **Examples:** `tests/deviations.rs` (`a_cell_and_a_metadata_value_number_examples_apart`).
 
+## 66. A table's caption last in a list item is a caption before the next item too
+
+- **Formats:** pfm (table_captions, pipe_tables, grid_tables).
+- **pandadown:** in `- | b |`, `  |---|`, a blank line, `  : cap`, then
+  `- c` (the next item, no blank line between), `cap` is the table's
+  caption, as it is last in the list's last item.
+- **pandoc:** its markdown reads `: cap` there as a paragraph of the
+  item, and the table has no caption; but for a caption that ends in
+  attributes (`: cap {}`), before a blank line, a nested item, the end
+  of the document, a div's or a note's end, or with the caption before
+  the table, it reads the caption.
+- **Why:** the reading rule, CommonMark's way (Claude, 2026-12-17,
+  Kolen's to overrule; #109): table_captions is markdown's syntax read as
+  a commonmark extension, and a container's blocks are read from its own
+  lines: what comes after the item does not change them. pandoc's
+  reading looks like an accident of where its list items end, and to
+  follow it the reader would look past an item's end at each caption.
+  Found by `difftest.py`, seed 2.
+- **Examples:** pfm.table_captions:15.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

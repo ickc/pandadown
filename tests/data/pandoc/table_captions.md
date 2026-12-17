@@ -463,6 +463,42 @@ A caption may be in a block quote or a list item with its table:
 </ul>
 ````````````````````````````````
 
+Last in an item, right before the next item, too (pandoc's markdown
+reads a paragraph there, unless the caption ends in attributes:
+DEVIATIONS.md, 66):
+
+```````````````````````````````` example deviation 66
+- | b |
+  |---|
+
+  : cap
+- ```
+  c
+  ```
+.
+<ul>
+<li><table>
+<caption>cap</caption>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></li>
+<li><pre><code>c</code></pre></li>
+</ul>
+.
+- | b |
+  |---|
+
+  : cap {}
+- ```
+  c
+  ```
+````````````````````````````````
+
 Off (`-table_captions`), the paragraph is text, or a definition list's (commonmark_x):
 
 ```````````````````````````````` example checked oracle=commonmark_x format=pfm-table_captions

@@ -59,6 +59,7 @@ NAMES = {
     "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
     "63": "DEVIATIONS 63: a note inside a note counts for no citation's note number",
     "64": "DEVIATIONS 64: a reference to a later example counts for no note number",
+    "66": "DEVIATIONS 66: a table's caption last in a list item is a caption before the next item too",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -518,6 +519,34 @@ def later_examples(state):
                 t = u
                 break
     return (["64"], (t, f, o)) if t != text else None
+
+
+# (a list item's line, after a line that is not blank; a caption's first
+# line)
+ITEM_AFTER_TEXT = re.compile(r"(?m)(?<=[^\n]\n)(?=[ \t>]*(?:[-+*]|\d{1,9}[.)]|\(?@[\w-]*\)|\(?#\))[ \t])")
+CAPTION_LINE = re.compile(r"^[ \t>]*(?::|Table:)[ \t]")
+
+
+def item_captions(state):
+    """66: pandoc's markdown reads a table's caption last in a list item,
+    right before the next item, as a paragraph; pfm as the caption. A
+    blank line before each item line whose paragraph before it begins as
+    a caption, where pfm reads the same (then pandoc reads the caption
+    too)."""
+    text, f, o = state
+    want = pfm(text, f)
+    t = text
+    for m in sorted(ITEM_AFTER_TEXT.finditer(text), key=lambda m: -m.start()):
+        before = text[: m.start()].rstrip("\n").split("\n")
+        k = len(before)
+        while k > 0 and before[k - 1].strip(" \t>"):
+            k -= 1
+        if k == len(before) or not CAPTION_LINE.match(before[k]):
+            continue
+        u = t[: m.start()] + "\n" + t[m.start() :]
+        if pfm(u, f) == want:
+            t = u
+    return (["66"], (t, f, o)) if t != text else None
 
 
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
@@ -1035,6 +1064,7 @@ STEPS = [
     tex_over_blank_lines,
     undefined_notes,
     later_examples,
+    item_captions,
     labels_with_brackets,
     lazy_lines,
     cite_stars,

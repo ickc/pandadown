@@ -110,6 +110,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         in_meta: false,
         single_quotes: 0,
         link_depth: 0,
+        list_after_text: false,
     };
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
@@ -357,6 +358,9 @@ struct Writer {
     single_quotes: usize,
     /// how many links the text is in
     link_depth: usize,
+    /// pfm: the list being written follows a `Plain` with no blank line
+    /// (see `blocks`)
+    list_after_text: bool,
 }
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
@@ -787,6 +791,12 @@ impl Writer {
                 && self.item_depth > 0
                 && i + 1 == bs.len()
                 && matches!(b, Block::Div(d) if d.content.is_empty() && attr_is_empty(&d.attr));
+            // (pfm: in a list, a `Plain` then a list, with no blank line)
+            let list_after_text = self.ext.is_pfm()
+                && self.item_depth > 0
+                && matches!(prev, Some(Block::Plain(_)))
+                && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
+            let saved_after_text = std::mem::replace(&mut self.list_after_text, list_after_text);
             let text = match b {
                 _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
@@ -801,6 +811,7 @@ impl Writer {
                 }
                 _ => self.block(b, bullet_alt),
             };
+            self.list_after_text = saved_after_text;
             self.list_pad = saved;
             let this_div_html = div_after_plain;
             if text.is_empty() && !matches!(b, Block::Para(_) | Block::Plain(_)) {
@@ -1419,10 +1430,10 @@ impl Writer {
             && let Some((checked, rest_first)) = task_item(item)
             && !(self.ext.is_pfm()
                 && rest_first.is_empty()
-                // (in a loose list, a `Plain` is what the box alone reads
-                // as, with the blank line after it swallowed; its
-                // character would be a `Para`)
-                && (tight || !matches!(item, [Block::Plain(_)])))
+                // (the box alone reads as a `Plain`, in a loose list too,
+                // with the blank line after it swallowed; where it is text,
+                // after a paragraph's line, or for a `Para`, its character)
+                && (self.list_after_text || !matches!(item, [Block::Plain(_)])))
         {
             let mut item = item.to_vec();
             match &mut item[0] {
@@ -2848,7 +2859,12 @@ impl Writer {
                 continue;
             }
             // with smart, its characters as the ASCII that reads back as them
-            if self.ext.has(Extension::Smart) && !self.generous && SMART_CHARS.contains(&c) {
+            // (not in a table, whose borders are of `-`, `=` and `+`)
+            if self.ext.has(Extension::Smart)
+                && !self.generous
+                && self.in_table == 0
+                && SMART_CHARS.contains(&c)
+            {
                 if let Some(a) = self.smart_ascii(c, out, next) {
                     out.push_str(a);
                     continue;

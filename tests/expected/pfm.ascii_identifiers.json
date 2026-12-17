@@ -212,6 +212,413 @@
     ]
    },
    "html": "<h1 id=\"uvre---\">Œuvre ß æ ø</h1>\n<h1 id=\"ca-va-oui\">Ça va? — oui</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 3,
+   "line": 34,
+   "section": "ASCII identifiers (extension)",
+   "markdown": "# Ørsted Łódź Đà\n\n# 日本語 title\n\n# 123 Ünï\n\n# Привет мир\n\n# ½ ² ™ © ﬁ ａｂｃ\n\n# Café au lait!\n",
+   "format": "pfm+ascii_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "rsted-odz-a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ørsted"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Łódź"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Đà"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "title",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "日本語"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "title"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "uni",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "123"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Ünï"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Привет"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "мир"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "section-1",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "½"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "²"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "™"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "©"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ﬁ"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ａｂｃ"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "cafe-au-lait",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Café"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "au"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "lait!"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"rsted-odz-a\">Ørsted Łódź Đà</h1>\n<h1 id=\"title\">日本語 title</h1>\n<h1 id=\"uni\">123 Ünï</h1>\n<h1 id=\"section\">Привет мир</h1>\n<h1 id=\"section-1\">½ ² ™ © ﬁ ａｂｃ</h1>\n<h1 id=\"cafe-au-lait\">Café au lait!</h1>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 4,
+   "line": 57,
+   "section": "ASCII identifiers (extension)",
+   "markdown": "# Ünï {#Ünï}\n\n# Résumé\n\n[Résumé] and [Ünï]\n",
+   "format": "pfm+ascii_identifiers",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "Ünï",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ünï"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "resume",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Résumé"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Résumé"
+          }
+         ],
+         [
+          "#resume",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Ünï"
+          }
+         ],
+         [
+          "#Ünï",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"Ünï\">Ünï</h1>\n<h1 id=\"resume\">Résumé</h1>\n<p><a href=\"#resume\">Résumé</a> and <a href=\"#Ünï\">Ünï</a></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 71,
+   "section": "ASCII identifiers (extension)",
+   "markdown": "# Ünïcode Ä\n\n# 日本語 title\n\n# Привет мир\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "ünïcode-ä",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Ünïcode"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Ä"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "日本語-title",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "日本語"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "title"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "привет-мир",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Привет"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "мир"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"ünïcode-ä\">Ünïcode Ä</h1>\n<h1 id=\"日本語-title\">日本語 title</h1>\n<h1 id=\"привет-мир\">Привет мир</h1>\n"
   }
  ]
 }

@@ -45,6 +45,10 @@ pub(crate) struct GridTable {
     pub row_lines: Vec<usize>,
     /// where things are (`parse_located` only)
     pub at: Option<Box<Located>>,
+    /// a traced cell was dropped, where an earlier one already is (as
+    /// pandoc reads it): its text is in no cell, so the table model, which
+    /// writes the table back, leaves such a table alone
+    pub dropped: bool,
 }
 
 /// Where a grid table's pieces are, in its lines (`parse_located`): the
@@ -696,6 +700,7 @@ fn table(
     let mut filled = vec![vec![false; ncols]; nrows];
     let mut starts: BTreeMap<(usize, usize), GridCell> = BTreeMap::new();
     let mut rects = BTreeMap::new();
+    let mut dropped = false;
     for (&(top, left), (lines, right, bottom)) in &t.cells {
         let (Some(&r), Some(&c), Some(&r2), Some(&c2)) = (
             row_index.get(&top),
@@ -714,6 +719,7 @@ fn table(
         // one, its borders drawn across it)
         let covered = |row: &Vec<bool>| row.iter().take(c2.min(ncols)).skip(c).any(|&f| f);
         if filled.iter().take(r2.min(nrows)).skip(r).any(covered) {
+            dropped = true;
             continue;
         }
         for row in filled.iter_mut().take(r2.min(nrows)).skip(r) {
@@ -764,6 +770,7 @@ fn table(
         attrs,
         row_lines: row_seps,
         at: None,
+        dropped,
     })
 }
 

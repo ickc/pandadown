@@ -891,6 +891,39 @@ reads it as pfm does), not an entry:
   documents.
 - **Examples:** `tests/deviations.rs` (`a_note_inside_a_note_takes_no_number`).
 
+## 64. A reference to a later example counts for no note number
+
+- **Formats:** pfm (example_lists, citations).
+- **pandadown:** in `See (@a) and [@b].` before `(@a) x`, the reference
+  is the example's number, `(1)`, and `@b` is the first citation (note
+  number 1).
+- **pandoc:** its markdown reads the reference as a citation first, which
+  counts, then makes it the number: `@b` is 2. A reference after its
+  label counts for nothing, in both.
+- **Why:** Claude, 2026-12-17, under Kolen's call of document order (58),
+  Kolen's to overrule: pandoc's count is an accident of its parser (the
+  AST holds a number, no citation), and the writer, which writes the
+  number, could not give its note numbers back.
+- **Examples:** pfm.example_lists:3, pfm.example_lists:4.
+
+## 65. A grid table's cell and a metadata value number their examples apart
+
+- **Formats:** pfm (example_lists, grid_tables, yaml_metadata_block).
+- **pandadown:** each cell of a grid table, and each metadata value, is
+  read as a document of its own: its example lists are numbered from 1,
+  and its labels are its own (a label of the body's is still read in
+  it).
+- **pandoc:** its markdown numbers examples on through the metadata, the
+  cells and the body, in document order, and a label anywhere is known
+  after it.
+- **Why:** known, accepted (Claude, 2026-12-17, Kolen's to overrule): the
+  reader reads cells and metadata after the body's blocks, as documents
+  of their own (the body streams, and each is read in linear time); to
+  count through them, the block parser would have to read every cell's
+  text as it meets the table. Example lists in a cell or in metadata are
+  rare. The writer numbers them apart too, so they read back.
+- **Examples:** `tests/deviations.rs` (`a_cell_and_a_metadata_value_number_examples_apart`).
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

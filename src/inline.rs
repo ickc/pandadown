@@ -1024,8 +1024,13 @@ impl<'a, 'c> Parser<'a, 'c> {
 
     /// `@label` (example_lists): the example's number. A label from
     /// before is never a citation; one from later is, unless nothing in
-    /// brackets follows it (as pandoc reads them).
+    /// brackets follows it (as pandoc reads them). In a citation's
+    /// brackets (`[@label]`, `[see @label, p. 3]`) a key is a citation's,
+    /// before its label or after, as pandoc reads it.
     fn example_ref(&mut self) -> bool {
+        if self.cite_keys_only {
+            return false;
+        }
         let b = self.b;
         let start = self.pos + 1;
         let i = crate::block::example_label_end(b, start);
@@ -1040,14 +1045,15 @@ impl<'a, 'c> Parser<'a, 'c> {
         if !self.textual_cite() {
             return false;
         }
-        // a bare one is the number; it still counts as a citation for
-        // note numbers (as in pandoc), so the note-number pass makes it a
-        // number: marked by its hash
-        if let Some(Tok::Inline(Inline::Cite(c))) = self.toks.last_mut()
+        // a bare one is the number, and counts for no note number
+        // (pandoc's markdown counts it, as the citation it read first:
+        // DEVIATIONS.md, 64)
+        if let Some(Tok::Inline(Inline::Cite(c))) = self.toks.last()
             && c.citations.len() == 1
             && matches!(c.content.as_slice(), [Inline::Str(_)])
         {
-            c.citations[0].hash = -(n as i64);
+            self.toks.pop();
+            self.toks.push(Tok::Str(n.to_string()));
             // (no citation's span, nor its key's: the AST has the number)
             if let Some(r) = &mut self.rec {
                 r.truncate(r.len().saturating_sub(2));

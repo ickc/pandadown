@@ -11,7 +11,7 @@
   {
    "oracle": "markdown",
    "example": 1,
-   "line": 13,
+   "line": 14,
    "section": "Example lists (extension)",
    "markdown": "(@)  Water boils at a lower heat up a mountain.\n(@)  Salt water freezes below zero.\n\nBoth are about pressure or solutes.\n\n(@)  Ice floats on water.\n",
    "format": "pfm",
@@ -245,7 +245,7 @@
   {
    "oracle": "markdown",
    "example": 2,
-   "line": 31,
+   "line": 32,
    "section": "Example lists (extension)",
    "markdown": "(@ice)  Ice is lighter than water.\n\nAs (@ice) shows, ...\n",
    "format": "pfm",
@@ -350,9 +350,10 @@
   {
    "oracle": "markdown",
    "example": 3,
-   "line": 42,
+   "line": 48,
    "section": "Example lists (extension)",
    "markdown": "See @later and @later [page 3].\n\n(@first) one\n@later. two\n",
+   "as": "See 2 and @later [page 3].\n\n(@first) one\n@later. two\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -410,7 +411,7 @@
            "citationMode": {
             "t": "AuthorInText"
            },
-           "citationNoteNum": 2,
+           "citationNoteNum": 1,
            "citationHash": 0
           }
          ],
@@ -503,7 +504,628 @@
   {
    "oracle": "markdown",
    "example": 4,
-   "line": 60,
+   "line": 68,
+   "section": "Example lists (extension)",
+   "markdown": "See (@a) and [@b].\n\n(@a) x\n",
+   "as": "See (1) and [@b].\n\n(@a) x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(1)"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>See (1) and <span class=\"citation\" data-cites=\"b\">[@b]</span>.</p>\n<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 85,
+   "section": "Example lists (extension)",
+   "markdown": "(@a) x\n\nSee [@a] and [see @a, page 3] and @a [@b].\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "3"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@a,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "page"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "1"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "b",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 3,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n<p>See <span class=\"citation\" data-cites=\"a\">[@a]</span> and <span class=\"citation\" data-cites=\"a\">[see @a, page 3]</span> and 1 <span class=\"citation\" data-cites=\"b\">[@b]</span>.</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 96,
+   "section": "Example lists (extension)",
+   "markdown": "See [@a] and [see @a, page 3].\n\n(@a) x\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "See"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [
+            {
+             "t": "Str",
+             "c": "see"
+            }
+           ],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "page"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "3"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[see"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@a,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "page"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "3]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "x"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>See <span class=\"citation\" data-cites=\"a\">[@a]</span> and <span class=\"citation\" data-cites=\"a\">[see @a, page 3]</span>.</p>\n<ol class=\"example\" type=\"1\">\n<li>x</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 7,
+   "line": 111,
+   "section": "Example lists (extension)",
+   "markdown": "(@x) a\n(#) b\n(@) c\n\nText.\n\n(@x) d\n(@) e\n\nText.\n\n(@) f\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "a"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "c"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Text."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        1,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "d"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "e"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Text."
+       }
+      ]
+     },
+     {
+      "t": "OrderedList",
+      "c": [
+       [
+        4,
+        {
+         "t": "Example"
+        },
+        {
+         "t": "TwoParens"
+        }
+       ],
+       [
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "f"
+           }
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ol class=\"example\" type=\"1\">\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ol>\n<p>Text.</p>\n<ol class=\"example\" type=\"1\">\n<li>d</li>\n<li>e</li>\n</ol>\n<p>Text.</p>\n<ol start=\"4\" class=\"example\" type=\"1\">\n<li>f</li>\n</ol>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 8,
+   "line": 144,
    "section": "Example lists (extension)",
    "markdown": "@x. one\n@y) two\n1. three\n",
    "format": "pfm",
@@ -603,8 +1225,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 5,
-   "line": 80,
+   "example": 9,
+   "line": 164,
    "section": "Example lists (extension)",
    "markdown": "@a.b x\n\n1. y\n",
    "format": "pfm",
@@ -685,8 +1307,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 6,
-   "line": 96,
+   "example": 10,
+   "line": 180,
    "section": "Labels",
    "markdown": "@_a) x\n@-a) y\n",
    "format": "pfm",
@@ -743,8 +1365,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 7,
-   "line": 106,
+   "example": 11,
+   "line": 190,
    "section": "Labels",
    "markdown": "@a-) y\n@a--b) z\n@-) w\n",
    "format": "pfm",
@@ -853,8 +1475,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 8,
-   "line": 116,
+   "example": 12,
+   "line": 200,
    "section": "Labels",
    "markdown": "(@é) x\n(@中2) y\n\nSee (@é) and (@中2).\n",
    "format": "pfm",

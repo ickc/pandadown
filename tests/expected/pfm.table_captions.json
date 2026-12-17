@@ -2863,9 +2863,145 @@
    "html": "<blockquote>\n<table>\n<caption>in a quote</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n</blockquote>\n<ul>\n<li><table>\n<caption>in an item</caption>\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table></li>\n</ul>\n"
   },
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 15,
-   "line": 468,
+   "line": 470,
+   "section": "Table captions (extension)",
+   "markdown": "- | b |\n  |---|\n\n  : cap\n- ```\n  c\n  ```\n",
+   "as": "- | b |\n  |---|\n\n  : cap {}\n- ```\n  c\n  ```\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Table",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           null,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "cap"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            {
+             "t": "AlignDefault"
+            },
+            {
+             "t": "ColWidthDefault"
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              [
+               [
+                "",
+                [],
+                []
+               ],
+               {
+                "t": "AlignDefault"
+               },
+               1,
+               1,
+               [
+                {
+                 "t": "Plain",
+                 "c": [
+                  {
+                   "t": "Str",
+                   "c": "b"
+                  }
+                 ]
+                }
+               ]
+              ]
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            0,
+            [],
+            []
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           []
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "t": "CodeBlock",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          "c"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<ul>\n<li><table>\n<caption>cap</caption>\n<thead>\n<tr>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table></li>\n<li><pre><code>c</code></pre></li>\n</ul>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 16,
+   "line": 504,
    "section": "Table captions (extension)",
    "markdown": "| a |\n|---|\n| 1 |\n\nTable: not a caption\n",
    "format": "pfm-table_captions",

@@ -93,6 +93,8 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         in_cite: false,
         note_depth: 0,
         tex_start_code: false,
+        tex_code: false,
+        quote_depth: 0,
         at_block_start: false,
         item_depth: 0,
         generous: false,
@@ -359,6 +361,10 @@ struct Writer {
     note_depth: usize,
     /// raw TeX first in a paragraph in a code span (see `line_seq`)
     tex_start_code: bool,
+    /// every raw TeX in a code span (see `block_inlines_at`)
+    tex_code: bool,
+    /// how many block quotes the text is in
+    quote_depth: usize,
     /// how many list items the text is in (pfm: there a list ends a
     /// `Plain` with no blank line)
     item_depth: usize,
@@ -1069,7 +1075,9 @@ impl Writer {
             }
             Block::BlockQuote(bs) => {
                 self.margin += 2;
+                self.quote_depth += 1;
                 let inner = self.blocks(bs, false);
+                self.quote_depth -= 1;
                 self.margin -= 2;
                 if inner.is_empty() {
                     ">".into()
@@ -1526,15 +1534,20 @@ impl Writer {
             && !(self.ext.is_pfm()
                 && rest_first.is_empty()
                 // (the box alone reads as a `Plain`, in a loose list too,
-                // with the blank line after it swallowed, and with a list
-                // after it, which `☐` would make text; where it is text,
-                // after a paragraph's line, or for a `Para`, its character)
+                // with the blank line after it swallowed, and with a block
+                // other than a paragraph after it: a list, which `☐` would
+                // make text, raw TeX, which would go on its line, and in a
+                // loose list any, whose `☐` would be a `Para`; where it is
+                // text, after a paragraph's line, or for a `Para`, its
+                // character)
                 && (self.list_after_text
                     || !matches!(
                         item,
                         [Block::Plain(_)]
                             | [Block::Plain(_), Block::BulletList(_) | Block::OrderedList(_), ..]
-                    )))
+                    ) && !matches!(item, [Block::Plain(_), b, ..]
+                        if !matches!(b, Block::Para(_) | Block::Plain(_))
+                            && (!tight || matches!(b, Block::RawBlock(_))))))
         {
             let mut item = item.to_vec();
             match &mut item[0] {
@@ -1959,8 +1972,15 @@ impl Writer {
             rows.extend(&b.body);
         }
         let foot = t.foot.rows.len();
-        if x && foot > 0 && !attr_is_empty(&t.foot.attr) {
-            extras.seps.push((rows.len(), attr_text(&t.foot.attr)));
+        // (with no body's rows, the line of `=` before the foot ends the
+        // head too, and its attributes are the first body's, empty, as the
+        // reader reads them; a foot's own are lost there)
+        let foot_attr = match bodies.is_empty() {
+            true => t.bodies.first().map(|b| &b.attr),
+            false => Some(&t.foot.attr),
+        };
+        if let Some(a) = foot_attr.filter(|a| x && foot > 0 && !attr_is_empty(a)) {
+            extras.seps.push((rows.len(), attr_text(a)));
         }
         rows.extend(&t.foot.rows);
         if x {
@@ -2124,21 +2144,43 @@ impl Writer {
     }
 
     fn block_inlines_at(&mut self, xs: &[Inline]) -> String {
-        let tex_first = matches!(xs.first(), Some(Inline::RawInline(r))
-            if matches!(r.format.as_str(), "tex" | "latex"));
-        if tex_first {
-            let notes = self.notes.len();
-            let text = self.block_inlines_with(xs);
-            if self.reads_back(&text, xs, notes) {
-                return text;
+        if !has_raw_tex(xs) {
+            return self.block_inlines_with(xs);
+        }
+        // raw TeX as is where the block reads back so; else first in the
+        // block in a code span (it could be a raw TeX block); else all of
+        // it (its arguments could take what comes after it: a note's
+        // reference, a link's text, over a line ending too)
+        let first = match xs.first() {
+            Some(Inline::RawInline(r)) if matches!(r.format.as_str(), "tex" | "latex") => Some(r),
+            _ => None,
+        };
+        // (in a block quote, a raw TeX block's arguments end at the line's
+        // end, where the next line's `>` is: raw TeX over lines first in a
+        // paragraph there is a block of its first line, which the block's
+        // text read alone does not show)
+        let quoted_lines = self.quote_depth > 0 && first.is_some_and(|r| r.text.contains('\n'));
+        let mut tries = Vec::with_capacity(3);
+        if !quoted_lines {
+            tries.push((false, false));
+        }
+        if first.is_some() {
+            tries.push((true, false));
+        }
+        tries.push((first.is_some(), true));
+        let saved = (self.tex_start_code, self.tex_code);
+        let notes = self.notes.len();
+        let mut text = String::new();
+        for (k, &(start, all)) in tries.iter().enumerate() {
+            (self.tex_start_code, self.tex_code) = (start, all);
+            text = self.block_inlines_with(xs);
+            if k + 1 == tries.len() || self.reads_back(&text, xs, notes) {
+                break;
             }
             self.notes.truncate(notes);
-            self.tex_start_code = true;
-            let text = self.block_inlines_with(xs);
-            self.tex_start_code = false;
-            return text;
         }
-        self.block_inlines_with(xs)
+        (self.tex_start_code, self.tex_code) = saved;
+        text
     }
 
     fn block_inlines_with(&mut self, xs: &[Inline]) -> String {
@@ -2596,6 +2638,7 @@ impl Writer {
                 // paragraph is checked as a whole)
                 // (an environment would end pandoc's paragraph)
                 let tex = matches!(r.format.as_str(), "tex" | "latex")
+                    && !self.tex_code
                     && self.ext.has(Extension::RawTex)
                     && (!r.text.starts_with("\\begin")
                         || crate::html::mathjax_environment(&r.text))
@@ -3222,6 +3265,9 @@ impl Writer {
             ':' => {
                 line_start && !next.is_some_and(char::is_alphanumeric)
                     || has(Extension::Emoji) && opens_emoji(rest, after)
+                    // (`Table:` or `table:` first on a line: a caption)
+                    || has(Extension::TableCaptions)
+                        && line.is_some_and(|l| matches!(l.trim_start(), "Table" | "table"))
             }
             '#' => line_start || ws(prev) && next.is_none_or(|n| n.is_whitespace() || n == '#'),
             '@' => {
@@ -3444,6 +3490,23 @@ fn edge_space(xs: &[Inline]) -> bool {
 }
 
 /// Is there a note in it (at any depth)?
+/// Is there raw TeX among these inlines, at any depth?
+fn has_raw_tex(xs: &[Inline]) -> bool {
+    struct V(bool);
+    impl panir::Visit for V {
+        fn visit_inline(&mut self, x: &Inline) {
+            if matches!(x, Inline::RawInline(r) if matches!(r.format.as_str(), "tex" | "latex")) {
+                self.0 = true;
+            } else if !self.0 {
+                panir::walk_inline_ref(self, x);
+            }
+        }
+    }
+    let mut v = V(false);
+    panir::Visit::visit_inlines(&mut v, xs);
+    v.0
+}
+
 fn has_note(x: &Inline) -> bool {
     struct V(bool);
     impl panir::Visit for V {

@@ -108,6 +108,23 @@ borders' text):
 +----------------------+-------+
 ````````````````````````````````
 
+A line of `=` that ends the head and begins the foot (no body rows: as
+in pandoc, the body is empty and the foot a row of empty cells) keeps
+its attributes, which are the empty body's (#108):
+
+```````````````````````````````` example flavours=pfm
++---+---+
+| a | b |
++===+===+ {.x}
++===+===+
+. pfm
++---+---+
+| a | b |
++===+===+ {.x}
+|   |   |
++===+===+
+````````````````````````````````
+
 ### `table-syntax=grid` kept
 
 With table_syntax, a table read from a grid table stays one, though a

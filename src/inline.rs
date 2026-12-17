@@ -488,6 +488,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 b':' if self.ext.has(Extension::Emoji) && self.emoji() => {}
                 b'{' if self.attributes_here() && self.attributes() => {}
                 b'@' if self.ext.has(Extension::ExampleLists) && self.example_ref() => {}
+                b'-' if self.ext.has(Extension::ExampleLists) && self.example_dash_ref() => {}
                 b'@' | b'-' if self.ext.has(Extension::Citations) && self.textual_cite() => {}
                 _ => self.text(),
             }
@@ -1024,7 +1025,8 @@ impl<'a, 'c> Parser<'a, 'c> {
 
     /// `@label` (example_lists): the example's number. A label from
     /// before is never a citation; one from later is, unless nothing in
-    /// brackets follows it (as pandoc reads them). In a citation's
+    /// brackets follows it (as pandoc reads them), and where no citation
+    /// can be (after a word: `x@label`) it is the number. In a citation's
     /// brackets (`[@label]`, `[see @label, p. 3]`) a key is a citation's,
     /// before its label or after, as pandoc reads it.
     fn example_ref(&mut self) -> bool {
@@ -1037,17 +1039,42 @@ impl<'a, 'c> Parser<'a, 'c> {
         let Some(&(n, line)) = self.ctx.examples.get(&self.s[start..i]) else {
             return false;
         };
-        if line <= self.ctx.line || !self.ext.has(Extension::Citations) {
+        if line <= self.ctx.line || !self.ext.has(Extension::Citations) || !self.textual_cite() {
             self.pos = i;
             self.toks.push(Tok::Str(n.to_string()));
             return true;
         }
-        if !self.textual_cite() {
+        self.bare_cite_to_number(n);
+        true
+    }
+
+    /// `-@label` (example_lists): with a label from before, the `-` is
+    /// text and the rest the number; from later, a citation that is the
+    /// number when bare, the `-` dropped (as pandoc's markdown reads them:
+    /// a citation first, then the number).
+    fn example_dash_ref(&mut self) -> bool {
+        if self.cite_keys_only || self.b.get(self.pos + 1) != Some(&b'@') {
             return false;
         }
-        // a bare one is the number, and counts for no note number
-        // (pandoc's markdown counts it, as the citation it read first:
-        // DEVIATIONS.md, 64)
+        let start = self.pos + 2;
+        let i = crate::block::example_label_end(self.b, start);
+        let Some(&(n, line)) = self.ctx.examples.get(&self.s[start..i]) else {
+            return false;
+        };
+        if line <= self.ctx.line || !self.ext.has(Extension::Citations) || !self.textual_cite() {
+            self.pos += 1;
+            self.toks.push(Tok::Str("-".into()));
+            return true;
+        }
+        self.bare_cite_to_number(n);
+        true
+    }
+
+    /// A citation just read, of one key and nothing in brackets after it,
+    /// as an example's number: it counts for no note number (pandoc's
+    /// markdown counts it, as the citation it read first: DEVIATIONS.md,
+    /// 64).
+    fn bare_cite_to_number(&mut self, n: u64) {
         if let Some(Tok::Inline(Inline::Cite(c))) = self.toks.last()
             && c.citations.len() == 1
             && matches!(c.content.as_slice(), [Inline::Str(_)])
@@ -1059,7 +1086,6 @@ impl<'a, 'c> Parser<'a, 'c> {
                 r.truncate(r.len().saturating_sub(2));
             }
         }
-        true
     }
 
     /// `@a`, `-@a`: an author-in-text citation, with what follows in

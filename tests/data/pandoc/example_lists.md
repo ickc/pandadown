@@ -104,6 +104,26 @@ See [@a] and [see @a, page 3].
 </ol>
 ````````````````````````````````
 
+Where no citation can be, after a word or right after emphasis, a
+reference is the number, its label from before or later; `-@a` is `-`
+and the number after its label, and before it the number alone (a
+citation first, its `-` dropped, then the number), as pandoc's markdown
+reads them (#109):
+
+```````````````````````````````` example
+See -@a, x@a and *y*@a.
+
+(@a) x
+
+See -@a, x@a and *y*@a.
+.
+<p>See 1, x1 and <em>y</em>1.</p>
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p>See -1, x1 and <em>y</em>1.</p>
+````````````````````````````````
+
 An item `#` (`(#)`, `#.`, `#)`, the list's delimiter) goes on an example
 list and takes no number, and a label used again takes its number again
 (the list then starts at it):

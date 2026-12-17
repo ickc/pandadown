@@ -873,6 +873,24 @@ reads it as pfm does), not an entry:
   Kolen's to overrule (found by `difftest.py`, seed 3).
 - **Examples:** pfm.native_spans:9.
 
+## 63. A note inside a note counts for no citation's note number
+
+- **Formats:** pfm (citations, inline_notes, footnotes).
+- **pandadown:** a note inside a note takes no number: in `a ^[b ^[c]
+  d [@z]] e [@x]`, `@z` is 1 (the outer note's) and `@x` 2.
+- **pandoc:** its markdown counts an inline note inside an inline note
+  (`@x` is 4 there), and after the inner note reads the outer note's
+  citations as if outside any note (`@z` is 3, counted); an inline note
+  inside a note's definition counts for nothing, as pandadown.
+- **Why:** known, accepted (Claude, 2026-12-17, Kolen's to overrule):
+  the AST does not say whether a note was inline or a definition's, so
+  the numbers cannot follow pandoc's two ways after the parse; pandoc's
+  numbers inside a note look like a flag not restored; a note in a note
+  is rare in real text (none in the private corpus). Found by
+  `difftest.py`, seed 3, after the specs of #101 and #102 changed its
+  documents.
+- **Examples:** `tests/deviations.rs` (`a_note_inside_a_note_takes_no_number`).
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every

@@ -280,6 +280,7 @@ const OTHER_TESTS: &[(u32, &str)] = &[
     (18, "yaml_aliases_are_bounded"),
     (20, "a_metadata_value_ends_where_the_spec_says"),
     (49, "a_note_reference_with_no_note_takes_no_number"),
+    (63, "a_note_inside_a_note_takes_no_number"),
     (26, "a_metadata_block_at_the_top_of_each_file"),
 ];
 
@@ -502,6 +503,20 @@ fn a_note_reference_with_no_note_takes_no_number() {
         .map(|x| x["c"][0][0]["citationNoteNum"].clone())
         .collect();
     assert_eq!(numbers, [serde_json::json!(1), serde_json::json!(2)]);
+}
+
+/// A note inside a note takes no citation's note number (pandoc's
+/// markdown counts an inline one: `@z` would be 3, `@x` 4).
+#[test]
+fn a_note_inside_a_note_takes_no_number() {
+    use pandadown::parse;
+    let doc = parse("a ^[b ^[c] d [@z]] e [@x]\n", Extensions::PFM);
+    let json = serde_json::to_string(&doc).unwrap();
+    let numbers: Vec<_> = json
+        .match_indices("\"citationNoteNum\":")
+        .map(|(i, k)| &json[i + k.len()..i + k.len() + 1])
+        .collect();
+    assert_eq!(numbers, ["1", "2"]);
 }
 
 /// pfm reads a metadata block at the top of each file (a later file's

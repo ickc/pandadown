@@ -523,3 +523,66 @@ differently by pfm and pandoc's markdown):
 . commonmark_x
 ***a*** and ***b* c**
 ````````````````````````````````
+
+### Neighbours (2026-12-17)
+
+What the random round trip found before pfm 1.0. An empty task item
+with a list after it keeps its box as `[ ]` or `[x]` (`☐` would be a
+paragraph's text, which an empty item or `-` under it would join or
+underline):
+
+```````````````````````````````` example flavours=pfm
+- [x]
+  3.
+- [ ]
+  -
+. pfm
+- [x]
+  3.
+- [ ]
+  -
+````````````````````````````````
+
+A definition list right before a table marks its definitions `~` (a `:`
+one could be the table's caption, #96):
+
+```````````````````````````````` example flavours=pfm
+.
+
+~ ~
+
+| a | b |
+|---|---|
+. pfm
+.
+
+~ \~
+
+| a | b |
+|---|---|
+````````````````````````````````
+
+An author-in-text citation's key is braced before a native span, whose
+`<span` would go on with the key:
+
+```````````````````````````````` example flavours=pfm
+a @y
+{#o}
+. pfm
+a @{y}<span id="o" wrapper="1">
+</span>
+````````````````````````````````
+
+Raw text over lines, where a line of it would begin a block (a fence,
+here): its later lines indented four spaces (the retry that indents raw
+HTML's), which the paragraph's reading takes off:
+
+```````````````````````````````` example flavours=pfm
+T\begin{center}
+    ```
+\end{center}
+. pfm
+T````\begin{center}
+    ```
+    \end{center}````{=tex}
+````````````````````````````````

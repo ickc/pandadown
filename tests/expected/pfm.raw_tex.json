@@ -1750,6 +1750,415 @@
    "example": 29,
    "line": 355,
    "section": "Deviations",
+   "markdown": "a \\b\\'e x \\b\\'{e} y \\b\\' {e} z \\b\\'{ w \\b\\'\\'{e} v\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\'e"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\'{e}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\' {e}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "z"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\'"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\'\\'{e}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  x  y  z { w  v</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 30,
+   "line": 361,
+   "section": "Deviations",
+   "markdown": "a \\b\\(y\\) x \\b\\[y\\] w \\b\\\\[1pt] y \\b\\,{z} v \\b\\&{u} t\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\(y\\)"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\[y\\]"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\\\[1pt] "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\,"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{z}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\&"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{u}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "t"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  x  w y {z} v {u} t</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 31,
+   "line": 373,
+   "section": "Deviations",
+   "markdown": "a \\b\\*{y} x \\b\\![o]{y}{z} w \\b\\* {y} v\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\*{y}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\![o]{y}{z}"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "w"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b\\*"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "{y}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "v"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  x  w  {y} v</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 32,
+   "line": 379,
+   "section": "Deviations",
+   "markdown": "a \\b\\*{ x \\emph\\;{ y \\emph\\'{ z\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\b"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "*{"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "x"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\emph;{"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "y"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\emph\\'"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "{"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "z"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a *{ x \\emph;{ y { z</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 33,
+   "line": 391,
+   "section": "Deviations",
    "markdown": "a \\emph[x] y \\b[z] w \\footnote[1]{n} v \\foo[t] u\n",
    "format": "pfm",
    "ast": {
@@ -1849,8 +2258,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 30,
-   "line": 363,
+   "example": 34,
+   "line": 399,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align}\na &= b\n\\end{align}\n",
    "format": "pfm",
@@ -1881,8 +2290,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 31,
-   "line": 373,
+   "example": 35,
+   "line": 409,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align*}\na\n\\end{align*}\n\n\\begin{tabular}{c}\nx\n\\end{tabular}\n",
    "format": "pfm",
@@ -1920,8 +2329,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 32,
-   "line": 387,
+   "example": 36,
+   "line": 423,
    "section": "Math environments in HTML",
    "markdown": "\\begin{CD}a\\end{CD}\n\n\\begin{prooftree}a\\end{prooftree}\n\n\\begin{subarray}{c}a\\end{subarray}\n",
    "format": "pfm",

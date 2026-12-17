@@ -111,6 +111,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         single_quotes: 0,
         link_depth: 0,
         list_after_text: false,
+        tilde_defs: false,
     };
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
@@ -361,6 +362,9 @@ struct Writer {
     /// pfm: the list being written follows a `Plain` with no blank line
     /// (see `blocks`)
     list_after_text: bool,
+    /// pfm: the definition list being written is right before a table,
+    /// so its definitions are marked `~` (a `:` one could be its caption)
+    tilde_defs: bool,
 }
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
@@ -797,6 +801,12 @@ impl Writer {
                 && matches!(prev, Some(Block::Plain(_)))
                 && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
             let saved_after_text = std::mem::replace(&mut self.list_after_text, list_after_text);
+            // (pfm: a definition list right before a table: pandoc's
+            // markdown reads a `:` definition there as the table's caption)
+            self.tilde_defs = self.ext.is_pfm()
+                && self.ext.has(Extension::TableCaptions)
+                && matches!(b, Block::DefinitionList(_))
+                && matches!(at(i + 1), Some(Block::Table(_)));
             let text = match b {
                 _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
@@ -1090,6 +1100,11 @@ impl Writer {
                             .any(|b| matches!(b, Block::Para(_) | Block::Figure(_)))
                     });
                     out.push_str(&self.block_inlines(term));
+                    let marker = if std::mem::take(&mut self.tilde_defs) && i + 1 == items.len() {
+                        "~ "
+                    } else {
+                        ": "
+                    };
                     for (k, d) in defs.iter().enumerate() {
                         // (pfm: a definition that ends in a `Plain` has
                         // the next right after it: pandoc's markdown
@@ -1103,7 +1118,7 @@ impl Writer {
                         self.margin += 2;
                         let body = rule_after_marker(d, self.blocks(d, false));
                         self.margin -= 2;
-                        out.push_str(": ");
+                        out.push_str(marker);
                         out.push_str(&indent(&body, "  ", false));
                     }
                 }
@@ -1443,9 +1458,15 @@ impl Writer {
             && !(self.ext.is_pfm()
                 && rest_first.is_empty()
                 // (the box alone reads as a `Plain`, in a loose list too,
-                // with the blank line after it swallowed; where it is text,
+                // with the blank line after it swallowed, and with a list
+                // after it, which `☐` would make text; where it is text,
                 // after a paragraph's line, or for a `Para`, its character)
-                && (self.list_after_text || !matches!(item, [Block::Plain(_)])))
+                && (self.list_after_text
+                    || !matches!(
+                        item,
+                        [Block::Plain(_)]
+                            | [Block::Plain(_), Block::BulletList(_) | Block::OrderedList(_), ..]
+                    )))
         {
             let mut item = item.to_vec();
             match &mut item[0] {
@@ -2552,11 +2573,14 @@ impl Writer {
                     }
                     out.push_str(&r.text.replace('\n', "\n    "));
                 } else if tex || html {
-                    out.push_str(&r.text);
+                    out.push_str(&self.raw_lines(&r.text, out.ends_with('\n')));
                 } else {
                     // (pfm keeps a raw code span's spaces, as commonmark_x)
                     match self.ext.is_pfm() {
-                        true => out.push_str(&raw_code_span(&r.text)),
+                        true => {
+                            let span = raw_code_span(&r.text);
+                            out.push_str(&self.raw_lines(&span, out.ends_with('\n')));
+                        }
                         false => out.push_str(&code_span(&r.text)),
                     }
                     out.push_str(&format!("{{={}}}", r.format));
@@ -2799,6 +2823,16 @@ impl Writer {
             && self.ext.has(Extension::NativeSpans)
             && (attr_is_empty(&s.attr) || out.ends_with(']') || blank)
         {
+            // (right after an author-in-text citation's key, `<span` would
+            // go on with the key: the key braced, `@{key}`, reads the same)
+            if let Some(Inline::Cite(c)) = prev
+                && let [k] = c.citations.as_slice()
+                && !k.id.contains(['{', '}'])
+                && out.ends_with(&format!("@{}", k.id))
+            {
+                out.truncate(out.len() - k.id.len());
+                out.push_str(&format!("{{{}}}", k.id));
+            }
             out.push_str(&format!("<span{}>", html_attrs(&s.attr)));
             out.push_str(&self.inline_seq(&s.content));
             out.push_str("</span>");
@@ -3189,6 +3223,20 @@ impl Writer {
         };
         self.in_cite = saved;
         out.push_str(&text);
+    }
+
+    /// Raw text (or a raw code span) as written in a paragraph: with
+    /// `indent_lines` (the retry where a block did not read back), its
+    /// later lines, and its first at a line's start, indented four spaces,
+    /// so that none can begin a block (a fence, a heading...); the
+    /// paragraph's reading takes them off again (pfm keeps a raw code
+    /// span's line endings, as commonmark_x).
+    fn raw_lines(&self, text: &str, line_start: bool) -> String {
+        if !(self.indent_lines && self.ext.is_pfm()) {
+            return text.to_owned();
+        }
+        let lead = if line_start { "    " } else { "" };
+        format!("{lead}{}", text.replace('\n', "\n    "))
     }
 
     /// Does `text`, alone, read as this citation (note numbers aside)?
@@ -4176,7 +4224,7 @@ fn lines_in_raw_or_title(xs: &[Inline]) -> bool {
     impl panir::Visit for Lines {
         fn visit_inline(&mut self, x: &Inline) {
             self.0 |= match x {
-                Inline::RawInline(r) => r.format == "html",
+                Inline::RawInline(r) => r.format == "html" || r.text.contains('\n'),
                 Inline::Link(l) => l.target.title.contains('\n'),
                 Inline::Image(i) => i.target.title.contains('\n'),
                 _ => false,

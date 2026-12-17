@@ -8,6 +8,7 @@ no pandoc.
 
     pixi run gen-expected
     pixi run gen-expected --fill
+    pixi run gen-expected --check   # writes nothing; fails if either would change a file
 
 pandoc's own tests (its test/command/*.md that read commonmark or gfm) are
 not committed: scripts/fetch_pandoc_tests.py fetches them and makes their
@@ -498,8 +499,10 @@ def neutral(pandoc: str, ext: str, md: str, dialect: str = PFM_DIALECT) -> bool:
     return a["blocks"] == b["blocks"]
 
 
-def fill(pandoc: str) -> None:
-    """Write pandoc's HTML into pfm's specs; report examples not neutral."""
+def fill(pandoc: str, check: bool = False) -> list[str]:
+    """Write pandoc's HTML into pfm's specs; report examples not neutral.
+    With `check`, write nothing: the specs that would change."""
+    changed = []
     for name, cases in pfm_cases():
         path = PFM / f"{name}.md"
         lines = path.read_text(encoding="utf-8").split("\n")
@@ -512,8 +515,13 @@ def fill(pandoc: str) -> None:
             deviation = any(k in case for k in ("as", "as_html", "as_native"))
             if not ok and not case["checked"] and not deviation and case["oracle"] == "markdown":
                 print(f"{path.name}:{case['line']}: example {case['example']} is not dialect-neutral")
-        path.write_text("\n".join(lines), encoding="utf-8")
+        text = "\n".join(lines)
+        if text != path.read_text(encoding="utf-8"):
+            changed.append(str(path.relative_to(ROOT)))
+        if not check:
+            path.write_text(text, encoding="utf-8")
         print(f"{path.name}: {len(cases)} examples")
+    return changed
 
 
 def main() -> None:
@@ -521,6 +529,8 @@ def main() -> None:
     if sys.argv[1:] == ["--fill"]:
         fill(pandoc)
         return
+    check = sys.argv[1:] == ["--check"]
+    changed = fill(pandoc, check=True) if check else []
     version = subprocess.run([pandoc, "--version"], capture_output=True, text=True).stdout.split("\n")[0]
     suites: dict[str, list[dict]] = {}
 
@@ -541,10 +551,19 @@ def main() -> None:
         for name, cases in suites.items():
             results = list(pool.map(lambda c: oracle(pandoc, c), cases))
             doc = {"pandoc": version, "html_args": HTML_ARGS, "cases": results}
-            (OUT / f"{name}.json").write_text(
-                json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-            )
+            path = OUT / f"{name}.json"
+            text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+            if check:
+                if not path.exists() or path.read_text(encoding="utf-8") != text:
+                    changed.append(str(path.relative_to(ROOT)))
+            else:
+                path.write_text(text, encoding="utf-8")
             print(f"{name}: {len(results)}")
+    if check:
+        for c in changed:
+            print(f"differs from pandoc's output: {c}")
+        print(f"--check: {len(changed)} files differ")
+        sys.exit(1 if changed else 0)
 
 
 if __name__ == "__main__":

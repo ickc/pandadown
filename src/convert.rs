@@ -358,8 +358,15 @@ fn tree_spans(
                 let from = node.content.len() - text.len();
                 let (lead, len) = trimmed(text);
                 let text = &text[lead..lead + len];
-                let text = caption_attributes(text, ext).map_or(text, |(t, _)| t);
-                out.extend(read(text, node.start_line, &content(from + lead)));
+                // (a caption its attributes ended: the rest a paragraph's)
+                let end = caption_end(text, ext);
+                let first = &text[..end.map_or(text.len(), |(e, _)| e)];
+                let first = caption_attributes(first, ext).map_or(first, |(t, _)| t);
+                out.extend(read(first, node.start_line, &content(from + lead)));
+                if let Some((_, next)) = end {
+                    let line = node.start_line + text[..next].matches('\n').count();
+                    out.extend(read(&text[next..], line, &content(from + lead + next)));
+                }
             }
             Kind::Caption { .. } if c.caption_paras.contains(&n) => {
                 let Some(&p) = kids.first() else { continue };
@@ -369,10 +376,18 @@ fn tree_spans(
                 }
                 let (lead, len) = trimmed(&para.content);
                 let text = &para.content[lead..lead + len];
-                let text = caption_attributes(text, ext).map_or(text, |(t, _)| t);
-                out.extend(read(text, para.start_line, &move |t, _| {
+                let end = caption_end(text, ext);
+                let first = &text[..end.map_or(text.len(), |(e, _)| e)];
+                let first = caption_attributes(first, ext).map_or(first, |(t, _)| t);
+                out.extend(read(first, para.start_line, &move |t, _| {
                     rec.text_at(p, lead + t)
                 }));
+                if let Some((_, next)) = end {
+                    let line = para.start_line + text[..next].matches('\n').count();
+                    out.extend(read(&text[next..], line, &move |t, _| {
+                        rec.text_at(p, lead + next + t)
+                    }));
+                }
             }
             Kind::Caption { .. } => {
                 let Some(&p) = kids.first() else { continue };
@@ -728,6 +743,25 @@ fn caption_attributes(text: &str, ext: Extensions) -> Option<(&str, Attributes)>
     let i = text.rfind('{')?;
     let (a, end) = attrs::parse_attributes(text, i)?;
     (end == text.len()).then(|| (text[..i].trim_end(), a))
+}
+
+/// table_attributes: a caption whose line before its last ends in
+/// attributes ends there, as pandoc's markdown reads it (`: {#t}`, then
+/// text: the text is a paragraph after the table, and no caption before
+/// one): that line's end, and where the next line begins.
+fn caption_end(text: &str, ext: Extensions) -> Option<(usize, usize)> {
+    if !ext.has(Extension::TableAttributes) {
+        return None;
+    }
+    let mut from = 0;
+    for (i, _) in text.match_indices('\n') {
+        let line = text[from..i].trim_end_matches([' ', '\t', '\r']);
+        if line.ends_with('}') && caption_attributes(line, ext).is_some() {
+            return Some((from + line.len(), i + 1));
+        }
+        from = i + 1;
+    }
+    None
 }
 
 /// native_divs: an HTML block that is just `<div ...>` and a later one
@@ -1504,6 +1538,7 @@ impl Converter<'_> {
                 b
             }
         };
+        let table = matches!(node.kind, Kind::Table(_) | Kind::GridTable { .. });
         if node.attrs.is_empty() {
             out.push(b);
         } else {
@@ -1515,6 +1550,9 @@ impl Converter<'_> {
                 b => b,
             };
             out.push(add_block_attrs(&node.attrs, b));
+        }
+        if table {
+            self.caption_rest(n, out);
         }
     }
 
@@ -1795,7 +1833,12 @@ impl Converter<'_> {
                 }
                 let free =
                     |j: usize| self.is_caption(kids[j]) && !self.caption_paras.contains(&kids[j]);
-                let p = if i > 0 && free(i - 1) {
+                // (one its attributes ended is no caption before a table)
+                let ended = |j: usize| {
+                    let (first, _) = self.caption_parts(kids[j]);
+                    first.is_some_and(|(t, _)| caption_end(t, self.ext).is_some())
+                };
+                let p = if i > 0 && free(i - 1) && !ended(i - 1) {
                     Some(kids[i - 1])
                 } else if i + 1 < kids.len() && free(i + 1) {
                     Some(kids[i + 1])
@@ -1824,8 +1867,39 @@ impl Converter<'_> {
     /// one paragraph is `Plain`; of several blocks (table_captions_x), its
     /// paragraphs are `Para`s.
     fn caption(&self, n: usize) -> (Vec<Block>, Attr) {
+        let (first, rest) = self.caption_parts(n);
+        let split = first.and_then(|(text, _)| caption_end(text, self.ext));
+        // (a caption ended by its attributes: the rest is not the caption's)
+        let (first, rest) = match split {
+            Some((end, _)) => (first.map(|(text, p)| (&text[..end], p)), &[][..]),
+            None => (first, rest),
+        };
+        let mut attr = Attr::default();
+        let mut out = Vec::new();
+        if let Some((mut text, p)) = first {
+            if let Some((before, a)) = caption_attributes(text, self.ext) {
+                attr = attrs::to_attr(&a);
+                text = before;
+            }
+            let ils = self.inlines(text, self.tree.nodes[p].start_line);
+            if !ils.is_empty() {
+                out.push(match rest.is_empty() {
+                    true => Block::Plain(ils),
+                    false => Block::Para(ils),
+                });
+            }
+        }
+        for &k in rest {
+            self.block(k, &mut out);
+        }
+        (out, attr)
+    }
+
+    /// A caption's first paragraph's text (trimmed) and node, if it has
+    /// one, and its other blocks.
+    fn caption_parts(&self, n: usize) -> (Option<(&str, usize)>, &[usize]) {
         let node = &self.tree.nodes[n];
-        let (first, rest) = match node.kind {
+        match node.kind {
             Kind::Caption { .. } => {
                 let kids = self.tree.children(n);
                 match kids.first() {
@@ -1850,26 +1924,27 @@ impl Converter<'_> {
                 )),
                 &[][..],
             ),
+        }
+    }
+
+    /// What follows a caption that its attributes ended (`caption_end`),
+    /// after its table: the rest of its paragraph, a paragraph, and the
+    /// caption's other blocks.
+    fn caption_rest(&self, table: usize, out: &mut Vec<Block>) {
+        let Some(&p) = self.captions.get(&table) else {
+            return;
         };
-        let mut attr = Attr::default();
-        let mut out = Vec::new();
-        if let Some((mut text, p)) = first {
-            if let Some((before, a)) = caption_attributes(text, self.ext) {
-                attr = attrs::to_attr(&a);
-                text = before;
-            }
-            let ils = self.inlines(text, self.tree.nodes[p].start_line);
-            if !ils.is_empty() {
-                out.push(match rest.is_empty() {
-                    true => Block::Plain(ils),
-                    false => Block::Para(ils),
-                });
-            }
-        }
+        let (Some((text, para)), rest) = self.caption_parts(p) else {
+            return;
+        };
+        let Some((_, from)) = caption_end(text, self.ext) else {
+            return;
+        };
+        let line = self.tree.nodes[para].start_line + text[..from].matches('\n').count();
+        out.push(Block::Para(self.inlines(&text[from..], line)));
         for &k in rest {
-            self.block(k, &mut out);
+            self.block(k, out);
         }
-        (out, attr)
     }
 
     fn list(&self, n: usize, data: &block::ListData) -> Block {

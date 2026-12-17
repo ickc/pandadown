@@ -57,6 +57,7 @@ NAMES = {
     "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
     "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
+    "63": "DEVIATIONS 63: a note inside a note counts for no citation's note number",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -465,6 +466,23 @@ def link_numbers(state):
     if not same(without_note_numbers(a), without_note_numbers(b)):
         return None
     return ["58"], None
+
+
+def notes_in_notes(state):
+    """63: pandoc's markdown counts an inline note inside a note for the
+    note numbers, and its citations after it as outside notes; pfm counts
+    none there. Where the readings differ only in note numbers, and pfm
+    has a note in a note."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None:
+        return None
+    notes = nodes_where(a["blocks"], lambda y: y.get("t") == "Note")
+    if not any(nodes_where(n["c"], lambda y: y.get("t") == "Note") for n in notes):
+        return None
+    if not same(without_note_numbers(a), without_note_numbers(b)):
+        return None
+    return ["63"], None
 
 
 LIST_LINE = re.compile(r"(?<=\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)", re.M)
@@ -999,6 +1017,7 @@ STEPS = [
     commonmark,
     dialect_switches,
     link_numbers,
+    notes_in_notes,
     shared_syntax,
     base,
 ]

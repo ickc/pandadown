@@ -873,6 +873,24 @@ reads it as pfm does), not an entry:
   Kolen's to overrule (found by `difftest.py`, seed 3).
 - **Examples:** pfm.native_spans:9.
 
+## 63. A note inside a note counts for no citation's note number
+
+- **Formats:** pfm (citations, inline_notes, footnotes).
+- **pandadown:** a note inside a note takes no number: in `a ^[b ^[c]
+  d [@z]] e [@x]`, `@z` is 1 (the outer note's) and `@x` 2.
+- **pandoc:** its markdown counts an inline note inside an inline note
+  (`@x` is 4 there), and after the inner note reads the outer note's
+  citations as if outside any note (`@z` is 3, counted); an inline note
+  inside a note's definition counts for nothing, as pandadown.
+- **Why:** known, accepted (Claude, 2026-12-17, Kolen's to overrule):
+  the AST does not say whether a note was inline or a definition's, so
+  the numbers cannot follow pandoc's two ways after the parse; pandoc's
+  numbers inside a note look like a flag not restored; a note in a note
+  is rare in real text (no file of the private corpus differs by it). Found by
+  `difftest.py`, seed 3, after the specs of #101 and #102 changed its
+  documents.
+- **Examples:** `tests/deviations.rs` (`a_note_inside_a_note_takes_no_number`).
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -880,34 +898,33 @@ random document that pfm and pandoc's markdown read differently into the
 classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
-entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62), and
+entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63), and
 pfm's own extensions. The issues that had classes (#59, #64, #65, #66,
 and `cell-ids`, #78) read as commonmark_x or as pandoc's markdown now.
 What fits none is unexplained, and fails. On seeds 1, 2 and 3 (3,000
-documents each, 2026-12-17, after the last faults; the documents are
-spliced from the specs' inputs, so they changed with the specs): 30, 22
-and 28 differ (a document may be in more than one class):
+documents each, 2026-12-17, before the freeze, after #101 and #102; the
+documents are spliced from the specs' inputs, so they changed with the
+specs): 13, 28 and 32 differ (a document may be in more than one class):
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 13 | 8 | 9 |
-| commonmark_x's AST conventions | 1 | | |
-| alerts | 4 | 7 | 6 |
-| emoji | 3 | 2 | 4 |
-| 6 an HTML block after a line of text | 1 | | |
-| 33 a character of no width in a grid table | 1 | | |
-| 38 raw TeX over a blank line | | 1 | |
-| 46 a title block's inlines and reference definitions | | 1 | |
-| 49 a note reference with no note | | | 2 |
-| 53 no lazy lines after a line block or raw TeX | | 3 | 3 |
-| 58 citations in an inline link's text | 6 | 5 | 4 |
-| 62 emphasis around a native span | 1 | | 3 |
-| unexplained | 1 | 0 | 0 |
+| commonmark_x's dialect | 6 | 10 | 11 |
+| commonmark_x's AST conventions | | | 1 |
+| alerts | 1 | 7 | 9 |
+| emoji | | 1 | |
+| 6 an HTML block after a line of text | | 1 | 1 |
+| 7 a declaration without whitespace | | 1 | |
+| 38 raw TeX over a blank line | 1 | | 1 |
+| 49 a note reference with no note | 1 | | |
+| 50 a `*` or `_` in a citation's brackets | | 1 | |
+| 53 no lazy lines after a line block or raw TeX | 3 | 3 | 2 |
+| 58 citations in an inline link's text | 1 | 6 | 6 |
+| 62 emphasis around a native span | 1 | 2 | 3 |
+| 63 a note inside a note | | | 1 |
+| unexplained | 0 | 0 | 0 |
 
-The one unexplained (seed 1) reads the same on `main` before the last
-faults: a control symbol as an accent's argument followed by an
-unclosed brace (`\b\*{`), raw TeX `\b\*` to pfm and `\b` to pandoc's
-markdown; a later task.
+After the last faults (the documents of then): 30, 22 and 28 differed,
+one unexplained (`\b\*{`, #101, matched since).
 
 `scripts/difftest.py --formats pfm --against commonmark_x` holds pfm
 against pandoc's commonmark_x on random documents of commonmark_x's
@@ -917,10 +934,11 @@ entries above that are commonmark_x's skipped by their patterns, and
 pandoc's `#.` items, which pfm keeps; a note's reference in a note's
 definition, 61; a heading whose text pandoc's markdown writer does not
 write back, where the oracle's identifier is of other text). On seeds 1,
-2 and 3: 0 of 3,000 differ each (2026-12-17, after the last faults).
+2 and 3: 0 of 3,000 differ each (2026-12-17, after the last faults, and
+again before the freeze).
 
-The private corpus (974 files, 2026-12-17, after the last faults):
-477 differ, none unexplained: the AST conventions in 357 (348 nothing
+The private corpus (974 files, 2026-12-17, after the last faults, and
+the same before the freeze): 477 differ, none unexplained: the AST conventions in 357 (348 nothing
 else), commonmark_x's dialect in 124 (97 nothing else), smart_x 14,
 attributes 6, 58 in 2, 62 in 2, 53 1, emoji 1, 25 1.
 

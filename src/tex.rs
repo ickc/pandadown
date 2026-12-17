@@ -402,7 +402,7 @@ impl<'a> Tex<'a> {
     }
 
     /// An argument without braces after whitespace: a command with its
-    /// own arguments, a control symbol (`\\` with the spaces after it),
+    /// own arguments, a control symbol with its own (`control_symbol`),
     /// or one character but TeX's special ones (`#$%&~_^{}`, unless
     /// `special`); or a brace group. Its end.
     fn argument(&mut self, i: usize, special: bool) -> Option<usize> {
@@ -413,15 +413,61 @@ impl<'a> Tex<'a> {
                 let c = self.char_at(j + 1)?;
                 if c.is_alphabetic() {
                     self.command(j)
-                } else if c == '\\' {
-                    Some(self.skip_spaces(j + 2))
                 } else {
-                    Some(j + 1 + c.len_utf8())
+                    self.control_symbol(j, c)
                 }
             }
             '#' | '$' | '%' | '&' | '~' | '_' | '^' | '}' if !special => None,
             '\n' => None,
             c => Some(j + c.len_utf8()),
+        }
+    }
+
+    /// A control symbol at `i` (a backslash and `c`, not a letter) as a
+    /// command's argument without braces, with its own arguments, as
+    /// pandoc's markdown reads it (black box, 2026-12-17): an accent
+    /// (``\' \" \` \^ \~ \= \. \|``) takes an argument as `\b` does, or
+    /// none; `\(` and `\[` take math to `\)` or `\]`; `\\` the whitespace
+    /// and options after it, `\ ` the whitespace; TeX's own (``\- \/ \@
+    /// \$ \# \_ \, \& \% \{ \}``) nothing; any other is read as a command
+    /// pandoc does not know: options, then brace groups right after, and
+    /// a group that does not close fails it. Its end.
+    fn control_symbol(&mut self, i: usize, c: char) -> Option<usize> {
+        let j = i + 1 + c.len_utf8();
+        match c {
+            '\'' | '"' | '`' | '^' | '~' | '=' | '.' | '|' => {
+                if self.depth >= MAX_DEPTH {
+                    return None;
+                }
+                self.depth += 1;
+                let e = self.argument(j, false).unwrap_or(j);
+                self.depth -= 1;
+                Some(e)
+            }
+            '(' | '[' => {
+                let close = if c == '(' { b')' } else { b']' };
+                let mut k = j;
+                loop {
+                    match self.byte(k)? {
+                        b'\\' if self.byte(k + 1) == Some(close) => return Some(k + 2),
+                        b'\\' => k += 1 + self.char_at(k + 1).map_or(0, char::len_utf8),
+                        _ => k += 1,
+                    }
+                }
+            }
+            '\\' => {
+                let k = self.skip_ws(j);
+                Some(self.options(k))
+            }
+            ' ' | '\t' => Some(self.skip_ws(j)),
+            '-' | '/' | '@' | '$' | '#' | '_' | ',' | '&' | '%' | '{' | '}' | '\n' => Some(j),
+            _ => {
+                let mut k = self.options(j);
+                while self.byte(k) == Some(b'{') {
+                    k = self.group(k)?;
+                }
+                Some(k)
+            }
         }
     }
 

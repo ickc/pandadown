@@ -639,11 +639,9 @@ pandoc's markdown does not.
     #97). Added 2026-12-17.
 20. **A table's caption that begins with a line ending** (pfm): `: ` and
     a line ending would end the caption, so the text is trimmed, as a
-    heading's (14). pfm reads one where a caption's first line is
-    attributes alone and its text goes on below (`: {#t}`, then `cap`),
-    and drops the attributes there, where pandoc's markdown ends the
-    caption after them (a reader's difference, found 2026-12-17, not
-    yet matched). Added 2026-12-17 (#98).
+    heading's (14). No reader of pfm's makes one since #102 (a caption
+    ends at attributes that end a line, as pandoc's markdown reads it):
+    such an AST comes from elsewhere. Added 2026-12-17 (#98).
 21. **A table with a head and no body that no pipe table holds** (pfm):
     its grid table's `=` line would be its last, which begins the foot;
     pandoc's writer writes the same. Added 2026-12-17.
@@ -651,6 +649,21 @@ pandoc's markdown does not.
     (`~~a~ ~b~~.`; pfm, commonmark_x): the run `~~` before punctuation
     closes the inner subscript only, as pandoc's commonmark_x reads it
     too, and nothing may come between. Added 2026-12-17.
+23. **An author-in-text citation right before a bracketed one** (pfm):
+    pfm reads `@c[@a]` (or `@c [@a]`, or the two on two lines) as two
+    citations only where `[@a]` is a reference definition's label
+    (DEVIATIONS.md, 28), and the writer writes no reference definitions
+    (links inline); written so, it reads back as one citation with `@a`
+    in `@c`'s brackets, as pandoc's markdown reads it. Found by the
+    random round trip, 2026-12-17.
+24. **A paragraph that is empty or begins with a line ending** (pfm):
+    what commonmark_x (pandoc's too) makes of a line of attributes after
+    a reference definition, alone or before a line of text (the
+    attributes dropped). commonmark_x's writer writes an empty one as
+    `[_]: #` then `{.empty}`, which pandoc's markdown reads as text; pfm's
+    writes nothing for an empty one, and for the other the line ending
+    first, which reading trims, as a heading's (14). Found by the random
+    round trip, 2026-12-17.
 
 ### The writer's fixes (2026-12-17)
 
@@ -754,8 +767,8 @@ found once the specs they added had changed its documents:
   - a caption whose text begins with a line ending is trimmed, as a
     heading's (the closed list, 20). pfm makes one from `: {#t}` and the
     text on the next line, where it drops the attributes and pandoc's
-    markdown ends the caption after them: a reader's difference, left
-    for later;
+    markdown ends the caption after them: a reader's difference, matched
+    since (#102, "Before the freeze" below);
   - a grid table whose borders inside a spanning cell trace a cell of
     their own: the reader drops a cell where an earlier one (by its top
     left corner) already is, as pandoc does, so a row has no more cells
@@ -790,6 +803,71 @@ documents change with the spec inputs):
 | random pfm round trip | 125 fail: 68 example references (cannot 2), 53 #97, 1 cannot 7, 3 #98 | 60 fail: 56 example references and 1 example list's numbers (cannot 2), 1 each of cannot 20, 21 and 22; none unexplained |
 | `check_writer.py`, spec inputs | 418 of 447 | 422 of 451: 19 that pandoc's markdown reads otherwise as input already (18) or DEVIATIONS.md 58 (1), 9 tables' widths (cannot 3), 1 example list (cannot 2) |
 | `check_writer.py --real` | 974 of 996 | 974 of 996 |
+
+### Before the freeze (2026-12-17)
+
+The last four issues before pfm 1.0, and what the checks of "Done when"
+found on the documents their specs changed:
+
+- **#101, a control symbol as a command's argument** (black box): pandoc's
+  markdown gives a control symbol taken as an argument without braces
+  arguments of its own. An accent (`\'`, `\"`, `` \` ``, `\^`, `\~`,
+  `\=`, `\.`, and `\|`) takes one as `\b` does, or none; `\(` and `\[`
+  take math to `\)` or `\]`; `\\` the whitespace and options after it,
+  `\ ` the whitespace; TeX's own symbols (`\-`, `\/`, `\@`, `\$`, `\#`,
+  `\_`, `\,`, `\&`, `\%`, `\{`, `\}`) none; any other is read as a command
+  pandoc does not know (options, then brace groups right after), and a
+  group that does not close fails it, and with it the command it is the
+  argument of (`\b\*{` is `\b`, then text). pfm does the same
+  (`tex::control_symbol`), its scans within the raw TeX budget, an
+  accent's nesting bounded as a command's; spec examples in `raw_tex.md`,
+  two linear-time cases.
+- **#102, a caption's attributes alone on its first line, `:` alone**:
+  pandoc's markdown ends a caption at attributes that end one of its
+  lines (`: {#t}` then text; `: cap {#t}` then text): the caption has
+  them and the lines after are a paragraph after the table; before a
+  table, such a caption is none (the paragraph is text). pfm does the
+  same when converting (`convert::caption_end`; the paragraph's spans
+  too). A `:` alone with text on the next line is a caption of that text
+  (a paragraph, not table_captions_x's container); pfm then reads the
+  next line as CommonMark does, so a heading or a list there is a block
+  (commonmark_x's dialect), where pandoc's markdown reads it as the
+  caption's text.
+- **#103**: `tests/cli.rs` takes a broken pipe, writing to a command that
+  refused its options before reading, as no failure.
+- **#104**: `native_divs.md`'s HTML as pandoc 3.14 writes it (a blank line
+  in a div's tags), and `gen_expected.py --check`: both generations made
+  and compared with the files, nothing written; it fails if either would
+  change a file.
+- Found by `difftest.py`, seed 3, on the new documents: a note inside a
+  note counts for no citation's note number in pfm, where pandoc's
+  markdown counts an inline one and then reads the outer note's
+  citations as outside notes. Known, accepted (DEVIATIONS.md, 63): the AST
+  does not say which notes were inline.
+- Found by the random round trip on the new documents, all older than
+  this work, fixed in the writer: an empty task item with a list after
+  it keeps its box as `[ ]` (`☐` was a paragraph's text, which the list's
+  marker joined or underlined); a definition list right before a table
+  marks its definitions `~` (a `:` one could be the table's caption, #96);
+  an author-in-text citation's key is braced (`@{y}`) before a native
+  span, whose `<span` went on with the key; raw TeX and raw code spans
+  over lines take the retry that indents raw HTML's later lines (a line
+  of `` ``` `` began a fence). Two more are in the closed list (23, 24).
+
+Measured, all at once ("Done when" of the finalisation; the documents
+change with the spec inputs):
+
+| check | result |
+|---|---|
+| `tests/pfm_vs_commonmark.txt` | 2 cases, both named (pandoc's identifiers) |
+| `gen_expected.py --check` | 0 files differ: every pfm spec example is pandoc's output or a marked deviation |
+| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 13, 28 and 32 differ, 0 unexplained (DEVIATIONS.md, "Random and real documents") |
+| `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained |
+| random pfm round trip, 20,000 | 51 fail (60 before): 48 example references and 1 example list's number (cannot 2), 1 cannot 23, 1 cannot 24; none unexplained |
+| `check_writer.py`, spec inputs | 429 of 458 (the 29 as before: 18 read otherwise as input, 1 DEVIATIONS.md 58, 9 widths, 1 example list) |
+| `check_writer.py --real` | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
+| "The writer's style" | each of its 11 rows has a section of pinned examples in `style.md` (tables also in `tables.md`) |
 
 ## Extensions
 

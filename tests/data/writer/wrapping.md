@@ -28,18 +28,18 @@ A paragraph long enough to be filled: its words run on past the
 seventy-two columns of the default, so the line is broken at the last
 space that fits.
 
-- An item, whose lines are filled up to the columns less the item’s
+- An item, whose lines are filled up to the columns less the item's
   indentation, two spaces.
 
-> A block quote, filled up to the columns less the quote’s marker, two
+> A block quote, filled up to the columns less the quote's marker, two
 > characters.
 
 # Headings are not filled
 
-A note’s first line is three columns shorter, for the `[^1]: ` before
+A note's first line is three columns shorter, for the `[^1]: ` before
 it.[^1]
 
-[^1]: The note’s text, long enough to be filled at its first line and
+[^1]: The note's text, long enough to be filled at its first line and
     then at four spaces of indentation.
 ````````````````````````````````
 

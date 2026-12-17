@@ -9,6 +9,5 @@ pfm.grid_tables:5:ast
 pfm.grid_tables:6:ast
 pfm.grid_tables:7:ast
 pfm.grid_tables:8:ast
-pfm.mmd_header_identifiers:4:ast  # the writer: with mmd_header_identifiers, text that ends in `[...]` is not escaped, and a heading with no text but an identifier is written `# {#id}`, which reads as no identifier
 pfm.implicit_figures:5:ast  # an inline note is written as a note definition, where an image alone is a figure (pandoc's own writer does the same)
 pfm.inline_notes:15:ast  # a note reference inside a note is an empty `Str` (as commonmark_x reads it), which no text writes

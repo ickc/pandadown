@@ -42,8 +42,6 @@ something (`x` or a space as a task box, `@` a citation, `^` a note):
 \[a](b) \[a][b] \[a]\{b}
 . pfm commonmark_x
 \[a](b) \[a][b] \[a]{b}
-. gfm commonmark
-\[a](b) \[a][b] \[a]\{b}
 ````````````````````````````````
 
 `]` is escaped inside brackets (a link's text), and nowhere else:
@@ -171,14 +169,13 @@ a
 `{` is escaped where attributes could start: at a line's start, after a
 space, or after code, a link, an image, a span or attributes; with
 commonmark_x's `attributes` (pfm's too), after anything, unless what the
-braces hold in the text reads as no attributes (`{b}`):
+braces hold in the text reads as no attributes (`{b}`); never in gfm and
+commonmark, which read attributes nowhere:
 
-```````````````````````````````` example issue=68
+```````````````````````````````` example
 a {b} c{d} `e`\{f} [g](/h)\{i}
 . pfm commonmark_x
 a {b} c{d} `e`{f} [g](/h){i}
-. gfm commonmark
-a \{b} c{d} `e`\{f} [g](/h)\{i}
 ````````````````````````````````
 
 ### Entities
@@ -228,18 +225,33 @@ A `-` before `@` likewise (an author-suppressed citation):
 
 With smart, quotes, two hyphens and three dots are escaped:
 
-```````````````````````````````` example issue=71
+```````````````````````````````` example
 \"q\" and \'r\' and \-\- and \.\.\. and it's
 . pfm commonmark_x
-\"q\" and \'r\' and \-\- and \.\.. and it’s
+\"q\" and \'r\' and \-\- and \.\.. and it's
 . gfm commonmark
 "q" and 'r' and -- and ... and it's
+````````````````````````````````
+
+What smart made is written as the ASCII that reads back as it, as
+pandoc's writers write it: an apostrophe between letters `'` (not inside
+a single quotation, which it could close), dashes `--` and `---`, an
+ellipsis `...`, where nothing next to them would join them (a hyphen, a
+dot, a citation's `@`) and not at a line's start (a list's marker, a rule,
+a setext heading's line); else the character itself (#71):
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+it's 1--2 -- a --- b ... c 'it's' a.... ---x a-–-b
+–
+. pfm commonmark_x
+it's 1--2 -- a --- b ... c 'it’s' a…. ---x a-–-b
+–
 ````````````````````````````````
 
 No abbreviation's `.` is escaped: smart in pfm, as in commonmark_x,
 adds no no-break space after one (2026-12-16):
 
-```````````````````````````````` example issue=69
+```````````````````````````````` example
 e.g. text and Mr. Smith
 . pfm commonmark_x
 e.g. text and Mr. Smith
@@ -340,7 +352,7 @@ A backslash before a space is a backslash in pfm, as in CommonMark
 (2026-12-16), but pandoc's markdown (and pfm with all_symbols_escapable)
 reads a no-break space there, so pfm escapes it, and nothing else:
 
-```````````````````````````````` example issue=70
+```````````````````````````````` example
 a \\ b and C:\\dir
 . pfm
 a \\ b and C:\\dir
@@ -355,8 +367,6 @@ a \ b and C:\dir
 ```````````````````````````````` example
 a,b;c?d%e/f !g 'h' "i" a's
 . pfm commonmark_x
-a,b;c?d%e/f !g 'h' "i" a’s
-. gfm commonmark
 a,b;c?d%e/f !g 'h' "i" a's
 ````````````````````````````````
 

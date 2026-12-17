@@ -8,7 +8,7 @@ make. The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
 
 Plain YAML, keys in the AST's order (sorted, as pandoc's):
 
-```````````````````````````````` example flavours=pfm,commonmark_x issue=72
+```````````````````````````````` example flavours=pfm,commonmark_x
 ---
 title: A sample
 author: [A, B]
@@ -28,8 +28,6 @@ author:
   - B
 title: A sample
 ---
-
-
 ````````````````````````````````
 
 Double-quoted only where YAML would read the text as something else: an

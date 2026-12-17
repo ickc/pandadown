@@ -546,7 +546,8 @@ pinned examples' diff (Kolen, 2026-12-16).
 
 The closed list: an AST below is written as near as the format allows,
 and reads back otherwise. Each has its example in `tests/data/writer/`
-(in `cannot.md`, numbered as here, but for 16 in `tables.md`): input,
+(in `cannot.md`, numbered as here, but for 16 in `tables.md` and 17 in
+`pfm.md`): input,
 text written, what reads back;
 "pandoc only" marks those that pandadown reads back as they were, and
 pandoc's markdown does not.
@@ -607,6 +608,13 @@ pandoc's markdown does not.
     flavours"): written as HTML, which reads back as a raw HTML block
     (pandoc's writer does the same); without raw_html, as a flattened
     pipe table, or its text.
+17. **A heading with no text but attributes** (pfm; pandoc only): pfm
+    reads `# {#id}` as commonmark_x does, as no attributes, so the writer
+    puts them on a line before the heading (`{#id}`, then `#`), which
+    pandoc's markdown reads as a paragraph. Nothing reads the same in
+    both (with mmd_header_identifiers, `# [id]` does, and is written).
+    Added 2026-12-17 (the writer's fixes, #95): before, `# {#id}` was
+    written, which pfm did not read back.
 
 ## Extensions
 

@@ -108,6 +108,8 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         note_cache: std::collections::HashMap::new(),
         omit_ids: generated_identifiers(doc, ext),
         in_meta: false,
+        single_quotes: 0,
+        link_depth: 0,
     };
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
@@ -154,6 +156,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     }
     out.push_str(&body);
     w.notes_written = w.notes.len();
+    let notes_none = w.notes.is_empty();
     let mut open_at_end =
         (w.notes.is_empty() || last.is_some()) && ends_with_open_html(&doc.blocks);
     if !w.notes.is_empty() {
@@ -175,6 +178,9 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
             if fenced {
                 out.push_str(&format!("[^{}]:\n", i + 1));
                 out.push_str(&indent(n, "    ", true));
+            } else if n.is_empty() {
+                // (an empty note: no space at the line's end)
+                out.push_str(&format!("[^{}]:", i + 1));
             } else {
                 out.push_str(&format!("[^{}]: ", i + 1));
                 out.push_str(&indent(n, "    ", false));
@@ -188,8 +194,14 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     // an HTML block left open at the end keeps the empty last line that a
     // final line ending makes: then that line ending is the block's own
     // (in the last note too, whose text then ends with it)
-    if !out.is_empty() && !open_at_end {
-        out.push('\n');
+    // (written in a fence, it has no such line: the text ends as any)
+    if !out.is_empty() && !(open_at_end && out.ends_with('\n')) {
+        // metadata alone: its block's `---` line is the text's last
+        if body.is_empty() && notes_none && last.is_none() && out.ends_with("---\n\n") {
+            out.pop();
+        } else {
+            out.push('\n');
+        }
     }
     out
 }
@@ -340,6 +352,11 @@ struct Writer {
     omit_ids: std::collections::HashSet<String>,
     /// writing the metadata
     in_meta: bool,
+    /// how many single quotations the text is in (an apostrophe written
+    /// `'` could close one)
+    single_quotes: usize,
+    /// how many links the text is in
+    link_depth: usize,
 }
 
 /// How pandoc's markdown reads an HTML tag, as its output shows.
@@ -375,6 +392,10 @@ fn pandoc_tag(text: &str) -> Option<PandocTag> {
         None
     }
 }
+
+/// What smart makes of `'`, `--`, `---` and `...` (an apostrophe, an en
+/// dash, an em dash, an ellipsis).
+const SMART_CHARS: [char; 4] = ['\u{2019}', '\u{2013}', '\u{2014}', '\u{2026}'];
 
 /// How many emphases a paragraph may have for `Strategy::Mask` to try
 /// every choice of delimiters.
@@ -611,9 +632,15 @@ impl Writer {
 
     /// Does raw TeX, in a paragraph, read back as itself (and a space
     /// after it as a space: a command's name takes the spaces after it)?
-    fn raw_tex_inline_reads_back(&self, text: &str, space: bool) -> bool {
+    /// A letter after it (`letter`) is tried as it is: a command's name
+    /// would take it.
+    fn raw_tex_inline_reads_back(&self, text: &str, space: bool, letter: Option<char>) -> bool {
+        let follow = match letter {
+            Some(c) if !space => c,
+            _ => '!',
+        };
         let doc = crate::parse_with(
-            &format!("x{text}{}!", if space { " " } else { "" }),
+            &format!("x{text}{}{follow}", if space { " " } else { "" }),
             &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
         );
         matches!(doc.blocks.as_slice(), [Block::Para(xs)]
@@ -1153,9 +1180,32 @@ impl Writer {
             return written;
         }
         let hashes = "#".repeat(h.level.clamp(1, 6) as usize);
-        if text.is_empty() && !attrs.is_empty() && !self.ext.is_pfm() {
-            // (attributes after no text are none, in commonmark_x: on a
-            // line of their own before the heading)
+        let mmd = self.ext.has(Extension::MmdHeaderIdentifiers);
+        // with mmd_header_identifiers, text that ends in `[...]` would
+        // end in a label: escaped generously (`\[a\]`)
+        if mmd && !text.is_empty() && !self.force_generous && !text.contains('\n') {
+            let written = format!("{hashes} {text}{attrs}");
+            if text.ends_with(']') && !self.heading_reads_back(&written, h) {
+                self.force_generous = true;
+                text = self.block_inlines(&h.content);
+                self.force_generous = false;
+            }
+        }
+        if text.is_empty() && !attrs.is_empty() {
+            // (with mmd_header_identifiers, an identifier alone as the
+            // label, which pandoc's markdown reads too)
+            if mmd && h.attr.classes.is_empty() && h.attr.attributes.is_empty() {
+                let label = format!("{hashes} [{}]", h.attr.identifier);
+                let doc = crate::parse_with(
+                    &label,
+                    &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
+                );
+                if matches!(doc.blocks.as_slice(), [Block::Header(x)] if **x == *h) {
+                    return label;
+                }
+            }
+            // (attributes after no text are none, in commonmark_x and pfm:
+            // on a line of their own before the heading)
             format!("{}\n{hashes}", attrs.trim_start())
         } else if text.is_empty() {
             format!("{hashes}{attrs}")
@@ -2324,7 +2374,10 @@ impl Writer {
                     '"'
                 };
                 out.push(c);
+                let single = usize::from(c == '\'');
+                self.single_quotes += single;
                 out.push_str(&self.inline_seq(&q.content));
+                self.single_quotes -= single;
                 out.push(c);
             }
             Inline::Cite(c) if self.ext.has(Extension::Citations) => self.cite(c, out),
@@ -2365,7 +2418,14 @@ impl Writer {
                     && self.ext.has(Extension::RawTex)
                     && (!r.text.starts_with("\\begin")
                         || crate::html::mathjax_environment(&r.text))
-                    && self.raw_tex_inline_reads_back(&r.text, matches!(next, Some(Inline::Space)));
+                    && self.raw_tex_inline_reads_back(
+                        &r.text,
+                        matches!(next, Some(Inline::Space)),
+                        match next {
+                            Some(Inline::Str(t)) => t.chars().next().filter(|c| c.is_alphabetic()),
+                            _ => None,
+                        },
+                    );
                 // (pfm: pandoc's markdown reads from `<script>` to its end
                 // tag as one piece of raw HTML; in a code span, the tag
                 // alone)
@@ -2451,7 +2511,10 @@ impl Writer {
                     unreachable!()
                 };
                 out.push_str("^[");
+                // (the notes in it are in a note: inline too)
+                self.note_depth += 1;
                 out.push_str(&self.inline_seq(xs));
+                self.note_depth -= 1;
                 out.push(']');
             }
             Inline::Note(bs) => {
@@ -2528,6 +2591,25 @@ impl Writer {
             }
             _ => None,
         };
+        // in a link's text, a bare URI that autolink_bare_uris reads as
+        // this link (commonmark_x's reading: the link in the link); `<...>`
+        // would be another kind of link there
+        if self.link_depth > 0
+            && self.ext.has(Extension::AutolinkBareUris)
+            && attr_is_empty(&l.attr)
+            && l.target.title.is_empty()
+        {
+            if let [Inline::Str(s)] = l.content.as_slice() {
+                let url = &l.target.url;
+                if *s == *url
+                    || url.strip_prefix("http://") == Some(s.as_str()) && s.starts_with("www.")
+                    || url.strip_prefix("mailto:") == Some(s.as_str())
+                {
+                    out.push_str(s);
+                    return;
+                }
+            }
+        }
         if let Some(text) = text.filter(|_| {
             attr_is_empty(&l.attr) && l.target.title.is_empty() && is_autolink_url(&l.target.url)
         }) {
@@ -2567,7 +2649,10 @@ impl Writer {
             }
         }
         out.push('[');
-        out.push_str(&self.inline_seq(&l.content));
+        self.link_depth += 1;
+        let text = self.inline_seq(&l.content);
+        self.link_depth -= 1;
+        out.push_str(&text);
         out.push_str("](");
         out.push_str(&destination(&l.target.url));
         if !l.target.title.is_empty() {
@@ -2661,6 +2746,7 @@ impl Writer {
         if !(after_math && s.starts_with(|c: char| c.is_ascii_digit()))
             && s.bytes().all(|b| b.is_ascii_alphanumeric() || b >= 0x80)
             && (s.is_ascii() || !s.chars().any(crate::scan::is_unicode_space))
+            && !(self.ext.has(Extension::Smart) && s.contains(SMART_CHARS))
         {
             out.push_str(s);
             return;
@@ -2699,6 +2785,13 @@ impl Writer {
                 out.push_str(&format!("&#x{:X};", c as u32));
                 continue;
             }
+            // with smart, its characters as the ASCII that reads back as them
+            if self.ext.has(Extension::Smart) && !self.generous && SMART_CHARS.contains(&c) {
+                if let Some(a) = self.smart_ascii(c, out, next) {
+                    out.push_str(a);
+                    continue;
+                }
+            }
             let escape = if self.generous {
                 c.is_ascii_punctuation()
                     && (!matches!(c, ',' | ';' | '?' | '%' | '/') || (c == ';' && self.in_cite))
@@ -2709,6 +2802,33 @@ impl Writer {
                 out.push('\\');
             }
             out.push(c);
+        }
+    }
+
+    /// With smart: the ASCII that reads back as `c` (an apostrophe, a dash,
+    /// an ellipsis) written after `out` and before `next`, where nothing
+    /// around it would join it or read it otherwise; else `None` (the
+    /// character itself is written). pandoc's writers write the ASCII too.
+    fn smart_ascii(&self, c: char, out: &str, next: Option<char>) -> Option<&'static str> {
+        let prev = out.chars().next_back();
+        let line = out.rsplit('\n').next().unwrap_or("");
+        // (a dash at a line's start could be a list's marker, a rule or a
+        // setext heading's line)
+        let line_start = line.chars().all(|x| x == ' ') && (!out.is_empty() || self.inline_depth <= 1);
+        let alnum = |x: Option<char>| x.is_some_and(char::is_alphanumeric);
+        match c {
+            // (between letters an apostrophe opens nothing, but could close
+            // a single quotation it is in)
+            '\u{2019}' if alnum(prev) && alnum(next) && self.single_quotes == 0 => Some("'"),
+            '\u{2013}' | '\u{2014}'
+                if !line_start
+                    && prev != Some('-')
+                    && next.is_some_and(|n| !matches!(n, '-' | '@' | '\u{2013}' | '\u{2014}')) =>
+            {
+                Some(if c == '\u{2013}' { "--" } else { "---" })
+            }
+            '\u{2026}' if prev != Some('.') && next.is_some_and(|n| n != '.') => Some("..."),
+            _ => None,
         }
     }
 
@@ -2813,6 +2933,19 @@ impl Writer {
             // commonmark_x's `attributes`, after anything, unless the
             // braces in this text are plainly not attributes
             '{' if has(Extension::Attributes) => !braces_are_text(rest),
+            // (gfm and commonmark read attributes nowhere)
+            '{' if ![
+                Extension::HeaderAttributes,
+                Extension::InlineCodeAttributes,
+                Extension::LinkAttributes,
+                Extension::BracketedSpans,
+                Extension::RawAttribute,
+            ]
+            .into_iter()
+            .any(has) =>
+            {
+                false
+            }
             '{' => prev.is_none_or(|p| p.is_whitespace() || "`])}".contains(p)),
             '*' => !spaced,
             '_' => !spaced && !(alnum(prev) && alnum(next)),

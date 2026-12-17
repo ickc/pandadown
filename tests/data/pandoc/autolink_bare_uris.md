@@ -111,6 +111,14 @@ www.a.b and (www.a.b/c(d)) and www.a.b/c?x=1. and www.a and Awww.a.b
 ]
 ````````````````````````````````
 
+In the text of a link, a bare URI or email address is a link too, as commonmark_x reads it: a link in a link, which HTML writes as a span (#89):
+
+```````````````````````````````` example
+[http://a.b](/u) and [www.a.b](/u) and [x d@e.f](/u)
+.
+<p><a href="/u"><span>http://a.b</span></a> and <a href="/u"><span>www.a.b</span></a> and <a href="/u">x <span>d@e.f</span></a></p>
+````````````````````````````````
+
 Where a link cannot be, there is none: in a code span, in code blocks, and in an image's description, which holds the text. In emphasis, a block quote and a list a bare link is read as anywhere, and a link ends before the closing `*`, `_` or `~~`:
 
 ```````````````````````````````` example

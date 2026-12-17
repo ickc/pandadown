@@ -952,39 +952,41 @@ classes of `scripts/diffclass.py`, each checked (DESIGN.md,
 "Validation"): pfm's base (commonmark_x's dialect, its AST conventions,
 its extensions by name: "pfm against pandoc's markdown" above), the
 entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63,
-64), and pfm's own extensions. The issues that had classes (#59, #64,
+64, 66), and pfm's own extensions. The issues that had classes (#59, #64,
 #65, #66, and `cell-ids`, #78) read as commonmark_x or as pandoc's
 markdown now. What fits none is unexplained, and fails. On seeds 1, 2
-and 3 (3,000 documents each, 2026-12-17, after example lists were made
-to round-trip; the documents are spliced from the specs' inputs, so they
-changed with the specs): 17, 31 and 33 differ (a document may be in more
-than one class):
+and 3 (3,000 documents each, 2026-12-17, after #108 and #109; the
+documents are spliced from the specs' inputs, so they changed with the
+specs): 31, 26 and 38 differ (a document may be in more than one class):
 
 | class | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| commonmark_x's dialect | 6 | 11 | 17 |
-| commonmark_x's AST conventions | | 1 | |
-| alerts | 2 | 5 | 5 |
-| emoji | 3 | | 4 |
-| 6 an HTML block after a line of text | 1 | 2 | |
+| commonmark_x's dialect | 16 | 9 | 13 |
+| alerts | 3 | 5 | 7 |
+| emoji | 3 | 3 | 4 |
+| 6 an HTML block after a line of text | 1 | | 1 |
 | 7 a declaration without whitespace | | 1 | |
-| 25 simple and multiline tables | | 1 | |
 | 33 a character of no width in a grid table | | 1 | 1 |
-| 38 raw TeX over a blank line | 1 | 2 | |
-| 49 a note reference with no note | 1 | | 2 |
-| 53 no lazy lines after a line block or raw TeX | 1 | | 1 |
-| 58 citations in an inline link's text | 2 | 4 | 2 |
-| 62 emphasis around a native span | 1 | 1 | 4 |
-| 63 a note inside a note | | | 1 |
-| 64 a reference to a later example | 1 | 4 | 1 |
-| unexplained | 0 | 1 | 0 |
+| 38 raw TeX over a blank line | 1 | | |
+| 46 a title block's inlines see no reference definitions | 1 | | 1 |
+| 49 a note reference with no note | | | 1 |
+| 53 no lazy lines after a line block or raw TeX | | 1 | |
+| 58 citations in an inline link's text | 5 | 4 | 6 |
+| 62 emphasis around a native span | | 1 | 1 |
+| 63 a note inside a note | 1 | | |
+| 64 a reference to a later example | 2 | 2 | 4 |
+| unexplained | 1 | 1 | 0 |
 
-The one unexplained, older than this work (`main`'s build reads it so
-too): a pipe table's caption in a list item, followed by a line that
-ends in a raw attribute, is the caption's text in pfm, and pandoc's
-markdown gives the table no caption (DESIGN.md, "Example lists
-round-trip"). Before the freeze (the documents of then): 13, 28 and 32
-differed, none unexplained.
+The two unexplained are one difference, older than this work: a line
+indented four spaces under an example item whose marker is five columns
+wide or more (`(@a) x`, a blank line, `    y`) is the item's in pandoc's
+markdown, and an indented code block (or a lazy line) in pfm (#110).
+The caption of seed 2 before (a caption last in a list item, before the
+next item) is 66 now.
+
+After example lists were made to round-trip (the documents of then):
+17, 31 and 33 differed, one unexplained (that caption). Before the
+freeze: 13, 28 and 32, none unexplained.
 
 After the last faults (the documents of then): 30, 22 and 28 differed,
 one unexplained (`\b\*{`, #101, matched since).

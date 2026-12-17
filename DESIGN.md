@@ -877,11 +877,11 @@ change with the spec inputs):
 |---|---|
 | `tests/pfm_vs_commonmark.txt` | 2 cases, both named (pandoc's identifiers) |
 | `gen_expected.py --check` | 0 files differ: every pfm spec example is pandoc's output or a marked deviation |
-| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 13, 28 and 32 differ, 0 unexplained (DEVIATIONS.md, "Random and real documents") |
+| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 13, 28 and 32 differ, 0 unexplained (DEVIATIONS.md, "Random and real documents"); after #108 and #109 ("The older faults"), 31, 26 and 38, unexplained 1, 1 and 0: one difference, #110 |
 | `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ |
 | the private corpus, classified | 477 of 974 differ, 0 unexplained |
-| random pfm round trip, 20,000 | 51 fail (60 before): 48 example references and 1 example list's number (cannot 2), 1 cannot 23, 1 cannot 24; none unexplained |
-| `check_writer.py`, spec inputs | 429 of 458 (the 29 as before: 18 read otherwise as input, 1 DEVIATIONS.md 58, 9 widths, 1 example list) |
+| random pfm round trip, 20,000 | 51 fail (60 before): 48 example references and 1 example list's number (cannot 2), 1 cannot 23, 1 cannot 24; none unexplained; after #108 and #109, 3 fail, all cannot 24 |
+| `check_writer.py`, spec inputs | 429 of 458 (the 29 as before: 18 read otherwise as input, 1 DEVIATIONS.md 58, 9 widths, 1 example list); after #108 and #109, 435 of 464 (19 read otherwise as input, 66's example among them; 1 DEVIATIONS.md 58; 9 widths) |
 | `check_writer.py --real` | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
 | "The writer's style" | each of its 11 rows has a section of pinned examples in `style.md` (tables also in `tables.md`) |
 
@@ -944,7 +944,7 @@ written again the same. Pinned examples in `pfm.md` ("Example lists")
 and `cannot.md` (2, withdrawn); spec examples in `example_lists.md`;
 three linear-time cases (`linear_time_writer_style`).
 
-**Found on the way, older, not fixed here** (for a later task):
+**Found on the way, older, not fixed here** (fixed since, or entry 66: "The older faults" below):
 
 - pandoc's markdown reads `-@a` with a label from later as the number
   (the `-` dropped), and `x@a` (after a word) as `x` and the number;
@@ -969,6 +969,72 @@ Measured:
 | `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ | 0 differ |
 | the private corpus, classified | 477 of 974 differ, 0 unexplained | the same |
 | `check_writer.py --real` | 974 of 996 | 974 of 996 (all 996 in pfm; the 22 read otherwise as input) |
+
+### The older faults (2026-12-17)
+
+The two issues that "Example lists round-trip" filed, before the freeze.
+
+**#108, the writer's five round-trip faults** (each pinned in the
+writer's spec, `pfm.md`, "Neighbours", and `tables.md`):
+
+- Raw TeX whose arguments would take what comes after it (a note's
+  reference `[^1]`, a link's text, on the next line too: `\foo` then
+  `[^1]` is `\foo[^1] ` to pandoc's markdown and pfm): a block with raw
+  TeX is read back, as before only where the raw TeX was first; where
+  it does not read back, the raw TeX first in it goes in a raw code span,
+  and then all of it (`tex_code`). A constant number of tries more, and
+  only for blocks with raw TeX that failed.
+- In a block quote, raw TeX over lines first in a paragraph (a lazy
+  line's options, `> \foo` then `[a][b] c`) goes in a raw code span at
+  once: the block's text is read back alone, where its lines go on, but
+  in the quote the next line's `>` ends a raw TeX block's arguments, so
+  the first line would be a raw TeX block. The reader's side (pfm reads
+  `> \foo` then `> [a]` as a block and a paragraph, pandoc's markdown as
+  one raw TeX block) is older and rare; left.
+- An empty task item's box: written `[ ]` (not `☐`) before raw TeX
+  (which would go on the box's line) and, in a loose list, before any
+  block but a paragraph (`☐` alone would be a `Para` there).
+- A grid table with no body rows (pandoc reads a line of `=` right
+  before the bottom border as an empty body and a foot of one empty row):
+  the line of `=` before the foot is the empty body's, so its attributes
+  are written there, not the foot's.
+
+Found by the random round trip on the new documents: a paragraph that
+begins `table:` next to a table read back as its caption; a `:` after
+`Table` or `table` first on a line is escaped now.
+
+**#109, the reader** (spec examples in `example_lists.md` and
+`table_captions.md`):
+
+- `-@a` and `x@a` with an example labelled `a`: as pandoc's markdown
+  reads them (black box): where no citation can be (after a word, after
+  emphasis), the number, its label from before or later; `-@a` after
+  its label `-` and the number, before it the number alone (pandoc reads
+  a citation first and drops its `-`). Two small functions in
+  `inline.rs`, each a lookup.
+- A table's caption last in a list item, right before the next item:
+  pandoc's markdown reads a paragraph there (but where the caption ends
+  in attributes, before a blank line, a nested item, the document's,
+  a div's or a note's end), pfm the caption. Kept (Claude's call under
+  the reading rule, Kolen's to overrule): DEVIATIONS.md, 66, a class of
+  `diffclass.py`. (The issue's raw attribute was a lazy line of the
+  caption; the next item is what matters.)
+
+Found by `difftest.py` on the new documents, older, filed as #110: a line
+indented four spaces under an example item whose marker is five columns
+wide or more is the item's in pandoc's markdown, a code block or a lazy
+line in pfm.
+
+Measured:
+
+| check | before | after |
+|---|---|---|
+| random pfm round trip, 20,000 | 7 fail: raw TeX before a note's reference 2, an empty task box 2, raw TeX in a quote's lazy line 1, a task box before raw TeX 1, a foot's attributes 1 | the same documents: none fail; the documents of the new specs: 3 fail, all cannot 24 |
+| `difftest.py` pfm `--neutral --classify`, seeds 1 to 3 × 3,000 | 17, 31, 33 differ; unexplained 0, 1 (the caption), 0 | 31, 26, 38 differ; unexplained 1, 1, 0 (both #110) |
+| `difftest.py --against commonmark_x`, seeds 1 to 3 × 3,000 | 0 differ | 0 differ |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained | the same |
+| `check_writer.py`, spec inputs | 434 of 462 | 435 of 464: 20 pandoc's markdown reads otherwise (19 as input, 66's example new among them; 1 DEVIATIONS.md 58), 9 tables' widths (cannot 3) |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 |
 
 ## Extensions
 

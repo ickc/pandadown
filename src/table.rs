@@ -380,6 +380,11 @@ impl Src<'_> {
         let lines: Vec<&str> = content.lines().collect();
         let x = self.ext.has(Extension::GridTablesX);
         let (g, _) = crate::grid::parse_located(&lines, x)?;
+        // (a cell the reader dropped would be lost when the table is
+        // written back)
+        if g.dropped {
+            return None;
+        }
         let at = g.at.as_ref()?;
         let mut starts = Vec::with_capacity(lines.len());
         let mut o = 0;

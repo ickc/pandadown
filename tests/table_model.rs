@@ -882,3 +882,17 @@ fn writer_and_model_agree() {
     );
     assert!(bad.is_empty(), "{}", bad[..bad.len().min(5)].join("\n\n"));
 }
+
+/// A grid table whose borders trace a cell where an earlier one already
+/// is: the reader drops that cell, as pandoc does, so its text is in no
+/// cell; the model, which writes the table back, leaves the table alone
+/// (an edit would lose the text).
+#[test]
+fn a_grid_table_with_a_dropped_cell_is_not_modelled() {
+    let crooked = "+---+---+---+\n| a | b | c 中\n+-------+---+\n| d |中e | f||\n+---+---+---+\n";
+    let ext = Extensions::from_format("pfm").unwrap();
+    assert!(table::tables(crooked, &Options::new(ext)).is_empty());
+    // a well-formed one is
+    let fine = "+---+---+\n| a | b |\n+---+---+\n";
+    assert_eq!(table::tables(fine, &Options::new(ext)).len(), 1);
+}

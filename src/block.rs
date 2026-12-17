@@ -1073,14 +1073,33 @@ impl<'a> Parser<'a> {
         }
         let mut pos = if known { at } else { 0 };
         let mut last = pos;
-        while c.as_bytes().get(pos) == Some(&b'[') {
-            match parse_reference(&c[pos..], self.ext) {
-                Some((_, _, len, _)) => {
-                    last = pos;
-                    pos += len;
+        let mmd = self.ext.has(Extension::MmdLinkAttributes);
+        loop {
+            if c.as_bytes().get(pos) == Some(&b'[') {
+                match parse_reference(&c[pos..], self.ext) {
+                    Some((_, _, len, _)) => {
+                        // (one whose last line is mmd_link_attributes' pairs
+                        // takes no title after: not read again, so that many
+                        // such lines stay linear)
+                        let def = c[pos..pos + len].trim_end_matches(['\n', '\r']);
+                        let more = def.rfind('\n').is_some_and(|k| pairs_line(&def[k + 1..]));
+                        last = if mmd && more { pos + len } else { pos };
+                        pos += len;
+                        continue;
+                    }
+                    None => break,
                 }
-                None => break,
             }
+            // more pairs after a definition read before (see above)
+            if mmd && pos > 0 && pos == last {
+                let line_end = c[pos..].find('\n').map_or(c.len(), |k| pos + k + 1);
+                if pairs_line(c[pos..line_end].trim_end_matches(['\n', '\r'])) {
+                    pos = line_end;
+                    last = pos;
+                    continue;
+                }
+            }
+            break;
         }
         let rest = &c[pos..];
         let only = pos > 0
@@ -3321,6 +3340,17 @@ fn key_value(s: &str, mut i: usize, first: bool) -> Option<((String, String), us
         }
     };
     Some(((key, s[vs..ve].to_owned()), end))
+}
+
+/// Is `line` only mmd_link_attributes' `key=value` pairs?
+fn pairs_line(line: &str) -> bool {
+    let mut j = 0;
+    let mut any = false;
+    while let Some((_, e)) = key_value(line, j, !any) {
+        any = true;
+        j = e;
+    }
+    any && line[j..].bytes().all(is_space_or_tab)
 }
 
 /// A link reference definition at the start of `s`: (normalized label,

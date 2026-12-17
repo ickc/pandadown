@@ -12,12 +12,17 @@ fn pandadown(args: &[&str], input: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .expect("pandadown runs");
-    child
+    // (a command that refuses its options exits before it reads: the
+    // write may then find the pipe closed, which is no failure)
+    match child
         .stdin
         .take()
         .expect("stdin")
         .write_all(input.as_bytes())
-        .expect("writing stdin");
+    {
+        Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => panic!("writing stdin: {e}"),
+        _ => {}
+    }
     child.wait_with_output().expect("pandadown ends")
 }
 

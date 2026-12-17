@@ -262,23 +262,29 @@ markdown reads too ("What the writer cannot write", 17):
 # [only]
 ````````````````````````````````
 
-With mmd_header_identifiers, text that ends in `[...]` is escaped, so as
-not to be read as a label (#95):
+With mmd_header_identifiers, text that ends in `[...]` is escaped
+generously, so as not to be read as a label, by pfm or pandoc's markdown
+(#95):
 
 ```````````````````````````````` example flavours=pfm+mmd_header_identifiers
 # Head \[id]
 
 # Head [a\]]
+
+# Head [a][b]
 . pfm+mmd_header_identifiers
 # Head \[id\]
 
 # Head {id="a&#92;]"}
+
+# Head \[a\]\[b\]
 ````````````````````````````````
 
-In a tight list's item, a div with attributes right after the text is
-fenced on the next line, and two bullet lists side by side are kept
-apart by their bullets alone: blank lines would make the item loose
-("What the writer cannot write", 18):
+In a tight list's item, a heading, a block quote or a div with
+attributes right after the text is on the next line (the div fenced),
+and two bullet lists side by side are kept apart by their bullets alone:
+blank lines would make the item loose ("What the writer cannot write",
+18):
 
 ```````````````````````````````` example flavours=pfm cannot=18 pandoc
 - a
@@ -288,6 +294,10 @@ apart by their bullets alone: blank lines would make the item loose
 - c
   - d
   * e
+- f
+  # g
+- h
+  > i
 . pfm
 - a
   ::: d
@@ -296,6 +306,10 @@ apart by their bullets alone: blank lines would make the item loose
 - c
   - d
   * e
+- f
+  # g
+- h
+  > i
 ````````````````````````````````
 
 ### Notes

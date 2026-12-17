@@ -616,14 +616,17 @@ pandoc's markdown does not.
     Added 2026-12-17 (the writer's fixes, #95): before, `# {#id}` was
     written, which pfm did not read back.
 18. **In a tight list's item, what pandoc's markdown needs a blank line
-    for** (pfm; pandoc only): a div with attributes right after the
-    item's text is fenced on the next line, and two bullet lists side by
-    side are kept apart by their bullets alone. pfm reads both so, as
-    commonmark_x does; pandoc's markdown reads the fence as text and the
-    bullets as one list. What pandoc's markdown would read (a native
-    div's tags, a reference definition between the lists) needs blank
-    lines, which make the item loose in pfm. Added 2026-12-17 (the
-    writer's fixes): before, the item was written loose.
+    for** (pfm; pandoc only): a heading or a block quote right after
+    the item's text (blank_before_header, blank_before_blockquote), a div
+    with attributes there (fenced on the next line), and two bullet
+    lists side by side (kept apart by their bullets alone). pfm reads
+    them so, as commonmark_x does; pandoc's markdown reads the heading,
+    the quote and the fence as text and the bullets as one list. What
+    pandoc's markdown would read (a blank line, a native div's tags, a
+    reference definition between the lists) makes the item loose in
+    pfm. Added 2026-12-17 (the writer's fixes): the heading and the
+    quote were written so before, unlisted; the div and the lists were
+    written loose.
 
 ## Extensions
 

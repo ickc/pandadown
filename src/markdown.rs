@@ -1240,10 +1240,12 @@ impl Writer {
         let hashes = "#".repeat(h.level.clamp(1, 6) as usize);
         let mmd = self.ext.has(Extension::MmdHeaderIdentifiers);
         // with mmd_header_identifiers, text that ends in `[...]` would
-        // end in a label: escaped generously (`\[a\]`)
+        // end in a label: escaped generously (`\[a\]`; pandoc's markdown
+        // reads `\[a][b]` as ending in the label `b`)
         if mmd && !text.is_empty() && !self.force_generous && !text.contains('\n') {
             let written = format!("{hashes} {text}{attrs}");
-            if text.ends_with(']') && !self.heading_reads_back(&written, h) {
+            let text_bracket = matches!(h.content.last(), Some(Inline::Str(s)) if s.ends_with(']'));
+            if text.ends_with(']') && (text_bracket || !self.heading_reads_back(&written, h)) {
                 self.force_generous = true;
                 text = self.block_inlines(&h.content);
                 self.force_generous = false;

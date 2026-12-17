@@ -326,6 +326,100 @@ A marker alone makes no caption, and a marker indented four spaces is code:
 <pre><code>: code</code></pre>
 ````````````````````````````````
 
+A marker alone with text on the next line is a caption of that text:
+
+```````````````````````````````` example
+| a |
+|---|
+
+:
+after
+more
+
+| b |
+|---|
+.
+<table>
+<caption>after
+more</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+````````````````````````````````
+
+```````````````````````````````` example
+:
+before
+
+| a |
+|---|
+.
+<table>
+<caption>before</caption>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+````````````````````````````````
+
+Attributes at the end of a line end the caption there, its first line
+too (`table_attributes`): the lines after are a paragraph after the
+table, and such a caption before a table is no caption (a paragraph):
+
+```````````````````````````````` example checked
+| a |
+|---|
+
+: {#t}
+text
+
+| b |
+|---|
+
+: cap {#u}
+more
+.
+<table id="t">
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>text</p>
+<table id="u">
+<caption>cap</caption>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>more</p>
+````````````````````````````````
+
 A caption may be in a block quote or a list item with its table:
 
 ```````````````````````````````` example checked

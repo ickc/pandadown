@@ -1331,6 +1331,16 @@ impl<'a> Parser<'a> {
         pipe_dividers(next.trim_start_matches([' ', '>'])).is_some()
     }
 
+    /// Is the document's next line blank (after any block quote markers),
+    /// or is there none?
+    fn next_line_blank(&self) -> bool {
+        let rest = &self.doc[(self.line_start + self.line.len()).min(self.doc.len())..];
+        let rest = rest.strip_prefix("\r").unwrap_or(rest);
+        let rest = rest.strip_prefix('\n').unwrap_or(rest);
+        let next = rest.split(['\n', '\r']).next().unwrap_or("");
+        next.trim_start_matches([' ', '\t', '>']).is_empty()
+    }
+
     /// A raw TeX block starting here, with no indentation: where it ends.
     fn tex_block_here(&mut self) -> Option<usize> {
         self.find_next_nonspace();
@@ -2153,6 +2163,11 @@ impl<'a> Parser<'a> {
         match self.line.as_bytes().get(self.next_nonspace + 1) {
             Some(b' ' | b'\t') | None => {}
             _ => return None,
+        }
+        // `:` alone with text on the next line: a paragraph, whose text
+        // goes on there, as pandoc's markdown reads it
+        if self.line[self.next_nonspace + 1..].trim().is_empty() && !self.next_line_blank() {
+            return None;
         }
         let indent = self.past_marker(self.column);
         self.close_unmatched_blocks();

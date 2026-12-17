@@ -267,6 +267,9 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "- [ ] a\n- b\n",
         "<ul>\n<li><label><input type=\"checkbox\" />a</label></li>\n<li>b</li>\n</ul>\n",
     ),
+    // siunitx's last argument without braces is one argument, not the
+    // rest of the line
+    (60, "pfm", "a \\SI{1}\\metre b\n", "<p>a b</p>\n"),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of

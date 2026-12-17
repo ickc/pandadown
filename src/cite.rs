@@ -13,6 +13,16 @@ use crate::scan;
 ///
 /// The clean room's site `citations`: cleanroom/contracts/citations.md.
 pub(crate) fn key(s: &str, pos: usize) -> Option<(bool, String, usize)> {
+    key_with(s, pos, &|i| braced_end(s, i))
+}
+
+/// `key`, with `close(i)`: the `}` that ends a braced key whose `{` is at
+/// `i` (`braced_end`, or a table of them for many keys in one text).
+pub(crate) fn key_with(
+    s: &str,
+    pos: usize,
+    close: &dyn Fn(usize) -> Option<usize>,
+) -> Option<(bool, String, usize)> {
     let b = s.as_bytes();
     let suppress = b.get(pos) == Some(&b'-');
     let at = pos + usize::from(suppress);
@@ -21,7 +31,7 @@ pub(crate) fn key(s: &str, pos: usize) -> Option<(bool, String, usize)> {
     }
     let start = at + 1;
     if b.get(start) == Some(&b'{') {
-        return braced_key(s, start).map(|(k, end)| (suppress, k, end));
+        return close(start).map(|end| (suppress, s[start + 1..end].to_owned(), end + 1));
     }
     // a letter, a digit (any script's), `_` or `*` first; then letters,
     // digits and `_`, and punctuation of `:.#$%&-+?<>~/` that one of those
@@ -49,21 +59,20 @@ pub(crate) fn key(s: &str, pos: usize) -> Option<(bool, String, usize)> {
     Some((suppress, s[start..end].to_owned(), end))
 }
 
-/// `{key}` at `s[i]`: braces nest in it, it holds no whitespace (and no
-/// escape: a backslash is a character), and the outer braces are not the
-/// key's. Read at most `MAX_BRACED` bytes (a key that long is none: that
-/// keeps many `@{` without a closing brace linear).
-fn braced_key(s: &str, i: usize) -> Option<(String, usize)> {
-    const MAX_BRACED: usize = 1024;
-    let b = s.as_bytes();
+/// The `}` that closes the `{` at `s[i]`, for a key `{key}`: braces nest
+/// in it, it holds no whitespace (and no escape: a backslash is a
+/// character), and the outer braces are not the key's. Any length, as
+/// pandoc's markdown (one text with many keys: `brace_ends`, so that many
+/// `@{` without a closing brace stay linear).
+fn braced_end(s: &str, i: usize) -> Option<usize> {
     let mut depth = 0usize;
-    for (k, &c) in b[i..].iter().enumerate().take(MAX_BRACED) {
+    for (k, &c) in s.as_bytes()[i..].iter().enumerate() {
         match c {
             b'{' => depth += 1,
             b'}' => {
                 depth -= 1;
                 if depth == 0 {
-                    return Some((s[i + 1..i + k].to_owned(), i + k + 1));
+                    return Some(i + k);
                 }
             }
             c if c.is_ascii_whitespace() => return None,
@@ -71,6 +80,26 @@ fn braced_key(s: &str, i: usize) -> Option<(String, usize)> {
         }
     }
     None
+}
+
+/// Each `{`'s closing `}` in `s` as `braced_end` finds it, in one pass:
+/// whitespace closes no brace, so it empties the stack.
+pub(crate) fn brace_ends(s: &str) -> std::collections::HashMap<usize, usize> {
+    let mut ends = std::collections::HashMap::new();
+    let mut open = Vec::new();
+    for (k, &c) in s.as_bytes().iter().enumerate() {
+        match c {
+            b'{' => open.push(k),
+            b'}' => {
+                if let Some(o) = open.pop() {
+                    ends.insert(o, k);
+                }
+            }
+            c if c.is_ascii_whitespace() => open.clear(),
+            _ => {}
+        }
+    }
+    ends
 }
 
 /// Whether the character `c` just before an `@` keeps it from starting a
@@ -140,12 +169,39 @@ pub(crate) fn text(source: &str) -> Vec<Inline> {
     out
 }
 
+/// A `;` written `\;` or as an entity (`&#59;`) in citations' brackets, as
+/// the inline parser gives it: it separates no citations, and is a `;`
+/// once they are split. (A noncharacter: one in the input, in citations'
+/// brackets, would read as `;`, a price for a character no text holds.)
+pub(crate) const TEXT_SEMICOLON: &str = "\u{fdd2}";
+
+/// `TEXT_SEMICOLON` back to `;`, everywhere in the inlines.
+struct Semicolons;
+
+impl panir::VisitMut for Semicolons {
+    fn visit_inline(&mut self, x: &mut Inline) {
+        match x {
+            Inline::Str(t) if t.contains(TEXT_SEMICOLON) => {
+                *t = t.replace(TEXT_SEMICOLON, ";").into();
+            }
+            _ => panir::walk_inline(self, x),
+        }
+    }
+}
+
 /// Brackets' contents split at each `;` that is in the text at their top
 /// level (not inside emphasis, a link, a quotation, code..., nor in
-/// brackets that are text, `[x; y]`, which pandoc reads whole). (A `;`
-/// written `\;` or as an entity reaches this as a `;` too and separates
-/// here; pandoc's does not: not matched.)
+/// brackets that are text, `[x; y]`, which pandoc reads whole). A `;`
+/// written `\;` or as an entity separates nothing (`TEXT_SEMICOLON`).
 fn split_items(xs: Vec<Inline>) -> Vec<Vec<Inline>> {
+    let mut groups = split_at_semicolons(xs);
+    for g in &mut groups {
+        panir::VisitMut::visit_inlines(&mut Semicolons, g);
+    }
+    groups
+}
+
+fn split_at_semicolons(xs: Vec<Inline>) -> Vec<Vec<Inline>> {
     let mut groups = vec![Vec::new()];
     let mut depth = 0usize;
     for x in xs {

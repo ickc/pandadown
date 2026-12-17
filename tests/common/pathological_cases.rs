@@ -63,6 +63,11 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
         ("headings of escaped brackets", "pfm+mmd_header_identifiers", Box::new(|n| "# a".to_owned() + &"\\]".repeat(n) + "]\n")),
         ("link attribute lines", "pfm+mmd_link_attributes", Box::new(|n| "[r]: /u\n".to_owned() + &"k=v\n".repeat(n) + "k=v x\n")),
         ("spaced references", "pfm+spaced_reference_links", Box::new(|n| "[a] [@b ".repeat(n))),
+        ("unclosed braced keys", "pfm", Box::new(|n| "@{a".repeat(n))),
+        ("unclosed citation notes in TeX", "pfm", Box::new(|n| "a \\cites(b ".repeat(n))),
+        ("TeX citations without groups", "pfm", Box::new(|n| "a \\cites{b}[".repeat(n))),
+        ("siunitx arguments", "pfm", Box::new(|n| "\\SIrange{1}[".repeat(n))),
+        ("spaced references and braced keys", "pfm+spaced_reference_links", Box::new(|n| "[a] [@{b".repeat(n))),
         ("alike headings", "pfm", Box::new(|n| "# a\n".repeat(n))),
         ("grid lattice", "pfm", Box::new(|n| {
             let k = (n as f64).sqrt() as usize + 1;

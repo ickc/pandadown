@@ -421,7 +421,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads a citation and text.
 - **Why:** the reading rule (the spec reads definitions before any
   inline); Kolen, 2026-10-02.
-- **Examples:** pfm.citations:40.
+- **Examples:** pfm.citations:41.
 
 ## 29. Withdrawn: Attributes as CommonMark's attributes spec writes them
 
@@ -505,7 +505,7 @@ reads it as pfm does), not an entry:
   The AST is pandoc's (`-latex_macros`: nothing expanded).
 - **pandoc:** drops raw TeX from HTML.
 - **Why:** Kolen, 2026-10-02 (math is left to its renderer).
-- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.latex_macros:3, pfm.latex_macros:4, pfm.latex_macros:5, pfm.raw_tex:16.
+- **Examples:** pfm.latex_macros:1, pfm.latex_macros:2, pfm.latex_macros:3, pfm.latex_macros:4, pfm.latex_macros:5, pfm.raw_tex:18.
 
 ## 36. Withdrawn: A run of backticks in a pipe table's row is a code span or text, whole
 
@@ -524,12 +524,12 @@ reads it as pfm does), not an entry:
 
 - **Formats:** pfm.
 - **pandadown:** an environment that is not math, or a command pandoc
-  knows as a block (`\section`, `\item`), in a paragraph's text is raw
-  TeX in the text.
+  knows as a block (`\section`, `\item`, `\rule`, `\hrule`), in a
+  paragraph's text is raw TeX in the text.
 - **pandoc:** splits the paragraph there, and ends a raw block after such
   a command with text after it on the line.
 - **Why:** CommonMark's way (blocks first).
-- **Examples:** pfm.raw_tex:21, pfm.raw_tex:22.
+- **Examples:** pfm.raw_tex:23, pfm.raw_tex:24.
 
 ## 38. Raw TeX does not cross a blank line
 
@@ -540,7 +540,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads the group, or the command's argument, over the blank
   line, so the paragraph goes on.
 - **Why:** CommonMark's way (blocks first).
-- **Examples:** pfm.raw_tex:23, `tests/deviations.rs`.
+- **Examples:** pfm.raw_tex:25, `tests/deviations.rs`.
 
 ## 39. Withdrawn: Dashes as CommonMark's smart spec splits them
 
@@ -813,7 +813,7 @@ reads it as pfm does), not an entry:
   again, and the count with it, where a reference link's is not), and
   the AST does not say which kind a link was, so a writer could not give
   pandoc's numbers back.
-- **Examples:** pfm.citations:22, pfm.citations:24, pfm.citations:43.
+- **Examples:** pfm.citations:23, pfm.citations:25, pfm.citations:44.
 
 ## 59. Task items and plain items are one list
 
@@ -827,6 +827,20 @@ reads it as pfm does), not an entry:
   item does, and cmark-gfm reads one list. commonmark-hs contradicts the
   spec, so the reading rule takes the spec (Claude's call, 2026-12-17).
 - **Examples:** pfm.task_lists:1, pfm.task_lists:4, `tests/deviations.rs`.
+
+## 60. siunitx's last argument without braces is one argument
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** `\SI`, `\qty`, `\SIrange` and `\qtyrange` take one
+  argument last, a brace group or else one token or command, as any
+  command does: in `a \SI{1}\metre b`, the raw TeX is `\SI{1}\metre `,
+  and `b` is text.
+- **pandoc:** its markdown reads the rest of the line into the raw TeX
+  there (`\SI{1}\metre b`).
+- **Why:** an accident of its LaTeX reader (the unit read as text to the
+  end), which no LaTeX does; braces, which siunitx's manual uses, read
+  the same in both.
+- **Examples:** `tests/deviations.rs`.
 
 ## Random and real documents
 

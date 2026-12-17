@@ -66,13 +66,16 @@ markdown.)
   and in notes in notes (accepted: DESIGN.md). Issues #59, #61, #62, #64,
   #65 and #66 read as commonmark_x now (#65 as markdown too), #60 is
   moot: each has a comment, to be closed after the merge.
-- A heading in a grid table's cell gets no identifier (`cell-ids` in the
-  classifier; pandoc's markdown gives it one): not yet filed.
-- From the clean room, not matched yet: an escaped or entity `;` still
-  separates authors and citations; a braced citation key is read for at
-  most 1 KB; a line block's continuation after an empty line; some rarer
-  raw TeX commands (`\cites`, `\texorpdfstring`, `\si`, `\rule`, font
-  declarations).
+- Reader fixes of 2026-12-17 (#78 to #88, #91 to #93; DEVIATIONS.md, 26
+  and 54 to 60): pfm reads a metadata block at the top of each file;
+  note numbers in document order; task and plain items one list. From
+  the clean room, still not matched: a title block's `\;` between
+  authors, siunitx's `\SIlist`, `\qtylist` and `\numrange`, a size
+  declaration's empty groups (`\tiny{}`), `\(` or `\[` in a
+  multi-citation's note.
+- The writer, with mmd_header_identifiers: text that ends in `[...]` is
+  not escaped, and a heading with no text but an identifier is written
+  `# {#id}` (`tests/roundtrip_failures.txt`): not yet filed.
 - What the writer cannot write: a closed list of 16, two of them
   withdrawn (DESIGN.md, "What the writer cannot write"), each pinned with
   what it reads back to.

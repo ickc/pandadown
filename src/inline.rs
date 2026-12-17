@@ -282,6 +282,8 @@ struct Parser<'a, 'c> {
     cite_keys_only: bool,
     /// citations: each `[`'s matching `]`, found once
     cite_close: Option<HashMap<usize, usize>>,
+    /// citations: each `{`'s closing `}` for a braced key, found once
+    brace_ends: Option<HashMap<usize, usize>>,
     /// citations: bytes left to read again as brackets' contents (bounds
     /// the work to linear)
     cite_budget: usize,
@@ -364,6 +366,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             specials: specials(ctx.ext),
             cite_keys_only,
             cite_close: None,
+            brace_ends: None,
             cite_budget: 4 * s.len() + 1024,
             tex_budget: 4 * s.len() + 1024,
             next_close: None,
@@ -584,7 +587,12 @@ impl<'a, 'c> Parser<'a, 'c> {
             }
             Some(&c) if scan::is_ascii_punct(c) => {
                 self.pos += 2;
-                self.toks.push(Tok::Str((c as char).to_string()));
+                // (in citations' brackets, a `;` that separates nothing)
+                let t = match c {
+                    b';' if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.to_string(),
+                    _ => (c as char).to_string(),
+                };
+                self.toks.push(Tok::Str(t));
                 self.atom(at, at + 1, SpanKind::Escape);
             }
             // markdown's all_symbols_escapable: any symbol, and `\ ` is a
@@ -1067,7 +1075,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 return false;
             }
         }
-        let Some((suppress, key, end)) = crate::cite::key(self.s, start) else {
+        let Some((suppress, key, end)) = self.cite_key(start) else {
             return false;
         };
         self.pos = end;
@@ -1499,16 +1507,25 @@ impl<'a, 'c> Parser<'a, 'c> {
 
     /// Is the text of brackets, `s[ls..le]`, a note's reference (`^...`)
     /// or does it hold a citation's key (`@key` not after a word)?
-    fn cite_or_note(&self, ls: usize, le: usize) -> bool {
-        let t = &self.s[ls..le];
+    fn cite_or_note(&mut self, ls: usize, le: usize) -> bool {
+        let s = self.s;
+        let t = &s[ls..le];
         if t.starts_with('^') && self.ext.has(Extension::Footnotes) {
             return true;
         }
         self.ext.has(Extension::Citations)
             && t.match_indices('@').any(|(k, _)| {
                 !crate::cite::after_word(t[..k].chars().next_back())
-                    && crate::cite::key(self.s, ls + k).is_some()
+                    && self.cite_key(ls + k).is_some()
             })
+    }
+
+    /// `cite::key` at `pos`, braced keys' ends found once for the text.
+    fn cite_key(&mut self, pos: usize) -> Option<(bool, String, usize)> {
+        let ends = self
+            .brace_ends
+            .get_or_insert_with(|| crate::cite::brace_ends(self.s));
+        crate::cite::key_with(self.s, pos, &|i| ends.get(&i).copied())
     }
 
     /// An inline link's `(destination "title")`, from just after the `(`:
@@ -1611,6 +1628,11 @@ impl<'a, 'c> Parser<'a, 'c> {
         match scan::scan_entity(self.b, self.pos) {
             Some((t, n)) => {
                 self.pos += n;
+                // (in citations' brackets, a `;` that separates nothing)
+                let t = match t.as_ref() {
+                    ";" if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.into(),
+                    _ => t,
+                };
                 self.toks.push(Tok::Entity(t));
                 self.atom(self.pos - n, self.pos, SpanKind::Entity);
             }

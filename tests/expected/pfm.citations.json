@@ -1670,7 +1670,213 @@
   {
    "oracle": "markdown",
    "example": 16,
-   "line": 144,
+   "line": 145,
+   "section": "Bracketed citations",
+   "markdown": "[@a, x\\; and @b] [@c, y&#59; and @d]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "a",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "x;"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Cite",
+             "c": [
+              [
+               {
+                "citationId": "b",
+                "citationPrefix": [],
+                "citationSuffix": [],
+                "citationMode": {
+                 "t": "AuthorInText"
+                },
+                "citationNoteNum": 2,
+                "citationHash": 0
+               }
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "@b"
+               }
+              ]
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@a,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "x\\;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@b]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "c",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "y;"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "and"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Cite",
+             "c": [
+              [
+               {
+                "citationId": "d",
+                "citationPrefix": [],
+                "citationSuffix": [],
+                "citationMode": {
+                 "t": "AuthorInText"
+                },
+                "citationNoteNum": 4,
+                "citationHash": 0
+               }
+              ],
+              [
+               {
+                "t": "Str",
+                "c": "@d"
+               }
+              ]
+             ]
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 4,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@c,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "y&#59;"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "and"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@d]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"a\">[@a, x\\; and @b]</span> <span class=\"citation\" data-cites=\"c\">[@c, y&amp;#59; and @d]</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 17,
+   "line": 153,
    "section": "Bracketed citations",
    "markdown": "[@lee{iv, B, F-K}, then a suffix]\n[@lee, {pages ix, xii-xiv, (ii)-(iv)} and more after]\n[@lee{}, 12 pages on]\n",
    "format": "pfm",
@@ -1994,8 +2200,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 17,
-   "line": 156,
+   "example": 18,
+   "line": 165,
    "section": "Bracketed citations",
    "markdown": "Okafor argues [-@okafor03] and [-@lee page 8].\n",
    "format": "pfm",
@@ -2122,8 +2328,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 18,
-   "line": 164,
+   "example": 19,
+   "line": 173,
    "section": "Bracketed citations",
    "markdown": "[see\n@a, page 3;\n@b]\n",
    "format": "pfm",
@@ -2232,8 +2438,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 19,
-   "line": 177,
+   "example": 20,
+   "line": 186,
    "section": "Bracketed citations",
    "markdown": "[@a @b] [@a and @b]\n",
    "format": "pfm",
@@ -2388,8 +2594,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 20,
-   "line": 186,
+   "example": 21,
+   "line": 195,
    "section": "Bracketed citations",
    "markdown": "[@a; ] [see] [@a;; @b]\n",
    "format": "pfm",
@@ -2522,8 +2728,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 21,
-   "line": 194,
+   "example": 22,
+   "line": 203,
    "section": "Bracketed citations",
    "markdown": "[see *@a*]\n",
    "format": "pfm",
@@ -2586,8 +2792,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 22,
-   "line": 206,
+   "example": 23,
+   "line": 215,
    "section": "Links and spans win",
    "markdown": "[@a](/u) [@a]{.x}\n",
    "as": "[@a][r] [@a]{.x}\n\n[r]: /u\n",
@@ -2691,8 +2897,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 23,
-   "line": 216,
+   "example": 24,
+   "line": 225,
    "section": "Links and spans win",
    "markdown": "[@a][r]\n\n[r]: /v\n",
    "format": "pfm",
@@ -2755,8 +2961,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 24,
-   "line": 226,
+   "example": 25,
+   "line": 235,
    "section": "Links and spans win",
    "markdown": "[see [@a]](/u) [link @a](/u)\n",
    "as": "[see [@a]][r] [link @a][r]\n\n[r]: /u\n",
@@ -2876,8 +3082,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 25,
-   "line": 240,
+   "example": 26,
+   "line": 249,
    "section": "Links and spans win",
    "markdown": "*foo [@a* bar]\n",
    "format": "pfm",
@@ -2950,8 +3156,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 26,
-   "line": 246,
+   "example": 27,
+   "line": 255,
    "section": "Links and spans win",
    "markdown": "*foo [@a] bar*\n",
    "format": "pfm",
@@ -3017,8 +3223,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 27,
-   "line": 254,
+   "example": 28,
+   "line": 263,
    "section": "Links and spans win",
    "markdown": "[@a\\]]\n",
    "format": "pfm",
@@ -3070,8 +3276,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 28,
-   "line": 263,
+   "example": 29,
+   "line": 272,
    "section": "Links and spans win",
    "markdown": "[a [`b`](/u) c] `d` and [see `x`; @a] `e`\n",
    "format": "pfm",
@@ -3226,8 +3432,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 29,
-   "line": 273,
+   "example": 30,
+   "line": 282,
    "section": "Author-in-text citations",
    "markdown": "@okafor03 disagrees.\n",
    "format": "pfm",
@@ -3281,8 +3487,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 30,
-   "line": 282,
+   "example": 31,
+   "line": 291,
    "section": "Author-in-text citations",
    "markdown": "@marsh88 [page 12] argues otherwise.\n\n@marsh88 [page 12, and a suffix] argues otherwise.\n\n@marsh88 [-@lee page 12; compare @ключ5] argues otherwise.\n",
    "format": "pfm",
@@ -3596,8 +3802,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 31,
-   "line": 294,
+   "example": 32,
+   "line": 303,
    "section": "Author-in-text citations",
    "markdown": "@a\n[page 3]\n",
    "format": "pfm",
@@ -3670,8 +3876,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 32,
-   "line": 302,
+   "example": 33,
+   "line": 311,
    "section": "Author-in-text citations",
    "markdown": "@a [@b]\n",
    "format": "pfm",
@@ -3735,8 +3941,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 33,
-   "line": 311,
+   "example": 34,
+   "line": 320,
    "section": "Author-in-text citations",
    "markdown": "@a [page 3](/u) and @a [foo]\n\n[foo]: /u\n",
    "format": "pfm",
@@ -3869,8 +4075,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 34,
-   "line": 319,
+   "example": 35,
+   "line": 328,
    "section": "Author-in-text citations",
    "markdown": "@a [^1]\n\n[^1]: A note.\n",
    "format": "pfm",
@@ -3941,8 +4147,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 35,
-   "line": 337,
+   "example": 36,
+   "line": 346,
    "section": "Where citations are",
    "markdown": "# Of @a {#h}\n\n- @b\n\n> [@c]\n",
    "format": "pfm",
@@ -4072,8 +4278,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 36,
-   "line": 355,
+   "example": 37,
+   "line": 364,
    "section": "Where citations are",
    "markdown": "`@a` and\n\n    [@b]\n",
    "format": "pfm",
@@ -4126,8 +4332,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 37,
-   "line": 372,
+   "example": 38,
+   "line": 381,
    "section": "Note numbers",
    "markdown": "@a [@b] and [see @c @d].[^1] Then ^[An inline note, @e.] @f.\n\n[^1]: In @g note [@h].\n",
    "format": "pfm",
@@ -4449,8 +4655,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 38,
-   "line": 390,
+   "example": 39,
+   "line": 399,
    "section": "Note numbers",
    "markdown": "---\nnocite: |\n  @a\n---\n\n[@b] and @c\n",
    "format": "pfm",
@@ -4564,8 +4770,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 39,
-   "line": 403,
+   "example": 40,
+   "line": 412,
    "section": "Note numbers",
    "markdown": "x[^1] y[^1] @c\n\n[^1]: @a\n",
    "format": "pfm",
@@ -4692,8 +4898,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 40,
-   "line": 423,
+   "example": 41,
+   "line": 432,
    "section": "With link reference definitions",
    "markdown": "[@a]\n\n[@a]: /u\n",
    "as": "[@a]\n",
@@ -4741,8 +4947,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 41,
-   "line": 440,
+   "example": 42,
+   "line": 449,
    "section": "With link reference definitions",
    "markdown": "x*@a\n\n*b*@c\n\n@d\n[e]\n\n[e]: /u\n",
    "format": "pfm",
@@ -4862,8 +5068,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 42,
-   "line": 461,
+   "example": 43,
+   "line": 470,
    "section": "Note numbers after links, spans and images",
    "markdown": "[y @c]{.s} @d\n\n<span>@e</span> @f\n\n[x @g][r] @h\n\n![i @i](p.png) @j\n\n[r]: u\n",
    "format": "pfm",
@@ -5177,8 +5383,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 43,
-   "line": 483,
+   "example": 44,
+   "line": 492,
    "section": "Note numbers after links, spans and images",
    "markdown": "[x @a](u) @b\n",
    "as": "[x @a][r] @b\n\n[r]: u\n",

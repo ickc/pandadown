@@ -48,3 +48,8 @@ contract's examples and all of the above: the same, but `@a [^[n] @b]`
 (pfm's parser takes `[^` for a footnote's and reads no brackets after the
 key: the parser's, kept). The known failure `pfm.citations:42` passes
 and is off the list.
+
+Since 2026-12-17 (Kolen, 2026-12-16; DEVIATIONS.md, 58): pfm counts in
+document order, an inline link's text as a reference link's, so the mark
+and `Bracket::inline_link` are gone; `pfm.citations` shows pandoc's
+reading as a deviation.

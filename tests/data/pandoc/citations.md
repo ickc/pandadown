@@ -139,6 +139,15 @@ With markup in it [*compare* @marsh88 page **7**] and [@b, `p;q` r].
 <p>With markup in it <span class="citation" data-cites="marsh88">[*compare* @marsh88 page **7**]</span> and <span class="citation" data-cites="b">[@b, `p;q` r]</span>.</p>
 ````````````````````````````````
 
+Nor does a `;` written `\;` or as an entity: it is text, and the key
+after it is a citation nested in the suffix:
+
+```````````````````````````````` example
+[@a, x\; and @b] [@c, y&#59; and @d]
+.
+<p><span class="citation" data-cites="a">[@a, x\; and @b]</span> <span class="citation" data-cites="c">[@c, y&amp;#59; and @d]</span></p>
+````````````````````````````````
+
 Curly braces force a locator, or keep a suffix from being one:
 
 ```````````````````````````````` example

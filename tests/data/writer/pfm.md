@@ -929,3 +929,70 @@ A note in a line block whose text has a line ending is a reference
 [^1]: a
     ^[b]
 ````````````````````````````````
+
+After the second sweep: a box alone then a heading over lines, on the
+box's line; a code block's language with a brace, before attributes; raw
+TeX after a block quote in an item, apart; text `[^1]` has its `^`
+escaped where the writer writes a note (in a citation too); a note right
+before a bracket is a reference (`^[a][b]` is no inline note); a
+metadata value's later line indented where it would begin a block:
+
+```````````````````````````````` example flavours=pfm
+- [x] b
+  o
+  ===
+. pfm
+- [x] b
+  o
+  ===
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+{#f}
+```{"
+```
+. pfm
+```{" {#f}
+```
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- > m
+
+  \foo
+. pfm
+- > m
+
+  \foo
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+[\[^1\] @k] and \[^2\]^[m]
+. pfm
+[\[^1\] @k] and \[\^2][^1]
+
+[^1]: m
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+[^1][@r]
+
+[^1]: ^[n]
+. pfm
+[^1][@r]
+
+[^1]: ^[n]
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+% T
+  <!-- c -->
+
+x
+. pfm
+---
+title: "T\n    <!-- c -->"
+---
+
+x
+````````````````````````````````

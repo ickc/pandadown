@@ -903,7 +903,11 @@ impl Writer {
                 // paragraph would run into that paragraph
                 // (so would raw HTML of a tag that interrupts no paragraph)
                 // (a div's fence, too: it does not interrupt a paragraph)
+                // (and raw TeX after a quote or a list: a lazy line of
+                // its paragraph)
                 let text_next = matches!(b, Block::Para(_) | Block::Plain(_) | Block::Div(_))
+                    || matches!(b, Block::RawBlock(r) if r.format == "tex" || r.format == "latex")
+                        && !matches!(prev, Some(Block::Plain(_) | Block::Para(_)))
                     || (matches!(b, Block::Header(_)) && text.contains('\n'))
                     || matches!(b, Block::RawBlock(r) if r.format == "html"
                         && crate::scan::html_block_start(
@@ -1450,19 +1454,22 @@ impl Writer {
         let mut rest = attr.clone();
         let mut info = String::new();
         if let Some(lang) = attr.classes.last() {
-            // (one with braces as it is, where it reads as no attributes
-            // and nothing follows it: commonmark_x takes it as the
-            // language then, as pandoc's markdown does)
+            // (one with braces as it is, where it reads as no attributes,
+            // nor with the attributes after it: commonmark_x takes it as
+            // the language then, as pandoc's markdown does)
             let braces = lang.contains(['{', '}']);
             let word = !lang.is_empty()
                 && !lang.starts_with('=')
                 && !lang.contains(|c: char| c.is_whitespace() || c == '`')
                 && (!braces
-                    || attr.classes.len() == 1
-                        && attr.identifier.is_empty()
-                        && attr.attributes.is_empty()
-                        && crate::attrs::parse_attributes(lang, 0).is_none()
-                        && crate::attrs::parse_raw_attribute(lang, 0).is_none());
+                    || crate::attrs::parse_attributes(lang, 0).is_none()
+                        && crate::attrs::parse_raw_attribute(lang, 0).is_none()
+                        && {
+                            let mut others = attr.clone();
+                            others.classes.pop();
+                            let after = format!("{lang} {}", attr_text(&others));
+                            crate::attrs::parse_attributes(&after, 0).is_none()
+                        });
             if word {
                 info.push_str(lang);
                 rest.classes.pop();
@@ -1546,15 +1553,19 @@ impl Writer {
     }
 
     fn bullet_item(&mut self, bullet: &str, item: &[Block], tight: bool) -> String {
-        // pfm: a box alone, then a definition list, in a tight item: the
-        // first term on the box's line (`- [ ] term`, then `: definition`,
-        // reads so; `☐` would join the term)
+        // pfm: a box alone, then a definition list or a heading over
+        // lines (setext), in a tight item: the first term or line on the
+        // box's line (`- [ ] term`, then `: definition`, reads so; `☐`
+        // would join the term, and a blank line before the heading would
+        // make the list loose)
         if self.ext.is_pfm()
             && self.ext.has(Extension::TaskLists)
             && tight
             && let Some((checked, [])) = task_item(item)
             && let [Block::Plain(_), rest @ ..] = item
-            && matches!(rest.first(), Some(Block::DefinitionList(_)))
+            && (matches!(rest.first(), Some(Block::DefinitionList(_)))
+                || matches!(rest.first(), Some(Block::Header(h)) if h.level <= 2
+                    && h.content.iter().any(|x| matches!(x, Inline::SoftBreak | Inline::LineBreak))))
         {
             let marker = format!("{bullet} [{}]", if checked { "x" } else { " " });
             return self.item_with(&marker, 2, rest, tight);
@@ -2762,8 +2773,12 @@ impl Writer {
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
                     && matches!(bs.as_slice(), [Block::Para(xs)]
-                        if !(self.in_line_block && self.note_depth == 0
-                            && xs.iter().any(|x| matches!(x, Inline::SoftBreak)))
+                        if !(self.note_depth == 0
+                            && (self.in_line_block
+                                && xs.iter().any(|x| matches!(x, Inline::SoftBreak))
+                                // (`^[a][@b]` is no inline note: a
+                                // reference, where it may be one)
+                                || next_opens_bracket(next)))
                         && (self.note_depth > 0
                             || (self.ext.is_pfm() && self.in_meta)
                             || xs.iter().any(has_note)
@@ -3268,6 +3283,9 @@ impl Writer {
             '^' => {
                 has(Extension::InlineNotes) && next == Some('[')
                     || self.carets > 1 && has(Extension::Superscript) && !spaced
+                    // (`[^1]`: a note's reference, where the writer writes
+                    // a note `1`)
+                    || has(Extension::Footnotes) && prev == Some('[') && !out.ends_with("\\[")
             }
             '$' => has(Extension::TexMathDollars),
             '<' => !next.is_some_and(|n| n.is_whitespace() || n.is_ascii_digit() || n == '='),
@@ -3338,7 +3356,11 @@ impl Writer {
     /// text), if that reads back as the same; else made from the
     /// citations, as pandoc's writer does.
     fn cite(&mut self, c: &panir::Cite, out: &mut String) {
-        if let Some(v) = plain_text(&c.content) {
+        // (its text as it is, where it reads back alone; not with `[^1]`,
+        // which a note the writer numbers could make a reference)
+        if let Some(v) = plain_text(&c.content)
+            && !(self.ext.has(Extension::Footnotes) && has_number_note_label(&v))
+        {
             if self.cite_reads_back(&v, c) {
                 out.push_str(&v);
                 return;
@@ -3465,7 +3487,9 @@ impl Writer {
             }
             MetaValue::MetaBool(b) => out.push_str(if *b { " true\n" } else { " false\n" }),
             MetaValue::MetaInlines(xs) => {
-                let t = self.inlines(xs);
+                // (read as a paragraph: written as one, with its retries,
+                // a later line indented where it would begin a block)
+                let t = self.block_inlines(xs);
                 out.push(' ');
                 out.push_str(&yaml_scalar(&t));
                 out.push('\n');
@@ -4974,6 +4998,30 @@ fn ends_in_paragraph(b: &Block) -> bool {
 }
 
 /// (a figure is read from a paragraph alone, which a tight list's is not)
+/// Does the inline begin with a `[` (a bracketed citation, a link, a
+/// bracketed span, text)?
+fn next_opens_bracket(next: Option<&Inline>) -> bool {
+    match next {
+        Some(Inline::Cite(c)) => c
+            .citations
+            .first()
+            .is_some_and(|x| x.mode != panir::CitationMode::AuthorInText),
+        Some(Inline::Link(_) | Inline::Span(_)) => true,
+        Some(Inline::Str(s)) => s.starts_with('['),
+        _ => false,
+    }
+}
+
+/// Does the text hold `[^` and digits and `]`, the label of a note the
+/// writer writes?
+fn has_number_note_label(t: &str) -> bool {
+    t.match_indices("[^").any(|(i, _)| {
+        let rest = &t[i + 2..];
+        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+        digits > 0 && rest.as_bytes().get(digits) == Some(&b']')
+    })
+}
+
 fn is_tight(items: &[Vec<Block>]) -> bool {
     !items.iter().any(|item| {
         item.iter()

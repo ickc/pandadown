@@ -165,6 +165,8 @@ def cause(d1, d2, written: str) -> str:
     if "Cite" in path or path[-1:] in (("Para",), ("Plain",)):
         if has(blocks, cite_then_bracketed):
             return "cannot 23: an author-in-text citation right before a bracketed one"
+    if isinstance(b, dict) and b.get("t") == "CodeBlock" and "\n````" in "\n" + written:
+        return "#116: a raw code span that begins a line with a fence's backticks"
     if "Table" in path and has(blocks, head_span_past):
         return "#115: a head cell that spans past the line of `=`"
     if "Cite" in path and "Note" in path:

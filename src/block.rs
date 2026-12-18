@@ -1873,11 +1873,17 @@ impl<'a> Parser<'a> {
             if b[j..].iter().all(|&x| is_space_or_tab(x)) {
                 self.close_unmatched_blocks();
                 // resolve reference definitions first; if that is all there
-                // is, the paragraph stays as it was (and may go on)
+                // is, the paragraph stays as it was (and may go on), and
+                // they are not defined yet (a definition list's term may
+                // take the paragraph, as text)
                 let original = std::mem::take(&mut self.nodes[container].content);
                 let mut content = original.clone();
-                self.take_reference_defs(&mut content, self.nodes[container].start_line);
+                let mut defs = Vec::new();
+                self.read_reference_defs(&mut content, self.nodes[container].start_line, &mut defs);
                 if !content.is_empty() {
+                    for (label, def) in defs {
+                        self.refmap.entry(label).or_insert(def);
+                    }
                     if let Some(r) = &mut self.rec {
                         r.commit_defs(container);
                         r.cut[container] += original.len() - content.len();
@@ -2659,6 +2665,22 @@ impl<'a> Parser<'a> {
 
     /// Take link reference definitions off the start of a paragraph's text.
     fn take_reference_defs(&mut self, content: &mut String, first_line: usize) -> bool {
+        let mut defs = Vec::new();
+        let any = self.read_reference_defs(content, first_line, &mut defs);
+        for (label, def) in defs {
+            self.refmap.entry(label).or_insert(def);
+        }
+        any
+    }
+
+    /// The reference definitions at the start of a paragraph's text, taken
+    /// off it, not yet defined.
+    fn read_reference_defs(
+        &mut self,
+        content: &mut String,
+        first_line: usize,
+        defs: &mut Vec<(String, LinkDef)>,
+    ) -> bool {
         let mut pos = 0;
         let mut line = first_line;
         let mut any = false;
@@ -2677,7 +2699,7 @@ impl<'a> Parser<'a> {
                     }
                     def.line = line;
                     line += content[pos..pos + len].matches('\n').count();
-                    self.refmap.entry(label).or_insert(def);
+                    defs.push((label, def));
                     pos += len;
                     any = true;
                 }

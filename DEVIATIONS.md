@@ -976,35 +976,41 @@ its extensions by name: "pfm against pandoc's markdown" above), the
 entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63,
 64, 66), and pfm's own extensions. The issues that had classes (#59, #64,
 #65, #66, and `cell-ids`, #78) read as commonmark_x or as pandoc's
-markdown now. What fits none is unexplained, and fails. On seeds 1, 2
-and 3 (3,000 documents each, 2026-12-17, after #108 and #109; the
-documents are spliced from the specs' inputs, so they changed with the
-specs): 31, 26 and 38 differ (a document may be in more than one class):
+markdown now. What fits none is unexplained, and fails. On seeds 1 to 10
+(3,000 documents each, 2026-12-17, the third sweep before the freeze;
+the documents are spliced from the specs' inputs, so they changed with
+the specs): 29, 29, 38, 29, 26, 35, 33, 37, 26 and 41 differ (a document
+may be in more than one class):
 
-| class | seed 1 | seed 2 | seed 3 |
-|---|---|---|---|
-| commonmark_x's dialect | 16 | 9 | 13 |
-| alerts | 3 | 5 | 7 |
-| emoji | 3 | 3 | 4 |
-| 6 an HTML block after a line of text | 1 | | 1 |
-| 7 a declaration without whitespace | | 1 | |
-| 33 a character of no width in a grid table | | 1 | 1 |
-| 38 raw TeX over a blank line | 1 | | |
-| 46 a title block's inlines see no reference definitions | 1 | | 1 |
-| 49 a note reference with no note | | | 1 |
-| 53 no lazy lines after a line block or raw TeX | | 1 | |
-| 58 citations in an inline link's text | 5 | 4 | 6 |
-| 62 emphasis around a native span | | 1 | 1 |
-| 63 a note inside a note | 1 | | |
-| 64 a reference to a later example | 2 | 2 | 4 |
-| unexplained | 1 | 1 | 0 |
+| class | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| commonmark_x's dialect | 16 | 16 | 18 | 12 | 11 | 12 | 14 | 18 | 10 | 21 |
+| its AST conventions | | | 1 | | | 1 | | 1 | | |
+| alerts | 2 | 1 | 6 | 7 | 6 | 9 | 4 | 4 | 3 | 4 |
+| emoji | 1 | 3 | 4 | 2 | 2 | 5 | 2 | 3 | 3 | 3 |
+| 6 an HTML block after a line of text | 1 | | | 2 | 1 | 1 | 1 | 1 | | 1 |
+| 25 simple and multiline tables | | | | | | | | 1 | | |
+| 33 a character of no width in a grid table | | | | | | | | 1 | | 1 |
+| 38 raw TeX over a blank line | | | 1 | | | | 1 | | | 1 |
+| 49 a note reference with no note | 1 | | | | 2 | 1 | | 4 | | |
+| 50 a `*` in a citation's brackets | 1 | | | | | | | | | 1 |
+| 53 no lazy lines after a line block or raw TeX | 2 | 1 | 3 | 2 | 1 | | 2 | 1 | 3 | 2 |
+| 58 citations in an inline link's text | 4 | 5 | 3 | 3 | 2 | 2 | 7 | 3 | 5 | 6 |
+| 62 emphasis around a native span | 2 | 1 | | | 1 | | 1 | 2 | | 1 |
+| 64 a reference to a later example | 4 | 2 | 1 | 1 | 2 | 3 | 3 | 1 | 2 | |
+| 67 raw TeX's arguments take a superscript's closer | 1 | 1 | 2 | 1 | 1 | 2 | | 2 | | 2 |
+| unexplained by the classifier | | | 1 | | | 1 | | | | |
 
-The two unexplained are one difference, older than this work: a line
-indented four spaces under an example item whose marker is five columns
-wide or more (`(@a) x`, a blank line, `    y`) is the item's in pandoc's
-markdown, and an indented code block (or a lazy line) in pfm (#110).
-The caption of seed 2 before (a caption last in a list item, before the
-next item) is 66 now.
+The two the classifier leaves are read by hand: seed 3's, a ten-digit
+list marker (commonmark_x's dialect: nine digits at most) with 64;
+seed 6's, an unresolved note label with an escape in it (`[^\*]`: 49's
+kind, pfm reads commonmark_x's text) and a line ending at an inline
+note's end (the AST conventions). The first sweep (the same seeds) found
+six reader faults, the second two, the third none against pandoc's
+markdown (DESIGN.md, "The sweep before the freeze").
+
+Before (seeds 1 to 3, after #108 and #109): 31, 26 and 38 differed,
+two unexplained, one difference: #110, matched since.
 
 After example lists were made to round-trip (the documents of then):
 17, 31 and 33 differed, one unexplained (that caption). Before the
@@ -1022,10 +1028,14 @@ pandoc's `#.` items, which pfm keeps; a note's reference in a note's
 definition, 61; a heading whose text pandoc's markdown writer does not
 write back, where the oracle's identifier is of other text). On seeds 1,
 2 and 3: 0 of 3,000 differ each (2026-12-17, after the last faults, and
-again before the freeze).
+again before the freeze). On seeds 1 to 10 (the sweep before the
+freeze): 2, 2 and 2 differ in the three sweeps; the first two sweeps'
+were one entry 9 (the rule of three), one 61, and two reader faults,
+fixed (attributes at an item's end; an unclosed div's blank lines); the
+third's one 61 and one fault, fixed (reference definitions in a term).
 
-The private corpus (974 files, 2026-12-17, after the last faults, and
-the same before the freeze): 477 differ, none unexplained: the AST conventions in 357 (348 nothing
+The private corpus (974 files, 2026-12-17, after the last faults, the
+same before the freeze and in each of its three sweeps): 477 differ, none unexplained: the AST conventions in 357 (348 nothing
 else), commonmark_x's dialect in 124 (97 nothing else), smart_x 14,
 attributes 6, 58 in 2, 62 in 2, 53 1, emoji 1, 25 1.
 

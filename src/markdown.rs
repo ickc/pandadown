@@ -115,6 +115,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         link_depth: 0,
         list_after_text: false,
         tilde_defs: false,
+        by_table: false,
         examples: if ext.has(Extension::ExampleLists) {
             example_plan(doc)
         } else {
@@ -421,6 +422,9 @@ struct Writer {
     /// pfm: the definition list being written is right before a table,
     /// so its definitions are marked `~` (a `:` one could be its caption)
     tilde_defs: bool,
+    /// pfm: the paragraph being written is right before or after a table,
+    /// where a `:` first in it would make it the table's caption
+    by_table: bool,
     /// example lists' item markers, and where notes that hold examples
     /// go (see `example_plan`)
     examples: ExamplePlan,
@@ -844,8 +848,8 @@ impl Writer {
             // pfm: so does a div (its tags, the first alone on its line);
             // but in a tight item, where the blank lines in the tags would
             // make the list loose, a div with attributes is fenced, right
-            // after the text (or a block quote or a list, whose paragraph
-            // the fence interrupts) (as pfm reads it, after commonmark_x;
+            // after the text (or a block quote, a list or a definition
+            // list, whose paragraph the fence interrupts) (as pfm reads it, after commonmark_x;
             // pandoc's markdown reads text: "What the writer cannot
             // write", 18)
             let fenced_after_plain = self.ext.is_pfm()
@@ -853,7 +857,8 @@ impl Writer {
                 && tight
                 && self.item_depth > 0
                 && matches!((prev, b), (Some(Block::Plain(_) | Block::BlockQuote(_)
-                    | Block::BulletList(_) | Block::OrderedList(_)), Block::Div(d))
+                    | Block::BulletList(_) | Block::OrderedList(_)
+                    | Block::DefinitionList(_)), Block::Div(d))
                     if !attr_is_empty(&d.attr) && alert_type(d).is_none());
             let div_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::NativeDivs)
@@ -881,6 +886,11 @@ impl Writer {
                 && self.ext.has(Extension::TableCaptions)
                 && matches!(b, Block::DefinitionList(_))
                 && matches!(at(i + 1), Some(Block::Table(_)));
+            self.by_table = self.ext.is_pfm()
+                && self.ext.has(Extension::TableCaptions)
+                && matches!(b, Block::Para(_) | Block::Plain(_))
+                && (matches!(prev, Some(Block::Table(_)))
+                    || matches!(at(i + 1), Some(Block::Table(_))));
             let text = match b {
                 _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
@@ -895,6 +905,7 @@ impl Writer {
                 }
                 _ => self.block(b, bullet_alt),
             };
+            self.by_table = false;
             self.list_after_text = saved_after_text;
             self.list_pad = saved;
             let this_div_html = div_after_plain;
@@ -2714,13 +2725,15 @@ impl Writer {
                         || (!r.text.starts_with("\\begin")
                             || crate::html::mathjax_environment(&r.text))
                             && self.raw_tex_inline_reads_back(
-                        &r.text,
-                        matches!(next, Some(Inline::Space)),
-                        match next {
-                            Some(Inline::Str(t)) => t.chars().next().filter(|c| c.is_alphabetic()),
-                            _ => None,
-                        },
-                    ));
+                                &r.text,
+                                matches!(next, Some(Inline::Space)),
+                                match next {
+                                    Some(Inline::Str(t)) => {
+                                        t.chars().next().filter(|c| c.is_alphabetic())
+                                    }
+                                    _ => None,
+                                },
+                            ));
                 // (pfm: pandoc's markdown reads from `<script>` to its end
                 // tag as one piece of raw HTML; in a code span, the tag
                 // alone)
@@ -2995,7 +3008,9 @@ impl Writer {
             && s.attr.attributes[0].0 == "data-emoji"
         {
             let alias = &s.attr.attributes[0].1;
-            if crate::emoji::lookup(alias).is_some() {
+            // (first in a paragraph by a table, `:` would begin its
+            // caption: then a span)
+            if crate::emoji::lookup(alias).is_some() && !(self.by_table && self.at_block_start) {
                 out.push(':');
                 out.push_str(alias);
                 out.push(':');

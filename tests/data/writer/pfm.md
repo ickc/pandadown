@@ -1011,3 +1011,36 @@ fence's backticks, so it is written as is, its later lines indented
 \begin{align*}
     ```\end{align*}
 ````````````````````````````````
+
+A fenced div right after a definition list in a tight item, on the next
+line, as after a block quote or a list (a blank line would make the list
+loose):
+
+```````````````````````````````` example flavours=pfm
+- c
+  : b
+  ::: d
+  :::
+- u
+. pfm
+- c
+  : b
+  ::: d
+  :::
+- u
+````````````````````````````````
+
+An emoji first in a paragraph right before or after a table, as a
+bracketed span: its `:` would begin the table's caption:
+
+```````````````````````````````` example flavours=pfm
+[😄]{.emoji data-emoji="smile"} A
+
+| a |
+|---|
+. pfm
+[😄]{.emoji data-emoji="smile"} A
+
+| a |
+|---|
+````````````````````````````````

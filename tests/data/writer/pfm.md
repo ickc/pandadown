@@ -996,3 +996,18 @@ title: "T\n    <!-- c -->"
 
 x
 ````````````````````````````````
+
+### Found by the last sweep (2026-12-18)
+
+Raw TeX first in a paragraph and over lines, whose text has three
+backticks in a row: its code span would begin the paragraph with a
+fence's backticks, so it is written as is, its later lines indented
+(#116):
+
+```````````````````````````````` example flavours=pfm
+\begin{align*}
+    ```\end{align*}
+. pfm
+\begin{align*}
+    ```\end{align*}
+````````````````````````````````

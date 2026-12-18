@@ -95,6 +95,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         in_line_block: false,
         tex_start_code: false,
         tex_code: false,
+        tex_as_is: false,
         at_block_start: false,
         item_depth: 0,
         generous: false,
@@ -366,6 +367,9 @@ struct Writer {
     tex_start_code: bool,
     /// every raw TeX in a code span (see `block_inlines_at`)
     tex_code: bool,
+    /// every raw TeX as is, its later lines indented (see
+    /// `block_inlines_at`)
+    tex_as_is: bool,
     /// how many list items the text is in (pfm: there a list ends a
     /// `Plain` with no blank line)
     item_depth: usize,
@@ -2207,24 +2211,44 @@ impl Writer {
             Some(Inline::RawInline(r)) if matches!(r.format.as_str(), "tex" | "latex") => Some(r),
             _ => None,
         };
-        let mut tries = Vec::with_capacity(3);
-        tries.push((false, false));
+        let mut tries = Vec::with_capacity(4);
+        tries.push((false, false, false));
         if first.is_some() {
-            tries.push((true, false));
+            tries.push((true, false, false));
         }
-        tries.push((first.is_some(), true));
-        let saved = (self.tex_start_code, self.tex_code);
+        tries.push((first.is_some(), true, false));
+        // and, first and over lines, as is with its later lines indented:
+        // its code span would begin the block with a fence's backticks,
+        // where its text has three in a row (#116); taken only if it reads
+        // back
+        let fence = first.is_some_and(|r| r.text.contains('\n') && longest_run(&r.text, '`') >= 2);
+        if fence {
+            tries.push((false, false, true));
+        }
+        let saved = (self.tex_start_code, self.tex_code, self.tex_as_is);
         let notes = self.notes.len();
         let mut text = String::new();
-        for (k, &(start, all)) in tries.iter().enumerate() {
-            (self.tex_start_code, self.tex_code) = (start, all);
-            text = self.block_inlines_with(xs);
-            if k + 1 == tries.len() || self.reads_back(&text, xs, notes) {
+        let mut fallback = None;
+        for (k, &(start, all, as_is)) in tries.iter().enumerate() {
+            (self.tex_start_code, self.tex_code, self.tex_as_is) = (start, all, as_is);
+            let t = self.block_inlines_with(xs);
+            let last = k + 1 == tries.len();
+            if (last && !fence) || self.reads_back(&t, xs, notes) {
+                text = t;
+                fallback = None;
                 break;
             }
-            self.notes.truncate(notes);
+            let written = self.notes.split_off(notes);
+            if !as_is {
+                fallback = Some((t, written));
+            }
         }
-        (self.tex_start_code, self.tex_code) = saved;
+        // (nothing read back: the last code spans' text, and its notes)
+        if let Some((t, written)) = fallback {
+            text = t;
+            self.notes.extend(written);
+        }
+        (self.tex_start_code, self.tex_code, self.tex_as_is) = saved;
         text
     }
 
@@ -2682,19 +2706,21 @@ impl Writer {
                 // (raw TeX as is, where it reads back the same: the
                 // paragraph is checked as a whole)
                 // (an environment would end pandoc's paragraph)
+                // (or all of it as is, the retry of `block_inlines_at`)
                 let tex = matches!(r.format.as_str(), "tex" | "latex")
                     && !self.tex_code
                     && self.ext.has(Extension::RawTex)
-                    && (!r.text.starts_with("\\begin")
-                        || crate::html::mathjax_environment(&r.text))
-                    && self.raw_tex_inline_reads_back(
+                    && (self.tex_as_is
+                        || (!r.text.starts_with("\\begin")
+                            || crate::html::mathjax_environment(&r.text))
+                            && self.raw_tex_inline_reads_back(
                         &r.text,
                         matches!(next, Some(Inline::Space)),
                         match next {
                             Some(Inline::Str(t)) => t.chars().next().filter(|c| c.is_alphabetic()),
                             _ => None,
                         },
-                    );
+                    ));
                 // (pfm: pandoc's markdown reads from `<script>` to its end
                 // tag as one piece of raw HTML; in a code span, the tag
                 // alone)

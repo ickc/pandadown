@@ -368,6 +368,16 @@ Citations are inlines, anywhere inlines are:
 </blockquote>
 ````````````````````````````````
 
+In an inline note in a citation's brackets too: the note's text is read
+as any note's, so `[@2]` there is a citation in brackets, not a bracket
+and a key:
+
+```````````````````````````````` example
+[^[[@2]] @r]
+.
+<p><span class="citation" data-cites="r">[^[[@2]] @r]</span></p>
+````````````````````````````````
+
 Not in code:
 
 ```````````````````````````````` example
@@ -468,6 +478,28 @@ x*@a
 <p>x*<span class="citation" data-cites="a">@a</span></p>
 <p><em>b</em>@c</p>
 <p><span class="citation" data-cites="d">@d</span> <a href="/u">e</a></p>
+````````````````````````````````
+
+A `*` in a link's text, a bracketed span's or a native span's closes no
+emphasis opened outside it, so a `*` after it may close that emphasis
+(and stop a citation), and a `*` in the text opens nothing that a `*`
+after it closes:
+
+```````````````````````````````` example
+[*a](u)*@e
+.
+<p><a href="u">*a</a>*<span class="citation" data-cites="e">@e</span></p>
+````````````````````````````````
+
+With a native span, as pfm pairs emphasis around it (DEVIATIONS.md, 62:
+pandoc's markdown closes the emphasis at the span's `*`):
+
+```````````````````````````````` example deviation 62
+*<span>*</span>*@e
+.
+<p><em><span>*</span></em>@e</p>
+.
+*<span>\*</span>*@e
 ````````````````````````````````
 
 ### Note numbers after links, spans and images

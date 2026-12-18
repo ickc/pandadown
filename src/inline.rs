@@ -210,6 +210,9 @@ struct Bracket {
     /// inline_notes: a `^[` that may be a note: its `^`'s token, and its
     /// delimiter (with superscript), to take back if it is one
     note: Option<(usize, Option<usize>)>,
+    /// `emph_openers` when it opened, for when it closes: a run in its text
+    /// closes none of the runs before it then (#113)
+    openers: [usize; 2],
     result: Option<BracketResult>,
     /// for the source spans: where it opens (its `[`, `![` or `<span>`),
     /// where it closes (its `]` or `</span>`), where what follows it ends,
@@ -280,6 +283,10 @@ struct Parser<'a, 'c> {
     /// citations: a bracket's contents being read for its citations, where
     /// a key is a bare citation (no brackets after it, none in brackets)
     cite_keys_only: bool,
+    /// with `cite_keys_only`: just after the `]` of the inline notes opened
+    /// so far (the furthest), in whose text citations are read as anywhere
+    /// (#114)
+    note_text_end: usize,
     /// citations: each `[`'s matching `]`, found once
     cite_close: Option<HashMap<usize, usize>>,
     /// citations: each `{`'s closing `}` for a braced key, found once
@@ -365,6 +372,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             no_email_before: 0,
             specials: specials(ctx.ext),
             cite_keys_only,
+            note_text_end: 0,
             cite_close: None,
             brace_ends: None,
             cite_budget: 4 * s.len() + 1024,
@@ -590,7 +598,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.pos += 2;
                 // (in citations' brackets, a `;` that separates nothing)
                 let t = match c {
-                    b';' if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.to_string(),
+                    b';' if self.keys_only() => crate::cite::TEXT_SEMICOLON.to_string(),
                     _ => (c as char).to_string(),
                 };
                 self.toks.push(Tok::Str(t));
@@ -927,7 +935,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         {
             return;
         }
-        if self.ext.has(Extension::Citations) && !self.cite_keys_only && self.normal_cite() {
+        if self.ext.has(Extension::Citations) && !self.keys_only() && self.normal_cite() {
             return;
         }
         self.push_bracket(false, self.pos + 1);
@@ -1043,7 +1051,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// brackets (`[@label]`, `[see @label, p. 3]`) a key is a citation's,
     /// before its label or after, as pandoc reads it.
     fn example_ref(&mut self) -> bool {
-        if self.cite_keys_only {
+        if self.keys_only() {
             return false;
         }
         let b = self.b;
@@ -1069,7 +1077,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// number when bare, the `-` dropped (as pandoc's markdown reads them:
     /// a citation first, then the number).
     fn example_dash_ref(&mut self) -> bool {
-        if self.cite_keys_only || self.b.get(self.pos + 1) != Some(&b'@') {
+        if self.keys_only() || self.b.get(self.pos + 1) != Some(&b'@') {
             return false;
         }
         let start = self.pos + 2;
@@ -1144,7 +1152,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             return false;
         };
         self.pos = end;
-        if !self.cite_keys_only {
+        if !self.keys_only() {
             if let Some(x) = self.cite_brackets_after(suppress, &key, end) {
                 self.toks.push(Tok::Inline(x));
                 self.atom(start, self.pos, SpanKind::Citation);
@@ -1268,6 +1276,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             bracket_after: false,
             tag: None,
             note: None,
+            openers: self.emph_openers,
             result: None,
             // (a `[` or `![`; a `<span>` sets its own)
             open: text_start.saturating_sub(1 + usize::from(image)),
@@ -1327,6 +1336,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.brackets[opener].end = self.pos;
                 let bottom = self.brackets[opener].prev_delim;
                 self.process_emphasis(bottom);
+                self.emph_openers = self.brackets[opener].openers;
                 self.toks.push(Tok::Close(opener));
                 if is_link {
                     // no links in links: no bracket open now may be one
@@ -1386,6 +1396,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         (self.brackets[span].close, self.brackets[span].end) = (i, end);
         let bottom = self.brackets[span].prev_delim;
         self.process_emphasis(bottom);
+        self.emph_openers = self.brackets[span].openers;
         self.toks.push(Tok::Close(span));
         self.pos = end;
         true
@@ -1429,11 +1440,38 @@ impl<'a, 'c> Parser<'a, 'c> {
             self.pos = caret + 1;
             None
         };
+        if self.cite_keys_only {
+            self.note_in_cite(run_end);
+        }
         self.push_bracket(false, run_end + 1);
         let id = self.brackets.len() - 1;
         self.brackets[id].note = Some((tok, delim));
         self.pos = run_end + 1;
         true
+    }
+
+    /// In a citation's brackets, an inline note's text (its `[` at `open`)
+    /// is read with citations as anywhere (`[^[[@2]] @r]`), as pandoc's
+    /// markdown reads a note's text: to its `]`, where nothing after makes
+    /// it a link or a span.
+    fn note_in_cite(&mut self, open: usize) {
+        let Some(close) = self.cite_bracket_close(open) else {
+            return;
+        };
+        let after = close + 1;
+        if matches!(self.b.get(after), Some(b'(' | b'['))
+            || self.ext.has(Extension::BracketedSpans)
+                && attrs::parse_attributes(self.s, after).is_some()
+        {
+            return;
+        }
+        self.note_text_end = self.note_text_end.max(after);
+    }
+
+    /// Citations: a bracket's contents being read for its citations (keys
+    /// are bare citations), outside an inline note's text.
+    fn keys_only(&self) -> bool {
+        self.cite_keys_only && self.pos >= self.note_text_end
     }
 
     /// Whether the bracket `opener`, closing at `close_pos` (its `]`), is an
@@ -1695,7 +1733,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.pos += n;
                 // (in citations' brackets, a `;` that separates nothing)
                 let t = match t.as_ref() {
-                    ";" if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.into(),
+                    ";" if self.keys_only() => crate::cite::TEXT_SEMICOLON.into(),
                     _ => t,
                 };
                 self.toks.push(Tok::Entity(t));

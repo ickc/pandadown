@@ -11,7 +11,9 @@
 //! character has a spec (`*`, `_`; `~` for strikeout and subscript, `^`
 //! for superscript, `'` and `"` for smart quotes).
 
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use panir::{
     Attr, Block, Code, Image, Inline, Link, Math, MathType, QuoteType, Quoted, RawInline, Span,
@@ -292,8 +294,9 @@ struct Parser<'a, 'c> {
     /// citations: each `{`'s closing `}` for a braced key, found once
     brace_ends: Option<HashMap<usize, usize>>,
     /// citations: bytes left to read again as brackets' contents (bounds
-    /// the work to linear)
-    cite_budget: usize,
+    /// the work to linear), shared with the parsers of those contents (an
+    /// inline note in them reads brackets' contents again: #114)
+    cite_budget: Rc<Cell<usize>>,
     /// raw_tex: bytes left to scan for groups and environments
     tex_budget: usize,
     /// wikilinks: the last search for a `]`, from where and where it was
@@ -331,6 +334,16 @@ pub(crate) fn parse_inlines(s: &str, ctx: &Ctx) -> Vec<Inline> {
 
 fn parse_inlines_with(s: &str, ctx: &Ctx, cite_keys_only: bool) -> Vec<Inline> {
     let mut p = Parser::new(s, ctx, cite_keys_only);
+    p.run();
+    p.process_emphasis(None);
+    p.build()
+}
+
+/// A bracket's contents read for its citations (`cite_keys_only`), with
+/// what is left of the budget of the parser it is in.
+fn parse_cite_contents(s: &str, ctx: &Ctx, budget: &Rc<Cell<usize>>) -> Vec<Inline> {
+    let mut p = Parser::new(s, ctx, true);
+    p.cite_budget = Rc::clone(budget);
     p.run();
     p.process_emphasis(None);
     p.build()
@@ -375,7 +388,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             note_text_end: 0,
             cite_close: None,
             brace_ends: None,
-            cite_budget: 4 * s.len() + 1024,
+            cite_budget: Rc::new(Cell::new(4 * s.len() + 1024)),
             tex_budget: 4 * s.len() + 1024,
             next_close: None,
             no_domain: 0..0,
@@ -996,14 +1009,13 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// None if over the budget, or without an `@`.
     fn cite_contents(&mut self, from: usize, to: usize) -> Option<Vec<Inline>> {
         let len = to - from;
-        if len > self.cite_budget {
+        if !self.spend_cite_budget(len) {
             return None;
         }
-        self.cite_budget -= len;
         let inner = &self.s[from..to];
         inner
             .contains('@')
-            .then(|| parse_inlines_with(inner, self.ctx, true))
+            .then(|| parse_cite_contents(inner, self.ctx, &self.cite_budget))
     }
 
     /// `[see @a, p. 3; @b]`: a citation in brackets, unless a link's
@@ -1240,12 +1252,10 @@ impl<'a, 'c> Parser<'a, 'c> {
         if self.is_reference(&self.s[j + 1..close]) {
             return None;
         }
-        let len = close - j;
-        if len > self.cite_budget {
+        if !self.spend_cite_budget(close - j) {
             return None;
         }
-        self.cite_budget -= len;
-        let xs = parse_inlines_with(&self.s[j + 1..close], self.ctx, true);
+        let xs = parse_cite_contents(&self.s[j + 1..close], self.ctx, &self.cite_budget);
         let Inline::Cite(first) = crate::cite::bare(suppress, key.to_owned()) else {
             unreachable!("a bare citation")
         };
@@ -1447,6 +1457,17 @@ impl<'a, 'c> Parser<'a, 'c> {
         let id = self.brackets.len() - 1;
         self.brackets[id].note = Some((tok, delim));
         self.pos = run_end + 1;
+        true
+    }
+
+    /// Spend `len` of the budget for reading brackets' contents again: false
+    /// if too little is left.
+    fn spend_cite_budget(&self, len: usize) -> bool {
+        let left = self.cite_budget.get();
+        if len > left {
+            return false;
+        }
+        self.cite_budget.set(left - len);
         true
     }
 
@@ -2364,7 +2385,9 @@ impl<'a, 'c> Parser<'a, 'c> {
         if self.rec.is_none() {
             return;
         }
+        // (the budget shared: brackets read again inside are spent from it)
         let mut p = Parser::new(&self.s[from..to], self.ctx, true);
+        p.cite_budget = Rc::clone(&self.cite_budget);
         p.rec = Some(Vec::new());
         p.run();
         p.process_emphasis(None);

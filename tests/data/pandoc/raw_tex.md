@@ -329,6 +329,39 @@ a ^b\x[c^d]e
 a \^b`\x[c^d]`{=tex}e
 ````````````````````````````````
 
+A command whose arguments are missing is read by pfm's two rules alone
+(DEVIATIONS.md, 68): a command of `BRACED_ARG` (`\cite`, `\footnote`,
+`\url`...) is text without a brace group on its line, and any other
+command is raw TeX, with the options and groups right after it. pandoc's markdown
+follows what its LaTeX reader knows of each command: `\section` and
+`\href` with no argument are text, and `\cite` takes a group on the next
+line:
+
+```````````````````````````````` example deviation 68
+\section
+
+text
+.
+<p>text</p>
+.
+```{=tex}
+\section
+```
+
+text
+````````````````````````````````
+
+```````````````````````````````` example deviation 68
+a \cite
+{x} b
+.
+<p>a \cite
+{x} b</p>
+.
+a \\cite
+{x} b
+````````````````````````````````
+
 A command's optional arguments may follow a line ending, but not a blank
 line (a paragraph's end in TeX):
 

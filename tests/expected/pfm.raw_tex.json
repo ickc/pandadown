@@ -1587,7 +1587,95 @@
   {
    "oracle": "markdown",
    "example": 27,
-   "line": 335,
+   "line": 340,
+   "section": "Deviations",
+   "markdown": "\\section\n\ntext\n",
+   "as": "```{=tex}\n\\section\n```\n\ntext\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "tex",
+       "\\section"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "text"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>text</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 28,
+   "line": 354,
+   "section": "Deviations",
+   "markdown": "a \\cite\n{x} b\n",
+   "as": "a \\\\cite\n{x} b\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\cite"
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "{x}"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a \\cite\n{x} b</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 29,
+   "line": 368,
    "section": "Deviations",
    "markdown": "\\bigskip\n\n[x]: /u\n",
    "format": "pfm",
@@ -1613,8 +1701,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 28,
-   "line": 346,
+   "example": 30,
+   "line": 379,
    "section": "Deviations",
    "markdown": "> \\foo\n> [a]\n\n> > \\foo\n> > [b]\n",
    "format": "pfm",
@@ -1662,8 +1750,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 29,
-   "line": 366,
+   "example": 31,
+   "line": 399,
    "section": "Deviations",
    "markdown": "\\foo[a]\nb\n\n> \\foo\n> [a]\n> \\bar\n",
    "format": "pfm",
@@ -1722,8 +1810,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 30,
-   "line": 383,
+   "example": 32,
+   "line": 416,
    "section": "Deviations",
    "markdown": "a \\foo*\nb \\qux[1{2] c\n",
    "format": "pfm",
@@ -1779,8 +1867,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 31,
-   "line": 396,
+   "example": 33,
+   "line": 429,
    "section": "Deviations",
    "markdown": "a \\v is b, \\emph \\alpha c\n",
    "format": "pfm",
@@ -1843,8 +1931,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 32,
-   "line": 402,
+   "example": 34,
+   "line": 435,
    "section": "Deviations",
    "markdown": "a \\b* x \\b\ny \\b\\* z \\b- w \\b\\\\ v \\b~ u\n",
    "format": "pfm",
@@ -1961,8 +2049,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 33,
-   "line": 415,
+   "example": 35,
+   "line": 448,
    "section": "Deviations",
    "markdown": "a \\b\\'e x \\b\\'{e} y \\b\\' {e} z \\b\\'{ w \\b\\'\\'{e} v\n",
    "format": "pfm",
@@ -2079,8 +2167,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 34,
-   "line": 421,
+   "example": 36,
+   "line": 454,
    "section": "Deviations",
    "markdown": "a \\b\\(y\\) x \\b\\[y\\] w \\b\\\\[1pt] y \\b\\,{z} v \\b\\&{u} t\n",
    "format": "pfm",
@@ -2198,8 +2286,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 35,
-   "line": 433,
+   "example": 37,
+   "line": 466,
    "section": "Deviations",
    "markdown": "a \\b\\*{y} x \\b\\![o]{y}{z} w \\b\\* {y} v\n",
    "format": "pfm",
@@ -2285,8 +2373,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 36,
-   "line": 439,
+   "example": 38,
+   "line": 472,
    "section": "Deviations",
    "markdown": "a \\b\\*{ x \\emph\\;{ y \\emph\\'{ z\n",
    "format": "pfm",
@@ -2370,8 +2458,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 37,
-   "line": 451,
+   "example": 39,
+   "line": 484,
    "section": "Deviations",
    "markdown": "a \\emph[x] y \\b[z] w \\footnote[1]{n} v \\foo[t] u\n",
    "format": "pfm",
@@ -2472,8 +2560,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 38,
-   "line": 459,
+   "example": 40,
+   "line": 492,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align}\na &= b\n\\end{align}\n",
    "format": "pfm",
@@ -2504,8 +2592,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 39,
-   "line": 469,
+   "example": 41,
+   "line": 502,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align*}\na\n\\end{align*}\n\n\\begin{tabular}{c}\nx\n\\end{tabular}\n",
    "format": "pfm",
@@ -2543,8 +2631,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 40,
-   "line": 483,
+   "example": 42,
+   "line": 516,
    "section": "Math environments in HTML",
    "markdown": "\\begin{CD}a\\end{CD}\n\n\\begin{prooftree}a\\end{prooftree}\n\n\\begin{subarray}{c}a\\end{subarray}\n",
    "format": "pfm",

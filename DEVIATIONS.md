@@ -421,7 +421,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads a citation and text.
 - **Why:** the reading rule (the spec reads definitions before any
   inline); Kolen, 2026-10-02.
-- **Examples:** pfm.citations:42.
+- **Examples:** pfm.citations:43.
 
 ## 29. Withdrawn: Attributes as CommonMark's attributes spec writes them
 
@@ -813,7 +813,7 @@ reads it as pfm does), not an entry:
   again, and the count with it, where a reference link's is not), and
   the AST does not say which kind a link was, so a writer could not give
   pandoc's numbers back.
-- **Examples:** pfm.citations:24, pfm.citations:26, pfm.citations:45.
+- **Examples:** pfm.citations:24, pfm.citations:26, pfm.citations:48.
 
 ## 59. Task items and plain items are one list
 
@@ -876,7 +876,7 @@ reads it as pfm does), not an entry:
   brackets: `native_spans.md`), and with native spans off pfm, pandoc's
   markdown and commonmark_x read it alike. Claude's call, 2026-12-17,
   Kolen's to overrule (found by `difftest.py`, seed 3).
-- **Examples:** pfm.native_spans:9.
+- **Examples:** pfm.native_spans:9, pfm.citations:46.
 
 ## 63. A note inside a note counts for no citation's note number
 
@@ -965,6 +965,32 @@ reads it as pfm does), not an entry:
   reads it so around emphasis). Claude's call, 2026-12-17, Kolen's to
   overrule. Found by `difftest.py`, seed 8.
 - **Examples:** pfm.raw_tex:26.
+
+## 68. A command with its arguments missing is read by pfm's two rules
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** a command of `BRACED_ARG` (`\cite`, `\footnote`,
+  `\url`, `\gls`...: `src/tex_commands.rs`) is text unless a brace
+  group follows it on its line (after its options); any other command is
+  raw TeX with the options and groups that follow it (a blank line ends
+  them, 38). So `\section` or `\href` alone, or before text, is raw TeX,
+  and `\cite` then `{x}` on the next line is text.
+- **pandoc:** its markdown asks its LaTeX reader, which knows each
+  command's arguments and reads them its own way, command by command:
+  `\section`, `\section*` and `\href` with no argument are text;
+  `\section`, the citation commands, `\footnote` and `\thanks` take a
+  group on the next line, where `\href`, `\url` and the acronym and
+  glossary commands do not; `\href{x}` takes the word after it as its
+  second argument, and a command of `BRACED_ARG` with options on its line
+  takes no group on the next.
+- **Why:** known, accepted (Claude, 2026-12-18, Kolen's to overrule;
+  #118): pandoc's readings are its LaTeX reader's, command by command,
+  and do not follow one rule (an accident of its parser); following them
+  would take a table of arguments and line endings for each of hundreds
+  of commands, for TeX that LaTeX itself refuses (an argument missing).
+  None of the random documents and no file of the private corpus differs
+  by it. Found by hand during the sweep before the freeze.
+- **Examples:** pfm.raw_tex:27, pfm.raw_tex:28.
 
 ## Random and real documents
 

@@ -629,7 +629,9 @@ pandoc's markdown does not.
 18. **In a tight list's item, what pandoc's markdown needs a blank line
     for** (pfm; pandoc only): a heading or a block quote right after
     the item's text (blank_before_header, blank_before_blockquote), a div
-    with attributes there (fenced on the next line), and two bullet
+    with attributes there, or after a block quote or a list in the item
+    (fenced on the next line; the second since the sweep before the
+    freeze), and two bullet
     lists side by side (kept apart by their bullets alone). pfm reads
     them so, as commonmark_x does; pandoc's markdown reads the heading,
     the quote and the fence as text and the bullets as one list. What
@@ -680,6 +682,14 @@ pandoc's markdown does not.
     Writing them inside containers too, with their prefixes, costs more
     than so rare a shape is worth (Claude, 2026-12-17, Kolen's to
     overrule). Found by hand, 2026-12-17.
+26. **A citation's text that spells its source otherwise than the
+    writer** (pfm): the reader keeps a citation's source as its text
+    (15), and the writer builds the text from the citations; where the
+    source spelled something otherwise (a hard line break by two spaces,
+    which the writer writes as a backslash), the citations read back the
+    same and the text does not. Writing the source's spelling would mean
+    keeping it in the AST; not worth it (Claude, 2026-12-17, Kolen's to
+    overrule). Found by the random round trip (T9's sweep).
 
 ### The writer's fixes (2026-12-17)
 
@@ -1035,6 +1045,94 @@ Measured:
 | the private corpus, classified | 477 of 974 differ, 0 unexplained | the same |
 | `check_writer.py`, spec inputs | 434 of 462 | 435 of 464: 20 pandoc's markdown reads otherwise (19 as input, 66's example new among them; 1 DEVIATIONS.md 58), 9 tables' widths (cannot 3) |
 | `check_writer.py --real` | 974 of 996 | 974 of 996 |
+
+### The sweep before the freeze (2026-12-17)
+
+Each fix so far added spec examples, and the random documents are
+spliced from the specs' inputs, so each round met one or two older,
+rarer faults. This sweep looked at many more documents at once: seeds 1
+to 10 × 3,000 for `difftest.py` (pfm `--neutral --classify`, and
+`--against commonmark_x`), 100,000 random pfm documents for the round
+trip (`random_pfm_documents`, `PANDADOWN_RANDOM=100000`, with
+`roundtrip_causes.py`), the private corpus classified and
+`check_writer.py` on the spec inputs and `--real`; then the faults
+fixed and all of it run again, three times.
+
+**First, the two older issues:**
+
+- **#110**: an example item's later lines are its own from the fourth
+  column of its container, whatever the marker's width and indentation
+  (`(@a) x`, a blank line, `    y`; `@. x` with three spaces is not
+  enough), as pandoc's markdown reads them (black box); the writer writes
+  example markers with one space and their later lines at four columns.
+- **#111**: raw TeX's arguments go on over a block quote's lines (`>
+  \foo` then `> [a]` is one raw TeX block, as pandoc's markdown reads
+  it; a lazy line with fewer `>` too), and a command whose options took
+  the line ending makes a block only where a blank line or the end
+  follows (`\foo[a]` then text is a paragraph's). The writer's
+  workaround of #108 for raw TeX in a quote (a raw code span) is gone:
+  the plain text reads back now.
+
+**The reader's faults found, fixed** (spec examples for each):
+
+- A definition list's next term is tried before a line block or a raw
+  TeX block (`| x` then `: y`, after blank lines too), as pandoc's
+  markdown does.
+- A command's `*` takes the whitespace after it, a line ending too; in an
+  optional argument a brace that does not close is a character (`\a[{]
+  b`), and after one, every brace of that option (so that each is not
+  looked for again: linear).
+- Dollar math in a citation's brackets is read whole, as a code span is
+  (`[see @a, $[0, 1)$]`).
+- Attributes alone at an item's or a definition's end go to the next
+  item's first block (commonmark_x; they were dropped); before a task
+  item they apply to nothing (DEVIATIONS.md, 59).
+- A fenced div's blank lines are its own, as a fenced code block's: an
+  item that ends with a div, closed or not, leaves its list tight
+  (commonmark_x).
+- A citation's key that goes on past an example's label (`@a:b`, `@a.b`)
+  is a citation; the label only when it is the whole key.
+- Reference definitions before a setext underline define nothing unless
+  a heading takes them: a definition list's term keeps them as text
+  (commonmark_x).
+- Kept, with a register entry: raw TeX's arguments take a superscript's
+  or subscript's closer (`a ^b\x[c^d]e`), raw TeX being read before
+  delimiters, as code spans are (DEVIATIONS.md, 67, Claude's call,
+  Kolen's to overrule).
+
+**The writer's faults found, fixed** (pinned in `tests/data/writer/pfm.md`,
+"Found by the sweep before the freeze"): a `^` first in a link's or a
+bracketed span's text, or after a `[` in text, escaped (`[^1]` would be a
+note's reference); a citation whose text holds `[^1]` built from its
+parts; a fenced div right after a block quote or a list in a tight item,
+on the next line; a list with a figure loose; two line blocks apart; raw
+TeX after a quote or a list apart; a box alone then a definition list or
+a setext heading, on the box's line; a caption of blocks alone, the first
+right after the `:` (the `{}` placeholder read as text); a note with a
+line ending in a line block, and a note right before a bracket, a
+reference; a code block's language with a brace before its attributes; a
+metadata value's inlines written as a paragraph (its retries: a later
+line that would begin a block indented). One case added to the closed
+list: 26, a citation's text that spells its source otherwise.
+
+**Measured**, sweep by sweep (each on the build of the fixes before it):
+
+| check | sweep 1 | sweep 2 | sweep 3 |
+|---|---|---|---|
+| `--neutral --classify`, seeds 1 to 10 | 31, 34, 21, 31, 31, 21, 34, 28, 31, 35 differ; 16 unexplained by the classifier: 4 reader faults (fixed), 67, the rest classes the classifier learnt (a citation's brackets nested, `@*` keys, lazy lines of the dialect, raw TeX that both read alike) | 37, 26, 31, 35, 24, 31, 33, 27, 45, 32; 4: 1 fault (`@a:b`, fixed), 3 read by hand (the dialect with 64, 34, the dialect in a grid cell) | 29, 29, 38, 29, 26, 35, 33, 37, 26, 41; 2, both read by hand (DEVIATIONS.md, "Random and real documents"); no fault |
+| `--against commonmark_x`, seeds 1 to 10 | 2 differ: 1 fault (attributes at an item's end), entry 9 | 2: 1 fault (an unclosed div's blank lines), 61 | 2: 1 fault (reference definitions in a term), 61 |
+| random pfm round trip, 100,000 | 26 fail: 15 writer faults (fixed), 9 cannot 24, 1 cannot 21, 1 cannot 26 (new) | 16: 7 writer faults (fixed), 5 cannot 24, 2 cannot 21, #113 (2), #114, #115 | 17 (3 only wrapped): 11 cannot 24, 1 cannot 26, 1 cannot 7, #116 |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained | the same | the same |
+| `check_writer.py`, spec inputs | 441 of 470 | 444 of 476 | 445 of 478 (24 pandoc's markdown reads otherwise, as input; 9 tables' widths, cannot 3) |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 | 974 of 996 |
+
+The third sweep found one reader fault (fixed with it) and one writer
+fault; the sweeps stop there, as planned, and what is left is filed:
+#113 (reader: a citation right after emphasis around a native span),
+#114 (reader: an inline note's citations inside a citation's brackets),
+#115 (reader: a grid_tables_x head cell that spans past the line of
+`=`), #116 (writer: a raw code span that begins a line with a fence's
+backticks). `roundtrip_causes.py` names each.
 
 ## Extensions
 

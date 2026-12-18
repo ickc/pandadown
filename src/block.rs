@@ -906,7 +906,19 @@ impl<'a> Parser<'a> {
         }
         let mut node = Node::new(kind, tip, self.nodes[tip].depth + 1, self.line_number);
         node.offset = self.line_start;
-        node.attrs = std::mem::take(&mut self.next_attrs);
+        // (an item or a definition takes none: they go on to its first
+        // block, as commonmark-hs reads `- {.x}` then `- a`)
+        // (a task item's first block takes none either: its box would
+        // part from its text; commonmark_x makes a list of its own of the
+        // task items there, which pfm does not, and the attributes go to
+        // that list)
+        let task_first = matches!(&self.nodes[tip].kind, Kind::Item(d) if d.task)
+            && self.nodes[tip].children.is_empty();
+        if task_first {
+            self.next_attrs.clear();
+        } else if !matches!(node.kind, Kind::Item(_) | Kind::Definition { .. }) {
+            node.attrs = std::mem::take(&mut self.next_attrs);
+        }
         self.nodes.push(node);
         if let Some(r) = &mut self.rec {
             // (where most blocks begin; the others set their own)
@@ -1103,6 +1115,10 @@ impl<'a> Parser<'a> {
             && !match &self.nodes[container].kind {
                 Kind::BlockQuote | Kind::Alert(_) => true,
                 Kind::CodeBlock(c) => c.fenced,
+                // (a fenced div's blank lines are its own, as a fenced code
+                // block's: they part no item's blocks, as commonmark-hs
+                // reads it)
+                Kind::FencedDiv { .. } => true,
                 Kind::Item(_) => {
                     self.nodes[container].children.is_empty()
                         && self.nodes[container].start_line == self.line_number
@@ -1331,6 +1347,33 @@ impl<'a> Parser<'a> {
         pipe_dividers(next.trim_start_matches([' ', '>'])).is_some()
     }
 
+    /// Is the line the next term of a definition list just before it in
+    /// `container` (definition_lists: the next line that is not blank a
+    /// definition's `:` or `~`)? Then it is no line block or raw TeX block, as pandoc's
+    /// markdown reads it: a list's next term is tried first.
+    fn next_term(&self, container: usize) -> bool {
+        let list = |n: usize| matches!(self.nodes[n].kind, Kind::DefList | Kind::DefItem { .. });
+        if !self.ext.has(Extension::DefinitionLists)
+            || !(list(container) || self.last_child(container).is_some_and(list))
+        {
+            return false;
+        }
+        let rest = &self.doc[(self.line_start + self.line.len()).min(self.doc.len())..];
+        let rest = rest.strip_prefix("\r").unwrap_or(rest);
+        let rest = rest.strip_prefix('\n').unwrap_or(rest);
+        // (the next line, or the first after blank lines: a loose item;
+        // each run of blank lines is read for the one line before it)
+        let next = rest
+            .split(['\n', '\r'])
+            .map(|l| l.trim_start_matches([' ', '\t', '>']))
+            .find(|l| !l.is_empty())
+            .unwrap_or("");
+        matches!(
+            next.as_bytes(),
+            [b':' | b'~'] | [b':' | b'~', b' ' | b'\t', ..]
+        )
+    }
+
     /// Is the document's next line blank (after any block quote markers),
     /// or is there none?
     fn next_line_blank(&self) -> bool {
@@ -1341,14 +1384,24 @@ impl<'a> Parser<'a> {
         next.trim_start_matches([' ', '\t', '>']).is_empty()
     }
 
-    /// A raw TeX block starting here, with no indentation: where it ends.
-    fn tex_block_here(&mut self) -> Option<usize> {
+    /// A raw TeX block starting here, with no indentation, in `container`:
+    /// where it ends.
+    fn tex_block_here(&mut self, container: usize) -> Option<usize> {
         self.find_next_nonspace();
         if self.blank || self.indent > 0 || self.peek(self.next_nonspace) != Some(b'\\') {
             return None;
         }
         let at = self.line_start + self.next_nonspace;
-        crate::tex::block(self.doc, at, &mut self.tex_budget)
+        // (its later lines begin with the markers of the quotes it is in)
+        let mut quotes = 0;
+        let mut c = container;
+        while c != 0 {
+            if matches!(self.nodes[c].kind, Kind::BlockQuote | Kind::Alert(_)) {
+                quotes += 1;
+            }
+            c = self.nodes[c].parent;
+        }
+        crate::tex::block(self.doc, at, quotes, &mut self.tex_budget)
     }
 
     /// Could a block start at `i`? (A cheap filter before trying them all.)
@@ -1512,7 +1565,7 @@ impl<'a> Parser<'a> {
                 let end = *end;
                 if self.line_start < end {
                     Continue::Matched
-                } else if let Some(e) = self.tex_block_here() {
+                } else if let Some(e) = self.tex_block_here(self.nodes[n].parent) {
                     self.nodes[n].kind = Kind::TexBlock { end: e };
                     Continue::Matched
                 } else {
@@ -1776,6 +1829,7 @@ impl<'a> Parser<'a> {
             && !md_para(self)
             && line_block_line(&self.line[nn..])
             && !self.next_line_is_divider()
+            && !self.next_term(container)
         {
             self.close_unmatched_blocks();
             self.add_child(Kind::LineBlock);
@@ -1786,7 +1840,8 @@ impl<'a> Parser<'a> {
         if c == Some(b'\\')
             && ext.has(Extension::RawTex)
             && !md_para(self)
-            && let Some(end) = self.tex_block_here()
+            && !self.next_term(container)
+            && let Some(end) = self.tex_block_here(container)
         {
             self.close_unmatched_blocks();
             self.add_child(Kind::TexBlock { end });
@@ -1818,11 +1873,17 @@ impl<'a> Parser<'a> {
             if b[j..].iter().all(|&x| is_space_or_tab(x)) {
                 self.close_unmatched_blocks();
                 // resolve reference definitions first; if that is all there
-                // is, the paragraph stays as it was (and may go on)
+                // is, the paragraph stays as it was (and may go on), and
+                // they are not defined yet (a definition list's term may
+                // take the paragraph, as text)
                 let original = std::mem::take(&mut self.nodes[container].content);
                 let mut content = original.clone();
-                self.take_reference_defs(&mut content, self.nodes[container].start_line);
+                let mut defs = Vec::new();
+                self.read_reference_defs(&mut content, self.nodes[container].start_line, &mut defs);
                 if !content.is_empty() {
+                    for (label, def) in defs {
+                        self.refmap.entry(label).or_insert(def);
+                    }
                     if let Some(r) = &mut self.rec {
                         r.commit_defs(container);
                         r.cut[container] += original.len() - content.len();
@@ -2280,6 +2341,7 @@ impl<'a> Parser<'a> {
             .has(Extension::ExampleLists)
             .then(|| example_marker(&b[nn..]))
             .flatten();
+        let is_example = example.is_some();
         let (ty, marker_len) = match b.get(nn) {
             _ if example.is_some() => {
                 let (label, delim, len) = example.expect("an example marker");
@@ -2376,6 +2438,10 @@ impl<'a> Parser<'a> {
         } else {
             marker_len + spaces_after
         };
+        // an example item's later lines are its own from the fourth column
+        // of its container, whatever the marker's width and indentation
+        // (`(@a) x`, `@. x`, `  (@a) x`): pandoc's markdown's reading (#110)
+        let padding = if is_example { 4 - self.indent } else { padding };
         Some(ListData {
             ty,
             tight: true,
@@ -2599,6 +2665,22 @@ impl<'a> Parser<'a> {
 
     /// Take link reference definitions off the start of a paragraph's text.
     fn take_reference_defs(&mut self, content: &mut String, first_line: usize) -> bool {
+        let mut defs = Vec::new();
+        let any = self.read_reference_defs(content, first_line, &mut defs);
+        for (label, def) in defs {
+            self.refmap.entry(label).or_insert(def);
+        }
+        any
+    }
+
+    /// The reference definitions at the start of a paragraph's text, taken
+    /// off it, not yet defined.
+    fn read_reference_defs(
+        &mut self,
+        content: &mut String,
+        first_line: usize,
+        defs: &mut Vec<(String, LinkDef)>,
+    ) -> bool {
         let mut pos = 0;
         let mut line = first_line;
         let mut any = false;
@@ -2617,7 +2699,7 @@ impl<'a> Parser<'a> {
                     }
                     def.line = line;
                     line += content[pos..pos + len].matches('\n').count();
-                    self.refmap.entry(label).or_insert(def);
+                    defs.push((label, def));
                     pos += len;
                     any = true;
                 }

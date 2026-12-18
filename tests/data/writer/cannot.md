@@ -409,3 +409,18 @@ T[^1].
 . reads back
 [{"t":"BulletList","c":[[{"t":"OrderedList","c":[[1,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]}],[{"t":"OrderedList","c":[[2,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]]]}]]},{"t":"Para","c":[{"t":"Str","c":"T"},{"t":"Note","c":[{"t":"OrderedList","c":[[2,{"t":"Example"},{"t":"TwoParens"}],[[{"t":"Plain","c":[{"t":"Str","c":"n"}]}]]]}]},{"t":"Str","c":"."}]}]
 ````````````````````````````````
+
+### 26. A citation's text that spells its source otherwise than the writer
+
+```````````````````````````````` example flavours=pfm cannot=26
+[see  
+@b]
+. pfm
+[see\
+ @b]
+. reads back
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"b","citationPrefix":[{"t":"Str","c":"see"},{"t":"LineBreak"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[see\\"},{"t":"SoftBreak"},{"t":"Str","c":"@b]"}]]}]}]
+. written again
+[see\
+@b]
+````````````````````````````````

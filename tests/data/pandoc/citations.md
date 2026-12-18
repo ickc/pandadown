@@ -198,6 +198,15 @@ citation (the key in them still is):
 <p>[<span class="citation" data-cites="a">@a</span>; ] [see] [<span class="citation" data-cites="a">@a</span>;; <span class="citation" data-cites="b">@b</span>]</p>
 ````````````````````````````````
 
+Dollar math in the brackets is read whole, as a code span is: a bracket
+in it neither opens nor closes:
+
+```````````````````````````````` example
+[see @a, $[0, 1)$] and @b [$]$]
+.
+<p><span class="citation" data-cites="a">[see @a, $[0, 1)$]</span> and <span class="citation" data-cites="b">@b [$]$]</span></p>
+````````````````````````````````
+
 A key inside emphasis in the prefix is not the item's key:
 
 ```````````````````````````````` example

@@ -1539,7 +1539,55 @@
   {
    "oracle": "markdown",
    "example": 26,
-   "line": 322,
+   "line": 324,
+   "section": "Deviations",
+   "markdown": "a ^b\\x[c^d]e\n",
+   "as": "a \\^b`\\x[c^d]`{=tex}e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "^b"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x[c^d]"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a ^be</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 27,
+   "line": 335,
    "section": "Deviations",
    "markdown": "\\bigskip\n\n[x]: /u\n",
    "format": "pfm",
@@ -1565,8 +1613,174 @@
   },
   {
    "oracle": "markdown",
-   "example": 27,
-   "line": 336,
+   "example": 28,
+   "line": 346,
+   "section": "Deviations",
+   "markdown": "> \\foo\n> [a]\n\n> > \\foo\n> > [b]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "RawBlock",
+        "c": [
+         "tex",
+         "\\foo\n[a]"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "BlockQuote",
+        "c": [
+         {
+          "t": "RawBlock",
+          "c": [
+           "tex",
+           "\\foo\n[b]"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<blockquote>\n\n</blockquote>\n<blockquote>\n<blockquote>\n\n</blockquote>\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 29,
+   "line": 366,
+   "section": "Deviations",
+   "markdown": "\\foo[a]\nb\n\n> \\foo\n> [a]\n> \\bar\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo[a]\n"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "RawInline",
+          "c": [
+           "tex",
+           "\\foo\n[a]\n"
+          ]
+         },
+         {
+          "t": "RawInline",
+          "c": [
+           "tex",
+           "\\bar"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>b</p>\n<blockquote>\n\n</blockquote>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 30,
+   "line": 383,
+   "section": "Deviations",
+   "markdown": "a \\foo*\nb \\qux[1{2] c\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\foo*\n"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\qux[1{2] "
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a b c</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 31,
+   "line": 396,
    "section": "Deviations",
    "markdown": "a \\v is b, \\emph \\alpha c\n",
    "format": "pfm",
@@ -1629,8 +1843,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 28,
-   "line": 342,
+   "example": 32,
+   "line": 402,
    "section": "Deviations",
    "markdown": "a \\b* x \\b\ny \\b\\* z \\b- w \\b\\\\ v \\b~ u\n",
    "format": "pfm",
@@ -1747,8 +1961,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 29,
-   "line": 355,
+   "example": 33,
+   "line": 415,
    "section": "Deviations",
    "markdown": "a \\b\\'e x \\b\\'{e} y \\b\\' {e} z \\b\\'{ w \\b\\'\\'{e} v\n",
    "format": "pfm",
@@ -1865,8 +2079,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 30,
-   "line": 361,
+   "example": 34,
+   "line": 421,
    "section": "Deviations",
    "markdown": "a \\b\\(y\\) x \\b\\[y\\] w \\b\\\\[1pt] y \\b\\,{z} v \\b\\&{u} t\n",
    "format": "pfm",
@@ -1984,8 +2198,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 31,
-   "line": 373,
+   "example": 35,
+   "line": 433,
    "section": "Deviations",
    "markdown": "a \\b\\*{y} x \\b\\![o]{y}{z} w \\b\\* {y} v\n",
    "format": "pfm",
@@ -2071,8 +2285,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 32,
-   "line": 379,
+   "example": 36,
+   "line": 439,
    "section": "Deviations",
    "markdown": "a \\b\\*{ x \\emph\\;{ y \\emph\\'{ z\n",
    "format": "pfm",
@@ -2156,8 +2370,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 33,
-   "line": 391,
+   "example": 37,
+   "line": 451,
    "section": "Deviations",
    "markdown": "a \\emph[x] y \\b[z] w \\footnote[1]{n} v \\foo[t] u\n",
    "format": "pfm",
@@ -2258,8 +2472,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 34,
-   "line": 399,
+   "example": 38,
+   "line": 459,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align}\na &= b\n\\end{align}\n",
    "format": "pfm",
@@ -2290,8 +2504,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 35,
-   "line": 409,
+   "example": 39,
+   "line": 469,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align*}\na\n\\end{align*}\n\n\\begin{tabular}{c}\nx\n\\end{tabular}\n",
    "format": "pfm",
@@ -2329,8 +2543,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 36,
-   "line": 423,
+   "example": 40,
+   "line": 483,
    "section": "Math environments in HTML",
    "markdown": "\\begin{CD}a\\end{CD}\n\n\\begin{prooftree}a\\end{prooftree}\n\n\\begin{subarray}{c}a\\end{subarray}\n",
    "format": "pfm",

@@ -57,9 +57,11 @@ NAMES = {
     "50": "DEVIATIONS 50: a `*` or `_` that closes nothing in a citation's brackets is text",
     "53": "DEVIATIONS 53: a line block or raw TeX block takes no lazy lines",
     "58": "DEVIATIONS 58: citations in an inline link's text count for the note numbers after it",
+    "62": "DEVIATIONS 62: emphasis around a native span pairs by CommonMark's delimiter rules",
     "63": "DEVIATIONS 63: a note inside a note counts for no citation's note number",
     "64": "DEVIATIONS 64: a reference to a later example counts for no note number",
     "66": "DEVIATIONS 66: a table's caption last in a list item is a caption before the next item too",
+    "67": "DEVIATIONS 67: raw TeX's arguments take a superscript's or subscript's closer",
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
@@ -513,7 +515,8 @@ def later_examples(state):
         for m in re.finditer("@" + re.escape(k) + r"(?![\w-])", text[:at])
     ]
     for m in sorted(refs, key=lambda m: -m.start()):
-        for n in range(1, len(first) + len(EXAMPLE_MARKER.findall(text)) + 1):
+        # (any number an example could have: unlabelled items count too)
+        for n in range(1, text.count("@") + 1):
             u = t[: m.start()] + str(n) + t[m.end() :]
             if pfm(u, f) == want:
                 t = u
@@ -568,11 +571,17 @@ def labels_with_brackets(state):
 EMPTY_ITEM = re.compile(r"(?m)^[ \t>]*(?:[-+*]|\d{1,9}[.)]|[A-Za-z][.)]|#[.)])[ \t]*\n(?=[ \t]*\S)")
 LINE_BLOCK_LINE = re.compile(r"(?m)^[^\n]*\|[^\n]*\n(?=[ \t]*\S)")
 RAW_TEX_LINE = re.compile(r"(?m)^[^\n]*\\[A-Za-z][^\n]*\n(?=[ \t]*\S)")
+# a line of text right before a code fence, which interrupts a paragraph
+# in CommonMark (an example item's too, which commonmark_x cannot check)
+TEXT_BEFORE_FENCE = re.compile(r"(?m)^[^\n]*\S[^\n]*\n(?=[ \t>]*(?:```|~~~))")
+# an indented line (code in an item) before a line that is not indented
+CODE_LINE = re.compile(r"(?m)^(?: {4,}|\t)[ \t]*\S[^\n]*\n(?=\S)")
 
 
 def lazy_lines(state):
     """CommonMark's containers: only a paragraph takes lazy lines, so an
-    item that begins empty (the dialect), or a line block or raw TeX block
+    item that begins empty or ends in indented code, or a paragraph before a
+    code fence (the dialect), or a line block or raw TeX block
     in a container (53), ends at a line that is not indented, where pandoc's markdown goes
     on. A blank line there (pfm reads the same) makes pandoc's reading
     pfm's."""
@@ -581,6 +590,10 @@ def lazy_lines(state):
     keep = lambda t: pfm(t, f) == a  # noqa: E731
     names = []
     t = rewrite_each(text, EMPTY_ITEM, lambda m: m.group() + "\n", keep)
+    # (an item's indented code, then a line that is not indented: an
+    # example item's too, which commonmark_x cannot check)
+    t = rewrite_each(t, CODE_LINE, lambda m: m.group() + "\n", keep)
+    t = rewrite_each(t, TEXT_BEFORE_FENCE, lambda m: m.group() + "\n", keep)
     if t != text:
         names.append("dialect")
     if '"LineBlock"' in json.dumps(a) or '"RawBlock", "c": ["tex"' in json.dumps(a):
@@ -603,7 +616,8 @@ def without_cite_text(x):
     return x
 
 
-CITE_BRACKETS = re.compile(r"\[[^\[\]]*@[^\[\]]*\]")
+# (brackets inside one level deep)
+CITE_BRACKETS = re.compile(r"\[(?:[^\[\]]|\[[^\[\]]*\])*@(?:[^\[\]]|\[[^\[\]]*\])*\]")
 
 
 def cite_stars(state):
@@ -616,7 +630,8 @@ def cite_stars(state):
     t = rewrite_each(
         text,
         CITE_BRACKETS,
-        lambda m: re.sub(r"(?<!\\)[*_]", lambda c: "\\" + c.group(), m.group()),
+        # (not the key `@*`)
+        lambda m: re.sub(r"(?<![\\@])[*_]", lambda c: "\\" + c.group(), m.group()),
         lambda t: without_cite_text(pfm(t, f)) == want,
     )
     return (["50"], (t, f, o)) if t != text else None
@@ -872,7 +887,7 @@ def metadata(state):
 
 
 # the start of a line that may be a reference definition
-DEF_START = re.compile(r"(?m)^( {0,3}\[[^\]\n]+\]):")
+DEF_START = re.compile(r"(?m)^( {0,3}\[[^\]\n]*\]):")
 
 
 def definitions(state):
@@ -1055,6 +1070,44 @@ def shared_syntax(state):
     return ([], (text, f, o)) if changed else None
 
 
+SCRIPT_OPENER = re.compile(r"(?<!\\)[\^~]")
+
+
+def script_tex(state):
+    """67: raw TeX whose arguments hold a `^` or `~` takes it in pfm (raw
+    TeX is read before delimiters, as a code span), where pandoc's
+    markdown closes a superscript or subscript there. Each `^` or `~`
+    that pfm reads as text escaped, where pfm reads the same."""
+    text, f, o = state
+    a = pfm(text, f)
+    if a is None or not any(c in r for r in raws(a, "RawInline", "tex") for c in "^~"):
+        return None
+    t = rewrite_each(text, SCRIPT_OPENER, lambda m: "\\" + m.group(), lambda u: pfm(u, f) == a)
+    return (["67"], (t, f, o)) if t != text else None
+
+
+def tex_as_code(state):
+    """Raw TeX in text that both read alike, written as a raw code span
+    (`` `\\a*`{=tex} ``) where both read the same then: so that
+    commonmark_x, which has no raw_tex, can read what is around it (a
+    star that the raw TeX took). Names nothing."""
+    text, f, o = state
+    a, b = pfm(text, f), pandoc(text, o)
+    if a is None or b is None:
+        return None
+    t = text
+    for r in sorted(set(raws(a, "RawInline", "tex")), key=len, reverse=True):
+        if "`" in r or "\n" in r or not r.strip():
+            continue
+        t = rewrite_each(
+            t,
+            re.compile(re.escape(r.strip())),
+            lambda m: "`" + m.group() + "`{=tex}",
+            lambda u: pfm(u, f) == a and pandoc(u, o) == b,
+        )
+    return ([], (t, f, o)) if t != text else None
+
+
 STEPS = [
     base,
     own_extensions,
@@ -1080,6 +1133,9 @@ STEPS = [
     cmx_extensions,
     smart,
     pipe_bars,
+    script_tex,
+    commonmark,
+    tex_as_code,
     commonmark,
     dialect_switches,
     link_numbers,
@@ -1119,8 +1175,8 @@ def explain(text: str, fmt: str):
         if new is None:  # explains all that is left ("cm": no entry named)
             return done(found + names, "cm" not in names, state, (None, None))
         after = pfm(new[0], new[1]), pandoc(new[0], new[2])
-        if after == before:
-            continue  # took nothing away
+        if after == before and step is not tex_as_code:
+            continue  # took nothing away (tex_as_code means not to)
         state, before = new, after
         found += names
         if same(*after):

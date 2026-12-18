@@ -192,6 +192,65 @@ list after it:
 </ol>
 ````````````````````````````````
 
+### An item's later lines
+
+An example item's later lines are its own from the fourth column of its
+container, whatever the width of its marker or its indentation (as
+pandoc's markdown reads them; other lists' items go by where their text
+begins, as CommonMark's). So a paragraph after a blank line, or a list
+right after the text, indented four spaces under `(@a)` or `@later.`, is
+the item's:
+
+```````````````````````````````` example
+(@a) x
+
+    y
+.
+<ol class="example" type="1">
+<li><p>x</p>
+<p>y</p></li>
+</ol>
+````````````````````````````````
+
+```````````````````````````````` example
+@later. two
+    - x
+.
+<ol class="example" type="1">
+<li>two
+<ul>
+<li>x</li>
+</ul></li>
+</ol>
+````````````````````````````````
+
+```````````````````````````````` example
+  (@a) x
+
+    y
+
+        z
+.
+<ol class="example" type="1">
+<li><p>x</p>
+<p>y</p>
+<pre><code>z</code></pre></li>
+</ol>
+````````````````````````````````
+
+And under `@.`, three spaces are not enough:
+
+```````````````````````````````` example
+@. x
+
+   y
+.
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p>y</p>
+````````````````````````````````
+
 ### Labels
 
 A label may begin with `_` or `-` (followed by a letter or digit), but
@@ -228,4 +287,19 @@ See (@é) and (@中2).
 <li>y</li>
 </ol>
 <p>See (1) and (2).</p>
+````````````````````````````````
+
+A citation's key that goes on past a label (`@a:b`, `@a/b`, `@a.b`, with
+a label `a`) is a citation, where one can be; a label only when it is
+the whole key (`@a.` ends the sentence), or where no citation can be:
+
+```````````````````````````````` example
+(@a) x
+
+@a:b @a/b @a.b @a. x@a:b -@a:b
+.
+<ol class="example" type="1">
+<li>x</li>
+</ol>
+<p><span class="citation" data-cites="a:b">@a:b</span> <span class="citation" data-cites="a/b">@a/b</span> <span class="citation" data-cites="a.b">@a.b</span> 1. x1:b <span class="citation" data-cites="a:b">@a:b</span></p>
 ````````````````````````````````

@@ -687,6 +687,65 @@ after
 <p>after</p>
 ````````````````````````````````
 
+A fenced div's lines, blank ones too, are its own, as a fenced code
+block's: an item that ends with a div, closed or not, leaves its list
+tight, as in commonmark_x:
+
+```````````````````````````````` example checked oracle=commonmark_x
+- t
+  ::: d
+  :::
+- u
+.
+<ul>
+<li>t
+<div class="d">
+
+</div></li>
+<li>u</li>
+</ul>
+````````````````````````````````
+
+```````````````````````````````` example checked oracle=commonmark_x
+- t
+  ::: d
+  x
+
+- u
+.
+<ul>
+<li>t
+<div class="d">
+<p>x</p>
+</div></li>
+<li>u</li>
+</ul>
+````````````````````````````````
+
+### A term that looks like a reference definition
+
+A setext heading's underline after lines that are only reference
+definitions leaves them a paragraph's lines; when a definition then
+makes them a term, they are its text, and define nothing, as in
+commonmark_x:
+
+```````````````````````````````` example checked oracle=commonmark_x
+[o]: /u
+=
+: d
+
+[o]
+.
+<dl>
+<dt>[o]: /u
+=</dt>
+<dd>
+d
+</dd>
+</dl>
+<p>[o]</p>
+````````````````````````````````
+
 ### Plain and Para; tight and loose lists
 
 A tight list's paragraphs are `Plain` and a loose list's `Para`, as

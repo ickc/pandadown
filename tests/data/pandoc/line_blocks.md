@@ -199,6 +199,37 @@ j</div></li>
 </ul>
 ````````````````````````````````
 
+In a definition list, a line followed by a definition (after blank lines
+too) is the list's next term, not a line block, as pandoc's markdown
+reads it; so for a raw TeX block:
+
+```````````````````````````````` example
+term
+: one
+
+| two
+: three
+
+\four
+
+: five
+.
+<dl>
+<dt>term</dt>
+<dd>
+one
+</dd>
+<dt>| two</dt>
+<dd>
+three
+</dd>
+<dt></dt>
+<dd>
+<p>five</p>
+</dd>
+</dl>
+````````````````````````````````
+
 Off, the lines are a paragraph's (the `|` and the line endings kept):
 
 ```````````````````````````````` example checked oracle=commonmark_x format=pfm-line_blocks

@@ -187,6 +187,33 @@ commonmark_x:
 </table>
 ````````````````````````````````
 
+Attributes at an item's or a definition's end, with no block after them
+there, go on to the next block, the next item's first too, as
+commonmark_x reads them:
+
+```````````````````````````````` example checked oracle=commonmark_x
+- {.x}
+- # a
+
+b
+: {.y}
+: c
+.
+<ul>
+<li></li>
+<li><h1 id="a" class="x">a</h1></li>
+</ul>
+<dl>
+<dt>b</dt>
+<dd>
+
+</dd>
+<dd>
+c
+</dd>
+</dl>
+````````````````````````````````
+
 ### Tables' captions
 
 A caption's attributes are the table's (table_attributes), at the end of

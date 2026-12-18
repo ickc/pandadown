@@ -479,3 +479,35 @@ a row has no more cells than the table has columns, as pandoc reads it:
 </tbody>
 </table>
 ````````````````````````````````
+
+A cell traced past a line of `=` (whose `+` signs do not line up with
+the borders above, so that no border ends the cell there) ends at that
+line all the same: the header's cell is one row high, and the body's
+row, which no cell covers, is of empty cells, as pandoc reads it (with
+grid_tables_x too, at each line of `=`):
+
+```````````````````````````````` example checked format=pfm-table_width_attributes-smart
++---------+------+
+| a
++=======+=======+
++---------+------+
+.
+<table style="width:23%;">
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th colspan="2">a
+-------+-------+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+````````````````````````````````

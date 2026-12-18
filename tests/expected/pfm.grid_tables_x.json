@@ -840,7 +840,284 @@
   {
    "oracle": "markdown",
    "example": 4,
-   "line": 366,
+   "line": 365,
+   "section": "Bodies",
+   "markdown": "+---------+------+\n| a       | b    |\n+=========+======+\n| c\n+=======+=======+\n+---------+------+\n| d       | e    |\n+---------+------+\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "b"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             2,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "c"
+                },
+                {
+                 "t": "SoftBreak"
+                },
+                {
+                 "t": "Str",
+                 "c": "—––+—––+"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ]
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "d"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "e"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td colspan=\"2\">c\n—––+—––+</td>\n</tr>\n</tbody>\n<tbody>\n<tr>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>d</td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 480,
    "section": "The parts' attributes",
    "markdown": "+-------+-------+ {.head}\n| Name  | Moons |\n+=======+=======+ {#inner .rocky}\n| Mars  | 2     |\n+=======+=======+ {.moons data-n=1}\n| Io    | 0     |\n+=======+=======+ {.foot}\n| Total | 2     |\n+=======+=======+\n",
    "format": "pfm",
@@ -1166,8 +1443,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 5,
-   "line": 492,
+   "example": 6,
+   "line": 606,
    "section": "The parts' attributes",
    "markdown": "+------+---+ {.only}\n| Mars | 2 |\n+------+---+\n",
    "format": "pfm",
@@ -1304,8 +1581,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 6,
-   "line": 540,
+   "example": 7,
+   "line": 654,
    "section": "The parts' attributes",
    "markdown": "+------+---+ {.head}\n|      |   |\n+======+===+\n| Mars | 2 |\n+------+---+\n",
    "format": "pfm",
@@ -1442,8 +1719,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 7,
-   "line": 592,
+   "example": 8,
+   "line": 706,
    "section": "A row's attributes",
    "markdown": "+-------+-------+\n| Name  | Moons | {.head-row}\n+=======+=======+\n| Mars  | 2     | {#mars .odd}\n|       |       |\n+-------+-------+\n| Earth | 1     |\n+-------+-------+\n",
    "format": "pfm",
@@ -1693,8 +1970,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 8,
-   "line": 688,
+   "example": 9,
+   "line": 802,
    "section": "A row's attributes",
    "markdown": "+-------+-------+\n| Mars  | 2     |\n|       |       | {.odd}\n+-------+-------+\n",
    "format": "pfm",
@@ -1829,8 +2106,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 9,
-   "line": 737,
+   "example": 10,
+   "line": 851,
    "section": "A row's attributes",
    "markdown": "+-------+-------+\n| Mars  | 2     |\n+-------+-------+ {.x}\n| Earth | 1     |\n+-------+-------+\n",
    "format": "pfm",
@@ -2020,8 +2297,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 10,
-   "line": 804,
+   "example": 11,
+   "line": 918,
    "section": "A row's attributes",
    "markdown": "+-------+-------+\n| Mars  | 2     |\n+-------+-------+ {.x}\n",
    "format": "pfm",
@@ -2156,8 +2433,8 @@
   },
   {
    "oracle": "commonmark_x",
-   "example": 11,
-   "line": 853,
+   "example": 12,
+   "line": 967,
    "section": "A row's attributes",
    "markdown": "+---+---+{.x}\n| a | b |\n+---+---+\n",
    "format": "pfm",
@@ -2250,8 +2527,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 12,
-   "line": 868,
+   "example": 13,
+   "line": 982,
    "section": "A cell's attributes",
    "markdown": "+-------------+-----------------+\n| {#m .name}  | {data-unit=km}  |\n| Mars        | 3389            |\n+-------------+-----------------+\n| Earth       | {.big}          |\n|             |                 |\n|             | - 6371          |\n|             | - a list        |\n+-------------+-----------------+\n",
    "format": "pfm",
@@ -2475,8 +2752,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 13,
-   "line": 950,
+   "example": 14,
+   "line": 1064,
    "section": "A cell's attributes",
    "markdown": "+--------+-----------------+\n| Planet | {align=center}  |\n|        | Moons           |\n+:=======+:=======+=======:+\n| Mars   | Phobos | 22 km  |\n+--------+--------+--------+\n",
    "format": "pfm",
@@ -2705,8 +2982,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 14,
-   "line": 1032,
+   "example": 15,
+   "line": 1146,
    "section": "A cell's attributes",
    "markdown": "+------------------+\n| {align=middle}   |\n| x                |\n+------------------+\n",
    "format": "pfm",
@@ -2815,8 +3092,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 15,
-   "line": 1075,
+   "example": 16,
+   "line": 1189,
    "section": "A cell's attributes",
    "markdown": "+-------------+-----+---------------+\n| {.x} text   | {}  |     {.code}   |\n+-------------+-----+---------------+\n",
    "format": "pfm",
@@ -2987,8 +3264,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 16,
-   "line": 1132,
+   "example": 17,
+   "line": 1246,
    "section": "A cell's attributes",
    "markdown": "+--------+\n| {.a}   |\n| {.b}   |\n+--------+\n",
    "format": "pfm",
@@ -3084,8 +3361,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 17,
-   "line": 1172,
+   "example": 18,
+   "line": 1286,
    "section": "All of it",
    "markdown": "+--------+--------+---------+ {.head-class}\n| Planet | {align=center}   |\n|        | Moons            |\n+========+========+=========+ {.inner}\n| Mars   | 2      | rocky   | {.row-class}\n+--------+--------+---------+\n| Earth  | 1      | rocky   |\n+========+========+=========+ {.outer}\n| Saturn | 146    | gas     |\n+========+========+=========+ {.foot-class}\n| Total  | 149    |         |\n+========+========+=========+\n\n: Planets and moons {#tbl-planets short-caption=\"Planets\"}\n",
    "format": "pfm",

@@ -200,7 +200,9 @@ read back with the same extensions, it gives the same AST.
   so time stays linear).
 - **The rest is the reader's rules, run in reverse**:
   - spaces at a block's edge as `&#32;`, non-ASCII spaces as entities (they
-    don't stop flanking);
+    don't stop flanking), but a no-break space in pfm as `\ ` where the
+    text's own character follows it on the line (below, "Backslashes
+    kept from markdown");
   - raw HTML that would start an HTML block at a line start becomes
     `` `…`{=html} ``, or is indented, or gets a reference definition before
     it that nothing uses (and is indented, so that a comment's line, which
@@ -1734,12 +1736,27 @@ pandoc 3.14's markdown and with a spec example
   is a line ending put after the block's text, which the inline parser
   reads as CommonMark's break (`block_text` in `convert.rs`).
 - **The writer**: a backslash before a space or a line ending or at a
-  block's end was escaped already (`\\`); a no-break space is written as
-  before, `&#xA0;`, which reads back as one; a line break at the end of a
+  block's end was escaped already (`\\`); a line break at the end of a
   paragraph, a heading or a caption is written `\` with no line ending
   after it (before, `\` and a line ending, which made a list's item
   loose and a heading a setext one). Pinned in
   `tests/data/writer/escaping.md` and `pfm.md`.
+- **A no-break space written `\ `** (Kolen, 2026-12-19): with
+  escaped_spaces (or all_symbols_escapable) on, the writer writes a
+  no-break space in text as `\ `, which is how pandoc's markdown
+  documents spell it (`p.\ 18`), where `&#xA0;` was written before. It
+  stays `&#xA0;` wherever `\ ` would not read back or would be fragile:
+  before a space, a line ending or a block's end (an editor that strips
+  trailing whitespace would leave a final `\`, a line break; wrapping
+  may end a line at the next space), at the end of an inline's text (a
+  closing delimiter after the space would not flank), at a pipe table
+  cell's end (the cell is trimmed before its escapes are read), and in
+  the CommonMark flavours. Before another inline (a citation, emphasis,
+  math) it is `\ `: each is written beginning with a character that is
+  not whitespace. Pinned in `tests/data/writer/escaping.md`. Measured
+  against main: `check_writer.py` the same (463 of 500 spec inputs, 466
+  of 500 wrapped, 991 of 996 of the private corpus), the random pfm
+  round trip the same 9 of 100,000.
 
 ### Measured (2026-12-16)
 

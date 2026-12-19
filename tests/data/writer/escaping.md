@@ -372,17 +372,56 @@ a\\
 # c\\
 ````````````````````````````````
 
-A no-break space is written as an entity, as everywhere, never as
-`\ ` (pfm reads both the same):
+A no-break space is written `\ ` where that reads as one
+(escaped_spaces, on in pfm; Kolen, 2026-12-19) and the text's own
+character follows on the line, a backslash's or an entity's too. Else
+it is an entity, as in the CommonMark flavours: at a block's end, where
+an editor that strips trailing spaces would leave a backslash, a line
+break; before a space or a line ending (wrapping may end the line
+there); at the end of an inline's text (emphasis's, a link's), where a
+space would stop the closer from flanking; and at a pipe table cell's
+end, where the cell is trimmed before it is read:
 
 ```````````````````````````````` example flavours=pfm
 a\ b and c\ \ d and e\ 
 
 # f\ 
 . pfm
-a&#xA0;b and c&#xA0;&#xA0;d and e&#xA0;
+a\ b and c\ \ d and e&#xA0;
 
 # f&#xA0;
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+p.\ 18, Fig.\ [@a] and a\ *b*, *c\ d* and \\\ e\ 
+f\  g
+
+| a\ b | c |
+|---|---|
+| \ d | e\ f |
+. pfm
+p\.\ 18, Fig.\ [@a] and a\ *b*, *c\ d* and \\\ e&#xA0;
+f&#xA0; g
+
+| a\ b | c    |
+|------|------|
+| \ d  | e\ f |
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm,commonmark_x
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Link","c":[["",[],[]],[{"t":"Str","c":"a\u00a0"}],["u",""]]},{"t":"Space"},{"t":"Str","c":"b\u00a0"},{"t":"Space"},{"t":"Str","c":"c"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"\u00a0d\u00a0"}]}]]]]]]],[["",[],[]],[]]]}]
+. pfm
+x [a&#xA0;](u) b&#xA0; c
+
+| h         |
+|-----------|
+| \ d&#xA0; |
+. commonmark_x
+x [a&#xA0;](u) b&#xA0; c
+
+| h             |
+|---------------|
+| &#xA0;d&#xA0; |
 ````````````````````````````````
 
 ### Never escaped
@@ -398,20 +437,23 @@ a,b;c?d%e/f !g 'h' "i" a's
 ### Spaces
 
 Spaces at a block's edge are written `&#32;`, non-ASCII spaces as
-entities (they would not stop flanking). Every flavour reads `&#32;` as
+entities (they would not stop flanking; a no-break space in pfm as
+`\ ` where above). Every flavour reads `&#32;` as
 a `Space`, so a `Str` with a space is an AST no reader makes ("What the
 writer cannot write", 15):
 
 ```````````````````````````````` example json flavours=pfm cannot=15
 [{"t":"Para","c":[{"t":"Str","c":" a\u00a0b\u2003c "}]}]
 . pfm
-&#32;a&#xA0;b&#x2003;c&#32;
+&#32;a\ b&#x2003;c&#32;
 . reads back
 [{"t":"Para","c":[{"t":"Space"},{"t":"Str","c":"a b c"},{"t":"Space"}]}]
 ````````````````````````````````
 
 ```````````````````````````````` example
 &#32;a&nbsp;b&#32;
-. pfm commonmark_x
+. pfm
+&#32;a\ b&#32;
+. commonmark_x
 &#32;a&#xA0;b&#32;
 ````````````````````````````````

@@ -1053,3 +1053,21 @@ bracketed span: its `:` would begin the table's caption:
 | a |
 |---|
 ````````````````````````````````
+
+### Found at the freeze (2026-12-19)
+
+An empty task item's lists in a tight list, kept apart by their bullets
+alone, as in any tight item (a reference definition between them, which
+needs blank lines, made the item loose):
+
+```````````````````````````````` example flavours=pfm
+- a
+- [ ]
+  - c
+  * d
+. pfm
+- a
+- [ ]
+  - c
+  * d
+````````````````````````````````

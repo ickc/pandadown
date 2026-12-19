@@ -1187,6 +1187,18 @@ reads such arguments as LaTeX, command by command, as in 68) and #120
 (commonmark_x puts attributes alone in a definition on a heading later
 in the next definition too).
 
+### At the freeze (2026-12-19)
+
+The random round trip on the build of pfm 1.0 (100,000 documents) had 9
+failures: 8 closed-list (5 entry 24, 2 entry 21, 1 entry 26) and one
+writer fault, small and local, so fixed (the rule of "pfm 1.0: what is
+promised"): an empty task item's later lists in a tight list were
+written with a reference definition between them, which needs blank
+lines and made the item loose, where any other tight item keeps them
+apart by their bullets (the item's depth was not counted on that path).
+Pinned in `tests/data/writer/pfm.md`, "Found at the freeze". After it, 8
+of 100,000, all closed-list.
+
 ## Extensions
 
 `Extensions` is a 128-bit set (82 names) and a dialect flag (pfm or

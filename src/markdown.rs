@@ -1625,7 +1625,13 @@ impl Writer {
                 if !item.is_empty() {
                     self.lone_loose = false;
                     // the rest of the box's line would be a paragraph
+                    // (in an item, as `item_with`'s blocks: two bullet
+                    // lists in a tight one kept apart by their bullets)
+                    self.item_depth += 1;
+                    self.margin += 2;
                     let body = self.blocks(&item, tight);
+                    self.margin -= 2;
+                    self.item_depth -= 1;
                     return format!("{marker}\n{}", indent(&body, "  ", true));
                 }
             }

@@ -54,8 +54,9 @@ specials) one document at a time.
   (`\foo {x}`) or an option's whitespace (`\foo[o]\n{x}`), not a line
   ending after the name (`\label\n{x}`), nor a space after a group or a
   dimension (`\foo{x} {y}`, `\foo 3pt {x}`); no option after a group
-  (`\foo{x}[o]`). A group that does not close makes no raw TeX at all
-  (`\foo{x c`, `\foo{%x} b`: `%` comments to the line's end). In groups
+  (`\foo{x}[o]`). The groups end before one that does not close, which
+  is text (`\foo{x c`, `\foo{%x} b`: `%` comments to the line's end;
+  pandoc 3.15, pfm 1.1; pandoc 3.14 made no raw TeX at all there). In groups
   and options `\` takes the next character.
 - `%` is whitespace where whitespace is skipped (`\b%\n 3pt` is
   `\b%\n 3`, `\emph%\n1`).

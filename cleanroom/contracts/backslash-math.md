@@ -18,7 +18,7 @@ impl BackslashMath {
         -> Option<(MathType, &'s str, usize)>
 }
 
-pub(crate) fn math_text(t: &str) -> &str
+fn inline_text(t: &str) -> &str
 ```
 
 - `BackslashMath::new(len)`: made once per inline text (a paragraph's,
@@ -28,11 +28,11 @@ pub(crate) fn math_text(t: &str) -> &str
   every call on one `BackslashMath`), `s[pos]` a backslash; calls come in
   increasing `pos`. If math begins at `pos` with a form that is on: its
   type (`InlineMath` for the parentheses, `DisplayMath` for the
-  brackets), its text (as `math_text` gives it), and the offset just past
-  the closer. None otherwise (the backslash is then read as usual).
-- `math_text(t)`: the text pfm keeps for math whose raw text between
-  opener and closer is `t`; a part of `t`. The inline parser uses it for
-  `$` and `$$` math too.
+  brackets), its text (display math's as written between opener and
+  closer; inline math's as `inline_text` gives it), and the offset just
+  past the closer. None otherwise (the backslash is then read as usual).
+- `inline_text(t)`: the text pfm keeps for inline math whose raw text
+  between opener and closer is `t`; a part of `t`.
 
 ## What the callers rely on
 
@@ -88,8 +88,15 @@ $$a\⏎$$⏎               [ Math DisplayMath "a\\\n" ]
 $$NBSP a NBSP$$⏎       [ Math DisplayMath "\160a\160" ]   (a no-break space is not trimmed)
 ```
 
-So `math_text`: without the spaces, tabs and line endings at both ends,
-except that the first of them after a final backslash stays.
+So pandoc 3.14 trimmed both kinds this way: without the spaces, tabs and
+line endings at both ends, except that the first of them after a final
+backslash stays. pfm keeps that for inline math (`inline_text`), whose
+`$` form cannot have whitespace at its ends either. Display math's text is
+kept as written since pfm 1.1 (Kolen, 2026-12-19), as commonmark_x keeps
+`$$` math's; pandoc 3.15 trims spaces, keeps one line ending at each end
+and adds a space after a final `\\` (DEVIATIONS.md, 71). The `$` lines
+above are pandoc 3.14's markdown; pfm reads `$` math as commonmark_x
+since 2026-12-16.
 
 A difference that is not this site's, and stays (DESIGN.md, "Backslash
 math", and "Which reading wins"): a `]` inside `[...]` closes the

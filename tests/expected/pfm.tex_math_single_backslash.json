@@ -362,7 +362,7 @@
          {
           "t": "DisplayMath"
          },
-         "y"
+         "  y  "
         ]
        },
        {
@@ -485,7 +485,7 @@
          {
           "t": "DisplayMath"
          },
-         "z"
+         "\nz\n"
         ]
        }
       ]
@@ -610,12 +610,12 @@
      }
     ]
    },
-   "html": "<p><span class=\"math inline\">\\(x\\)</span> and <span class=\"math display\">\\[y\\]</span> and a<span class=\"math inline\">\\(b\\)</span>c and $5 <span class=\"math inline\">\\(a\\)</span> and <span class=\"math inline\">\\(x\\)</span><span class=\"math inline\">\\(y\\)</span></p>\n<p>a <span class=\"math inline\">\\(x\ny\\)</span> b</p>\n<p><span class=\"math display\">\\[z\\]</span></p>\n<p><em><span class=\"math inline\">\\(x\\)</span></em> and <strong><span class=\"math display\">\\[y\\]</span></strong> and <a href=\"/u\"><span class=\"math inline\">\\(x\\)</span></a></p>\n<ul>\n<li><span class=\"math inline\">\\(x\\)</span></li>\n</ul>\n<blockquote>\n<p><span class=\"math display\">\\[y\\]</span></p>\n</blockquote>\n"
+   "html": "<p><span class=\"math inline\">\\(x\\)</span> and <span class=\"math display\">\\[  y  \\]</span> and a<span class=\"math inline\">\\(b\\)</span>c and $5 <span class=\"math inline\">\\(a\\)</span> and <span class=\"math inline\">\\(x\\)</span><span class=\"math inline\">\\(y\\)</span></p>\n<p>a <span class=\"math inline\">\\(x\ny\\)</span> b</p>\n<p><span class=\"math display\">\\[\nz\n\\]</span></p>\n<p><em><span class=\"math inline\">\\(x\\)</span></em> and <strong><span class=\"math display\">\\[y\\]</span></strong> and <a href=\"/u\"><span class=\"math inline\">\\(x\\)</span></a></p>\n<ul>\n<li><span class=\"math inline\">\\(x\\)</span></li>\n</ul>\n<blockquote>\n<p><span class=\"math display\">\\[y\\]</span></p>\n</blockquote>\n"
   },
   {
    "oracle": "markdown",
    "example": 5,
-   "line": 109,
+   "line": 111,
    "section": "tex_math_single_backslash",
    "markdown": "\\(a\\(b\\)c\\) and \\(a\\\\\\) b\\) and \\(a { \\) } \\)\n",
    "format": "pfm+tex_math_single_backslash",
@@ -696,7 +696,7 @@
   {
    "oracle": "markdown",
    "example": 6,
-   "line": 133,
+   "line": 135,
    "section": "tex_math_single_backslash",
    "markdown": "\\(x and [y\n\n\\(a\\) \\(b\n\n`\\(x\\)` and $\\(x\\)$ and \\\\(x\\\\)\n",
    "format": "pfm+tex_math_single_backslash",
@@ -807,7 +807,7 @@
   {
    "oracle": "commonmark_x",
    "example": 7,
-   "line": 147,
+   "line": 149,
    "section": "tex_math_single_backslash",
    "markdown": "\\(x\\) and \\[y\\]\n",
    "format": "pfm",

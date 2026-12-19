@@ -161,14 +161,16 @@ reads it as pfm does), not an entry:
 - **Why:** the spec 0.31.2 (issue #14; DESIGN.md, "Upstream issues", 7).
 - **Examples:** `tests/deviations.rs`.
 
-## 8. Spaces, tabs and one line ending may come before an inline link's `)`
+## 8. Withdrawn: Spaces, tabs and one line ending may come before an inline link's `)`
 
 - **Formats:** CommonMark family, pfm.
 - **pandadown:** `[a](b )` and `[](a` then `)` on the next line are links.
 - **pandoc:** commonmark-hs takes that whitespace only where a title
   follows: text.
 - **Why:** the spec (issue #15; DESIGN.md, "Upstream issues", 8).
-- **Examples:** `tests/deviations.rs`.
+- **Withdrawn:** 2026-12-19, with pandoc 3.15 (commonmark 0.4), which reads it
+  as pandadown does.
+- **Examples:** none: withdrawn.
 
 ## 9. The rule of three, and what a failed closer leaves, go by the runs' lengths
 
@@ -194,14 +196,16 @@ reads it as pfm does), not an entry:
   commonmark.js takes JavaScript's `\s`); DESIGN.md, "Upstream issues", 11.
 - **Examples:** `tests/deviations.rs`.
 
-## 11. An HTML block ends on its first line if its end is there
+## 11. Withdrawn: An HTML block ends on its first line if its end is there
 
 - **Formats:** CommonMark family, pfm.
 - **pandadown:** `<!-->`, `<!--->` and `<?>` are blocks of one line.
 - **pandoc:** commonmark-hs reads the lines after them into the block.
 - **Why:** the spec ("the line contains the string"); DESIGN.md,
   "Upstream issues", 12.
-- **Examples:** `tests/deviations.rs`.
+- **Withdrawn:** 2026-12-19, with pandoc 3.15 (commonmark 0.4), which reads it
+  as pandadown does.
+- **Examples:** none: withdrawn.
 
 ## 12. A fenced div's closing fence closes the innermost div that the line reaches
 
@@ -324,7 +328,7 @@ reads it as pfm does), not an entry:
   issues", 3).
 - **Examples:** `tests/deviations.rs`.
 
-## 22. Block attributes before a line indented by one to three spaces
+## 22. Withdrawn: Block attributes before a line indented by one to three spaces
 
 - **Formats:** commonmark_x.
 - **pandadown:** `{#id}` then ` x`: the attributes go to the paragraph,
@@ -332,7 +336,9 @@ reads it as pfm does), not an entry:
 - **pandoc:** commonmark-hs fails the whole document.
 - **Why:** the spec (indentation of up to three spaces does not matter;
   DESIGN.md, "Upstream issues", 6).
-- **Examples:** `tests/deviations.rs`.
+- **Withdrawn:** 2026-12-19, with pandoc 3.15 (commonmark-extensions 0.3), which reads it
+  as pandadown does.
+- **Examples:** none: withdrawn.
 
 ## 23. Withdrawn: pfm reads CommonMark's syntax
 

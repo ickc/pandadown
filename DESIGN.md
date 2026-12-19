@@ -2625,6 +2625,11 @@ changed:
   a final `\\` in math. pfm 1.0's spec says otherwise, and a change of
   reading after 1.0 is a spec change.
 
+Three of the upstream issues below are fixed in it (6, 8 and 12), and
+pandoc reads them as pandadown did: deviations 8, 11 and 22 withdrawn.
+The others' reproductions give what they gave with 3.14 (two of them
+faster: 17 and 19).
+
 The private corpus (996 files) against pandoc 3.15: 469 differ as pfm (477
 against 3.14), the same one unexplained as at the freeze (simple tables);
 the writer's text reads back the same in pfm for all and in both for 991,
@@ -3166,7 +3171,8 @@ reproduction each, to report (Kolen decides when).
 
 6. **commonmark-hs's block attributes: a line indented by one to three
    spaces after them fails the whole parse** (commonmark 0.3.1 and
-   0.3.2, pandoc 3.13 and 3.14; found 2026-11-06).
+   0.3.2, pandoc 3.13 and 3.14; found 2026-11-06). **Fixed in
+   commonmark-extensions 0.3 (pandoc 3.15)**: deviation 22 withdrawn.
 
    ```
    $ printf '{#id}\n x\n' | pandoc -f commonmark_x -t native
@@ -3200,7 +3206,8 @@ reproduction each, to report (Kolen decides when).
 
 8. **commonmark-hs: whitespace before an inline link's `)` only where a
    title follows** (commonmark 0.3.2, pandoc 3.14 and 3.10.2; issue #15;
-   deviation 8).
+   deviation 8). **Fixed in commonmark 0.4 (pandoc 3.15)**: deviation 8
+   withdrawn.
 
    ```
    $ printf '[a](b )\n[c](d\n)\n' | pandoc -f commonmark -t native
@@ -3256,7 +3263,8 @@ reproduction each, to report (Kolen decides when).
    c`; whitespace by Zs and tab, line feed, form feed, carriage return.
 
 12. **commonmark-hs: an HTML block whose end is on its first line goes
-   on** (commonmark 0.3.2, pandoc 3.14; deviation 11).
+   on** (commonmark 0.3.2, pandoc 3.14; deviation 11). **Fixed in
+   commonmark 0.4 (pandoc 3.15)**: deviation 11 withdrawn.
 
    ```
    $ printf '<!-->\n*a*\n' | pandoc -f commonmark -t native
@@ -3326,7 +3334,7 @@ reproduction each, to report (Kolen decides when).
    $ python3 -c "print('\$%'*40000)" | pandoc -f commonmark_x -t json
    ```
 
-   takes 44 s (80 KB; 8 s for 40 KB): since 0.2.8 a `%` in `$` math is a
+   takes 44 s (80 KB; 8 s for 40 KB; 15 s with pandoc 3.15): since 0.2.8 a `%` in `$` math is a
    comment to the line's end, and with no line ending every `$` reads to
    the end of the text and fails. pandadown remembers the failed search
    (`no_line_end_from`).
@@ -3353,7 +3361,8 @@ reproduction each, to report (Kolen decides when).
    $ python3 -c "n=1333; print('\n---\n[^a]'*n + '::: a'*n)" | pandoc -f commonmark_x -t json | wc -c
    ```
 
-   gives 65,823,742 bytes from 18,662, in 12 seconds and 400 MB; twice
+   gives 65,823,742 bytes from 18,662, in 12 seconds and 400 MB (2
+   seconds with pandoc 3.15); twice
    the input, four times the output. So for `[a]` n times and `[a]: /`
    with n characters. It follows from the AST (a `Note` holds its
    blocks, a `Link` its target), so only a bound helps: cmark has one

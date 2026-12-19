@@ -1117,14 +1117,14 @@ list: 26, a citation's text that spells its source otherwise.
 
 **Measured**, sweep by sweep (each on the build of the fixes before it):
 
-| check | sweep 1 | sweep 2 | sweep 3 |
-|---|---|---|---|
-| `--neutral --classify`, seeds 1 to 10 | 31, 34, 21, 31, 31, 21, 34, 28, 31, 35 differ; 16 unexplained by the classifier: 4 reader faults (fixed), 67, the rest classes the classifier learnt (a citation's brackets nested, `@*` keys, lazy lines of the dialect, raw TeX that both read alike) | 37, 26, 31, 35, 24, 31, 33, 27, 45, 32; 4: 1 fault (`@a:b`, fixed), 3 read by hand (the dialect with 64, 34, the dialect in a grid cell) | 29, 29, 38, 29, 26, 35, 33, 37, 26, 41; 2, both read by hand (DEVIATIONS.md, "Random and real documents"); no fault |
-| `--against commonmark_x`, seeds 1 to 10 | 2 differ: 1 fault (attributes at an item's end), entry 9 | 2: 1 fault (an unclosed div's blank lines), 61 | 2: 1 fault (reference definitions in a term), 61 |
-| random pfm round trip, 100,000 | 26 fail: 15 writer faults (fixed), 9 cannot 24, 1 cannot 21, 1 cannot 26 (new) | 16: 7 writer faults (fixed), 5 cannot 24, 2 cannot 21, #113 (2), #114, #115 | 17 (3 only wrapped): 11 cannot 24, 1 cannot 26, 1 cannot 7, #116 |
-| the private corpus, classified | 477 of 974 differ, 0 unexplained | the same | the same |
-| `check_writer.py`, spec inputs | 441 of 470 | 444 of 476 | 445 of 478 (24 pandoc's markdown reads otherwise, as input; 9 tables' widths, cannot 3) |
-| `check_writer.py --real` | 974 of 996 | 974 of 996 | 974 of 996 |
+| check | sweep 1 | sweep 2 | sweep 3 | sweep 4 (the last rare issues) |
+|---|---|---|---|---|
+| `--neutral --classify`, seeds 1 to 10 | 31, 34, 21, 31, 31, 21, 34, 28, 31, 35 differ; 16 unexplained by the classifier: 4 reader faults (fixed), 67, the rest classes the classifier learnt (a citation's brackets nested, `@*` keys, lazy lines of the dialect, raw TeX that both read alike) | 37, 26, 31, 35, 24, 31, 33, 27, 45, 32; 4: 1 fault (`@a:b`, fixed), 3 read by hand (the dialect with 64, 34, the dialect in a grid cell) | 29, 29, 38, 29, 26, 35, 33, 37, 26, 41; 2, both read by hand (DEVIATIONS.md, "Random and real documents"); no fault | 36, 28, 34, 31, 38, 40, 39, 43, 40, 32; 9: 1 reader difference (filed, #119), 8 read by hand (67, 34, the dialect where commonmark_x lacks the syntax) |
+| `--against commonmark_x`, seeds 1 to 10 | 2 differ: 1 fault (attributes at an item's end), entry 9 | 2: 1 fault (an unclosed div's blank lines), 61 | 2: 1 fault (reference definitions in a term), 61 | 2: 61, 1 filed (#120) |
+| random pfm round trip, 100,000 | 26 fail: 15 writer faults (fixed), 9 cannot 24, 1 cannot 21, 1 cannot 26 (new) | 16: 7 writer faults (fixed), 5 cannot 24, 2 cannot 21, #113 (2), #114, #115 | 17 (3 only wrapped): 11 cannot 24, 1 cannot 26, 1 cannot 7, #116 | 15 (2 only wrapped): 2 writer faults (fixed), 6 cannot 24, 2 cannot 26, 2 cannot 21, 1 cannot 23; after the fixes, 13 (2 only wrapped), all closed-list |
+| the private corpus, classified | 477 of 974 differ, 0 unexplained | the same | the same | the same (53 in 2) |
+| `check_writer.py`, spec inputs | 441 of 470 | 444 of 476 | 445 of 478 (24 pandoc's markdown reads otherwise, as input; 9 tables' widths, cannot 3) | 450 of 486 (26 pandoc's markdown reads otherwise, as input; 10 tables' widths) |
+| `check_writer.py --real` | 974 of 996 | 974 of 996 | 974 of 996 | 974 of 996 |
 
 The third sweep found one reader fault (fixed with it) and one writer
 fault; the sweeps stop there, as planned, and what is left is filed:
@@ -1133,6 +1133,51 @@ fault; the sweeps stop there, as planned, and what is left is filed:
 #115 (reader: a grid_tables_x head cell that spans past the line of
 `=`), #116 (writer: a raw code span that begins a line with a fence's
 backticks). `roundtrip_causes.py` names each.
+
+### The last rare issues (2026-12-18)
+
+The five issues the sweeps left, then one sweep more, as the third ran
+(the fourth column above); no other sweep after it.
+
+- **#113** (reader): the check that a citation right after a `*` that
+  closes emphasis is none counted a run inside a link's text or a span
+  as closing emphasis opened before it. A bracket keeps the count of
+  runs that may open emphasis from when it opened, and gives it back
+  when it closes, so `*<span>*</span>*@e` is emphasis then text (the
+  span a unit, DEVIATIONS.md, 62), and `[*a](u)*@e` a citation, as
+  pandoc's markdown reads it. A bracket that does not close leaves the
+  count as it went on.
+- **#114** (reader): in a citation's brackets, an inline note's text is
+  read as any note's (`[^[[@2]] @r]`: `[@2]` a citation in brackets), as
+  pandoc's markdown reads it. The contents of brackets read again now
+  share one budget with the parser they are in, so nested notes and
+  brackets stay linear (a pathological case).
+- **#115** (reader): a grid table's cell traced past a line of `=` whose
+  `+` signs do not line up ends at that line, and what it would cover
+  below is empty cells, as pandoc's grid tables read it; with
+  grid_tables_x, at each line of `=` that begins a part.
+- **#116** (writer): raw TeX first in a paragraph, over lines, whose text
+  has three backticks in a row is written as is, its later lines
+  indented, where its code span would begin the paragraph with a fence;
+  tried last, and taken only if it reads back.
+- **#118** (reader): kept, with a register entry (DEVIATIONS.md, 68):
+  pandoc's markdown reads a command with its arguments missing, or on
+  the next line, by what its LaTeX reader knows of each command, and not
+  by one rule (`\section` and `\href` alone are text, `\cite` takes a
+  group on the next line where `\url` does not); pfm keeps its two rules
+  (a command of `BRACED_ARG` is text without a group on its line, any
+  other is raw TeX). Claude's call, Kolen's to overrule.
+
+The sweep found two writer faults, fixed and pinned (`tests/data/writer/
+pfm.md`, "Found by the last sweep"): a fenced div right after a
+definition list in a tight item goes on the next line, as after a block
+quote or a list; an emoji first in a paragraph right before or after a
+table is written as a bracketed span (its `:` would begin the table's
+caption). And two reader differences, filed: #119 (a known command's
+argument with a `$` that closes no math: text in pandoc's markdown, which
+reads such arguments as LaTeX, command by command, as in 68) and #120
+(commonmark_x puts attributes alone in a definition on a heading later
+in the next definition too).
 
 ## Extensions
 

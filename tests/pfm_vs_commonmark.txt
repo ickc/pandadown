@@ -7,6 +7,14 @@
 # extensions' readings.
 #
 # ids: pandoc's identifiers (auto_identifiers, kept from markdown): `section` if empty, made unique by pandoc's counters (core.md, "Identifiers")
+# escaped-space: `\ ` in text is a no-break space (escaped_spaces, pfm's own, as pandoc's markdown and djot: Kolen, 2026-12-19; escaped_spaces.md)
+# final-backslash: a backslash at a paragraph's or a heading's end is a line break (escaped_line_breaks, kept from markdown: Kolen, 2026-12-19; escaped_line_breaks.md)
 
 ext.auto_identifiers:7  # ids
 ext.implicit_heading_references:5  # ids
+regression.commonmark:7  # escaped-space
+regression.commonmark:9  # escaped-space
+spec.commonmark:13  # escaped-space
+spec.commonmark:90  # final-backslash
+spec.commonmark:644  # final-backslash
+spec.commonmark:646  # final-backslash

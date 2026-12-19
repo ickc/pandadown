@@ -1,6 +1,7 @@
 //! From the block tree to pandoc's AST: inlines are parsed here, once the
 //! whole document (so every reference, footnote and heading) is known.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
@@ -403,7 +404,13 @@ fn tree_spans(
                     rec.text_at(p, lead + t.saturating_sub(2))
                 }));
             }
-            Kind::Paragraph | Kind::DefItem { .. } => {
+            Kind::Paragraph => {
+                // (as `block`: an escaped space or a backslash at the end)
+                let (lead, _) = trimmed(&node.content);
+                let text = block_text(&node.content, ext);
+                out.extend(read(&text, node.start_line, &content(lead)));
+            }
+            Kind::DefItem { .. } => {
                 let (lead, len) = trimmed(&node.content);
                 let text = &node.content[lead..lead + len];
                 let spans = read(text, node.start_line, &content(lead));
@@ -411,7 +418,7 @@ fn tree_spans(
             }
             Kind::Heading { .. } => {
                 let (lead, _) = trimmed(&node.content);
-                out.extend(read(c.heading_text(n), node.start_line, &content(lead)));
+                out.extend(read(&c.heading_text(n), node.start_line, &content(lead)));
             }
             Kind::LineBlock => {
                 for l in line_block_texts(&node.content) {
@@ -742,7 +749,7 @@ fn caption_attributes(text: &str, ext: Extensions) -> Option<(&str, Attributes)>
     }
     let i = text.rfind('{')?;
     let (a, end) = attrs::parse_attributes(text, i)?;
-    (end == text.len()).then(|| (text[..i].trim_end(), a))
+    (end == text.len()).then(|| (trim_text(&text[..i], ext.escapes_space()), a))
 }
 
 /// table_attributes: a caption whose line before its last ends in
@@ -1155,9 +1162,8 @@ impl Converter<'_> {
         out
     }
 
-    fn heading_text(&self, n: usize) -> &str {
-        let all = self.ext.has(Extension::AllSymbolsEscapable);
-        trim_text(&self.tree.nodes[n].content, all)
+    fn heading_text(&self, n: usize) -> Cow<'_, str> {
+        block_text(&self.tree.nodes[n].content, self.ext)
     }
 
     /// Does a heading's text read the same for its identifier as for its
@@ -1172,7 +1178,7 @@ impl Converter<'_> {
     /// A heading's inlines: from its identifier's parse if kept, or parsed.
     fn heading_inlines(&self, n: usize) -> Vec<Inline> {
         let kept = self.heading_inlines.borrow_mut().remove(&n);
-        kept.unwrap_or_else(|| self.inlines(self.heading_text(n), self.tree.nodes[n].start_line))
+        kept.unwrap_or_else(|| self.inlines(&self.heading_text(n), self.tree.nodes[n].start_line))
     }
 
     /// gfm_auto_identifiers: an id for each heading without one.
@@ -1194,10 +1200,10 @@ impl Converter<'_> {
                 continue;
             }
             self.naming.set(true);
-            let ils = self.inlines(self.heading_text(n), self.tree.nodes[n].start_line);
+            let ils = self.inlines(&self.heading_text(n), self.tree.nodes[n].start_line);
             self.naming.set(false);
             let text = replace_emojis(&plain_text(&ils, true));
-            if Self::same_inlines(self.heading_text(n)) {
+            if Self::same_inlines(&self.heading_text(n)) {
                 self.heading_inlines.get_mut().insert(n, ils);
             }
             let ident = make_identifier(&text, ascii);
@@ -1314,9 +1320,9 @@ impl Converter<'_> {
             true => self.ext.without(Extension::Footnotes),
             false => self.ext,
         };
-        let ils = self.inlines_with(self.heading_text(n), self.tree.nodes[n].start_line, ext);
+        let ils = self.inlines_with(&self.heading_text(n), self.tree.nodes[n].start_line, ext);
         let mut text = plain_text(&ils, gfm || ascii);
-        if Self::same_inlines(self.heading_text(n)) {
+        if Self::same_inlines(&self.heading_text(n)) {
             self.heading_inlines.borrow_mut().insert(n, ils);
         }
         if gfm || ascii {
@@ -1405,9 +1411,8 @@ impl Converter<'_> {
                 return;
             }
             Kind::Paragraph => {
-                let all = self.ext.has(Extension::AllSymbolsEscapable);
-                let text = trim_text(&node.content, all);
-                Block::Para(self.inlines(text, node.start_line))
+                let text = block_text(&node.content, self.ext);
+                Block::Para(self.inlines(&text, node.start_line))
             }
             Kind::Heading { level, .. } => {
                 let attrs = self.heading_attrs(n);
@@ -1881,7 +1886,9 @@ impl Converter<'_> {
                 attr = attrs::to_attr(&a);
                 text = before;
             }
-            let ils = self.inlines(text, self.tree.nodes[p].start_line);
+            // (as a paragraph's: an escaped space or a backslash at its end)
+            let text = block_text(text, self.ext);
+            let ils = self.inlines(&text, self.tree.nodes[p].start_line);
             if !ils.is_empty() {
                 out.push(match rest.is_empty() {
                     true => Block::Plain(ils),
@@ -2066,13 +2073,27 @@ impl Converter<'_> {
     }
 }
 
+/// A paragraph's or a heading's text for its inlines: `trim_text`, and
+/// a backslash at its end as a line break (`final_backslash_breaks`: a
+/// line ending after it, which the inline parser reads as a break).
+fn block_text(s: &str, ext: Extensions) -> Cow<'_, str> {
+    let t = trim_text(s, ext.escapes_space());
+    let slashes = t.len() - t.trim_end_matches('\\').len();
+    if ext.final_backslash_breaks() && slashes % 2 == 1 {
+        Cow::Owned(format!("{t}\n"))
+    } else {
+        Cow::Borrowed(t)
+    }
+}
+
 /// A block's text without the spaces, tabs and line endings at its ends;
-/// with all_symbols_escapable (`all`), an escaped space at the end keeps
-/// its space (`\ `, a no-break space, as pandoc's markdown).
-fn trim_text(s: &str, all: bool) -> &str {
+/// with `\ ` a no-break space (`keep`: escaped_spaces or
+/// all_symbols_escapable), an escaped space at the end keeps its space,
+/// as pandoc's markdown.
+fn trim_text(s: &str, keep: bool) -> &str {
     let ws = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
     let mut end = s.trim_end_matches(ws).len();
-    if all && s[end..].starts_with(' ') {
+    if keep && s[end..].starts_with(' ') {
         let slashes = s[..end].len() - s[..end].trim_end_matches('\\').len();
         if slashes % 2 == 1 {
             end += 1;

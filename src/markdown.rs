@@ -1080,7 +1080,12 @@ impl Writer {
             }
             Block::Plain(xs) | Block::Para(xs) => {
                 self.fill_next = self.wrap == Wrap::Auto && self.in_table == 0;
-                self.block_inlines(xs)
+                let text = self.block_inlines(xs);
+                // (not in a pipe table's cell, which reads none)
+                match self.in_table == 0 {
+                    true => self.final_break(xs, text),
+                    false => text,
+                }
             }
             Block::LineBlock(lines) if self.ext.has(Extension::LineBlocks) => {
                 let saved = std::mem::replace(&mut self.in_line_block, true);
@@ -1339,12 +1344,12 @@ impl Writer {
             attrs = format!(" {}", attr_text(&h.attr));
             text = self.block_inlines(&h.content);
         }
-        // with all_symbols_escapable, ` {` after a break's backslash would
-        // be a no-break space: no attributes, if they are the identifier
-        // the reader makes
-        if self.ext.has(Extension::AllSymbolsEscapable)
-            && matches!(h.content.last(), Some(Inline::LineBreak))
-        {
+        // (pfm: a break at the end as a backslash, on the heading's line)
+        text = self.final_break(&h.content, text);
+        // where `\ ` is a no-break space, ` {` after a break's backslash
+        // would be one: no attributes, if they are the identifier the
+        // reader makes
+        if self.ext.escapes_space() && matches!(h.content.last(), Some(Inline::LineBreak)) {
             let alone = crate::parse_with(
                 &format!("{} {text}", "#".repeat(h.level.clamp(1, 6) as usize)),
                 &reread_options(self.ext.without(Extension::YamlMetadataBlock)),
@@ -1865,8 +1870,14 @@ impl Writer {
         // heading's: `: ` and a line ending would end the caption
         // (DESIGN.md, "What the writer cannot write", 20)
         let lead = |w: &mut Self, xs: &[Inline]| match xs {
-            [Inline::SoftBreak, rest @ ..] => w.block_inlines(rest),
-            _ => w.block_inlines(xs),
+            [Inline::SoftBreak, rest @ ..] => {
+                let t = w.block_inlines(rest);
+                w.final_break(rest, t)
+            }
+            _ => {
+                let t = w.block_inlines(xs);
+                w.final_break(xs, t)
+            }
         };
         let (text, rest) = match t.caption.content.as_slice() {
             [] => (String::new(), String::new()),
@@ -2180,6 +2191,19 @@ impl Writer {
     /// The inlines of a block: spaces at its edges as `&#32;` (else they
     /// would be trimmed), and emphasis delimiters chosen so that reading
     /// the text back gives the same inlines: the first strategy that does.
+    /// A paragraph's, a heading's or a caption's text that ends in a line
+    /// break: the break as a backslash at its end, with no line ending
+    /// after it, where pfm reads that as a break (escaped_line_breaks).
+    fn final_break(&self, xs: &[Inline], mut text: String) -> String {
+        if self.ext.final_backslash_breaks()
+            && matches!(xs.last(), Some(Inline::LineBreak))
+            && text.ends_with("\\\n")
+        {
+            text.pop();
+        }
+        text
+    }
+
     fn block_inlines(&mut self, xs: &[Inline]) -> String {
         // a block's text (a note's, inside a link) starts afresh
         let depths = (

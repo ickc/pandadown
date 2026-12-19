@@ -12,8 +12,8 @@ commands it sets up are assumed here.
   pandoc's `markdown` read on CommonMark's block structure; its oracle is
   `"$PANDOC" -f markdown-latex_macros`, and with an extension that pfm has
   off by default, `-f markdown+EXT-latex_macros` (pfm's own extensions,
-  `table_width_attributes`, `grid_tables_x`, `table_captions_x` and
-  `smart_x`, are not pandoc's: leave them out of the oracle's format).
+  `table_width_attributes`, `grid_tables_x`, `table_captions_x`,
+  `smart_x` and `escaped_spaces`, are not pandoc's: leave them out of the oracle's format).
 - An example is a command and pandoc's output, shortened where marked
   `...` (and reflowed onto fewer lines). `printf` reads `\n` as a line ending; a `%` must be written `%%`.
 - "MANUAL" is pandoc's manual: render it with

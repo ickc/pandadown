@@ -5,7 +5,13 @@ use std::fmt;
 /// An extension, as pandoc names it: one of the 30 of pandoc's commonmark
 /// readers, or of the 74 of its markdown reader (pfm's), plus pfm's own
 /// `table_width_attributes`, `grid_tables_x`, `table_captions_x`,
-/// `smart_x` (on by default) and `table_syntax` (off).
+/// `smart_x`, `escaped_spaces` (on by default) and `table_syntax` (off).
+///
+/// `escaped_spaces` (pfm only, on by default; Kolen, 2026-12-19): `\ `
+/// is a no-break space, as pandoc's markdown and djot read it, in text
+/// only (not in a destination, a title or an attribute); CommonMark's
+/// other escapes stay. Off, `\ ` is a backslash and a space, as
+/// commonmark_x reads it. all_symbols_escapable reads it so too.
 ///
 /// `table_syntax` (pfm only, off by default; DESIGN.md, "The source's
 /// table syntax"): the reader gives each pipe or grid table the attribute
@@ -33,6 +39,7 @@ pub enum Extension {
     EastAsianLineBreaks,
     Emoji,
     EscapedLineBreaks,
+    EscapedSpaces,
     ExampleLists,
     FancyLists,
     FencedCodeAttributes,
@@ -103,7 +110,7 @@ pub enum Extension {
 use Extension::*;
 
 /// (extension, name, a commonmark extension, a markdown (pfm) extension)
-const ALL: [(Extension, &str, bool, bool); 82] = [
+const ALL: [(Extension, &str, bool, bool); 83] = [
     (Abbreviations, "abbreviations", false, true),
     (Alerts, "alerts", true, true),
     (AllSymbolsEscapable, "all_symbols_escapable", false, true),
@@ -131,6 +138,7 @@ const ALL: [(Extension, &str, bool, bool); 82] = [
     (EastAsianLineBreaks, "east_asian_line_breaks", true, true),
     (Emoji, "emoji", true, true),
     (EscapedLineBreaks, "escaped_line_breaks", false, true),
+    (EscapedSpaces, "escaped_spaces", false, true),
     (ExampleLists, "example_lists", false, true),
     (FancyLists, "fancy_lists", true, true),
     (FencedCodeAttributes, "fenced_code_attributes", false, true),
@@ -337,7 +345,10 @@ impl Extensions {
     /// implicit figures, pandoc's identifiers...); the dialect is
     /// commonmark_x's (lists_without_preceding_blankline on,
     /// blank_before_header, blank_before_blockquote and
-    /// all_symbols_escapable off: switches back to markdown's). Tables:
+    /// all_symbols_escapable off: switches back to markdown's), but for two
+    /// readings of a backslash kept from markdown: `\ ` a no-break space
+    /// (escaped_spaces) and a backslash at a paragraph's or a heading's
+    /// end a line break (escaped_line_breaks). Tables:
     /// simple and multiline ones aren't read, widths come from a `widths`
     /// attribute (table_width_attributes), and grid tables and captions hold
     /// the rest of the table AST (grid_tables_x, table_captions_x); smart_x
@@ -352,6 +363,7 @@ impl Extensions {
         DefinitionLists,
         Emoji,
         EscapedLineBreaks,
+        EscapedSpaces,
         ExampleLists,
         FancyLists,
         FencedCodeAttributes,
@@ -415,6 +427,22 @@ impl Extensions {
     #[inline]
     pub const fn has(self, e: Extension) -> bool {
         self.bits & (1 << e as u8) != 0
+    }
+
+    /// `\ ` is a no-break space (escaped_spaces, or all_symbols_escapable),
+    /// at a block's end too.
+    #[inline]
+    pub const fn escapes_space(self) -> bool {
+        self.has(EscapedSpaces) || self.has(AllSymbolsEscapable)
+    }
+
+    /// A backslash at the end of a paragraph's or a heading's text is a
+    /// line break (escaped_line_breaks in pfm, as pandoc's markdown reads
+    /// it; Kolen, 2026-12-19). Off, and in the CommonMark flavours, it is
+    /// a backslash, as commonmark_x reads it.
+    #[inline]
+    pub const fn final_backslash_breaks(self) -> bool {
+        self.pfm && self.has(EscapedLineBreaks)
     }
 
     /// The same set, with `e` on. A `const fn`, so that sets can be
@@ -562,9 +590,9 @@ mod tests {
         assert!(Extensions::from_format("pfm+sourcepos").is_err());
         let p = Extensions::from_format("pfm-citations+mark").unwrap();
         assert!(p.is_pfm() && !p.has(Citations) && p.has(Mark) && p.has(Smart));
-        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 80);
+        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 81);
         assert_eq!(Extension::all().filter(|e| e.for_commonmark()).count(), 30);
-        assert_eq!(Extensions::PFM.iter().count(), 50);
+        assert_eq!(Extensions::PFM.iter().count(), 51);
         assert!(Extensions::from_format("pfm-simple_tables-multiline_tables").is_ok());
         assert_eq!(
             Extensions::from_format("pfm+simple_tables"),

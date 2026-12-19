@@ -99,6 +99,8 @@ fn pfm_for(format: &str, kinds: &BTreeMap<String, String>) -> Extensions {
             .unwrap_or_else(|| panic!("{e}: no kind in EXTENSIONS.md"));
         let on = match kind.as_str() {
             "same" | "dialect" | "out" => Extensions::PFM.has(e),
+            // (pfm's own, but a reading of CommonMark's syntax)
+            "pfm" if e == EscapedSpaces => Extensions::PFM.has(e),
             "new" | "pfm" | "cmx" => false,
             k => panic!("{e}: kind {k}?"),
         };

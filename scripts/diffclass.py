@@ -74,7 +74,7 @@ def oracle_of(fmt: str) -> str:
     """pandoc's format for a pfm format (as difftest.compare)."""
     exts = fmt[3:]
     return "markdown-latex_macros" + re.sub(
-        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax|attributes|alerts|emoji)", "", exts
+        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax|attributes|alerts|emoji)", "", exts
     )
 
 
@@ -302,13 +302,16 @@ def pipe_bars(state):
 
 def markdown_offs(f: str) -> str:
     """cmx_syntax's offs that pandoc's markdown has (EXTENSIONS.md's `new`
-    kind), for its oracle."""
+    kind, and escaped_line_breaks), for its oracle."""
     from gen_expected import extension_table
 
     return "".join(
         f"-{n}"
         for n, (on, kind) in extension_table().items()
-        if kind == "new" and on and n != "auto_identifiers" and not re.search(rf"[-+]{n}(?!\w)", f)
+        if (kind == "new" or n == "escaped_line_breaks")
+        and on
+        and n != "auto_identifiers"
+        and not re.search(rf"[-+]{n}(?!\w)", f)
     )
 
 

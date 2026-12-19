@@ -617,6 +617,13 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.toks.push(Tok::Str(t));
                 self.atom(at, at + 1, SpanKind::Escape);
             }
+            // escaped_spaces (pfm), as pandoc's markdown and djot: `\ ` is
+            // a no-break space
+            Some(b' ') if self.ext.escapes_space() => {
+                self.pos += 2;
+                self.toks.push(Tok::Str("\u{a0}".into()));
+                self.atom(at, at + 1, SpanKind::Escape);
+            }
             // markdown's all_symbols_escapable: any symbol, and `\ ` is a
             // non-breaking space
             Some(_)

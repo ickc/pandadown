@@ -12,8 +12,9 @@
 -- doesn't read. pfm's own extensions are on unless turned off:
 -- table_width_attributes (tables' widths from a `widths` attribute),
 -- grid_tables_x (bodies and attributes in grid tables) and
--- table_captions_x (short captions, captions of several blocks) and
--- smart_x (primes after digits, `33"`); its table_syntax (each table's
+-- table_captions_x (short captions, captions of several blocks),
+-- smart_x (primes after digits, `33"`) and escaped_spaces (`\ ` a no-break
+-- space, as markdown reads it); its table_syntax (each table's
 -- `table-syntax`, `pipe` or `grid`) is off unless turned on. The
 -- `pandadown` command must be on PATH, or named
 -- by the environment variable PANDADOWN. It hands pandoc the document as
@@ -101,6 +102,7 @@ Extensions = {
   grid_tables_x = 'enable',
   table_captions_x = 'enable',
   smart_x = 'enable',
+  escaped_spaces = 'enable',
   table_syntax = 'disable',
 }
 

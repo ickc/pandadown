@@ -488,6 +488,19 @@ fn convert_each(
 /// The whole document, its blocks and metadata (`unterminated`: see
 /// `convert_each`).
 fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
+    // a metadata value of one line has no line ending: a backslash at its
+    // end is a backslash, as pandoc's markdown reads it (its line break is
+    // a backslash before a line ending)
+    let plain;
+    let opts = if unterminated && opts.extensions.has(Extension::EscapedLineBreaks) {
+        plain = Options {
+            extensions: opts.extensions.without(Extension::EscapedLineBreaks),
+            ..opts.clone()
+        };
+        &plain
+    } else {
+        opts
+    };
     let p = prepare(input, opts, unterminated);
     let mut blocks = Vec::new();
     convert_each(&p, opts, unterminated, |bs, _| blocks.extend(bs));

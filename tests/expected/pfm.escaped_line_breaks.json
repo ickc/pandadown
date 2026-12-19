@@ -1,0 +1,569 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "oracle": "markdown",
+   "example": 1,
+   "line": 13,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "![a](a.png) \\\n\nb\\\n\nc\\\\\n\nd\\\\\\\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "a.png",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "c\\"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "d\\"
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><img src=\"a.png\" alt=\"a\" /><br />\n</p>\n<p>b<br />\n</p>\n<p>c\\</p>\n<p>d\\<br />\n</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 34,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "# a\\\n\nb\\\n===\n\n- c\\\n- d\\\n\n> e\\\n\n::: f\ng\\\n:::\n\nh[^1]\n\n[^1]: i\\\n\nj\\\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "LineBreak"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "b",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "b"
+        },
+        {
+         "t": "LineBreak"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BulletList",
+      "c": [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "c"
+          },
+          {
+           "t": "LineBreak"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "d"
+          },
+          {
+           "t": "LineBreak"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "BlockQuote",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "e"
+         },
+         {
+          "t": "LineBreak"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Div",
+      "c": [
+       [
+        "",
+        [
+         "f"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "g"
+          },
+          {
+           "t": "LineBreak"
+          }
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "h"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "i"
+           },
+           {
+            "t": "LineBreak"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "j"
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">a<br />\n</h1>\n<h1 id=\"b\">b<br />\n</h1>\n<ul>\n<li>c<br />\n</li>\n<li>d<br />\n</li>\n</ul>\n<blockquote>\n<p>e<br />\n</p>\n</blockquote>\n<div class=\"f\">\n<p>g<br />\n</p>\n</div>\n<p>h<a href=\"#fn1\" class=\"footnote-ref\" id=\"fnref1\" role=\"doc-noteref\"><sup>1</sup></a></p>\n<p>j<br />\n</p>\n<section id=\"footnotes\" class=\"footnotes footnotes-end-of-document\" role=\"doc-endnotes\">\n<hr />\n<ol>\n<li id=\"fn1\"><p>i<br />\n<a href=\"#fnref1\" class=\"footnote-back\" role=\"doc-backlink\">↩︎</a></p></li>\n</ol>\n</section>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 87,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "a \\\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "LineBreak"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a<br />\n</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 96,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "| a |\n|---|\n\n: b\\\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "b"
+           },
+           {
+            "t": "LineBreak"
+           }
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         []
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<caption>b<br />\n</caption>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 119,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "---\ntitle: a\\\nabstract: |\n  b\\\n---\n\n| c\\\n| d\n\ne\\\n:   f\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {
+     "abstract": {
+      "t": "MetaBlocks",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b"
+         },
+         {
+          "t": "LineBreak"
+         }
+        ]
+       }
+      ]
+     },
+     "title": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a\\"
+       }
+      ]
+     }
+    },
+    "blocks": [
+     {
+      "t": "LineBlock",
+      "c": [
+       [
+        {
+         "t": "Str",
+         "c": "c\\"
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "d"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "DefinitionList",
+      "c": [
+       [
+        [
+         {
+          "t": "Str",
+          "c": "e\\"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "f"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<div class=\"line-block\">c\\<br />\nd</div>\n<dl>\n<dt>e\\</dt>\n<dd>\nf\n</dd>\n</dl>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 6,
+   "line": 145,
+   "section": "Escaped line breaks (extension)",
+   "markdown": "# a\\\n\nb\\\n\nc\\\nd\n",
+   "format": "pfm-escaped_line_breaks",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "a",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a\\"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b\\"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "c"
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<h1 id=\"a\">a\\</h1>\n<p>b\\</p>\n<p>c<br />\nd</p>\n"
+  }
+ ]
+}

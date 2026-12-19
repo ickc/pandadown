@@ -1,0 +1,748 @@
+{
+ "pandoc": "pandoc 3.14",
+ "html_args": [
+  "-t",
+  "html5",
+  "--math-method=mathjax",
+  "--syntax-highlighting=none",
+  "--wrap=preserve"
+ ],
+ "cases": [
+  {
+   "oracle": "markdown",
+   "example": 1,
+   "line": 13,
+   "section": "Escaped spaces (extension)",
+   "markdown": "i.e.\\ the and 5\\ kg, a\\ \\ \\ b, \\\\ and \\\\\\ \n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "i.e. the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5 kg,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "a   b,"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "\\ "
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>i.e. the and 5 kg, a   b, \\ and \\ </p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 2,
+   "line": 23,
+   "section": "Escaped spaces (extension)",
+   "markdown": "\\ a and *b\\ c* and [d\\ e](/u) and ^f\\ g^ [@k, p.\\ 33] \\x\\ y\n\n# h\\ i\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": " a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Str",
+          "c": "b c"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d e"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Superscript",
+        "c": [
+         {
+          "t": "Str",
+          "c": "f g"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "k",
+           "citationPrefix": [],
+           "citationSuffix": [
+            {
+             "t": "Str",
+             "c": ","
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "p. 33"
+            }
+           ],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[@k,"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p.\\"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "33]"
+          }
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "RawInline",
+        "c": [
+         "tex",
+         "\\x"
+        ]
+       },
+       {
+        "t": "Str",
+        "c": " y"
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "h-i",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "h i"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p> a and <em>b c</em> and <a href=\"/u\">d e</a> and <sup>f g</sup> <span class=\"citation\" data-cites=\"k\">[@k, p.\\ 33]</span>  y</p>\n<h1 id=\"h-i\">h i</h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 3,
+   "line": 38,
+   "section": "Escaped spaces (extension)",
+   "markdown": "a\\ \nb\\   \nc\n\nd\\ \n\n# e\\ \n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a "
+       },
+       {
+        "t": "SoftBreak"
+       },
+       {
+        "t": "Str",
+        "c": "b "
+       },
+       {
+        "t": "LineBreak"
+       },
+       {
+        "t": "Str",
+        "c": "c"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "d "
+       }
+      ]
+     },
+     {
+      "t": "Header",
+      "c": [
+       1,
+       [
+        "e",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "e "
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<p>a \nb <br />\nc</p>\n<p>d </p>\n<h1 id=\"e\">e </h1>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 4,
+   "line": 58,
+   "section": "Escaped spaces (extension)",
+   "markdown": "a\\\tb\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a "
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a  b</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 5,
+   "line": 68,
+   "section": "Escaped spaces (extension)",
+   "markdown": "| a\\ b | c\\ |\n|---|---|\n| \\ d | e |\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidthDefault"
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a b"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "c\\"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": " d"
+                }
+               ]
+              }
+             ]
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             [
+              {
+               "t": "Plain",
+               "c": [
+                {
+                 "t": "Str",
+                 "c": "e"
+                }
+               ]
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table>\n<thead>\n<tr>\n<th>a b</th>\n<th>c\\</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td> d</td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 6,
+   "line": 91,
+   "section": "Escaped spaces (extension)",
+   "markdown": "`a\\ b` and $c\\ d$\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Code",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         "a\\ b"
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Math",
+        "c": [
+         {
+          "t": "InlineMath"
+         },
+         "c\\ d"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><code>a\\ b</code> and <span class=\"math inline\">\\(c\\ d\\)</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 7,
+   "line": 102,
+   "section": "Escaped spaces (extension)",
+   "markdown": "[a](<b\\ c> \"d\\ e\") and [f]{title=\"g\\ h\"}\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "b\\ c",
+          "d\\ e"
+         ]
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Span",
+        "c": [
+         [
+          "",
+          [],
+          [
+           [
+            "title",
+            "g\\ h"
+           ]
+          ]
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "f"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"b\\ c\" title=\"d\\ e\">a</a> and <span title=\"g\\ h\">f</span></p>\n"
+  },
+  {
+   "oracle": "commonmark_x",
+   "example": 8,
+   "line": 108,
+   "section": "Escaped spaces (extension)",
+   "markdown": "i.e.\\ the and 5\\ kg\n",
+   "format": "pfm-escaped_spaces",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "i.e.\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "and"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "5\\"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "kg"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>i.e.\\ the and 5\\ kg</p>\n"
+  }
+ ]
+}

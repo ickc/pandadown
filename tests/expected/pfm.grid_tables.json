@@ -3193,6 +3193,164 @@
     ]
    },
    "html": "<table style=\"width:45%;\">\n<colgroup>\n<col style=\"width: 19%\" />\n<col style=\"width: 11%\" />\n<col style=\"width: 15%\" />\n</colgroup>\n<tbody>\n<tr>\n<td colspan=\"2\" rowspan=\"2\">Tide height +-------\n2020-2024 | mean</td>\n<td></td>\n</tr>\n<tr>\n<td>2.5 m</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 10,
+   "line": 489,
+   "section": "Grid tables (extension)",
+   "markdown": "+---------+------+\n| a\n+=======+=======+\n+---------+------+\n",
+   "format": "pfm-table_width_attributes-smart",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Table",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        null,
+        []
+       ],
+       [
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.1388888888888889
+         }
+        ],
+        [
+         {
+          "t": "AlignDefault"
+         },
+         {
+          "t": "ColWidth",
+          "c": 0.09722222222222222
+         }
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            2,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "a"
+               },
+               {
+                "t": "SoftBreak"
+               },
+               {
+                "t": "Str",
+                "c": "-------+-------+"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         0,
+         [],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ],
+            [
+             [
+              "",
+              [],
+              []
+             ],
+             {
+              "t": "AlignDefault"
+             },
+             1,
+             1,
+             []
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        []
+       ]
+      ]
+     }
+    ]
+   },
+   "html": "<table style=\"width:23%;\">\n<colgroup>\n<col style=\"width: 13%\" />\n<col style=\"width: 9%\" />\n</colgroup>\n<thead>\n<tr>\n<th colspan=\"2\">a\n-------+-------+</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
   }
  ]
 }

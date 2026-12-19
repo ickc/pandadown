@@ -264,7 +264,7 @@ fn parse_with<const LOCATE: bool>(lines: &[&str], x: bool) -> Option<(GridTable,
                     })
                     .collect(),
             };
-            if let Some(Some(mut t)) = trace_lines::<LOCATE>(&grid, attrs) {
+            if let Some(Some(mut t)) = trace_lines::<LOCATE>(&grid, attrs, x) {
                 if let Some(at) = &mut t.at {
                     at.attrs = from;
                     at.indent = indent;
@@ -274,7 +274,7 @@ fn parse_with<const LOCATE: bool>(lines: &[&str], x: bool) -> Option<(GridTable,
             }
         }
     }
-    let mut t = trace_lines::<LOCATE>(&table_lines, vec![None; n]).flatten()?;
+    let mut t = trace_lines::<LOCATE>(&table_lines, vec![None; n], x).flatten()?;
     if let Some(at) = &mut t.at {
         at.indent = indent;
         at.lens = table_lines.iter().map(String::len).collect();
@@ -412,12 +412,19 @@ type Scan = ((usize, usize), BTreeSet<usize>, BTreeSet<usize>);
 fn trace_lines<const LOCATE: bool>(
     lines: &[String],
     attrs: Vec<Option<Attributes>>,
+    x: bool,
 ) -> Option<Option<GridTable>> {
-    trace(to_grid::<LOCATE>(lines)?, attrs, LOCATE)
+    trace(to_grid::<LOCATE>(lines)?, attrs, LOCATE, x)
 }
 
-/// The table traced on a grid (`locate`: keep where things are).
-fn trace(mut g: Grid, attrs: Vec<Option<Attributes>>, locate: bool) -> Option<Option<GridTable>> {
+/// The table traced on a grid (`locate`: keep where things are; `x`:
+/// grid_tables_x).
+fn trace(
+    mut g: Grid,
+    attrs: Vec<Option<Attributes>>,
+    locate: bool,
+    x: bool,
+) -> Option<Option<GridTable>> {
     g.budget = 64 * g.rows.max(1) * g.cols.max(1) + 1024;
     let specs1 = col_specs_in_line('-', &g, 0);
     let part_seps: Vec<(usize, Vec<ColSpec>)> = (0..g.rows)
@@ -455,7 +462,7 @@ fn trace(mut g: Grid, attrs: Vec<Option<Attributes>>, locate: bool) -> Option<Op
     }
     let pos = std::mem::take(&mut g.pos);
     let mut places = locate.then(Vec::new);
-    let mut table = table(t, part_seps, specs1, attrs, places.as_mut());
+    let mut table = table(t, part_seps, specs1, attrs, places.as_mut(), x);
     if let (Some(t), Some(places)) = (&mut table, places) {
         t.at = Some(Box::new(Located {
             pos,
@@ -641,6 +648,7 @@ fn table(
     specs1: Option<Vec<ColSpec>>,
     line_attrs: Vec<Option<Attributes>>,
     places: Option<&mut Vec<Vec<Place>>>,
+    x: bool,
 ) -> Option<GridTable> {
     let row_seps: Vec<usize> = t.row_seps.iter().copied().collect();
     let col_seps: Vec<usize> = t.col_seps.iter().copied().collect();
@@ -696,6 +704,15 @@ fn table(
     }
     let nrows = row_seps.len().saturating_sub(1);
     let ncols = col_seps.len().saturating_sub(1);
+    // the rows that begin a part (after the head, a body with
+    // grid_tables_x, the foot): a cell traced past a line of `=` whose
+    // borders do not line up with its own ends there (#115), as pandoc
+    // reads it, and what it would have covered after is empty cells
+    let mut cuts: BTreeSet<usize> = head.into_iter().collect();
+    cuts.extend(foot.map(|f| f - 1));
+    if x {
+        cuts.extend(seps.iter().copied());
+    }
     // which grid positions a cell covers
     let mut filled = vec![vec![false; ncols]; nrows];
     let mut starts: BTreeMap<(usize, usize), GridCell> = BTreeMap::new();
@@ -713,6 +730,8 @@ fn table(
         if r >= nrows || c >= ncols {
             continue;
         }
+        // (its place keeps the lines it was traced over: its text's)
+        let r2 = cuts.range(r + 1..r2).next().copied().unwrap_or(r2);
         // a cell where an earlier one (by its top left corner) is already
         // is none, as pandoc reads it: so a row has no more cells than
         // the table has columns (a cell of no height inside a spanning

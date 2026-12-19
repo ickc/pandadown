@@ -11,7 +11,9 @@
 //! character has a spec (`*`, `_`; `~` for strikeout and subscript, `^`
 //! for superscript, `'` and `"` for smart quotes).
 
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use panir::{
     Attr, Block, Code, Image, Inline, Link, Math, MathType, QuoteType, Quoted, RawInline, Span,
@@ -210,6 +212,9 @@ struct Bracket {
     /// inline_notes: a `^[` that may be a note: its `^`'s token, and its
     /// delimiter (with superscript), to take back if it is one
     note: Option<(usize, Option<usize>)>,
+    /// `emph_openers` when it opened, for when it closes: a run in its text
+    /// closes none of the runs before it then (#113)
+    openers: [usize; 2],
     result: Option<BracketResult>,
     /// for the source spans: where it opens (its `[`, `![` or `<span>`),
     /// where it closes (its `]` or `</span>`), where what follows it ends,
@@ -280,13 +285,18 @@ struct Parser<'a, 'c> {
     /// citations: a bracket's contents being read for its citations, where
     /// a key is a bare citation (no brackets after it, none in brackets)
     cite_keys_only: bool,
+    /// with `cite_keys_only`: just after the `]` of the inline notes opened
+    /// so far (the furthest), in whose text citations are read as anywhere
+    /// (#114)
+    note_text_end: usize,
     /// citations: each `[`'s matching `]`, found once
     cite_close: Option<HashMap<usize, usize>>,
     /// citations: each `{`'s closing `}` for a braced key, found once
     brace_ends: Option<HashMap<usize, usize>>,
     /// citations: bytes left to read again as brackets' contents (bounds
-    /// the work to linear)
-    cite_budget: usize,
+    /// the work to linear), shared with the parsers of those contents (an
+    /// inline note in them reads brackets' contents again: #114)
+    cite_budget: Rc<Cell<usize>>,
     /// raw_tex: bytes left to scan for groups and environments
     tex_budget: usize,
     /// wikilinks: the last search for a `]`, from where and where it was
@@ -329,6 +339,16 @@ fn parse_inlines_with(s: &str, ctx: &Ctx, cite_keys_only: bool) -> Vec<Inline> {
     p.build()
 }
 
+/// A bracket's contents read for its citations (`cite_keys_only`), with
+/// what is left of the budget of the parser it is in.
+fn parse_cite_contents(s: &str, ctx: &Ctx, budget: &Rc<Cell<usize>>) -> Vec<Inline> {
+    let mut p = Parser::new(s, ctx, true);
+    p.cite_budget = Rc::clone(budget);
+    p.run();
+    p.process_emphasis(None);
+    p.build()
+}
+
 /// The source spans of a block's inline text, in its offsets: the parse
 /// as `parse_inlines` makes it, read for where each construct is instead
 /// of built into inlines.
@@ -365,9 +385,10 @@ impl<'a, 'c> Parser<'a, 'c> {
             no_email_before: 0,
             specials: specials(ctx.ext),
             cite_keys_only,
+            note_text_end: 0,
             cite_close: None,
             brace_ends: None,
-            cite_budget: 4 * s.len() + 1024,
+            cite_budget: Rc::new(Cell::new(4 * s.len() + 1024)),
             tex_budget: 4 * s.len() + 1024,
             next_close: None,
             no_domain: 0..0,
@@ -590,7 +611,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.pos += 2;
                 // (in citations' brackets, a `;` that separates nothing)
                 let t = match c {
-                    b';' if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.to_string(),
+                    b';' if self.keys_only() => crate::cite::TEXT_SEMICOLON.to_string(),
                     _ => (c as char).to_string(),
                 };
                 self.toks.push(Tok::Str(t));
@@ -927,7 +948,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         {
             return;
         }
-        if self.ext.has(Extension::Citations) && !self.cite_keys_only && self.normal_cite() {
+        if self.ext.has(Extension::Citations) && !self.keys_only() && self.normal_cite() {
             return;
         }
         self.push_bracket(false, self.pos + 1);
@@ -988,14 +1009,13 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// None if over the budget, or without an `@`.
     fn cite_contents(&mut self, from: usize, to: usize) -> Option<Vec<Inline>> {
         let len = to - from;
-        if len > self.cite_budget {
+        if !self.spend_cite_budget(len) {
             return None;
         }
-        self.cite_budget -= len;
         let inner = &self.s[from..to];
         inner
             .contains('@')
-            .then(|| parse_inlines_with(inner, self.ctx, true))
+            .then(|| parse_cite_contents(inner, self.ctx, &self.cite_budget))
     }
 
     /// `[see @a, p. 3; @b]`: a citation in brackets, unless a link's
@@ -1043,7 +1063,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// brackets (`[@label]`, `[see @label, p. 3]`) a key is a citation's,
     /// before its label or after, as pandoc reads it.
     fn example_ref(&mut self) -> bool {
-        if self.cite_keys_only {
+        if self.keys_only() {
             return false;
         }
         let b = self.b;
@@ -1069,7 +1089,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// number when bare, the `-` dropped (as pandoc's markdown reads them:
     /// a citation first, then the number).
     fn example_dash_ref(&mut self) -> bool {
-        if self.cite_keys_only || self.b.get(self.pos + 1) != Some(&b'@') {
+        if self.keys_only() || self.b.get(self.pos + 1) != Some(&b'@') {
             return false;
         }
         let start = self.pos + 2;
@@ -1144,7 +1164,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             return false;
         };
         self.pos = end;
-        if !self.cite_keys_only {
+        if !self.keys_only() {
             if let Some(x) = self.cite_brackets_after(suppress, &key, end) {
                 self.toks.push(Tok::Inline(x));
                 self.atom(start, self.pos, SpanKind::Citation);
@@ -1232,12 +1252,10 @@ impl<'a, 'c> Parser<'a, 'c> {
         if self.is_reference(&self.s[j + 1..close]) {
             return None;
         }
-        let len = close - j;
-        if len > self.cite_budget {
+        if !self.spend_cite_budget(close - j) {
             return None;
         }
-        self.cite_budget -= len;
-        let xs = parse_inlines_with(&self.s[j + 1..close], self.ctx, true);
+        let xs = parse_cite_contents(&self.s[j + 1..close], self.ctx, &self.cite_budget);
         let Inline::Cite(first) = crate::cite::bare(suppress, key.to_owned()) else {
             unreachable!("a bare citation")
         };
@@ -1268,6 +1286,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             bracket_after: false,
             tag: None,
             note: None,
+            openers: self.emph_openers,
             result: None,
             // (a `[` or `![`; a `<span>` sets its own)
             open: text_start.saturating_sub(1 + usize::from(image)),
@@ -1327,6 +1346,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.brackets[opener].end = self.pos;
                 let bottom = self.brackets[opener].prev_delim;
                 self.process_emphasis(bottom);
+                self.emph_openers = self.brackets[opener].openers;
                 self.toks.push(Tok::Close(opener));
                 if is_link {
                     // no links in links: no bracket open now may be one
@@ -1386,6 +1406,7 @@ impl<'a, 'c> Parser<'a, 'c> {
         (self.brackets[span].close, self.brackets[span].end) = (i, end);
         let bottom = self.brackets[span].prev_delim;
         self.process_emphasis(bottom);
+        self.emph_openers = self.brackets[span].openers;
         self.toks.push(Tok::Close(span));
         self.pos = end;
         true
@@ -1429,11 +1450,49 @@ impl<'a, 'c> Parser<'a, 'c> {
             self.pos = caret + 1;
             None
         };
+        if self.cite_keys_only {
+            self.note_in_cite(run_end);
+        }
         self.push_bracket(false, run_end + 1);
         let id = self.brackets.len() - 1;
         self.brackets[id].note = Some((tok, delim));
         self.pos = run_end + 1;
         true
+    }
+
+    /// Spend `len` of the budget for reading brackets' contents again: false
+    /// if too little is left.
+    fn spend_cite_budget(&self, len: usize) -> bool {
+        let left = self.cite_budget.get();
+        if len > left {
+            return false;
+        }
+        self.cite_budget.set(left - len);
+        true
+    }
+
+    /// In a citation's brackets, an inline note's text (its `[` at `open`)
+    /// is read with citations as anywhere (`[^[[@2]] @r]`), as pandoc's
+    /// markdown reads a note's text: to its `]`, where nothing after makes
+    /// it a link or a span.
+    fn note_in_cite(&mut self, open: usize) {
+        let Some(close) = self.cite_bracket_close(open) else {
+            return;
+        };
+        let after = close + 1;
+        if matches!(self.b.get(after), Some(b'(' | b'['))
+            || self.ext.has(Extension::BracketedSpans)
+                && attrs::parse_attributes(self.s, after).is_some()
+        {
+            return;
+        }
+        self.note_text_end = self.note_text_end.max(after);
+    }
+
+    /// Citations: a bracket's contents being read for its citations (keys
+    /// are bare citations), outside an inline note's text.
+    fn keys_only(&self) -> bool {
+        self.cite_keys_only && self.pos >= self.note_text_end
     }
 
     /// Whether the bracket `opener`, closing at `close_pos` (its `]`), is an
@@ -1695,7 +1754,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.pos += n;
                 // (in citations' brackets, a `;` that separates nothing)
                 let t = match t.as_ref() {
-                    ";" if self.cite_keys_only => crate::cite::TEXT_SEMICOLON.into(),
+                    ";" if self.keys_only() => crate::cite::TEXT_SEMICOLON.into(),
                     _ => t,
                 };
                 self.toks.push(Tok::Entity(t));
@@ -2326,7 +2385,9 @@ impl<'a, 'c> Parser<'a, 'c> {
         if self.rec.is_none() {
             return;
         }
+        // (the budget shared: brackets read again inside are spent from it)
         let mut p = Parser::new(&self.s[from..to], self.ctx, true);
+        p.cite_budget = Rc::clone(&self.cite_budget);
         p.rec = Some(Vec::new());
         p.run();
         p.process_emphasis(None);

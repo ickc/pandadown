@@ -421,7 +421,7 @@ reads it as pfm does), not an entry:
 - **pandoc:** reads a citation and text.
 - **Why:** the reading rule (the spec reads definitions before any
   inline); Kolen, 2026-10-02.
-- **Examples:** pfm.citations:42.
+- **Examples:** pfm.citations:43.
 
 ## 29. Withdrawn: Attributes as CommonMark's attributes spec writes them
 
@@ -813,7 +813,7 @@ reads it as pfm does), not an entry:
   again, and the count with it, where a reference link's is not), and
   the AST does not say which kind a link was, so a writer could not give
   pandoc's numbers back.
-- **Examples:** pfm.citations:24, pfm.citations:26, pfm.citations:45.
+- **Examples:** pfm.citations:24, pfm.citations:26, pfm.citations:48.
 
 ## 59. Task items and plain items are one list
 
@@ -876,7 +876,7 @@ reads it as pfm does), not an entry:
   brackets: `native_spans.md`), and with native spans off pfm, pandoc's
   markdown and commonmark_x read it alike. Claude's call, 2026-12-17,
   Kolen's to overrule (found by `difftest.py`, seed 3).
-- **Examples:** pfm.native_spans:9.
+- **Examples:** pfm.native_spans:9, pfm.citations:46.
 
 ## 63. A note inside a note counts for no citation's note number
 
@@ -966,6 +966,32 @@ reads it as pfm does), not an entry:
   overrule. Found by `difftest.py`, seed 8.
 - **Examples:** pfm.raw_tex:26.
 
+## 68. A command with its arguments missing is read by pfm's two rules
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** a command of `BRACED_ARG` (`\cite`, `\footnote`,
+  `\url`, `\gls`...: `src/tex_commands.rs`) is text unless a brace
+  group follows it on its line (after its options); any other command is
+  raw TeX with the options and groups that follow it (a blank line ends
+  them, 38). So `\section` or `\href` alone, or before text, is raw TeX,
+  and `\cite` then `{x}` on the next line is text.
+- **pandoc:** its markdown asks its LaTeX reader, which knows each
+  command's arguments and reads them its own way, command by command:
+  `\section`, `\section*` and `\href` with no argument are text;
+  `\section`, the citation commands, `\footnote` and `\thanks` take a
+  group on the next line, where `\href`, `\url` and the acronym and
+  glossary commands do not; `\href{x}` takes the word after it as its
+  second argument, and a command of `BRACED_ARG` with options on its line
+  takes no group on the next.
+- **Why:** known, accepted (Claude, 2026-12-18, Kolen's to overrule;
+  #118): pandoc's readings are its LaTeX reader's, command by command,
+  and do not follow one rule (an accident of its parser); following them
+  would take a table of arguments and line endings for each of hundreds
+  of commands, for TeX that LaTeX itself refuses (an argument missing).
+  None of the random documents and no file of the private corpus differs
+  by it. Found by hand during the sweep before the freeze.
+- **Examples:** pfm.raw_tex:27, pfm.raw_tex:28.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -977,37 +1003,47 @@ entries above by number (6, 7, 14, 25, 33, 38, 46, 49, 50, 53, 58, 62, 63,
 64, 66), and pfm's own extensions. The issues that had classes (#59, #64,
 #65, #66, and `cell-ids`, #78) read as commonmark_x or as pandoc's
 markdown now. What fits none is unexplained, and fails. On seeds 1 to 10
-(3,000 documents each, 2026-12-17, the third sweep before the freeze;
+(3,000 documents each, 2026-12-18, the last sweep before the freeze;
 the documents are spliced from the specs' inputs, so they changed with
-the specs): 29, 29, 38, 29, 26, 35, 33, 37, 26 and 41 differ (a document
+the specs): 36, 28, 34, 31, 38, 40, 39, 43, 40 and 32 differ (a document
 may be in more than one class):
 
 | class | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| commonmark_x's dialect | 16 | 16 | 18 | 12 | 11 | 12 | 14 | 18 | 10 | 21 |
-| its AST conventions | | | 1 | | | 1 | | 1 | | |
-| alerts | 2 | 1 | 6 | 7 | 6 | 9 | 4 | 4 | 3 | 4 |
-| emoji | 1 | 3 | 4 | 2 | 2 | 5 | 2 | 3 | 3 | 3 |
-| 6 an HTML block after a line of text | 1 | | | 2 | 1 | 1 | 1 | 1 | | 1 |
-| 25 simple and multiline tables | | | | | | | | 1 | | |
-| 33 a character of no width in a grid table | | | | | | | | 1 | | 1 |
-| 38 raw TeX over a blank line | | | 1 | | | | 1 | | | 1 |
-| 49 a note reference with no note | 1 | | | | 2 | 1 | | 4 | | |
-| 50 a `*` in a citation's brackets | 1 | | | | | | | | | 1 |
-| 53 no lazy lines after a line block or raw TeX | 2 | 1 | 3 | 2 | 1 | | 2 | 1 | 3 | 2 |
-| 58 citations in an inline link's text | 4 | 5 | 3 | 3 | 2 | 2 | 7 | 3 | 5 | 6 |
-| 62 emphasis around a native span | 2 | 1 | | | 1 | | 1 | 2 | | 1 |
-| 64 a reference to a later example | 4 | 2 | 1 | 1 | 2 | 3 | 3 | 1 | 2 | |
-| 67 raw TeX's arguments take a superscript's closer | 1 | 1 | 2 | 1 | 1 | 2 | | 2 | | 2 |
-| unexplained by the classifier | | | 1 | | | 1 | | | | |
+| commonmark_x's dialect | 14 | 14 | 15 | 19 | 19 | 17 | 12 | 17 | 10 | 13 |
+| its AST conventions | 2 | | 1 | | | 1 | | 2 | 1 | 1 |
+| alerts | 3 | 2 | 3 | 5 | 8 | 6 | 6 | 10 | 8 | 2 |
+| emoji | 2 | 4 | 1 | | 2 | 3 | 4 | 3 | 3 | 6 |
+| 6 an HTML block after a line of text | | 2 | 1 | 1 | 1 | | 1 | 1 | 2 | |
+| 33 a character of no width in a grid table | | | | | 1 | 1 | | | | |
+| 38 raw TeX over a blank line | | | 1 | | 1 | | 1 | | | |
+| 46 a title block's inlines | | | | | | | 1 | | | |
+| 49 a note reference with no note | 1 | | | | | 1 | | 1 | | 1 |
+| 50 a `*` in a citation's brackets | | | | 1 | | | | | | |
+| 53 no lazy lines after a line block or raw TeX | 4 | | 2 | | | 1 | 2 | 1 | 4 | 3 |
+| 58 citations in an inline link's text | 7 | 3 | 1 | 1 | 4 | 5 | 7 | 3 | 6 | 2 |
+| 62 emphasis around a native span | | 1 | 4 | 2 | 1 | 7 | 1 | 8 | 2 | 1 |
+| 63 a note inside a note | | | 1 | | | | | | | 1 |
+| 64 a reference to a later example | 2 | 1 | 2 | 1 | 2 | | 1 | 1 | 3 | 1 |
+| 67 raw TeX's arguments take a superscript's closer | 2 | 1 | 3 | 2 | 1 | | 2 | 2 | 2 | 2 |
+| unexplained by the classifier | 1 | 1 | 1 | 1 | | 1 | 2 | | 1 | |
 
-The two the classifier leaves are read by hand: seed 3's, a ten-digit
-list marker (commonmark_x's dialect: nine digits at most) with 64;
-seed 6's, an unresolved note label with an escape in it (`[^\*]`: 49's
-kind, pfm reads commonmark_x's text) and a line ending at an inline
-note's end (the AST conventions). The first sweep (the same seeds) found
-six reader faults, the second two, the third none against pandoc's
-markdown (DESIGN.md, "The sweep before the freeze").
+The nine the classifier leaves are read by hand: one is a reader
+difference, filed (#119: a known command's argument with a `$` that
+closes no math is text in pandoc's markdown, raw TeX in pfm); the rest
+are explained: 67 with a line ending after it (seed 1), 34 (an inline
+note after a superscript's opener with no-break spaces, seed 7), and
+commonmark_x's dialect where commonmark_x lacks the syntax to check it
+(a grid table right after a reference definition is the paragraph's
+text, as a pipe table is; an example list's item that ends a block
+quote's paragraph; a setext heading over lines in an example item; an
+empty example item whose next line is not its own; an example list that
+interrupts a paragraph, with 64). The earlier sweeps (the same seeds)
+found six reader faults, then two, then none against pandoc's markdown
+(DESIGN.md, "The sweep before the freeze").
+
+Before (2026-12-17, the third sweep before the freeze): 29, 29, 38, 29,
+26, 35, 33, 37, 26 and 41 differed, two unexplained, read by hand.
 
 Before (seeds 1 to 3, after #108 and #109): 31, 26 and 38 differed,
 two unexplained, one difference: #110, matched since.
@@ -1033,11 +1069,15 @@ freeze): 2, 2 and 2 differ in the three sweeps; the first two sweeps'
 were one entry 9 (the rule of three), one 61, and two reader faults,
 fixed (attributes at an item's end; an unclosed div's blank lines); the
 third's one 61 and one fault, fixed (reference definitions in a term).
+The last sweep (2026-12-18): 2 differ, one 61 and one filed (#120:
+commonmark_x puts attributes alone in a definition on a heading later in
+the next definition too).
 
 The private corpus (974 files, 2026-12-17, after the last faults, the
 same before the freeze and in each of its three sweeps): 477 differ, none unexplained: the AST conventions in 357 (348 nothing
 else), commonmark_x's dialect in 124 (97 nothing else), smart_x 14,
-attributes 6, 58 in 2, 62 in 2, 53 1, emoji 1, 25 1.
+attributes 6, 58 in 2, 62 in 2, 53 1, emoji 1, 25 1. In the last sweep
+(2026-12-18): the same, but 53 in 2 and the dialect alone in 96.
 
 Before them (2026-12-16): 499 differ from pandoc's
 markdown (70 before the change of base), none unexplained and none

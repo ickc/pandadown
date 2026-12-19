@@ -46,6 +46,8 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
         ("nested inline notes", "pfm", Box::new(|n| "^[a ".repeat(n) + &"]".repeat(n))),
         ("unclosed inline notes", "pfm", Box::new(|n| "^[a *b ".repeat(n))),
         ("inline notes with citations", "pfm", Box::new(|n| "^[@a [@b]] ".repeat(n))),
+        ("notes in citations' brackets, nested", "pfm", Box::new(|n| "[".to_owned() + &"^[[".repeat(n) + "@a" + &"]]".repeat(n) + " @r]")),
+        ("emphasis around native spans before citations", "pfm", Box::new(|n| "*<span>*</span>".repeat(n) + "*@e")),
         ("unclosed TeX groups", "pfm", Box::new(|n| "a \\foo{".repeat(n))),
         ("unclosed TeX options", "pfm", Box::new(|n| "a \\foo[".repeat(n))),
         ("control symbols as arguments, unclosed", "pfm", Box::new(|n| "a \\b\\( \\b\\*{ \\b\\'".repeat(n))),

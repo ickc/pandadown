@@ -4420,7 +4420,96 @@
   {
    "oracle": "markdown",
    "example": 38,
-   "line": 373,
+   "line": 375,
+   "section": "Where citations are",
+   "markdown": "[^[[@2]] @r]\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "r",
+           "citationPrefix": [
+            {
+             "t": "Note",
+             "c": [
+              {
+               "t": "Para",
+               "c": [
+                {
+                 "t": "Cite",
+                 "c": [
+                  [
+                   {
+                    "citationId": "2",
+                    "citationPrefix": [],
+                    "citationSuffix": [],
+                    "citationMode": {
+                     "t": "NormalCitation"
+                    },
+                    "citationNoteNum": 2,
+                    "citationHash": 0
+                   }
+                  ],
+                  [
+                   {
+                    "t": "Str",
+                    "c": "[@2]"
+                   }
+                  ]
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "NormalCitation"
+           },
+           "citationNoteNum": 2,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "[^[[@2]]"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "@r]"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><span class=\"citation\" data-cites=\"r\">[^[[@2]] @r]</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 39,
+   "line": 383,
    "section": "Where citations are",
    "markdown": "`@a` and\n\n    [@b]\n",
    "format": "pfm",
@@ -4473,8 +4562,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 39,
-   "line": 390,
+   "example": 40,
+   "line": 400,
    "section": "Note numbers",
    "markdown": "@a [@b] and [see @c @d].[^1] Then ^[An inline note, @e.] @f.\n\n[^1]: In @g note [@h].\n",
    "format": "pfm",
@@ -4796,8 +4885,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 40,
-   "line": 408,
+   "example": 41,
+   "line": 418,
    "section": "Note numbers",
    "markdown": "---\nnocite: |\n  @a\n---\n\n[@b] and @c\n",
    "format": "pfm",
@@ -4911,8 +5000,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 41,
-   "line": 421,
+   "example": 42,
+   "line": 431,
    "section": "Note numbers",
    "markdown": "x[^1] y[^1] @c\n\n[^1]: @a\n",
    "format": "pfm",
@@ -5039,8 +5128,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 42,
-   "line": 441,
+   "example": 43,
+   "line": 451,
    "section": "With link reference definitions",
    "markdown": "[@a]\n\n[@a]: /u\n",
    "as": "[@a]\n",
@@ -5088,8 +5177,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 43,
-   "line": 458,
+   "example": 44,
+   "line": 468,
    "section": "With link reference definitions",
    "markdown": "x*@a\n\n*b*@c\n\n@d\n[e]\n\n[e]: /u\n",
    "format": "pfm",
@@ -5209,8 +5298,131 @@
   },
   {
    "oracle": "markdown",
-   "example": 44,
-   "line": 479,
+   "example": 45,
+   "line": 488,
+   "section": "With link reference definitions",
+   "markdown": "[*a](u)*@e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "*a"
+          }
+         ],
+         [
+          "u",
+          ""
+         ]
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "*"
+       },
+       {
+        "t": "Cite",
+        "c": [
+         [
+          {
+           "citationId": "e",
+           "citationPrefix": [],
+           "citationSuffix": [],
+           "citationMode": {
+            "t": "AuthorInText"
+           },
+           "citationNoteNum": 1,
+           "citationHash": 0
+          }
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "@e"
+          }
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"u\">*a</a>*<span class=\"citation\" data-cites=\"e\">@e</span></p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 46,
+   "line": 497,
+   "section": "With link reference definitions",
+   "markdown": "*<span>*</span>*@e\n",
+   "as": "*<span>\\*</span>*@e\n",
+   "format": "pfm",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     23,
+     1,
+     2
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Emph",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "*"
+            }
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "Str",
+        "c": "@e"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><em><span>*</span></em>@e</p>\n"
+  },
+  {
+   "oracle": "markdown",
+   "example": 47,
+   "line": 511,
    "section": "Note numbers after links, spans and images",
    "markdown": "[y @c]{.s} @d\n\n<span>@e</span> @f\n\n[x @g][r] @h\n\n![i @i](p.png) @j\n\n[r]: u\n",
    "format": "pfm",
@@ -5524,8 +5736,8 @@
   },
   {
    "oracle": "markdown",
-   "example": 45,
-   "line": 501,
+   "example": 48,
+   "line": 533,
    "section": "Note numbers after links, spans and images",
    "markdown": "[x @a](u) @b\n",
    "as": "[x @a][r] @b\n\n[r]: u\n",

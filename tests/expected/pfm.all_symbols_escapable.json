@@ -649,7 +649,7 @@
    "html": "<p>x\\—y * # &lt; &gt; [ ~ ^ | ¿ § © … “ ’ 😀</p>\n"
   },
   {
-   "oracle": "commonmark_x",
+   "oracle": "markdown",
    "example": 9,
    "line": 93,
    "section": "All symbols escapable (extension)",
@@ -669,7 +669,10 @@
       "c": [
        {
         "t": "Str",
-        "c": "a\\"
+        "c": "a"
+       },
+       {
+        "t": "LineBreak"
        }
       ]
      },
@@ -684,14 +687,14 @@
      }
     ]
    },
-   "html": "<p>a\\</p>\n<p>b</p>\n"
+   "html": "<p>a<br />\n</p>\n<p>b</p>\n"
   },
   {
    "oracle": "commonmark_x",
    "example": 10,
-   "line": 104,
+   "line": 105,
    "section": "All symbols escapable (extension)",
-   "markdown": "a\\—b and \\«c\\» and \\£5, i.e.\\ the and 5\\ kg, \\* is escaped\n",
+   "markdown": "a\\—b and \\«c\\» and \\£5, \\* is escaped\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
@@ -742,41 +745,6 @@
        },
        {
         "t": "Str",
-        "c": "i.e.\\"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "the"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "and"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "5\\"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
-        "c": "kg,"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "t": "Str",
         "c": "*"
        },
        {
@@ -797,7 +765,7 @@
      }
     ]
    },
-   "html": "<p>a\\—b and \\«c\\» and \\£5, i.e.\\ the and 5\\ kg, * is escaped</p>\n"
+   "html": "<p>a\\—b and \\«c\\» and \\£5, * is escaped</p>\n"
   }
  ]
 }

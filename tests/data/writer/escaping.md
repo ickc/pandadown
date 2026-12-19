@@ -348,9 +348,12 @@ A backslash is escaped unless a space or a letter or digit follows
 \\\* and C:\dir
 ````````````````````````````````
 
-A backslash before a space is a backslash in pfm, as in CommonMark
-(2026-12-16), but pandoc's markdown (and pfm with all_symbols_escapable)
-reads a no-break space there, so pfm escapes it, and nothing else:
+A backslash before a space or a line ending, or at a paragraph's or a
+heading's end, is escaped in pfm, and nothing else: pfm reads `\ ` as a
+no-break space (escaped_spaces) and a backslash at a paragraph's or a
+heading's end as a line break (escaped_line_breaks), as pandoc's
+markdown does (Kolen, 2026-12-19); `\\ ` is a backslash and a space.
+The CommonMark flavours read a backslash and a space:
 
 ```````````````````````````````` example
 a \\ b and C:\\dir
@@ -358,6 +361,28 @@ a \\ b and C:\\dir
 a \\ b and C:\\dir
 . commonmark_x
 a \ b and C:\dir
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"Para","c":[{"t":"Str","c":"a\\"},{"t":"SoftBreak"},{"t":"Str","c":"\\"},{"t":"Space"},{"t":"Str","c":"b\\"}]},{"t":"Header","c":[1,["c",[],[]],[{"t":"Str","c":"c\\"}]]}]
+. pfm
+a\\
+\\ b\\
+
+# c\\
+````````````````````````````````
+
+A no-break space is written as an entity, as everywhere, never as
+`\ ` (pfm reads both the same):
+
+```````````````````````````````` example flavours=pfm
+a\ b and c\ \ d and e\ 
+
+# f\ 
+. pfm
+a&#xA0;b and c&#xA0;&#xA0;d and e&#xA0;
+
+# f&#xA0;
 ````````````````````````````````
 
 ### Never escaped

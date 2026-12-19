@@ -633,23 +633,32 @@ read as `Key: value`:
 
 ### Small rules
 
-A break at a block's end and an empty code span: pfm's reader makes
-neither (a backslash at a block's end is a backslash, as in CommonMark),
-so they are written as the CommonMark flavours write them ("What the
-writer cannot write", 15):
+A break at the end of a paragraph, a heading or a table's caption is
+a backslash there, with no line ending after it, which pfm reads as a
+break, as pandoc's markdown does (escaped_line_breaks; Kolen,
+2026-12-19): so an image alone with a break after it stays out of a
+figure:
 
-```````````````````````````````` example json flavours=pfm cannot=15
-[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"LineBreak"}]},{"t":"Para","c":[{"t":"Code","c":[["",[],[]],""]},{"t":"Space"},{"t":"Str","c":"b"}]}]
+```````````````````````````````` example json flavours=pfm
+[{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"LineBreak"}]},{"t":"Para","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"b"}],["b.png",""]]},{"t":"LineBreak"}]},{"t":"Header","c":[2,["c",[],[]],[{"t":"Str","c":"c"},{"t":"LineBreak"}]]}]
 . pfm
 a\
 
+![b](b.png)\
 
+## c\
+````````````````````````````````
+
+An empty code span: pfm's reader makes none, so it is written as the
+CommonMark flavours write it ("What the writer cannot write", 15):
+
+```````````````````````````````` example json flavours=pfm cannot=15
+[{"t":"Para","c":[{"t":"Code","c":[["",[],[]],""]},{"t":"Space"},{"t":"Str","c":"b"}]}]
+. pfm
 `` b
 . reads back
-[{"t":"Para","c":[{"t":"Str","c":"a\\"}]},{"t":"Para","c":[{"t":"Str","c":"``"},{"t":"Space"},{"t":"Str","c":"b"}]}]
+[{"t":"Para","c":[{"t":"Str","c":"``"},{"t":"Space"},{"t":"Str","c":"b"}]}]
 . written again
-a\\
-
 \`\` b
 ````````````````````````````````
 

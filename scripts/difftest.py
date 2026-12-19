@@ -151,11 +151,13 @@ HASH_ITEM = re.compile(r"(?m)^[ \t>*+-]*\(?#[.)]")
 
 def cmx_syntax(fmt: str) -> str:
     """pfm's format with markdown's extensions that commonmark_x lacks off
-    (EXTENSIONS.md's `new` kind; pandoc's identifiers kept) and pfm's own."""
+    (EXTENSIONS.md's `new` kind; pandoc's identifiers kept), pfm's own,
+    and escaped_line_breaks, the one dialect switch on by default that is
+    markdown's reading (a backslash at a paragraph's end a line break)."""
     from gen_expected import extension_table
 
     for name, (on, kind) in extension_table().items():
-        if kind in ("new", "pfm") and on and name != "auto_identifiers" and f"+{name}" not in fmt:
+        if (kind in ("new", "pfm") or name == "escaped_line_breaks") and on and name != "auto_identifiers" and f"+{name}" not in fmt:
             fmt += f"-{name}"
     return fmt
 
@@ -203,7 +205,7 @@ def compare(
         # random documents; real ones are read as written, with them)
         if random_doc and not re.search(r"[+-](grid_tables_x|table_captions_x|smart_x)", exts):
             fmt = fmt + "-grid_tables_x-table_captions_x-smart_x"
-        oracle = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|table_syntax)", "", exts)
+        oracle = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax)", "", exts)
         if "-table_width_attributes" not in exts:
             same = lambda a, b: without_widths(a) == without_widths(b)  # noqa: E731
     want = run(["pandoc", "-f", oracle, "-t", "json"], text)

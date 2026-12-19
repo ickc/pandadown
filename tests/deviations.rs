@@ -277,6 +277,23 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     // siunitx's last argument without braces is one argument, not the
     // rest of the line
     (60, "pfm", "a \\SI{1}\\metre b\n", "<p>a b</p>\n"),
+    // pfm: `\ ` is a no-break space (escaped_spaces), as pandoc's
+    // markdown reads it; commonmark_x reads a backslash and a space
+    (
+        69,
+        "pfm",
+        "i.e.\\ the and 5\\ kg\n",
+        "<p>i.e.\u{a0}the and 5\u{a0}kg</p>\n",
+    ),
+    // pfm: a backslash at a paragraph's or a heading's end is a line break
+    // (escaped_line_breaks), as pandoc's markdown reads it; commonmark_x
+    // reads a backslash
+    (
+        70,
+        "pfm",
+        "![a](a.png) \\\n\nb\\\n\n# c\\\n",
+        "<p><img src=\"a.png\" alt=\"a\" /><br />\n</p>\n<p>b<br />\n</p>\n<h1 id=\"c\">c<br />\n</h1>\n",
+    ),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of

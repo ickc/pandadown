@@ -6,10 +6,14 @@ Kolen, 2026-12-16). It has the names of `markdown`'s 74 extensions and
 commonmark's `attributes`. Its defaults are markdown's, but where
 commonmark_x decides: the dialect is commonmark_x's (blank_before_header,
 blank_before_blockquote and all_symbols_escapable off,
-lists_without_preceding_blankline on), and commonmark_x's attributes,
-alerts and emoji are on. Simple and multiline tables are not read (off,
-and refused on); pfm adds its own table_width_attributes, grid_tables_x,
-table_captions_x and smart_x (on), and table_syntax (off). Each extension
+lists_without_preceding_blankline on), but for two readings of a
+backslash kept from markdown (Kolen, 2026-12-19): a backslash at a
+paragraph's end is a line break (escaped_line_breaks) and `\ ` a
+no-break space (escaped_spaces); and commonmark_x's attributes, alerts
+and emoji are on. Simple and multiline tables are not read (off, and
+refused on); pfm adds its own table_width_attributes, grid_tables_x,
+table_captions_x, smart_x and escaped_spaces (on), and table_syntax
+(off). Each extension
 is of one kind:
 
 - **new**: syntax commonmark_x lacks, from pandoc's markdown. It gets a
@@ -55,6 +59,7 @@ Within a kind, the order is the order of work.
 | table_captions_x | + | pfm | a short caption (`short-caption="..."`) and captions of several blocks (indented after a `:` caption); read (spec) |
 | smart_x | + | pfm | with smart, an unmatched quote after a digit is a prime (`33"` `33″`, `5'11"`, `3.5'`), not `'` before a letter; off: smart's, as pandoc's markdown; read (spec) |
 | table_syntax | - | pfm | each pipe or grid table's syntax as its last attribute, `table-syntax=pipe` or `table-syntax=grid`; the pfm writer keeps a `grid` table a grid table and never writes the attribute (DESIGN.md, "The source's table syntax"); tested (`tests/table_syntax.rs`) |
+| escaped_spaces | + | pfm | `\ ` is a no-break space, in text (not in a destination, a title or an attribute), as pandoc's markdown and djot read it (Kolen, 2026-12-19); CommonMark's other escapes stay; off, a backslash and a space, as commonmark_x; read (spec) |
 | line_blocks | + | new | lines that begin with a pipe and a space; read (spec) |
 | example_lists | + | new | `(@)`, `(@label)`, and `(@label)` references; read (spec) |
 | raw_tex | + | new | `RawInline`/`RawBlock "tex"`; math environments to display math in HTML; read (spec) |
@@ -108,7 +113,6 @@ Within a kind, the order is the order of work.
 | wikilinks_title_before_pipe | - | cmx | |
 | backtick_code_blocks | + | same | |
 | fenced_code_blocks | + | same | `~~~` fences |
-| escaped_line_breaks | + | same | backslash at the end of a line (at a block's end, a backslash) |
 | intraword_underscores | + | same | CommonMark's flanking rules |
 | shortcut_reference_links | + | same | `[ref]` alone |
 | space_in_atx_header | + | same | `#heading` is not a heading |
@@ -117,6 +121,7 @@ Within a kind, the order is the order of work.
 | blank_before_blockquote | - | dialect | applied (spec): on, a block quote cannot interrupt a paragraph |
 | blank_before_header | - | dialect | applied (spec): on, an ATX heading cannot interrupt a paragraph |
 | lists_without_preceding_blankline | + | dialect | applied (spec): off, a list cannot interrupt a paragraph but a list item's |
+| escaped_line_breaks | + | dialect | applied (spec): a backslash at the end of a line is a line break (CommonMark's); on, at a paragraph's, a heading's or a table caption's end too, as markdown (Kolen, 2026-12-19: `![x](y.png) \` keeps an image out of a figure); off, a backslash there, as commonmark_x |
 | angle_brackets_escapable | - | dialect | inert: CommonMark already escapes `<` and `>` |
 | four_space_rule | - | dialect | inert: CommonMark's list indentation replaces it |
 | markdown_in_html_blocks | + | out | decided in DESIGN: CommonMark's HTML blocks instead |

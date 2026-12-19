@@ -88,21 +88,22 @@ x\\\—y \* \# \< \> \[ \~ \^ \| \¿ \§ \© \… \“ \’ \😀
 <p>x\—y * # &lt; &gt; [ ~ ^ | ¿ § © … “ ’ 😀</p>
 ````````````````````````````````
 
-A backslash before the end of a paragraph is text, as commonmark_x reads it (pandoc's markdown makes a line break of it; the dialect, `core.md`):
+A backslash before the end of a paragraph is a line break, as pandoc's markdown reads it (escaped_line_breaks, on in pfm: `escaped_line_breaks.md`):
 
-```````````````````````````````` example checked oracle=commonmark_x
+```````````````````````````````` example checked
 a\
 
 b
 .
-<p>a\</p>
+<p>a<br />
+</p>
 <p>b</p>
 ````````````````````````````````
 
-Off (pfm's default, as commonmark_x), a backslash before anything but ASCII punctuation is text:
+Off (pfm's default, as commonmark_x), a backslash before anything but ASCII punctuation is text, but before a space, which is a no-break space all the same (escaped_spaces, `escaped_spaces.md`):
 
 ```````````````````````````````` example checked oracle=commonmark_x format=pfm
-a\—b and \«c\» and \£5, i.e.\ the and 5\ kg, \* is escaped
+a\—b and \«c\» and \£5, \* is escaped
 .
-<p>a\—b and \«c\» and \£5, i.e.\ the and 5\ kg, * is escaped</p>
+<p>a\—b and \«c\» and \£5, * is escaped</p>
 ````````````````````````````````

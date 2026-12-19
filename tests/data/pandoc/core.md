@@ -178,7 +178,7 @@ b">t</span></p>
 <p>[t]{k=}</p>
 ````````````````````````````````
 
-```````````````````````````````` example checked
+```````````````````````````````` example checked format=pfm-escaped_spaces
 [t]{k=a\ b}
 .
 <p>[t]{k=a\ b}</p>
@@ -318,10 +318,12 @@ b</div>
 
 ### A backslash at the end
 
-A backslash at the end of a paragraph or a heading is a backslash
-(pandoc's markdown: a hard line break):
+A backslash at the end of a paragraph or a heading is a line break, as
+pandoc's markdown reads it (escaped_line_breaks, on: Kolen, 2026-12-19;
+`escaped_line_breaks.md`). Off, it is a backslash, as commonmark_x reads
+it:
 
-```````````````````````````````` example checked
+```````````````````````````````` example checked format=pfm-escaped_line_breaks
 # h\
 
 d\
@@ -804,7 +806,7 @@ x
 <p>x</p>
 ````````````````````````````````
 
-```````````````````````````````` example checked
+```````````````````````````````` example checked format=pfm-escaped_line_breaks
 - a  
 - b\
 - c

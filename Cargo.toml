@@ -12,7 +12,7 @@ keywords = ["pandoc", "commonmark", "markdown", "parser", "html"]
 categories = ["text-processing", "parser-implementations"]
 
 [dependencies]
-panir = { git = "https://github.com/ickc/panir", rev = "2c76bb7ee21af031a7d92ede39b6edee618648b2" }
+panir = { git = "https://github.com/ickc/panir", rev = "8a30dfe9658db1e5af369eebed38e513cad24b6c" }
 serde_json = "1"
 unicode-normalization = "0.1"
 saphyr-parser = { version = "0.3", optional = true }

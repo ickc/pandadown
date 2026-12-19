@@ -74,7 +74,7 @@ dependencies = [
 [[package]]
 name = "panir"
 version = "0.2.0"
-source = "git+https://github.com/ickc/panir?rev=2c76bb7ee21af031a7d92ede39b6edee618648b2#2c76bb7ee21af031a7d92ede39b6edee618648b2"
+source = "git+https://github.com/ickc/panir?rev=8a30dfe9658db1e5af369eebed38e513cad24b6c#8a30dfe9658db1e5af369eebed38e513cad24b6c"
 dependencies = [
  "indexmap",
  "serde",

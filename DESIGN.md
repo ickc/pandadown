@@ -53,7 +53,7 @@ check, not the writer, is the safety net.
 
 **What gates a change** to the reader or the writer:
 
-- the spec examples (`tests/data/pandoc/`, each pandoc 3.14's output or
+- the spec examples (`tests/data/pandoc/`, each pandoc 3.15's output or
   a named register entry; `gen_expected.py --check`);
 - the pinned writer output (`tests/writer_spec.rs`);
 - the private corpus (the counts in STATUS.md: `check_writer.py --real`,
@@ -73,7 +73,7 @@ convergence (Kolen, 2026-12-18 and 19).
   (`PANDADOWN_UPDATE_WRITER=1`, and the specs' expected outputs). No
   preview switch (Kolen, 2026-12-16).
 
-At each pandoc release the oracle moves as before ("pandoc 3.14"): each
+At each pandoc release the oracle moves as before ("pandoc 3.14", "pandoc 3.15"): each
 difference is read and decided, and a change taken is a spec change.
 pfm's version is its own: the crate's version (0.x) is not tied to it.
 
@@ -111,12 +111,12 @@ are commonmark-hs's, which pandoc's reader is built on:
 | suite | from | cases | formats |
 |---|---|---|---|
 | spec | CommonMark spec 0.31.2 (`spec.txt`) | 652 | commonmark, commonmark_x, gfm |
-| regression | commonmark-hs `test/regression.md` | 37 | commonmark, commonmark_x, gfm |
-| ext | commonmark-extensions 0.2.8 `test/*.md` | 23 files | that extension, and commonmark_x |
-| pandoc | pandoc 3.14 `test/command/*.md`, the cases that read commonmark or gfm | 43 | as written |
+| regression | commonmark-hs `test/regression.md` (commonmark 0.4) | 40 | commonmark, commonmark_x, gfm |
+| ext | commonmark-extensions 0.3 `test/*.md` | 23 files | that extension, and commonmark_x |
+| pandoc | pandoc 3.15 `test/command/*.md`, the cases that read commonmark or gfm | 43 | as written |
 
-That makes 2568 cases. For each one, `scripts/gen_expected.py` stores
-pandoc 3.14's AST (JSON) and HTML in `tests/expected/`, so `cargo test`
+That makes 2571 cases. For each one, `scripts/gen_expected.py` stores
+pandoc 3.15's AST (JSON) and HTML in `tests/expected/`, so `cargo test`
 needs no pandoc. The expected outputs are pandoc's, never the test files'
 own HTML. There is also differential testing against pandoc (below).
 
@@ -362,7 +362,7 @@ construct exists:
 
 | construct | written | why |
 |---|---|---|
-| metadata | plain YAML (`title: A sample`); double-quoted only where YAML would read the text as something else (an indicator first, `: ` or ` #` inside, spaces at an edge, a control, a number, `null`, a boolean, YAML 1.1's `yes`/`no`/`on`/`off`); keys in the AST's order | pandoc's. panir's `Meta` is a sorted map, as pandoc's, so the AST's order is pandoc's sorted order (a source's order is not kept) |
+| metadata | plain YAML (`title: A sample`); double-quoted only where YAML would read the text as something else (an indicator first, `: ` or ` #` inside, spaces at an edge, a control, a number, `null`, a boolean, YAML 1.1's `yes`/`no`/`on`/`off`); keys in the AST's order | pandoc's. Since pandoc 3.15 (pandoc-types 1.24) a map keeps its fields in the order they were read, in pandoc and in panir's `Meta`, so the writer keeps a source's order (it wrote them sorted before) |
 | heading identifiers | left out where the reader would make the same one from the text (`auto_identifiers` in pfm, `gfm_auto_identifiers` in the others); else written | pandoc's |
 | emoji | a `:` escaped only where it opens `:alias:` with a known alias | escaping every colon (`output\: see`) was noise |
 | thematic breaks | `---`; `___` first after a marker (`- ---` is a rule) and next to a line of text with no blank line (`---` under text underlines it, and before text could open a metadata block), and before a div's closing fence where metadata blocks are read (2026-12-17) | Prettier's |
@@ -2593,6 +2593,44 @@ Input:`); pfm reads those headers as markdown, a thematic break and a
 heading over several lines, which the pfm writer can't write for pandoc
 (below), so its output reads back the same by both for 838 (847): those
 9, none other. The four upstream issues below still reproduce in 3.13.
+
+## pandoc 3.15 (2026-12-17)
+
+pandoc 3.15 (released 2026-12-17, with commonmark 0.4,
+commonmark-extensions 0.3, commonmark-pandoc 0.3.1 and pandoc-types 1.24)
+is the oracle, from pandoc-forge. The tests take commonmark 0.4's three
+new regression examples (CRLF then LF, spaces before a destination's `)`,
+an HTML block that ends on its first line) and commonmark-extensions
+0.3's new attributes example (a line of spaces after block attributes):
+2571 cases, all read as pandoc reads them but the same two as before. What
+changed:
+
+- **Metadata keeps its order** (pandoc-types 1.24: `Meta` and `MetaMap`
+  are ordered maps, compared in order). pandadown's metadata already came
+  in the document's order through panir; the writer now writes it so
+  instead of sorted (a writer spec example re-pinned: "Metadata" in
+  `tests/data/writer/style.md`), as pandoc 3.15's markdown writer does. A
+  sorted writer would now break the round trip (f∘g∘f = f). A title
+  block's fields are in pandoc's order: date, author, title. The tests
+  read pandoc's JSON through `serde_json::Value` with `preserve_order`
+  (a dev-dependency feature), else they compared sorted maps.
+- **The TeX command lists** (`src/tex_commands.rs`) asked of pandoc 3.15,
+  whose LaTeX reader knows more (`\clearpage`, `\strut`, `\bgroup`,
+  `\path`...; `\and` is no longer inline).
+- **Not taken, pending Kolen's call** (DEVIATIONS.md, 71; six spec
+  examples marked `deviation native 71`): pandoc 3.15 reads `\foo` alone
+  as raw TeX when its group does not close, takes a control symbol after
+  a command as its argument (`\b\*`), keeps one line ending at each end
+  of display math (`trimMath`, jgm/pandoc#12082) and adds a space after
+  a final `\\` in math. pfm 1.0's spec says otherwise, and a change of
+  reading after 1.0 is a spec change.
+
+The private corpus (996 files) against pandoc 3.15: 469 differ as pfm (477
+against 3.14), the same one unexplained as at the freeze (simple tables);
+the writer's text reads back the same in pfm for all and in both for 991,
+as at the freeze. The CommonMark flavours: no file differs. Random
+documents: 0 of 3,000 differ on seeds 1 and 2, and pfm against
+commonmark_x 0 of 3,000 (seed 1).
 
 ## pandoc 3.14 (2026-11-12)
 

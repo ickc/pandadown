@@ -6,7 +6,8 @@ make. The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
 
 ### Metadata
 
-Plain YAML, keys in the AST's order (sorted, as pandoc's):
+Plain YAML, keys in the AST's order (the document's, as pandoc's since
+pandoc 3.15):
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 ---
@@ -19,14 +20,14 @@ abstract: |
 ---
 . pfm commonmark_x
 ---
+title: A sample
+author:
+  - A
+  - B
 abstract: |
   Two
 
   paragraphs
-author:
-  - A
-  - B
-title: A sample
 ---
 ````````````````````````````````
 

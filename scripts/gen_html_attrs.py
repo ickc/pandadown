@@ -74,7 +74,7 @@ def candidates() -> set[str]:
 def written(names: list[str]) -> list[str]:
     """The names pandoc writes as they are, of `names`."""
     spans = [{"t": "Span", "c": [["", [], [[n, "v"]]], [{"t": "Str", "c": "x"}]]} for n in names]
-    doc = {"pandoc-api-version": [1, 23, 1], "meta": {}, "blocks": [{"t": "Para", "c": spans}]}
+    doc = {"pandoc-api-version": [1, 24], "meta": {}, "blocks": [{"t": "Para", "c": spans}]}
     html = pandoc(["-f", "json", "-t", "html5", "--wrap=none"], json.dumps(doc))
     attrs = re.findall(r"<span([^>]*)>x</span>", html)
     assert len(attrs) == len(names)

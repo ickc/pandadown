@@ -27,7 +27,7 @@ a \(\) b \[\] c \( \) d \(\)\) e
 
 The math is the text between, trimmed of spaces; it may span lines (a display one does too), and it is read in emphasis, a link's text, a list item and a block quote, where it is any inline. Math may follow a word, a `$` or another math:
 
-```````````````````````````````` example checked
+```````````````````````````````` example deviation native 71
 \( x \) and \[  y  \] and a\(b\)c and $5 \(a\) and \(x\)\(y\)
 
 a \(x
@@ -54,14 +54,78 @@ y\)</span> b</p>
 <blockquote>
 <p><span class="math display">\[y\]</span></p>
 </blockquote>
+.
+[ Para
+    [ Math InlineMath "x"
+    , Space
+    , Str "and"
+    , Space
+    , Math DisplayMath "y"
+    , Space
+    , Str "and"
+    , Space
+    , Str "a"
+    , Math InlineMath "b"
+    , Str "c"
+    , Space
+    , Str "and"
+    , Space
+    , Str "$5"
+    , Space
+    , Math InlineMath "a"
+    , Space
+    , Str "and"
+    , Space
+    , Math InlineMath "x"
+    , Math InlineMath "y"
+    ]
+, Para
+    [ Str "a"
+    , Space
+    , Math InlineMath "x\ny"
+    , Space
+    , Str "b"
+    ]
+, Para [ Math DisplayMath "z" ]
+, Para
+    [ Emph [ Math InlineMath "x" ]
+    , Space
+    , Str "and"
+    , Space
+    , Strong [ Math DisplayMath "y" ]
+    , Space
+    , Str "and"
+    , Space
+    , Link
+        ( "" , [] , [] ) [ Math InlineMath "x" ] ( "/u" , "" )
+    ]
+, BulletList [ [ Plain [ Math InlineMath "x" ] ] ]
+, BlockQuote [ Para [ Math DisplayMath "y" ] ]
+]
 ````````````````````````````````
 
 The first `\)` closes the math (or the first `\]`, for a display one), unless the backslash that begins it is itself taken by one before it, or it is in `{...}` or after a `%` comment. So a math cannot hold an inner `\(`, and a `\)` after it is text:
 
-```````````````````````````````` example checked
+```````````````````````````````` example deviation native 71
 \(a\(b\)c\) and \(a\\\) b\) and \(a { \) } \)
 .
 <p><span class="math inline">\(a\(b\)</span>c) and <span class="math inline">\(a\\\)</span> b) and <span class="math inline">\(a { \) }\)</span></p>
+.
+[ Para
+    [ Math InlineMath "a\\(b"
+    , Str "c)"
+    , Space
+    , Str "and"
+    , Space
+    , Math InlineMath "a\\\\"
+    , Space
+    , Str "b)"
+    , Space
+    , Str "and"
+    , Space
+    , Math InlineMath "a { \\) }"
+    ]
+]
 ````````````````````````````````
 
 No closer in the paragraph, no math: the opener is then a `(` or a `[`, as CommonMark's escape. Neither is math in a code span, in `$` math, or where the backslash is itself escaped:

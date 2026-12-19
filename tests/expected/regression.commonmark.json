@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -17,9 +17,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -54,9 +52,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -165,9 +161,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -226,9 +220,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -262,9 +254,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -311,9 +301,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -362,9 +350,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -397,9 +383,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -455,9 +439,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -515,9 +497,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -550,9 +530,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -590,9 +568,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -625,9 +601,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -691,9 +665,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -753,9 +725,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -826,9 +796,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -854,9 +822,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -886,9 +852,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1009,9 +973,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1061,9 +1023,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1105,9 +1065,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1149,9 +1107,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1216,9 +1172,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1283,9 +1237,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1562,9 +1514,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1595,9 +1545,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1664,9 +1612,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1799,9 +1745,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1951,9 +1895,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2103,9 +2045,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2272,9 +2212,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2330,9 +2268,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2408,9 +2344,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2470,9 +2404,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2572,9 +2504,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2626,9 +2556,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2849,9 +2777,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2890,6 +2816,248 @@
     ]
    },
    "html": "<p>**<em><strong>Hello<em>world</em></strong></em></p>\n"
+  },
+  {
+   "example": 38,
+   "line": 523,
+   "section": "Regression tests",
+   "markdown": "a\n\nb\n",
+   "format": "commonmark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     24
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "a"
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p>a</p>\n<p>b</p>\n"
+  },
+  {
+   "example": 39,
+   "line": 534,
+   "section": "Regression tests",
+   "markdown": "[a](/u )\n\n[b]( /u )\n\n[c](</u v> )\n\n[d](/u\n)\n\n![e](/u )\n",
+   "format": "commonmark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     24
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "a"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "b"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "c"
+          }
+         ],
+         [
+          "/u v",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Link",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "d"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Image",
+        "c": [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "e"
+          }
+         ],
+         [
+          "/u",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<p><a href=\"/u\">a</a></p>\n<p><a href=\"/u\">b</a></p>\n<p><a href=\"/u v\">c</a></p>\n<p><a href=\"/u\">d</a></p>\n<p><img src=\"/u\" alt=\"e\" /></p>\n"
+  },
+  {
+   "example": 40,
+   "line": 556,
+   "section": "Regression tests",
+   "markdown": "<?>\nfoo\n\n<!-->\nbar\n\n<!--->\nbaz\n",
+   "format": "commonmark",
+   "ast": {
+    "pandoc-api-version": [
+     1,
+     24
+    ],
+    "meta": {},
+    "blocks": [
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<?>\n"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "foo"
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!-->\n"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "bar"
+       }
+      ]
+     },
+     {
+      "t": "RawBlock",
+      "c": [
+       "html",
+       "<!--->\n"
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "baz"
+       }
+      ]
+     }
+    ]
+   },
+   "html": "<?>\n\n<p>foo</p>\n<!-->\n\n<p>bar</p>\n<!--->\n\n<p>baz</p>\n"
   }
  ]
 }

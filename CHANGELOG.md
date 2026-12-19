@@ -7,6 +7,25 @@ an entry here; a change of reading or of the writer's style is a spec
 change, with an entry here and the pinned output's diff in its pull
 request.
 
+## Unreleased: pandoc 3.15
+
+The oracle is pandoc 3.15 (pandoc-types 1.24, commonmark 0.4,
+commonmark-extensions 0.3); DESIGN.md, "pandoc 3.15".
+
+- **The writer keeps metadata's order.** pandoc-types 1.24's maps keep
+  their fields in order, and compare in order, so the writer writes the
+  fields in the AST's order (the document's) rather than sorted, as
+  pandoc 3.15's markdown writer does. Pinned output changed: the writer
+  spec's "Metadata" example.
+- **A title block's fields** are in pandoc's order: date, author, title.
+- **raw_tex's command lists** are asked of pandoc 3.15, which knows more
+  commands (`\clearpage`, `\strut`, `\bgroup`, `\path`...) and no
+  longer reads `\and` as an inline command.
+- **Not taken, pending:** pandoc 3.15's new readings of raw TeX (a
+  command whose group does not close; a control symbol after a command)
+  and of backslash math (line endings kept at display math's ends; a
+  space after a final `\\`). pfm reads as 1.0 does; DEVIATIONS.md, 71.
+
 ## pfm 1.0 (2026-12-19)
 
 The first frozen pfm. The way in is [SPEC.md](SPEC.md).

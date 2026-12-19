@@ -516,3 +516,57 @@ cmark#383
 <p>**<em><strong>Hello<em>world</em></strong></em></p>
 ````````````````````````````````
 
+CRLF followed by LF is two line endings
+(Important: the first line ends with CR + LF, the second with LF)
+
+```````````````````````````````` example
+a
+
+b
+.
+<p>a</p>
+<p>b</p>
+````````````````````````````````
+
+Whitespace between the link destination and `)`, without a title
+
+```````````````````````````````` example
+[a](/u )
+
+[b]( /u )
+
+[c](</u v> )
+
+[d](/u
+)
+
+![e](/u )
+.
+<p><a href="/u">a</a></p>
+<p><a href="/u">b</a></p>
+<p><a href="/u%20v">c</a></p>
+<p><a href="/u">d</a></p>
+<p><img src="/u" alt="e" /></p>
+````````````````````````````````
+
+An HTML block whose first line also meets its end condition contains
+just that line, including `<?>`, `<!-->` and `<!--->`
+
+```````````````````````````````` example
+<?>
+foo
+
+<!-->
+bar
+
+<!--->
+baz
+.
+<?>
+<p>foo</p>
+<!-->
+<p>bar</p>
+<!--->
+<p>baz</p>
+````````````````````````````````
+

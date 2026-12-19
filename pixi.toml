@@ -6,7 +6,7 @@ platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 [dependencies]
 # the oracle: expected outputs are generated with this pandoc. conda-forge
 # lags pandoc's releases; pandoc-forge has them (DESIGN, "pandoc 3.13")
-pandoc = { version = "3.14.*", channel = "https://prefix.dev/pandoc-forge" }
+pandoc = { version = "3.15.*", channel = "https://prefix.dev/pandoc-forge" }
 python = "3.14.*"
 
 [tasks]

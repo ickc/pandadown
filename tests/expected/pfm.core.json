@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,9 +18,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -123,9 +121,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -280,9 +276,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -388,9 +382,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -485,9 +477,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -733,9 +723,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -850,9 +838,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1036,9 +1022,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1119,9 +1103,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1254,9 +1236,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1375,9 +1355,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1439,9 +1417,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1468,9 +1444,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1514,9 +1488,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1543,9 +1515,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1579,9 +1549,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1651,9 +1619,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1764,9 +1730,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1852,9 +1816,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1923,9 +1885,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2018,9 +1978,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2216,9 +2174,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2276,9 +2232,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2346,9 +2300,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2406,9 +2358,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2433,9 +2383,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2483,9 +2431,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2521,9 +2467,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2585,9 +2529,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2699,9 +2641,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2735,9 +2675,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2849,9 +2787,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2924,9 +2860,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2981,9 +2915,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3017,9 +2949,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3128,9 +3058,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3323,9 +3251,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3413,9 +3339,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3547,9 +3471,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3599,9 +3521,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3685,9 +3605,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3743,9 +3661,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3812,9 +3728,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3866,9 +3780,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3926,9 +3838,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -3996,9 +3906,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -4065,9 +3973,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -4128,9 +4034,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -4195,9 +4099,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -4261,9 +4163,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -4319,9 +4219,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "a": {
@@ -4456,29 +4354,9 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
-     "0x1F": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "4"
-       }
-      ]
-     },
-     "1.0": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "2"
-       }
-      ]
-     },
      "a": {
       "t": "MetaList",
       "c": [
@@ -4707,15 +4585,6 @@
        }
       ]
      },
-     "null": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "5"
-       }
-      ]
-     },
      "yes": {
       "t": "MetaInlines",
       "c": [
@@ -4725,12 +4594,39 @@
        }
       ]
      },
+     "1.0": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2"
+       }
+      ]
+     },
      "~": {
       "t": "MetaInlines",
       "c": [
        {
         "t": "Str",
         "c": "3"
+       }
+      ]
+     },
+     "0x1F": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "4"
+       }
+      ]
+     },
+     "null": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "5"
        }
       ]
      }
@@ -4759,9 +4655,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "a": {
@@ -4872,9 +4766,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "title": {
@@ -4994,9 +4886,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [

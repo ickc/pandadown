@@ -1,6 +1,6 @@
 # Where pandadown reads otherwise than pandoc
 
-pandadown reads as pandoc 3.14 does, AST for AST, but in the places
+pandadown reads as pandoc 3.15 does, AST for AST, but in the places
 below. Each is here once, with a number that stays (other text cites
 them), what pandadown reads, what pandoc reads, why, and its examples.
 `tests/deviations.rs` (`register`) checks this file both ways: every
@@ -1036,6 +1036,25 @@ reads it as pfm does), not an entry:
   writes such a break as `\` at the block's end (no line ending after
   it), and a backslash there as `\\`.
 - **Examples:** `tests/deviations.rs`; `tests/data/pandoc/escaped_line_breaks.md`.
+
+## 71. pandoc 3.15's new readings of raw TeX and of backslash math, pending
+
+- **Formats:** pfm (raw_tex; tex_math_single_backslash,
+  tex_math_double_backslash).
+- **pandadown:** reads as pfm 1.0's spec says, as pandoc 3.14 did: a
+  command whose brace group does not close is text with it
+  (`\foo{%x}`); a control symbol after a command name is an escape
+  (`\b\*{` is `\b` then `*{`); `\[`, a line ending, `z`, a line ending
+  and `\]` is display math `z`; `\(a\\\)` is math `a\\`.
+- **pandoc:** 3.15 reads `\foo` alone as raw TeX and the unclosed group
+  as text; takes the control symbol as the command's argument
+  (`\b\*`, `\emph\;`); keeps one line ending at each end of display
+  math (`trimMath`, jgm/pandoc#12082); and adds a space after a final
+  `\\` in math.
+- **Why:** known, pending: pfm 1.0 is frozen against pandoc 3.14, and a
+  change of reading after it is Kolen's call (proposal of 2026-12-19,
+  with the pandoc 3.15 bump).
+- **Examples:** pfm.raw_tex:4, pfm.raw_tex:38, pfm.tex_math_single_backslash:4, pfm.tex_math_single_backslash:5, pfm.tex_math_double_backslash:3, pfm.tex_math_double_backslash:4.
 
 ## Random and real documents
 

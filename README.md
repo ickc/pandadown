@@ -9,7 +9,7 @@ frozen on 2026-12-19 ([SPEC.md](SPEC.md), the way in; what is promised:
 [CHANGELOG.md](CHANGELOG.md)). The output is
 pandoc's own AST ([panir](https://github.com/ickc/panir)'s types, which
 encode as pandoc's JSON), the same AST pandoc gives, checked case by case
-against pandoc 3.14.
+against pandoc 3.15.
 
 (Named panmark until 2026-11-22.)
 
@@ -175,7 +175,7 @@ cargo test
 ```
 
 The scripts that compare with pandoc, and the expected outputs, use
-pandoc 3.14 through [pixi](https://pixi.sh) (`pixi.toml`). pandoc's own
+pandoc 3.15 through [pixi](https://pixi.sh) (`pixi.toml`). pandoc's own
 tests are GPL-licensed and are not in this repository: `pixi run
 fetch-pandoc-tests` fetches them into `target/` and makes their expected
 outputs; without them (offline, or without pixi) `cargo test` says that it
@@ -189,7 +189,7 @@ cargo test --release --test pathological -- --ignored --test-threads=1  # linear
 cargo run --release --example pathological                # timings
 cargo run --release --example superlinear [SEED [TRIES]]  # a random search for superlinear inputs
 cargo run --release --manifest-path bench/Cargo.toml      # against pulldown-cmark, comrak, markdown-rs, markdown-it
-pixi run gen-expected                                     # regenerate tests/expected (pandoc 3.14)
+pixi run gen-expected                                     # regenerate tests/expected (pandoc 3.15)
 pixi run gen-expected --fill                              # pandoc's HTML into pfm's specs; dialect check
 pixi run fetch-pandoc-tests                               # pandoc's own tests, into target/ (GPL: never committed)
 pixi run python scripts/gen_tex_commands.py               # src/tex_commands.rs (raw_tex): public candidates asked of pandoc
@@ -212,7 +212,7 @@ place.
 
 ## How it was made, and from what
 
-pandoc is the oracle: pandadown's expected outputs are pandoc 3.14's, and
+pandoc is the oracle: pandadown's expected outputs are pandoc 3.15's, and
 its behaviour is read off pandoc's output, not off pandoc's code. In pfm's
 first days (2026-10-01 to 10-17), though, pandoc's source code was read for
 some constructs. The 27 places known to have been written that way were

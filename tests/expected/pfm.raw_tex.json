@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,9 +18,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -106,9 +104,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -208,9 +204,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -293,9 +287,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -343,16 +335,14 @@
   {
    "oracle": "markdown",
    "example": 5,
-   "line": 57,
+   "line": 70,
    "section": "Commands in text",
    "markdown": "a \\foo[x c\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -393,16 +383,14 @@
   {
    "oracle": "markdown",
    "example": 6,
-   "line": 67,
+   "line": 80,
    "section": "Commands in text",
    "markdown": "a \\emph{x}{y} \\small{z} \\textbf{u}{v} \\foo{w}{t} b\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -481,16 +469,14 @@
   {
    "oracle": "markdown",
    "example": 7,
-   "line": 75,
+   "line": 88,
    "section": "Commands in text",
    "markdown": "a \\hspace 3pt b \\foo=-1.5cm c \\foo1 d\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -561,16 +547,14 @@
   {
    "oracle": "markdown",
    "example": 8,
-   "line": 83,
+   "line": 96,
    "section": "Commands in text",
    "markdown": "a \\verb|x y| b\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -607,16 +591,14 @@
   {
    "oracle": "markdown",
    "example": 9,
-   "line": 91,
+   "line": 104,
    "section": "Commands in text",
    "markdown": "a \\foo@bar b\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -676,16 +658,14 @@
   {
    "oracle": "markdown",
    "example": 10,
-   "line": 99,
+   "line": 112,
    "section": "Commands in text",
    "markdown": "`\\foo{x}` and \\\\foo{x}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -726,16 +706,14 @@
   {
    "oracle": "markdown",
    "example": 11,
-   "line": 112,
+   "line": 125,
    "section": "Commands with arguments of their own",
    "markdown": "a \\cites(see)[p. 1]{x}[q]{y} b \\textcites{x} {y} c \\cites(z) d\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -803,16 +781,14 @@
   {
    "oracle": "markdown",
    "example": 12,
-   "line": 122,
+   "line": 135,
    "section": "Commands with arguments of their own",
    "markdown": "a \\texorpdfstring {b} {c} d \\SI[x]{3}[y]{m} e \\SIrange{1}{2}{m} f \\SI 1 g\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -904,16 +880,14 @@
   {
    "oracle": "markdown",
    "example": 13,
-   "line": 134,
+   "line": 147,
    "section": "Environments in text",
    "markdown": "a \\begin{align}\nx &= y\n\\end{align}\nb\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -950,16 +924,14 @@
   {
    "oracle": "markdown",
    "example": 14,
-   "line": 148,
+   "line": 161,
    "section": "Environments in text",
    "markdown": "a \\end{x} b \\begin{y} c\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1007,16 +979,14 @@
   {
    "oracle": "markdown",
    "example": 15,
-   "line": 156,
+   "line": 169,
    "section": "Environments in text",
    "markdown": "see \\eqref{eq:1} and \\ref{fig:a}.\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1067,16 +1037,14 @@
   {
    "oracle": "markdown",
    "example": 16,
-   "line": 168,
+   "line": 181,
    "section": "Blocks",
    "markdown": "\\FloatBarrier\n\\newcommand{\\R}{\\mathbb{R}} \\newcommand\\C{\\mathbb{C}}\n\n\\appendix\n\ntext\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1110,16 +1078,14 @@
   {
    "oracle": "markdown",
    "example": 17,
-   "line": 182,
+   "line": 195,
    "section": "Blocks",
    "markdown": "\\label{x}\n\n\\noindent text\n\n\\FloatBarrier \\label{y}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1177,7 +1143,7 @@
   {
    "oracle": "markdown",
    "example": 18,
-   "line": 196,
+   "line": 209,
    "section": "Blocks",
    "markdown": "\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\n",
    "as_html": "```{=html}\n<span class=\"math inline\">\\(\\newcommand{\\vect}[2][x]{\n  \\begin{pmatrix}#1 \\\\ #2\\end{pmatrix}\n}\n\\def\\foo#1{x #1}\n\\renewcommand\\emph{\\textit}\\)</span>\n```\n",
@@ -1185,9 +1151,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1205,16 +1169,14 @@
   {
    "oracle": "markdown",
    "example": 19,
-   "line": 221,
+   "line": 234,
    "section": "Blocks",
    "markdown": "\\begin{figure}\nx\n\n\\begin{figure}y\\end{figure}\n\\end{figure}\n\nz\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1241,16 +1203,14 @@
   {
    "oracle": "markdown",
    "example": 20,
-   "line": 235,
+   "line": 248,
    "section": "Blocks",
    "markdown": "\\begin{equation}\nx = y\n\\end{equation}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1273,16 +1233,14 @@
   {
    "oracle": "markdown",
    "example": 21,
-   "line": 247,
+   "line": 260,
    "section": "Blocks",
    "markdown": "> \\FloatBarrier\n> text\n\n- \\FloatBarrier\n  text\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1337,16 +1295,14 @@
   {
    "oracle": "markdown",
    "example": 22,
-   "line": 265,
+   "line": 278,
    "section": "Blocks",
    "markdown": "text\n\\FloatBarrier\n\n  \\FloatBarrier\n\n    \\FloatBarrier\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1399,7 +1355,7 @@
   {
    "oracle": "markdown",
    "example": 23,
-   "line": 286,
+   "line": 299,
    "section": "Deviations",
    "markdown": "a \\begin{figure}x\\end{figure} b\n",
    "as": "a `\\begin{figure}x\\end{figure}`{=tex} b\n",
@@ -1407,9 +1363,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1446,7 +1400,7 @@
   {
    "oracle": "markdown",
    "example": 24,
-   "line": 294,
+   "line": 307,
    "section": "Deviations",
    "markdown": "\\section{A} text\n",
    "as": "`\\section{A}`{=tex} text\n",
@@ -1454,9 +1408,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1486,7 +1438,7 @@
   {
    "oracle": "markdown",
    "example": 25,
-   "line": 306,
+   "line": 319,
    "section": "Deviations",
    "markdown": "a \\foo{x\n\ny} b\n",
    "as": "a \\\\foo{x\n\ny} b\n",
@@ -1494,9 +1446,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1539,7 +1489,7 @@
   {
    "oracle": "markdown",
    "example": 26,
-   "line": 324,
+   "line": 337,
    "section": "Deviations",
    "markdown": "a ^b\\x[c^d]e\n",
    "as": "a \\^b`\\x[c^d]`{=tex}e\n",
@@ -1547,9 +1497,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1587,7 +1535,7 @@
   {
    "oracle": "markdown",
    "example": 27,
-   "line": 340,
+   "line": 353,
    "section": "Deviations",
    "markdown": "\\section\n\ntext\n",
    "as": "```{=tex}\n\\section\n```\n\ntext\n",
@@ -1595,9 +1543,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1624,7 +1570,7 @@
   {
    "oracle": "markdown",
    "example": 28,
-   "line": 354,
+   "line": 367,
    "section": "Deviations",
    "markdown": "a \\cite\n{x} b\n",
    "as": "a \\\\cite\n{x} b\n",
@@ -1632,9 +1578,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1675,16 +1619,14 @@
   {
    "oracle": "markdown",
    "example": 29,
-   "line": 368,
+   "line": 381,
    "section": "Deviations",
    "markdown": "\\bigskip\n\n[x]: /u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1702,16 +1644,14 @@
   {
    "oracle": "markdown",
    "example": 30,
-   "line": 379,
+   "line": 392,
    "section": "Deviations",
    "markdown": "> \\foo\n> [a]\n\n> > \\foo\n> > [b]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1751,16 +1691,14 @@
   {
    "oracle": "markdown",
    "example": 31,
-   "line": 399,
+   "line": 412,
    "section": "Deviations",
    "markdown": "\\foo[a]\nb\n\n> \\foo\n> [a]\n> \\bar\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1811,16 +1749,14 @@
   {
    "oracle": "markdown",
    "example": 32,
-   "line": 416,
+   "line": 429,
    "section": "Deviations",
    "markdown": "a \\foo*\nb \\qux[1{2] c\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1868,16 +1804,14 @@
   {
    "oracle": "markdown",
    "example": 33,
-   "line": 429,
+   "line": 442,
    "section": "Deviations",
    "markdown": "a \\v is b, \\emph \\alpha c\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1932,16 +1866,14 @@
   {
    "oracle": "markdown",
    "example": 34,
-   "line": 435,
+   "line": 448,
    "section": "Deviations",
    "markdown": "a \\b* x \\b\ny \\b\\* z \\b- w \\b\\\\ v \\b~ u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2050,16 +1982,14 @@
   {
    "oracle": "markdown",
    "example": 35,
-   "line": 448,
+   "line": 461,
    "section": "Deviations",
    "markdown": "a \\b\\'e x \\b\\'{e} y \\b\\' {e} z \\b\\'{ w \\b\\'\\'{e} v\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2168,16 +2098,14 @@
   {
    "oracle": "markdown",
    "example": 36,
-   "line": 454,
+   "line": 467,
    "section": "Deviations",
    "markdown": "a \\b\\(y\\) x \\b\\[y\\] w \\b\\\\[1pt] y \\b\\,{z} v \\b\\&{u} t\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2287,16 +2215,14 @@
   {
    "oracle": "markdown",
    "example": 37,
-   "line": 466,
+   "line": 479,
    "section": "Deviations",
    "markdown": "a \\b\\*{y} x \\b\\![o]{y}{z} w \\b\\* {y} v\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2374,16 +2300,14 @@
   {
    "oracle": "markdown",
    "example": 38,
-   "line": 472,
+   "line": 485,
    "section": "Deviations",
    "markdown": "a \\b\\*{ x \\emph\\;{ y \\emph\\'{ z\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2459,16 +2383,14 @@
   {
    "oracle": "markdown",
    "example": 39,
-   "line": 484,
+   "line": 516,
    "section": "Deviations",
    "markdown": "a \\emph[x] y \\b[z] w \\footnote[1]{n} v \\foo[t] u\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2561,16 +2483,14 @@
   {
    "oracle": "markdown",
    "example": 40,
-   "line": 492,
+   "line": 524,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align}\na &= b\n\\end{align}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2593,16 +2513,14 @@
   {
    "oracle": "markdown",
    "example": 41,
-   "line": 502,
+   "line": 534,
    "section": "Math environments in HTML",
    "markdown": "\\begin{align*}\na\n\\end{align*}\n\n\\begin{tabular}{c}\nx\n\\end{tabular}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2632,16 +2550,14 @@
   {
    "oracle": "markdown",
    "example": 42,
-   "line": 516,
+   "line": 548,
    "section": "Math environments in HTML",
    "markdown": "\\begin{CD}a\\end{CD}\n\n\\begin{prooftree}a\\end{prooftree}\n\n\\begin{subarray}{c}a\\end{subarray}\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [

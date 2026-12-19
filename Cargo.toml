@@ -12,7 +12,7 @@ keywords = ["pandoc", "commonmark", "markdown", "parser", "html"]
 categories = ["text-processing", "parser-implementations"]
 
 [dependencies]
-panir = { git = "https://github.com/ickc/panir", rev = "e79c69b37cd4e7cd4eb49b0c0459d628b2f5f4a5" }
+panir = { git = "https://github.com/ickc/panir", rev = "2c76bb7ee21af031a7d92ede39b6edee618648b2" }
 serde_json = "1"
 unicode-normalization = "0.1"
 saphyr-parser = { version = "0.3", optional = true }
@@ -31,6 +31,9 @@ taskpaper-regex = ["dep:regex"]
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }
+# the tests read pandoc's ASTs through serde_json::Value: in their order,
+# as metadata keeps its order since pandoc 3.15
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [profile.release]
 debug = 1

@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_expected as g  # noqa: E402
 
-TAG = "3.14"
+TAG = "3.15"
 RAW = f"https://raw.githubusercontent.com/jgm/pandoc/{TAG}/test/command"
 TREE = f"https://api.github.com/repos/jgm/pandoc/git/trees/{TAG}:test/command"
 # pandoc's test/command/ files with a case that reads commonmark or gfm

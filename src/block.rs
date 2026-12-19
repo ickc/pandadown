@@ -1764,7 +1764,7 @@ impl<'a> Parser<'a> {
                 self.advance_offset(level, false);
                 self.close_unmatched_blocks();
                 let rest = &self.line[self.offset..];
-                let content = atx_content(rest, self.ext.has(Extension::AllSymbolsEscapable));
+                let content = atx_content(rest, self.ext.escapes_space());
                 let id = self.add_child(Kind::Heading { level: level as u8 });
                 self.nodes[id].content = content.to_owned();
                 if self.rec.is_some() {
@@ -3208,13 +3208,14 @@ fn mmd_label(text: &str) -> Option<usize> {
     None
 }
 
-/// The text of an ATX heading, without its closing sequence; with
-/// all_symbols_escapable (`all`), an escaped space at its end stays.
-fn atx_content(s: &str, all: bool) -> &str {
+/// The text of an ATX heading, without its closing sequence; where `\ `
+/// is a no-break space (`keep`: escaped_spaces or all_symbols_escapable),
+/// an escaped space at its end stays.
+fn atx_content(s: &str, keep: bool) -> &str {
     let trim_end = |x: &'_ str| -> usize {
         let e = x.trim_end_matches([' ', '\t']).len();
         let slashes = e - x[..e].trim_end_matches('\\').len();
-        match all && x[e..].starts_with(' ') && slashes % 2 == 1 {
+        match keep && x[e..].starts_with(' ') && slashes % 2 == 1 {
             true => e + 1,
             false => e,
         }

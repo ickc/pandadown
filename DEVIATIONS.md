@@ -177,8 +177,8 @@ reads it as pfm does), not an entry:
 - **Formats:** CommonMark family, pfm.
 - **pandadown:** `a****r***a` is `a*<em><strong>r</strong></em>a`, as
   commonmark.js; smart quotes are matched the same way.
-- **pandoc:** 3.14 gives `a**<strong>r</strong>*a` (3.10.2 read it as the
-  spec: a regression).
+- **pandoc:** 3.14 and 3.15 give `a**<strong>r</strong>*a` (3.10.2 read
+  it as the spec: a regression).
 - **Why:** the spec's algorithm (DESIGN.md, "Deliberate deviations from
   pandoc", 9; "Upstream issues", 9).
 - **Examples:** `tests/deviations.rs`.
@@ -542,8 +542,9 @@ reads it as pfm does), not an entry:
 
 - **Formats:** pfm.
 - **pandadown:** a blank line ends the paragraph first; a group does not
-  close, and a command takes no argument after it (`a \b`, a blank line,
-  `x`: `\b` alone, then a paragraph).
+  close, so the command ends before it (`a \foo{x`: `\foo` raw TeX, then
+  the text `{x`), and a command takes no argument after it (`a \b`, a
+  blank line, `x`: `\b` alone, then a paragraph).
 - **pandoc:** reads the group, or the command's argument, over the blank
   line, so the paragraph goes on.
 - **Why:** CommonMark's way (blocks first).
@@ -1043,24 +1044,23 @@ reads it as pfm does), not an entry:
   it), and a backslash there as `\\`.
 - **Examples:** `tests/deviations.rs`; `tests/data/pandoc/escaped_line_breaks.md`.
 
-## 71. pandoc 3.15's new readings of raw TeX and of backslash math, pending
+## 71. Backslash math's text as `$` math's
 
-- **Formats:** pfm (raw_tex; tex_math_single_backslash,
-  tex_math_double_backslash).
-- **pandadown:** reads as pfm 1.0's spec says, as pandoc 3.14 did: a
-  command whose brace group does not close is text with it
-  (`\foo{%x}`); a control symbol after a command name is an escape
-  (`\b\*{` is `\b` then `*{`); `\[`, a line ending, `z`, a line ending
-  and `\]` is display math `z`; `\(a\\\)` is math `a\\`.
-- **pandoc:** 3.15 reads `\foo` alone as raw TeX and the unclosed group
-  as text; takes the control symbol as the command's argument
-  (`\b\*`, `\emph\;`); keeps one line ending at each end of display
-  math (`trimMath`, jgm/pandoc#12082); and adds a space after a final
-  `\\` in math.
-- **Why:** known, pending: pfm 1.0 is frozen against pandoc 3.14, and a
-  change of reading after it is Kolen's call (proposal of 2026-12-19,
-  with the pandoc 3.15 bump).
-- **Examples:** pfm.raw_tex:4, pfm.raw_tex:38, pfm.tex_math_single_backslash:4, pfm.tex_math_single_backslash:5, pfm.tex_math_double_backslash:3, pfm.tex_math_double_backslash:4.
+- **Formats:** pfm (tex_math_single_backslash, tex_math_double_backslash).
+- **pandadown:** display math's text as written, as commonmark_x keeps
+  `$$` math's (`\[`, a line ending, `z`, a line ending and `\]` is
+  `"\nz\n"`; `\[  y  \]` is `"  y  "`); inline math's without the
+  whitespace at its ends, which `$` math cannot have (`\( x \)` is
+  `"x"`); nothing added (`\(a\\\)` is `a\\`).
+- **pandoc:** 3.15's markdown trims spaces at both ends but keeps one line
+  ending at each end (`trimMath`, jgm/pandoc#12082), and adds a space
+  after a final `\\` (`a\\ `; its writer drops it again).
+- **Why:** Kolen's call (2026-12-19, pfm 1.1): one rule for every math
+  delimiter, the one `$` math has; whitespace at math's ends means nothing
+  to TeX, and keeping it as written is lossless (a final `%` comment keeps
+  its line ending, the reason for pandoc's change). The added space is
+  undocumented and its own writer removes it.
+- **Examples:** pfm.tex_math_single_backslash:4, pfm.tex_math_single_backslash:5, pfm.tex_math_double_backslash:3, pfm.tex_math_double_backslash:4.
 
 ## Random and real documents
 

@@ -7,7 +7,11 @@ an entry here; a change of reading or of the writer's style is a spec
 change, with an entry here and the pinned output's diff in its pull
 request.
 
-## Unreleased: pandoc 3.15
+## pfm 1.1 (2026-12-19)
+
+pfm on pandoc 3.15, and two changes of reading (Kolen's calls).
+
+### pandoc 3.15
 
 The oracle is pandoc 3.15 (pandoc-types 1.24, commonmark 0.4,
 commonmark-extensions 0.3); DESIGN.md, "pandoc 3.15".
@@ -21,10 +25,23 @@ commonmark-extensions 0.3); DESIGN.md, "pandoc 3.15".
 - **raw_tex's command lists** are asked of pandoc 3.15, which knows more
   commands (`\clearpage`, `\strut`, `\bgroup`, `\path`...) and no
   longer reads `\and` as an inline command.
-- **Not taken, pending:** pandoc 3.15's new readings of raw TeX (a
-  command whose group does not close; a control symbol after a command)
-  and of backslash math (line endings kept at display math's ends; a
-  space after a final `\\`). pfm reads as 1.0 does; DEVIATIONS.md, 71.
+
+### Changes of reading
+
+Kolen's calls of 2026-12-19 (DESIGN.md, "pandoc 3.15"):
+
+- **raw_tex as TeX reads it, and as pandoc 3.15 does:** a command's brace
+  groups end before one that does not close, and that one is text
+  (`\foo{%x}`: the `%` comment hides the `}`, so `\foo` is raw TeX and
+  `{%x}` text; `\frac{1}{2` is `\frac{1}` and `{2`). A control symbol is
+  a command's argument even then (`\b\*{` is `\b\*` and `{`). pfm 1.0
+  read such a command as text, or `\*` as an escape.
+- **Backslash math's text as `$` math's** (tex_math_single_backslash and
+  tex_math_double_backslash, both off by default): display math's text as
+  written, as `$$` math's (`\[`, a line ending, `z`, a line ending, `\]`
+  is `"\nz\n"`; pfm 1.0 trimmed it); inline math's still without the
+  whitespace at its ends. pandoc 3.15 trims spaces, keeps one line ending
+  at each end and adds a space after a final `\\`: DEVIATIONS.md, 71.
 
 ## pfm 1.0 (2026-12-19)
 

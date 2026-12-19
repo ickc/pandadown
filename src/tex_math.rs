@@ -1,7 +1,11 @@
 //! pfm's math text: backslash math (`\\(...\\)` and `\\[...\\]` with
 //! tex_math_single_backslash, the doubled forms with
-//! tex_math_double_backslash), and math's text trimmed as pandoc's markdown
-//! trims it (`math_text`, for `$` math too).
+//! tex_math_double_backslash), its text as `$` math's can be (pfm 1.1):
+//! display math's as written, as commonmark_x keeps `$$` math's; inline
+//! math's without whitespace at its ends, which `$` math cannot begin or
+//! end with (`inline_text`). Nothing is added: pandoc's markdown trims
+//! spaces, keeps one line ending at each end and adds a space after a
+//! final `\\` (DEVIATIONS.md, 71).
 
 use panir::MathType;
 
@@ -65,7 +69,11 @@ impl BackslashMath {
             0 => MathType::InlineMath,
             _ => MathType::DisplayMath,
         };
-        Some((ty, math_text(&s[start..end]), end + CLOSERS[k].len()))
+        let text = match ty {
+            MathType::InlineMath => inline_text(&s[start..end]),
+            MathType::DisplayMath => &s[start..end],
+        };
+        Some((ty, text, end + CLOSERS[k].len()))
     }
 
     /// From `s[i]`, where `closer` closes, as TeX reads: not inside a brace
@@ -111,12 +119,11 @@ impl BackslashMath {
     }
 }
 
-/// Math's text as pfm keeps it (`$` math's too): without the spaces, tabs
-/// and line endings at its ends, but the first after a final backslash
-/// (which it takes, in TeX).
+/// Inline math's text: without the spaces, tabs and line endings at its
+/// ends, but the first after a final backslash (which it takes, in TeX).
 ///
 /// The clean room's site `backslash-math`: cleanroom/contracts/backslash-math.md.
-pub(crate) fn math_text(t: &str) -> &str {
+fn inline_text(t: &str) -> &str {
     let ws = [' ', '\t', '\n'];
     let t = t.trim_start_matches(ws);
     let trimmed = t.trim_end_matches(ws);

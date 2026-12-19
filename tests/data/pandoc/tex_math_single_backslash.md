@@ -25,7 +25,7 @@ a \(\) b \[\] c \( \) d \(\)\) e
 <p>a () b [] c <span class="math inline">\(\)</span> d ()) e</p>
 ````````````````````````````````
 
-The math is the text between, trimmed of spaces; it may span lines (a display one does too), and it is read in emphasis, a link's text, a list item and a block quote, where it is any inline. Math may follow a word, a `$` or another math:
+Inline math's text is the text between without the spaces and line endings at its ends, which `$` math cannot have either; display math's is kept as written, as `$$` math's is (pfm 1.1; pfm 1.0 trimmed it, and pandoc keeps one line ending at each end). Either may span lines, and it is read in emphasis, a link's text, a list item and a block quote, where it is any inline. Math may follow a word, a `$` or another math:
 
 ```````````````````````````````` example deviation native 71
 \( x \) and \[  y  \] and a\(b\)c and $5 \(a\) and \(x\)\(y\)
@@ -43,10 +43,12 @@ z
 
 > \[y\]
 .
-<p><span class="math inline">\(x\)</span> and <span class="math display">\[y\]</span> and a<span class="math inline">\(b\)</span>c and $5 <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span><span class="math inline">\(y\)</span></p>
+<p><span class="math inline">\(x\)</span> and <span class="math display">\[  y  \]</span> and a<span class="math inline">\(b\)</span>c and $5 <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span><span class="math inline">\(y\)</span></p>
 <p>a <span class="math inline">\(x
 y\)</span> b</p>
-<p><span class="math display">\[z\]</span></p>
+<p><span class="math display">\[
+z
+\]</span></p>
 <p><em><span class="math inline">\(x\)</span></em> and <strong><span class="math display">\[y\]</span></strong> and <a href="/u"><span class="math inline">\(x\)</span></a></p>
 <ul>
 <li><span class="math inline">\(x\)</span></li>
@@ -60,7 +62,7 @@ y\)</span> b</p>
     , Space
     , Str "and"
     , Space
-    , Math DisplayMath "y"
+    , Math DisplayMath "  y  "
     , Space
     , Str "and"
     , Space
@@ -86,7 +88,7 @@ y\)</span> b</p>
     , Space
     , Str "b"
     ]
-, Para [ Math DisplayMath "z" ]
+, Para [ Math DisplayMath "\nz\n" ]
 , Para
     [ Emph [ Math InlineMath "x" ]
     , Space

@@ -2617,13 +2617,18 @@ changed:
 - **The TeX command lists** (`src/tex_commands.rs`) asked of pandoc 3.15,
   whose LaTeX reader knows more (`\clearpage`, `\strut`, `\bgroup`,
   `\path`...; `\and` is no longer inline).
-- **Not taken, pending Kolen's call** (DEVIATIONS.md, 71; six spec
-  examples marked `deviation native 71`): pandoc 3.15 reads `\foo` alone
-  as raw TeX when its group does not close, takes a control symbol after
-  a command as its argument (`\b\*`), keeps one line ending at each end
-  of display math (`trimMath`, jgm/pandoc#12082) and adds a space after
-  a final `\\` in math. pfm 1.0's spec says otherwise, and a change of
-  reading after 1.0 is a spec change.
+- **pfm 1.1, Kolen's calls of 2026-12-19** (proposal in the umbrella's
+  `dev/pandoc-3.15/RESUME.md`): raw TeX as pandoc 3.15 reads it, which
+  is TeX's reading: a command's brace groups end before one that does not
+  close, a `%` comment hiding its `}` too (`\foo{%x}` is `\foo`, then
+  text), and a control symbol is a command's argument (`\b\*`; pfm 1.0
+  read `\*` as an escape when a group after it did not close). Backslash
+  math's text as `$` math's: display math's as written (as commonmark_x
+  keeps `$$` math's), inline math's without whitespace at its ends (which
+  `$` math cannot have), nothing added; pandoc 3.15 trims spaces, keeps
+  one line ending at each end (jgm/pandoc#12082) and adds a space after a
+  final `\\` (DEVIATIONS.md, 71). The reason for one rule: whitespace at
+  math's ends means nothing to TeX, and as written is lossless.
 
 Three of the upstream issues below are fixed in it (6, 8 and 12), and
 pandoc reads them as pandadown did: deviations 8, 11 and 22 withdrawn.
@@ -2636,6 +2641,15 @@ the writer's text reads back the same in pfm for all and in both for 991,
 as at the freeze. The CommonMark flavours: no file differs. Random
 documents: 0 of 3,000 differ on seeds 1 and 2, and pfm against
 commonmark_x 0 of 3,000 (seed 1).
+
+pfm 1.1 against 1.0 (2026-12-19): the private corpus (974 markdown files,
+each content once) reads the same in both, every file: its unclosed
+brace groups are in math or close on a later line, and backslash math
+is off by default. Random documents against pandoc 3.15: 0 of 20,000
+differ against markdown and 0 of 20,000 against commonmark_x (seed 315).
+One random document of 1.0's run (seed 1915) was `cm` with no entry
+named: `foo******bar*********baz`, deviation 9 (pandoc 3.15 keeps the
+regression); the classifier now names it.
 
 ## pandoc 3.14 (2026-11-12)
 

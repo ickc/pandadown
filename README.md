@@ -123,7 +123,7 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
     YAML's aliases copy is bounded);
   - about 30× faster than pandoc (50 MB/s), with about a tenth of its
     memory (`markdown_to_html`, `markdown_to_json`).
-- **pfm 1.0** ([SPEC.md](SPEC.md); DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
+- **pfm 1.1** ([SPEC.md](SPEC.md); DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
   commonmark_x as pandoc reads it (its dialect, its AST, its `attributes`,
   alerts and emoji), plus pandoc's markdown's extensions that commonmark_x
   lacks, each specified as a commonmark extension, with markdown's

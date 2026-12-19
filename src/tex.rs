@@ -470,8 +470,8 @@ impl<'a> Tex<'a> {
     /// none; `\(` and `\[` take math to `\)` or `\]`; `\\` the whitespace
     /// and options after it, `\ ` the whitespace; TeX's own (``\- \/ \@
     /// \$ \# \_ \, \& \% \{ \}``) nothing; any other is read as a command
-    /// pandoc does not know: options, then brace groups right after, and
-    /// a group that does not close fails it. Its end.
+    /// pandoc does not know: options, then brace groups right after, up to
+    /// one that does not close (pandoc 3.15). Its end.
     fn control_symbol(&mut self, i: usize, c: char) -> Option<usize> {
         let j = i + 1 + c.len_utf8();
         match c {
@@ -502,11 +502,8 @@ impl<'a> Tex<'a> {
             ' ' | '\t' => Some(self.skip_ws(j)),
             '-' | '/' | '@' | '$' | '#' | '_' | ',' | '&' | '%' | '{' | '}' | '\n' => Some(j),
             _ => {
-                let mut k = self.options(j);
-                while self.byte(k) == Some(b'{') {
-                    k = self.group(k)?;
-                }
-                Some(k)
+                let k = self.options(j);
+                Some(self.groups(k))
             }
         }
     }
@@ -613,11 +610,22 @@ impl<'a> Tex<'a> {
         if let Some(e) = self.dimension(k) {
             k = e;
         }
-        while self.byte(k) == Some(b'{') {
-            // (a group that does not close: no raw TeX at all)
-            k = self.group(k)?;
+        Some(self.groups(k))
+    }
+
+    /// The brace groups right after each other from `i`: the end of the
+    /// last that closes. One that does not close (its brace unmatched, or
+    /// hidden by a `%` comment, as TeX reads it) and what follows are
+    /// text: the command ends before it, as pandoc 3.15 reads it
+    /// (`\foo{%x}` is `\foo` then the text `{%x}`).
+    fn groups(&mut self, mut i: usize) -> usize {
+        while self.byte(i) == Some(b'{') {
+            match self.group(i) {
+                Some(e) => i = e,
+                None => break,
+            }
         }
-        Some(k)
+        i
     }
 
     /// A multi-citation's arguments from `i` (biblatex's `\cites(pre)(post)

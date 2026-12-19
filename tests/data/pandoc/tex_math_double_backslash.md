@@ -17,7 +17,7 @@ a \\(\\) b \\[\\] c \\( \\) d
 <p>a \(\) b \[\] c <span class="math inline">\(\)</span> d</p>
 ````````````````````````````````
 
-It reads as `tex_math_single_backslash.md` does, with a backslash more: the opener `\\(` or `\\[` and the closer `\\)` or `\\]`. The text between is trimmed, may span lines, and is read inside emphasis, links, list items and block quotes. What the math holds is kept as written, double backslashes too:
+It reads as `tex_math_single_backslash.md` does, with a backslash more: the opener `\\(` or `\\[` and the closer `\\)` or `\\]`. Inline math's text is trimmed and display math's kept as written, as there; either may span lines, and is read inside emphasis, links, list items and block quotes. What the math holds is kept as written, double backslashes too:
 
 ```````````````````````````````` example deviation native 71
 \\( x \\) and \\[  y  \\] and a\\(b\\)c and \\(\\alpha\\)
@@ -35,10 +35,12 @@ z
 
 > \\[y\\]
 .
-<p><span class="math inline">\(x\)</span> and <span class="math display">\[y\]</span> and a<span class="math inline">\(b\)</span>c and <span class="math inline">\(\\alpha\)</span></p>
+<p><span class="math inline">\(x\)</span> and <span class="math display">\[  y  \]</span> and a<span class="math inline">\(b\)</span>c and <span class="math inline">\(\\alpha\)</span></p>
 <p>a <span class="math inline">\(x
 y\)</span> b</p>
-<p><span class="math display">\[z\]</span></p>
+<p><span class="math display">\[
+z
+\]</span></p>
 <p><em><span class="math inline">\(x\)</span></em> and <a href="/u"><span class="math inline">\(x\)</span></a></p>
 <ul>
 <li><span class="math inline">\(x\)</span></li>
@@ -52,7 +54,7 @@ y\)</span> b</p>
     , Space
     , Str "and"
     , Space
-    , Math DisplayMath "y"
+    , Math DisplayMath "  y  "
     , Space
     , Str "and"
     , Space
@@ -71,7 +73,7 @@ y\)</span> b</p>
     , Space
     , Str "b"
     ]
-, Para [ Math DisplayMath "z" ]
+, Para [ Math DisplayMath "\nz\n" ]
 , Para
     [ Emph [ Math InlineMath "x" ]
     , Space

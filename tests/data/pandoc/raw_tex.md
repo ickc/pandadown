@@ -45,26 +45,14 @@ a \foo{\}} b \foo{[} *c \foo{*} d*
 ````````````````````````````````
 
 A `%` in a brace group starts a comment to the end of the line, as in TeX,
-so this group does not close. A group that does not close, or an optional
-argument that does not close, is not raw TeX:
+so this group does not close. The command ends before a brace group, or
+an optional argument, that does not close, and that is text (as pandoc
+3.15 reads it; pfm 1.0 read the whole as text):
 
-```````````````````````````````` example deviation native 71
+```````````````````````````````` example
 a \foo{%x} b \foo{x c
 .
-<p>a \foo{%x} b \foo{x c</p>
-.
-[ Para
-    [ Str "a"
-    , Space
-    , Str "\\foo{%x}"
-    , Space
-    , Str "b"
-    , Space
-    , Str "\\foo{x"
-    , Space
-    , Str "c"
-    ]
-]
+<p>a {%x} b {x c</p>
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -314,19 +302,19 @@ a `\begin{figure}x\end{figure}`{=tex} b
 
 pandoc reads a brace group in text over a blank line, so a paragraph goes
 on; pfm ends a paragraph at a blank line first, and the group does not
-close:
+close, so the command ends before it:
 
 ```````````````````````````````` example deviation 38
 a \foo{x
 
 y} b
 .
-<p>a \foo{x</p>
+<p>a {x</p>
 <p>y} b</p>
 .
-a \\foo{x
+a \foo{x
 
-y} b
+y\} b
 ````````````````````````````````
 
 Raw TeX is read before delimiters, as a code span is, so its arguments
@@ -472,9 +460,9 @@ a \b\(y\) x \b\[y\] w \b\\[1pt] y \b\,{z} v \b\&{u} t
 
 Any other control symbol (`\*`, `\!`, `\;`, `\:`, `\+`, `\?`, a digit...)
 is read as a command pandoc does not know: options, then brace groups
-right after it. A group that does not close fails it, and with it the
-command it is the argument of: an accent then takes no argument, a
-command that needs one is no raw TeX:
+right after it, up to one that does not close, which is text: the
+control symbol is still the argument (pfm 1.1, as pandoc 3.15; pfm 1.0
+read none then):
 
 ```````````````````````````````` example
 a \b\*{y} x \b\![o]{y}{z} w \b\* {y} v
@@ -482,29 +470,10 @@ a \b\*{y} x \b\![o]{y}{z} w \b\* {y} v
 <p>a  x  w  {y} v</p>
 ````````````````````````````````
 
-```````````````````````````````` example deviation native 71
+```````````````````````````````` example
 a \b\*{ x \emph\;{ y \emph\'{ z
 .
-<p>a *{ x \emph;{ y { z</p>
-.
-[ Para
-    [ Str "a"
-    , Space
-    , RawInline (Format "tex") "\\b"
-    , Str "*{"
-    , Space
-    , Str "x"
-    , Space
-    , Str "\\emph;{"
-    , Space
-    , Str "y"
-    , Space
-    , RawInline (Format "tex") "\\emph\\'"
-    , Str "{"
-    , Space
-    , Str "z"
-    ]
-]
+<p>a { x { y { z</p>
 ````````````````````````````````
 
 Most of pandoc's commands read no optional argument, so a `[` after one

@@ -7,7 +7,11 @@ an entry here; a change of reading or of the writer's style is a spec
 change, with an entry here and the pinned output's diff in its pull
 request.
 
-## Unreleased: pandoc 3.15
+## pfm 1.1 (2026-12-19)
+
+pfm on pandoc 3.15, and two changes of reading (Kolen's calls).
+
+### pandoc 3.15
 
 The oracle is pandoc 3.15 (pandoc-types 1.24, commonmark 0.4,
 commonmark-extensions 0.3); DESIGN.md, "pandoc 3.15".
@@ -22,10 +26,9 @@ commonmark-extensions 0.3); DESIGN.md, "pandoc 3.15".
   commands (`\clearpage`, `\strut`, `\bgroup`, `\path`...) and no
   longer reads `\and` as an inline command.
 
-## pfm 1.1 (unreleased)
+### Changes of reading
 
-Changes of reading, Kolen's calls of 2026-12-19 (DESIGN.md, "pandoc
-3.15"):
+Kolen's calls of 2026-12-19 (DESIGN.md, "pandoc 3.15"):
 
 - **raw_tex as TeX reads it, and as pandoc 3.15 does:** a command's brace
   groups end before one that does not close, and that one is text

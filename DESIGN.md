@@ -2642,6 +2642,15 @@ as at the freeze. The CommonMark flavours: no file differs. Random
 documents: 0 of 3,000 differ on seeds 1 and 2, and pfm against
 commonmark_x 0 of 3,000 (seed 1).
 
+pfm 1.1 against 1.0 (2026-12-19): the private corpus (974 markdown files,
+each content once) reads the same in both, every file: its unclosed
+brace groups are in math or close on a later line, and backslash math
+is off by default. Random documents against pandoc 3.15: 0 of 20,000
+differ against markdown and 0 of 20,000 against commonmark_x (seed 315).
+One random document of 1.0's run (seed 1915) was `cm` with no entry
+named: `foo******bar*********baz`, deviation 9 (pandoc 3.15 keeps the
+regression); the classifier now names it.
+
 ## pandoc 3.14 (2026-11-12)
 
 pandoc 3.14 (released 2026-11-12, with commonmark 0.3.2 and

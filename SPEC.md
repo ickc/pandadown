@@ -1,11 +1,13 @@
-# pfm 1.0
+# pfm 1.1
 
-pfm (pandoc-flavored markdown) is pandoc's `commonmark_x` as pandoc 3.14
+pfm (pandoc-flavored markdown) is pandoc's `commonmark_x` as pandoc 3.15
 reads it, plus the extensions of pandoc's own markdown that commonmark_x
 lacks (citations, raw TeX, grid tables, line blocks, example lists...),
 each specified as a CommonMark extension. It keeps pandoc's heading
 identifiers and implicit figures, and two of markdown's readings of a
-backslash. Version 1.0 was frozen on 2026-12-19 ([CHANGELOG.md](CHANGELOG.md)).
+backslash. Version 1.0 was frozen on 2026-12-19, and 1.1 (pandoc 3.15,
+raw TeX as TeX reads it) followed the same day
+([CHANGELOG.md](CHANGELOG.md)).
 
 This file is the way in: the documents below, in reading order. It
 copies none of them.

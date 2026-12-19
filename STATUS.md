@@ -8,9 +8,9 @@ pfm is at **pfm 1.0**, frozen 2026-12-19 ([SPEC.md](SPEC.md), the way in;
 [CHANGELOG.md](CHANGELOG.md); what is promised and how it changes:
 DESIGN.md, "pfm 1.0: what is promised"). pandadown, the crate, is at
 0.1.0, a version not tied to pfm's: its Rust API and its command may
-still change in any release. It is not on crates.io. The oracle is **pandoc 3.14**
-(commonmark 0.3.2, commonmark-extensions 0.2.8): every expected output in
-`tests/expected/` is that pandoc's. "The private corpus" below is about
+still change in any release. It is not on crates.io. The oracle is **pandoc 3.15**
+(commonmark 0.4, commonmark-extensions 0.3; since 2026-12-19: DESIGN.md, "pandoc 3.15"): every expected output in
+`tests/expected/` is that pandoc's. Six spec examples keep pfm 1.0's reading against it, pending Kolen's call (DEVIATIONS.md, 71). "The private corpus" below is about
 1,100 real documents of the author's in pandoc's markdown, read in place
 and never committed (DESIGN.md, "A real-documents corpus").
 
@@ -22,7 +22,7 @@ markdown.)
 | | state |
 |---|---|
 | CommonMark (`commonmark`) | all 652 spec examples, all 37 regressions: pandoc's AST and HTML |
-| `commonmark_x`, `gfm`, extensions | all of their extensions; 2566 of 2568 test cases against pandoc 3.14 (the rest: 1 pandoc quirk, 1 sourcepos) |
+| `commonmark_x`, `gfm`, extensions | all of their extensions; 2569 of 2571 test cases against pandoc 3.15 (the rest: 1 pandoc quirk, 1 sourcepos) |
 | also | east_asian_line_breaks, rebase_relative_paths (all 30 extensions but sourcepos, which is not supported on purpose) |
 | HTML writer | all 2568 cases, from pandoc's AST; on any AST (`scripts/check_html.py`): 0 unrecorded differences on 75,000 random documents (panir's fuzzer), the 941 outputs of a filter collection ([panir-filters](https://github.com/ickc/panir-filters)), 28 documents of other readers and the private corpus's 1096 readable files (2026-11-21); 31 small cases in `tests/html_writer.rs` (DESIGN.md "The HTML writer on any AST") |
 | real documents | pandoc's MANUAL, changelog, docs: identical AST and HTML in all three formats |

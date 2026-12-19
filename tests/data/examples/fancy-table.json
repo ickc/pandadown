@@ -1,578 +1,615 @@
 {
- "blocks": [
-  {
+ "pandoc-api-version": [
+  1,
+  24
+ ],
+ "meta": {
+  "title": {
+   "t": "MetaInlines",
    "c": [
     {
-     "c": "Two",
-     "t": "Str"
+     "t": "Str",
+     "c": "Fancy"
     },
     {
      "t": "Space"
     },
     {
-     "c": "tables",
-     "t": "Str"
+     "t": "Str",
+     "c": "tables"
     },
     {
      "t": "Space"
     },
     {
-     "c": "that",
-     "t": "Str"
+     "t": "Str",
+     "c": "in"
     },
     {
      "t": "Space"
     },
     {
-     "c": "use",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm"
+    }
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "t": "Para",
+   "c": [
+    {
+     "t": "Str",
+     "c": "Two"
     },
     {
      "t": "Space"
     },
     {
-     "c": "all",
-     "t": "Str"
+     "t": "Str",
+     "c": "tables"
     },
     {
      "t": "Space"
     },
     {
-     "c": "of",
-     "t": "Str"
+     "t": "Str",
+     "c": "that"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pandoc’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "use"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "all"
     },
     {
      "t": "Space"
     },
     {
-     "c": "AST,",
-     "t": "Str"
+     "t": "Str",
+     "c": "of"
     },
     {
      "t": "Space"
     },
     {
-     "c": "written",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "in",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pfm’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "AST,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "own",
-     "t": "Str"
-    },
-    {
-     "t": "SoftBreak"
-    },
-    {
-     "c": "syntax,",
-     "t": "Str"
+     "t": "Str",
+     "c": "written"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "in"
     },
     {
      "t": "Space"
     },
     {
-     "c": "no",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "filter:",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "cells",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "spanning",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "rows",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "and",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "columns,",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "columns",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "of",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "row",
-     "t": "Str"
+     "t": "Str",
+     "c": "own"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "heads,",
-     "t": "Str"
+     "t": "Str",
+     "c": "syntax,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "no"
     },
     {
      "t": "Space"
     },
     {
-     "c": "head",
-     "t": "Str"
+     "t": "Str",
+     "c": "filter:"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "cells"
     },
     {
      "t": "Space"
     },
     {
-     "c": "foot,",
-     "t": "Str"
+     "t": "Str",
+     "c": "spanning"
     },
     {
      "t": "Space"
     },
     {
-     "c": "several",
-     "t": "Str"
+     "t": "Str",
+     "c": "rows"
     },
     {
      "t": "Space"
     },
     {
-     "c": "bodies",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "columns,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "head",
-     "t": "Str"
+     "t": "Str",
+     "c": "columns"
     },
     {
      "t": "Space"
     },
     {
-     "c": "rows",
-     "t": "Str"
+     "t": "Str",
+     "c": "of"
     },
     {
      "t": "Space"
     },
     {
-     "c": "of",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "their",
-     "t": "Str"
+     "t": "Str",
+     "c": "row"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "own,",
-     "t": "Str"
+     "t": "Str",
+     "c": "heads,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "attributes",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "on",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "head"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table,",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "foot,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "parts,",
-     "t": "Str"
+     "t": "Str",
+     "c": "several"
     },
     {
      "t": "Space"
     },
     {
-     "c": "rows",
-     "t": "Str"
+     "t": "Str",
+     "c": "bodies"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "cells,",
-     "t": "Str"
+     "t": "Str",
+     "c": "head"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "rows"
     },
     {
      "t": "Space"
     },
     {
-     "c": "cell’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "of"
     },
     {
      "t": "Space"
     },
     {
-     "c": "own",
-     "t": "Str"
+     "t": "Str",
+     "c": "their"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "alignment,",
-     "t": "Str"
+     "t": "Str",
+     "c": "own,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "column",
-     "t": "Str"
+     "t": "Str",
+     "c": "attributes"
     },
     {
      "t": "Space"
     },
     {
-     "c": "widths",
-     "t": "Str"
+     "t": "Str",
+     "c": "on"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "table,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "short",
-     "t": "Str"
+     "t": "Str",
+     "c": "its"
     },
     {
      "t": "Space"
     },
     {
-     "c": "caption.",
-     "t": "Str"
+     "t": "Str",
+     "c": "parts,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "This",
-     "t": "Str"
+     "t": "Str",
+     "c": "rows"
     },
     {
      "t": "Space"
     },
     {
-     "c": "page",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "is",
-     "t": "Str"
+     "t": "Str",
+     "c": "cells,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "meant",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "to",
-     "t": "Str"
+     "t": "Str",
+     "c": "cell’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "be",
-     "t": "Str"
+     "t": "Str",
+     "c": "own"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "read,",
-     "t": "Str"
+     "t": "Str",
+     "c": "alignment,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "column"
     },
     {
      "t": "Space"
     },
     {
-     "c": "copied",
-     "t": "Str"
+     "t": "Str",
+     "c": "widths"
     },
     {
      "t": "Space"
     },
     {
-     "c": "from,",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "as",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "source",
-     "t": "Str"
+     "t": "Str",
+     "c": "short"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(on",
-     "t": "Str"
+     "t": "Str",
+     "c": "caption."
     },
     {
      "t": "Space"
     },
     {
-     "c": "GitHub,",
-     "t": "Str"
+     "t": "Str",
+     "c": "This"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "page"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Str",
+     "c": "is"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "meant"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "to"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "be"
+    },
+    {
+     "t": "SoftBreak"
+    },
+    {
+     "t": "Str",
+     "c": "read,"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "and"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "copied"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "from,"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "as"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "source"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "(on"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "GitHub,"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "its"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Quoted",
      "c": [
       {
        "t": "DoubleQuote"
       },
       [
        {
-        "c": "Code",
-        "t": "Str"
+        "t": "Str",
+        "c": "Code"
        }
       ]
-     ],
-     "t": "Quoted"
+     ]
     },
     {
      "t": "Space"
     },
     {
-     "c": "view).",
-     "t": "Str"
+     "t": "Str",
+     "c": "view)."
     },
     {
      "t": "Space"
     },
     {
-     "c": "To",
-     "t": "Str"
+     "t": "Str",
+     "c": "To"
     },
     {
      "t": "Space"
     },
     {
-     "c": "see",
-     "t": "Str"
+     "t": "Str",
+     "c": "see"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "it",
-     "t": "Str"
+     "t": "Str",
+     "c": "it"
     },
     {
      "t": "Space"
     },
     {
-     "c": "as",
-     "t": "Str"
+     "t": "Str",
+     "c": "as"
     },
     {
      "t": "Space"
     },
     {
-     "c": "HTML:",
-     "t": "Str"
+     "t": "Str",
+     "c": "HTML:"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "CodeBlock",
    "c": [
     [
      "",
@@ -582,47 +619,48 @@
      []
     ],
     "pandadown -f pfm docs/examples/fancy-table.md"
-   ],
-   "t": "CodeBlock"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "The",
-     "t": "Str"
+     "t": "Str",
+     "c": "The"
     },
     {
      "t": "Space"
     },
     {
-     "c": "page",
-     "t": "Str"
+     "t": "Str",
+     "c": "page"
     },
     {
      "t": "Space"
     },
     {
-     "c": "is",
-     "t": "Str"
+     "t": "Str",
+     "c": "is"
     },
     {
      "t": "Space"
     },
     {
-     "c": "modelled",
-     "t": "Str"
+     "t": "Str",
+     "c": "modelled"
     },
     {
      "t": "Space"
     },
     {
-     "c": "on",
-     "t": "Str"
+     "t": "Str",
+     "c": "on"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Link",
      "c": [
       [
        "",
@@ -631,25 +669,25 @@
       ],
       [
        {
-        "c": "pantable",
-        "t": "Str"
+        "t": "Str",
+        "c": "pantable"
        }
       ],
       [
        "https://github.com/ickc/pantable",
        ""
       ]
-     ],
-     "t": "Link"
+     ]
     },
     {
-     "c": "’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "’s"
     },
     {
      "t": "SoftBreak"
     },
     {
+     "t": "Link",
      "c": [
       [
        "",
@@ -658,282 +696,283 @@
       ],
       [
        {
-        "c": "fancy-table",
-        "t": "Str"
+        "t": "Str",
+        "c": "fancy-table"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "example",
-        "t": "Str"
+        "t": "Str",
+        "c": "example"
        }
       ],
       [
        "https://github.com/ickc/pantable/blob/main/docs/examples/fancy-table.md",
        ""
       ]
-     ],
-     "t": "Link"
+     ]
     },
     {
-     "c": ",",
-     "t": "Str"
-    },
-    {
-     "t": "SoftBreak"
-    },
-    {
-     "c": "where",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "tables",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "like",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "these",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "are",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "CSV",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "in",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "code",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "blocks,",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "made",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "into",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "tables",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "by",
-     "t": "Str"
+     "t": "Str",
+     "c": ","
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "pantable’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "where"
     },
     {
      "t": "Space"
     },
     {
-     "c": "filter.",
-     "t": "Str"
+     "t": "Str",
+     "c": "tables"
     },
     {
      "t": "Space"
     },
     {
-     "c": "It",
-     "t": "Str"
+     "t": "Str",
+     "c": "like"
     },
     {
      "t": "Space"
     },
     {
-     "c": "shows",
-     "t": "Str"
+     "t": "Str",
+     "c": "these"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "are"
     },
     {
      "t": "Space"
     },
     {
-     "c": "same",
-     "t": "Str"
+     "t": "Str",
+     "c": "CSV"
     },
     {
      "t": "Space"
     },
     {
-     "c": "features,",
-     "t": "Str"
+     "t": "Str",
+     "c": "in"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "code"
     },
     {
      "t": "Space"
     },
     {
-     "c": "tables",
-     "t": "Str"
+     "t": "Str",
+     "c": "blocks,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "of",
-     "t": "Str"
+     "t": "Str",
+     "c": "made"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "into"
     },
     {
      "t": "Space"
     },
     {
-     "c": "own:",
-     "t": "Str"
+     "t": "Str",
+     "c": "tables"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "by"
+    },
+    {
+     "t": "SoftBreak"
+    },
+    {
+     "t": "Str",
+     "c": "pantable’s"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "filter."
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "It"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "shows"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "the"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "same"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "features,"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "with"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "tables"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "of"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "its"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "own:"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "BulletList",
    "c": [
     [
      {
+      "t": "Plain",
       "c": [
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "planets",
-        "t": "Str"
+        "t": "Str",
+        "c": "planets"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "solar",
-        "t": "Str"
+        "t": "Str",
+        "c": "solar"
        },
        {
         "t": "Space"
        },
        {
-        "c": "system,",
-        "t": "Str"
+        "t": "Str",
+        "c": "system,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "from",
-        "t": "Str"
+        "t": "Str",
+        "c": "from"
        },
        {
         "t": "Space"
        },
        {
-        "c": "MDN’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "MDN’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "learning",
-        "t": "Str"
+        "t": "Str",
+        "c": "learning"
        },
        {
         "t": "Space"
        },
        {
-        "c": "area,",
-        "t": "Str"
+        "t": "Str",
+        "c": "area,"
        },
        {
         "t": "SoftBreak"
        },
        {
+        "t": "Link",
         "c": [
          [
           "",
@@ -942,6 +981,7 @@
          ],
          [
           {
+           "t": "Code",
            "c": [
             [
              "",
@@ -949,248 +989,246 @@
              []
             ],
             "html/tables/planets-data"
-           ],
-           "t": "Code"
+           ]
           }
          ],
          [
           "https://github.com/mdn/learning-area/blob/main/html/tables/planets-data/index.html",
           ""
          ]
-        ],
-        "t": "Link"
+        ]
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "(CC0-1.0),",
-        "t": "Str"
+        "t": "Str",
+        "c": "(CC0-1.0),"
        },
        {
         "t": "Space"
        },
        {
-        "c": "whose",
-        "t": "Str"
+        "t": "Str",
+        "c": "whose"
        },
        {
         "t": "Space"
        },
        {
-        "c": "figures",
-        "t": "Str"
+        "t": "Str",
+        "c": "figures"
        },
        {
         "t": "Space"
        },
        {
-        "c": "come",
-        "t": "Str"
+        "t": "Str",
+        "c": "come"
        },
        {
         "t": "Space"
        },
        {
-        "c": "from",
-        "t": "Str"
+        "t": "Str",
+        "c": "from"
        },
        {
         "t": "Space"
        },
        {
-        "c": "NASA’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "NASA’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "Planetary",
-        "t": "Str"
+        "t": "Str",
+        "c": "Planetary"
        },
        {
         "t": "Space"
        },
        {
-        "c": "Fact",
-        "t": "Str"
+        "t": "Str",
+        "c": "Fact"
        },
        {
         "t": "Space"
        },
        {
-        "c": "Sheet;",
-        "t": "Str"
+        "t": "Str",
+        "c": "Sheet;"
        },
        {
         "t": "Space"
        },
        {
-        "c": "drawn",
-        "t": "Str"
+        "t": "Str",
+        "c": "drawn"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "here",
-        "t": "Str"
+        "t": "Str",
+        "c": "here"
        },
        {
         "t": "Space"
        },
        {
-        "c": "from",
-        "t": "Str"
+        "t": "Str",
+        "c": "from"
        },
        {
         "t": "Space"
        },
        {
-        "c": "MDN’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "MDN’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "HTML,",
-        "t": "Str"
+        "t": "Str",
+        "c": "HTML,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "its",
-        "t": "Str"
+        "t": "Str",
+        "c": "its"
        },
        {
         "t": "Space"
        },
        {
-        "c": "alignment",
-        "t": "Str"
+        "t": "Str",
+        "c": "alignment"
        },
        {
         "t": "Space"
        },
        {
-        "c": "and",
-        "t": "Str"
+        "t": "Str",
+        "c": "and"
        },
        {
         "t": "Space"
        },
        {
-        "c": "widths",
-        "t": "Str"
+        "t": "Str",
+        "c": "widths"
        },
        {
         "t": "Space"
        },
        {
-        "c": "ours;",
-        "t": "Str"
+        "t": "Str",
+        "c": "ours;"
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "programme",
-        "t": "Str"
+        "t": "Str",
+        "c": "programme"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "Space"
        },
        {
-        "c": "an",
-        "t": "Str"
+        "t": "Str",
+        "c": "an"
        },
        {
         "t": "Space"
        },
        {
-        "c": "imagined",
-        "t": "Str"
+        "t": "Str",
+        "c": "imagined"
        },
        {
         "t": "Space"
        },
        {
-        "c": "two-day",
-        "t": "Str"
+        "t": "Str",
+        "c": "two-day"
        },
        {
         "t": "Space"
        },
        {
-        "c": "meeting,",
-        "t": "Str"
+        "t": "Str",
+        "c": "meeting,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "made",
-        "t": "Str"
+        "t": "Str",
+        "c": "made"
        },
        {
         "t": "Space"
        },
        {
-        "c": "up",
-        "t": "Str"
+        "t": "Str",
+        "c": "up"
        },
        {
         "t": "Space"
        },
        {
-        "c": "for",
-        "t": "Str"
+        "t": "Str",
+        "c": "for"
        },
        {
         "t": "Space"
        },
        {
-        "c": "this",
-        "t": "Str"
+        "t": "Str",
+        "c": "this"
        },
        {
         "t": "Space"
        },
        {
-        "c": "page.",
-        "t": "Str"
+        "t": "Str",
+        "c": "page."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ]
-   ],
-   "t": "BulletList"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
+     "t": "Code",
      "c": [
       [
        "",
@@ -1198,115 +1236,115 @@
        []
       ],
       "tests/examples.rs"
-     ],
-     "t": "Code"
+     ]
     },
     {
      "t": "Space"
     },
     {
-     "c": "reads",
-     "t": "Str"
+     "t": "Str",
+     "c": "reads"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "page",
-     "t": "Str"
+     "t": "Str",
+     "c": "page"
     },
     {
      "t": "Space"
     },
     {
-     "c": "to",
-     "t": "Str"
+     "t": "Str",
+     "c": "to"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "its"
     },
     {
      "t": "Space"
     },
     {
-     "c": "recorded",
-     "t": "Str"
+     "t": "Str",
+     "c": "recorded"
     },
     {
      "t": "Space"
     },
     {
-     "c": "AST,",
-     "t": "Str"
+     "t": "Str",
+     "c": "AST,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "checks",
-     "t": "Str"
+     "t": "Str",
+     "c": "checks"
     },
     {
      "t": "Space"
     },
     {
-     "c": "that",
-     "t": "Str"
+     "t": "Str",
+     "c": "that"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pfm",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm"
     },
     {
      "t": "Space"
     },
     {
-     "c": "writer’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "writer’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "text",
-     "t": "Str"
+     "t": "Str",
+     "c": "text"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(",
-     "t": "Str"
+     "t": "Str",
+     "c": "("
     },
     {
+     "t": "Code",
      "c": [
       [
        "",
@@ -1314,45 +1352,44 @@
        []
       ],
       "-t pfm"
-     ],
-     "t": "Code"
+     ]
     },
     {
-     "c": ")",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "reads",
-     "t": "Str"
+     "t": "Str",
+     "c": ")"
     },
     {
      "t": "Space"
     },
     {
-     "c": "back",
-     "t": "Str"
+     "t": "Str",
+     "c": "reads"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "back"
     },
     {
      "t": "Space"
     },
     {
-     "c": "same.",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "same."
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "Header",
    "c": [
     2,
     [
@@ -1362,202 +1399,204 @@
     ],
     [
      {
-      "c": "What",
-      "t": "Str"
+      "t": "Str",
+      "c": "What"
      },
      {
       "t": "Space"
      },
      {
-      "c": "each",
-      "t": "Str"
+      "t": "Str",
+      "c": "each"
      },
      {
       "t": "Space"
      },
      {
-      "c": "part",
-      "t": "Str"
+      "t": "Str",
+      "c": "part"
      },
      {
       "t": "Space"
      },
      {
-      "c": "uses",
-      "t": "Str"
+      "t": "Str",
+      "c": "uses"
      }
     ]
-   ],
-   "t": "Header"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "pandoc’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "own",
-     "t": "Str"
+     "t": "Str",
+     "c": "own"
     },
     {
      "t": "Space"
     },
     {
-     "c": "extensions,",
-     "t": "Str"
+     "t": "Str",
+     "c": "extensions,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "which",
-     "t": "Str"
+     "t": "Str",
+     "c": "which"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pandoc",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc"
     },
     {
      "t": "Space"
     },
     {
-     "c": "reads",
-     "t": "Str"
+     "t": "Str",
+     "c": "reads"
     },
     {
      "t": "Space"
     },
     {
-     "c": "too:",
-     "t": "Str"
+     "t": "Str",
+     "c": "too:"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "BulletList",
    "c": [
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "Cells",
-          "t": "Str"
+          "t": "Str",
+          "c": "Cells"
          },
          {
           "t": "Space"
          },
          {
-          "c": "spanning",
-          "t": "Str"
+          "t": "Str",
+          "c": "spanning"
          },
          {
           "t": "Space"
          },
          {
-          "c": "rows",
-          "t": "Str"
+          "t": "Str",
+          "c": "rows"
          },
          {
           "t": "Space"
          },
          {
-          "c": "and",
-          "t": "Str"
+          "t": "Str",
+          "c": "and"
          },
          {
           "t": "Space"
          },
          {
-          "c": "columns",
-          "t": "Str"
+          "t": "Str",
+          "c": "columns"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
-        "c": "cell’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "borders",
-        "t": "Str"
+        "t": "Str",
+        "c": "cell’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "drawn",
-        "t": "Str"
+        "t": "Str",
+        "c": "borders"
        },
        {
         "t": "Space"
        },
        {
-        "c": "around",
-        "t": "Str"
+        "t": "Str",
+        "c": "drawn"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "around"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "several",
-        "t": "Str"
+        "t": "Str",
+        "c": "several"
        },
        {
         "t": "Space"
        },
        {
-        "c": "rows",
-        "t": "Str"
+        "t": "Str",
+        "c": "rows"
        },
        {
         "t": "Space"
        },
        {
-        "c": "or",
-        "t": "Str"
+        "t": "Str",
+        "c": "or"
        },
        {
         "t": "Space"
        },
        {
-        "c": "columns",
-        "t": "Str"
+        "t": "Str",
+        "c": "columns"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1565,79 +1604,79 @@
           []
          ],
          "grid_tables"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "Column",
-          "t": "Str"
+          "t": "Str",
+          "c": "Column"
          },
          {
           "t": "Space"
          },
          {
-          "c": "alignment",
-          "t": "Str"
+          "t": "Str",
+          "c": "alignment"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "colons",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
-        "c": "on",
-        "t": "Str"
+        "t": "Str",
+        "c": "colons"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "on"
        },
        {
         "t": "Space"
        },
        {
-        "c": "line",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "line"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1645,34 +1684,34 @@
           []
          ],
          "="
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "under",
-        "t": "Str"
+        "t": "Str",
+        "c": "under"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "head,",
-        "t": "Str"
+        "t": "Str",
+        "c": "head,"
        },
        {
         "t": "SoftBreak"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1680,20 +1719,20 @@
           []
          ],
          "+:===:+"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "centred,",
-        "t": "Str"
+        "t": "Str",
+        "c": "centred,"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1701,20 +1740,20 @@
           []
          ],
          "+===:+"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "right,",
-        "t": "Str"
+        "t": "Str",
+        "c": "right,"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1722,24 +1761,24 @@
           []
          ],
          "+:===+"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "left",
-        "t": "Str"
+        "t": "Str",
+        "c": "left"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1747,100 +1786,100 @@
           []
          ],
          "grid_tables"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "table",
-          "t": "Str"
+          "t": "Str",
+          "c": "table"
          },
          {
           "t": "Space"
          },
          {
-          "c": "foot",
-          "t": "Str"
+          "t": "Str",
+          "c": "foot"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
-        "c": "last",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "rows",
-        "t": "Str"
+        "t": "Str",
+        "c": "last"
        },
        {
         "t": "Space"
        },
        {
-        "c": "between",
-        "t": "Str"
+        "t": "Str",
+        "c": "rows"
        },
        {
         "t": "Space"
        },
        {
-        "c": "two",
-        "t": "Str"
+        "t": "Str",
+        "c": "between"
        },
        {
         "t": "Space"
        },
        {
-        "c": "lines",
-        "t": "Str"
+        "t": "Str",
+        "c": "two"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "lines"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1848,70 +1887,70 @@
           []
          ],
          "="
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
-        "c": "second",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "second"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "Space"
        },
        {
-        "c": "them",
-        "t": "Str"
+        "t": "Str",
+        "c": "them"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "bottom",
-        "t": "Str"
+        "t": "Str",
+        "c": "bottom"
        },
        {
         "t": "Space"
        },
        {
-        "c": "border",
-        "t": "Str"
+        "t": "Str",
+        "c": "border"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -1919,132 +1958,132 @@
           []
          ],
          "grid_tables"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "The",
-          "t": "Str"
+          "t": "Str",
+          "c": "The"
          },
          {
           "t": "Space"
          },
          {
-          "c": "caption",
-          "t": "Str"
+          "t": "Str",
+          "c": "caption"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
-        "c": "paragraph",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "after",
-        "t": "Str"
+        "t": "Str",
+        "c": "paragraph"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "after"
        },
        {
         "t": "Space"
        },
        {
-        "c": "table,",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "starting",
-        "t": "Str"
+        "t": "Str",
+        "c": "table,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "with",
-        "t": "Str"
+        "t": "Str",
+        "c": "starting"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "with"
        },
        {
         "t": "Space"
        },
        {
-        "c": "colon",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "colon"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "and",
-        "t": "Str"
+        "t": "Str",
+        "c": "and"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "space",
-        "t": "Str"
+        "t": "Str",
+        "c": "space"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2052,51 +2091,51 @@
           []
          ],
          "table_captions"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "The",
-          "t": "Str"
+          "t": "Str",
+          "c": "The"
          },
          {
           "t": "Space"
          },
          {
-          "c": "table’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "table’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "attributes",
-          "t": "Str"
+          "t": "Str",
+          "c": "attributes"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2104,59 +2143,59 @@
           []
          ],
          "{#programme .timetable lang=\"en\"}"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "at",
-        "t": "Str"
+        "t": "Str",
+        "c": "at"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "end",
-        "t": "Str"
+        "t": "Str",
+        "c": "end"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "caption",
-        "t": "Str"
+        "t": "Str",
+        "c": "caption"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2164,69 +2203,68 @@
           []
          ],
          "table_attributes"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ]
-   ],
-   "t": "BulletList"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "pfm’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "own",
-     "t": "Str"
+     "t": "Str",
+     "c": "own"
     },
     {
      "t": "Space"
     },
     {
-     "c": "extensions,",
-     "t": "Str"
+     "t": "Str",
+     "c": "extensions,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "on",
-     "t": "Str"
+     "t": "Str",
+     "c": "on"
     },
     {
      "t": "Space"
     },
     {
-     "c": "in",
-     "t": "Str"
+     "t": "Str",
+     "c": "in"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pfm",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(",
-     "t": "Str"
+     "t": "Str",
+     "c": "("
     },
     {
+     "t": "Code",
      "c": [
       [
        "",
@@ -2234,118 +2272,118 @@
        []
       ],
       "DESIGN.md"
-     ],
-     "t": "Code"
+     ]
     },
     {
-     "c": ",",
-     "t": "Str"
+     "t": "Str",
+     "c": ","
     },
     {
      "t": "Space"
     },
     {
+     "t": "Quoted",
      "c": [
       {
        "t": "DoubleQuote"
       },
       [
        {
-        "c": "Tables",
-        "t": "Str"
+        "t": "Str",
+        "c": "Tables"
        }
       ]
-     ],
-     "t": "Quoted"
+     ]
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Quoted",
      "c": [
       {
        "t": "DoubleQuote"
       },
       [
        {
-        "c": "The",
-        "t": "Str"
+        "t": "Str",
+        "c": "The"
        },
        {
         "t": "Space"
        },
        {
-        "c": "rest",
-        "t": "Str"
+        "t": "Str",
+        "c": "rest"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "table",
-        "t": "Str"
+        "t": "Str",
+        "c": "table"
        },
        {
         "t": "Space"
        },
        {
-        "c": "AST",
-        "t": "Str"
+        "t": "Str",
+        "c": "AST"
        }
       ]
-     ],
-     "t": "Quoted"
+     ]
     },
     {
-     "c": ";",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": ";"
     },
     {
      "t": "Space"
     },
     {
-     "c": "specs",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "in",
-     "t": "Str"
+     "t": "Str",
+     "c": "specs"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Str",
+     "c": "in"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Code",
      "c": [
       [
        "",
@@ -2353,59 +2391,60 @@
        []
       ],
       "tests/data/pandoc/"
-     ],
-     "t": "Code"
+     ]
     },
     {
-     "c": "):",
-     "t": "Str"
+     "t": "Str",
+     "c": "):"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "BulletList",
    "c": [
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "Columns",
-          "t": "Str"
+          "t": "Str",
+          "c": "Columns"
          },
          {
           "t": "Space"
          },
          {
-          "c": "of",
-          "t": "Str"
+          "t": "Str",
+          "c": "of"
          },
          {
           "t": "Space"
          },
          {
-          "c": "row",
-          "t": "Str"
+          "t": "Str",
+          "c": "row"
          },
          {
           "t": "Space"
          },
          {
-          "c": "heads",
-          "t": "Str"
+          "t": "Str",
+          "c": "heads"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2413,108 +2452,108 @@
           []
          ],
          "row-heads=\"3\""
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "among",
-        "t": "Str"
+        "t": "Str",
+        "c": "among"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "caption’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "caption’s"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "attributes,",
-        "t": "Str"
+        "t": "Str",
+        "c": "attributes,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "one",
-        "t": "Str"
+        "t": "Str",
+        "c": "one"
        },
        {
         "t": "Space"
        },
        {
-        "c": "number",
-        "t": "Str"
+        "t": "Str",
+        "c": "number"
        },
        {
         "t": "Space"
        },
        {
-        "c": "for",
-        "t": "Str"
+        "t": "Str",
+        "c": "for"
        },
        {
         "t": "Space"
        },
        {
-        "c": "all",
-        "t": "Str"
+        "t": "Str",
+        "c": "all"
        },
        {
         "t": "Space"
        },
        {
-        "c": "bodies",
-        "t": "Str"
+        "t": "Str",
+        "c": "bodies"
        },
        {
         "t": "Space"
        },
        {
-        "c": "or",
-        "t": "Str"
+        "t": "Str",
+        "c": "or"
        },
        {
         "t": "Space"
        },
        {
-        "c": "one",
-        "t": "Str"
+        "t": "Str",
+        "c": "one"
        },
        {
         "t": "Space"
        },
        {
-        "c": "per",
-        "t": "Str"
+        "t": "Str",
+        "c": "per"
        },
        {
         "t": "Space"
        },
        {
-        "c": "body",
-        "t": "Str"
+        "t": "Str",
+        "c": "body"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2522,58 +2561,58 @@
           []
          ],
          "table_width_attributes"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "body’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "body’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "head",
-          "t": "Str"
+          "t": "Str",
+          "c": "head"
          },
          {
           "t": "Space"
          },
          {
-          "c": "rows",
-          "t": "Str"
+          "t": "Str",
+          "c": "rows"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2581,56 +2620,56 @@
           []
          ],
          "body-heads=\"1\""
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "likewise;",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
-        "c": "here",
-        "t": "Str"
+        "t": "Str",
+        "c": "likewise;"
        },
        {
         "t": "Space"
        },
        {
-        "c": "each",
-        "t": "Str"
+        "t": "Str",
+        "c": "here"
        },
        {
         "t": "Space"
        },
        {
-        "c": "day’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "each"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "day’s"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "date",
-        "t": "Str"
+        "t": "Str",
+        "c": "date"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2638,44 +2677,44 @@
           []
          ],
          "table_width_attributes"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "Column",
-          "t": "Str"
+          "t": "Str",
+          "c": "Column"
          },
          {
           "t": "Space"
          },
          {
-          "c": "widths",
-          "t": "Str"
+          "t": "Str",
+          "c": "widths"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2683,87 +2722,87 @@
           []
          ],
          "widths=\"1/7 2/7 2/7 2/7\""
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "one",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
-        "c": "per",
-        "t": "Str"
+        "t": "Str",
+        "c": "one"
        },
        {
         "t": "Space"
        },
        {
-        "c": "column",
-        "t": "Str"
+        "t": "Str",
+        "c": "per"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(a",
-        "t": "Str"
+        "t": "Str",
+        "c": "column"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "(a"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "fraction,",
-        "t": "Str"
+        "t": "Str",
+        "c": "fraction,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "decimal,",
-        "t": "Str"
+        "t": "Str",
+        "c": "decimal,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "percentage,",
-        "t": "Str"
+        "t": "Str",
+        "c": "percentage,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "or",
-        "t": "Str"
+        "t": "Str",
+        "c": "or"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2771,115 +2810,115 @@
           []
          ],
          "*"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "for",
-        "t": "Str"
+        "t": "Str",
+        "c": "for"
        },
        {
         "t": "Space"
        },
        {
-        "c": "none).",
-        "t": "Str"
+        "t": "Str",
+        "c": "none)."
        },
        {
         "t": "Space"
        },
        {
-        "c": "Without",
-        "t": "Str"
+        "t": "Str",
+        "c": "Without"
        },
        {
         "t": "Space"
        },
        {
-        "c": "it",
-        "t": "Str"
+        "t": "Str",
+        "c": "it"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "table",
-        "t": "Str"
+        "t": "Str",
+        "c": "table"
        },
        {
         "t": "Space"
        },
        {
-        "c": "has",
-        "t": "Str"
+        "t": "Str",
+        "c": "has"
        },
        {
         "t": "Space"
        },
        {
-        "c": "no",
-        "t": "Str"
+        "t": "Str",
+        "c": "no"
        },
        {
         "t": "Space"
        },
        {
-        "c": "widths,",
-        "t": "Str"
+        "t": "Str",
+        "c": "widths,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "however",
-        "t": "Str"
+        "t": "Str",
+        "c": "however"
        },
        {
         "t": "Space"
        },
        {
-        "c": "wide",
-        "t": "Str"
+        "t": "Str",
+        "c": "wide"
        },
        {
         "t": "Space"
        },
        {
-        "c": "it",
-        "t": "Str"
+        "t": "Str",
+        "c": "it"
        },
        {
         "t": "Space"
        },
        {
-        "c": "is",
-        "t": "Str"
+        "t": "Str",
+        "c": "is"
        },
        {
         "t": "Space"
        },
        {
-        "c": "drawn",
-        "t": "Str"
+        "t": "Str",
+        "c": "drawn"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2887,72 +2926,72 @@
           []
          ],
          "table_width_attributes"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "Several",
-          "t": "Str"
+          "t": "Str",
+          "c": "Several"
          },
          {
           "t": "Space"
          },
          {
-          "c": "bodies",
-          "t": "Str"
+          "t": "Str",
+          "c": "bodies"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
-        "c": "full",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "line",
-        "t": "Str"
+        "t": "Str",
+        "c": "full"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "line"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Str",
+        "c": "of"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Code",
         "c": [
          [
           "",
@@ -2960,80 +2999,80 @@
           []
          ],
          "="
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "between",
-        "t": "Str"
+        "t": "Str",
+        "c": "between"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "head",
-        "t": "Str"
+        "t": "Str",
+        "c": "head"
        },
        {
         "t": "Space"
        },
        {
-        "c": "and",
-        "t": "Str"
+        "t": "Str",
+        "c": "and"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "foot",
-        "t": "Str"
+        "t": "Str",
+        "c": "foot"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "starts",
-        "t": "Str"
+        "t": "Str",
+        "c": "starts"
        },
        {
         "t": "Space"
        },
        {
-        "c": "another",
-        "t": "Str"
+        "t": "Str",
+        "c": "another"
        },
        {
         "t": "Space"
        },
        {
-        "c": "body",
-        "t": "Str"
+        "t": "Str",
+        "c": "body"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3041,51 +3080,51 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "The",
-          "t": "Str"
+          "t": "Str",
+          "c": "The"
          },
          {
           "t": "Space"
          },
          {
-          "c": "head’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "head’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "attributes",
-          "t": "Str"
+          "t": "Str",
+          "c": "attributes"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3093,45 +3132,45 @@
           []
          ],
          "{.rooms}"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "after",
-        "t": "Str"
+        "t": "Str",
+        "c": "after"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "top",
-        "t": "Str"
+        "t": "Str",
+        "c": "top"
        },
        {
         "t": "Space"
        },
        {
-        "c": "border",
-        "t": "Str"
+        "t": "Str",
+        "c": "border"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3139,72 +3178,72 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "body’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "body’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "or",
-          "t": "Str"
+          "t": "Str",
+          "c": "or"
          },
          {
           "t": "Space"
          },
          {
-          "c": "the",
-          "t": "Str"
+          "t": "Str",
+          "c": "the"
          },
          {
           "t": "Space"
          },
          {
-          "c": "foot’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "foot’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "attributes",
-          "t": "Str"
+          "t": "Str",
+          "c": "attributes"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3212,17 +3251,17 @@
           []
          ],
          "{.day-1}"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3230,17 +3269,17 @@
           []
          ],
          "{.day-2}"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "SoftBreak"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3248,41 +3287,41 @@
           []
          ],
          "{.social}"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "after",
-        "t": "Str"
+        "t": "Str",
+        "c": "after"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "line",
-        "t": "Str"
+        "t": "Str",
+        "c": "line"
        },
        {
         "t": "Space"
        },
        {
-        "c": "of",
-        "t": "Str"
+        "t": "Str",
+        "c": "of"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3290,31 +3329,31 @@
           []
          ],
          "="
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "above",
-        "t": "Str"
+        "t": "Str",
+        "c": "above"
        },
        {
         "t": "Space"
        },
        {
-        "c": "it",
-        "t": "Str"
+        "t": "Str",
+        "c": "it"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3322,51 +3361,51 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "row’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "row’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "attributes",
-          "t": "Str"
+          "t": "Str",
+          "c": "attributes"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3374,17 +3413,17 @@
           []
          ],
          "{.date}"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3392,41 +3431,41 @@
           []
          ],
          "{.break}"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "after",
-        "t": "Str"
+        "t": "Str",
+        "c": "after"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "row’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "row’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "last",
-        "t": "Str"
+        "t": "Str",
+        "c": "last"
        },
        {
         "t": "SoftBreak"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3434,49 +3473,49 @@
           []
          ],
          "|"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ",",
-        "t": "Str"
-       },
-       {
-        "t": "Space"
-       },
-       {
-        "c": "on",
-        "t": "Str"
+        "t": "Str",
+        "c": ","
        },
        {
         "t": "Space"
        },
        {
-        "c": "its",
-        "t": "Str"
+        "t": "Str",
+        "c": "on"
        },
        {
         "t": "Space"
        },
        {
-        "c": "first",
-        "t": "Str"
+        "t": "Str",
+        "c": "its"
        },
        {
         "t": "Space"
        },
        {
-        "c": "line",
-        "t": "Str"
+        "t": "Str",
+        "c": "first"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "line"
        },
        {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "("
+       },
+       {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3484,51 +3523,51 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "cell’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "cell’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "attributes",
-          "t": "Str"
+          "t": "Str",
+          "c": "attributes"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3536,59 +3575,59 @@
           []
          ],
          "{#grid-workshop}"
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "alone",
-        "t": "Str"
+        "t": "Str",
+        "c": "alone"
        },
        {
         "t": "Space"
        },
        {
-        "c": "on",
-        "t": "Str"
+        "t": "Str",
+        "c": "on"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "cell’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "cell’s"
        },
        {
         "t": "Space"
        },
        {
-        "c": "first",
-        "t": "Str"
+        "t": "Str",
+        "c": "first"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "line",
-        "t": "Str"
+        "t": "Str",
+        "c": "line"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3596,58 +3635,58 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "cell’s",
-          "t": "Str"
+          "t": "Str",
+          "c": "cell’s"
          },
          {
           "t": "Space"
          },
          {
-          "c": "own",
-          "t": "Str"
+          "t": "Str",
+          "c": "own"
          },
          {
           "t": "Space"
          },
          {
-          "c": "alignment",
-          "t": "Str"
+          "t": "Str",
+          "c": "alignment"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3655,143 +3694,143 @@
           []
          ],
          "align=\"center\""
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "among",
-        "t": "Str"
+        "t": "Str",
+        "c": "among"
        },
        {
         "t": "Space"
        },
        {
-        "c": "them,",
-        "t": "Str"
+        "t": "Str",
+        "c": "them,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "for",
-        "t": "Str"
+        "t": "Str",
+        "c": "for"
        },
        {
         "t": "Space"
        },
        {
-        "c": "a",
-        "t": "Str"
+        "t": "Str",
+        "c": "a"
        },
        {
         "t": "Space"
        },
        {
-        "c": "cell",
-        "t": "Str"
+        "t": "Str",
+        "c": "cell"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "aligned",
-        "t": "Str"
+        "t": "Str",
+        "c": "aligned"
        },
        {
         "t": "Space"
        },
        {
-        "c": "unlike",
-        "t": "Str"
+        "t": "Str",
+        "c": "unlike"
        },
        {
         "t": "Space"
        },
        {
-        "c": "its",
-        "t": "Str"
+        "t": "Str",
+        "c": "its"
        },
        {
         "t": "Space"
        },
        {
-        "c": "column,",
-        "t": "Str"
+        "t": "Str",
+        "c": "column,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "as",
-        "t": "Str"
+        "t": "Str",
+        "c": "as"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "talks",
-        "t": "Str"
+        "t": "Str",
+        "c": "talks"
        },
        {
         "t": "Space"
        },
        {
-        "c": "and",
-        "t": "Str"
+        "t": "Str",
+        "c": "and"
        },
        {
         "t": "Space"
        },
        {
-        "c": "meals",
-        "t": "Str"
+        "t": "Str",
+        "c": "meals"
        },
        {
         "t": "Space"
        },
        {
-        "c": "across",
-        "t": "Str"
+        "t": "Str",
+        "c": "across"
        },
        {
         "t": "Space"
        },
        {
-        "c": "all",
-        "t": "Str"
+        "t": "Str",
+        "c": "all"
        },
        {
         "t": "Space"
        },
        {
-        "c": "rooms",
-        "t": "Str"
+        "t": "Str",
+        "c": "rooms"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "are",
-        "t": "Str"
+        "t": "Str",
+        "c": "are"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3799,51 +3838,51 @@
           []
          ],
          "grid_tables_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ],
     [
      {
+      "t": "Plain",
       "c": [
        {
+        "t": "Strong",
         "c": [
          {
-          "c": "A",
-          "t": "Str"
+          "t": "Str",
+          "c": "A"
          },
          {
           "t": "Space"
          },
          {
-          "c": "short",
-          "t": "Str"
+          "t": "Str",
+          "c": "short"
          },
          {
           "t": "Space"
          },
          {
-          "c": "caption",
-          "t": "Str"
+          "t": "Str",
+          "c": "caption"
          }
-        ],
-        "t": "Strong"
+        ]
        },
        {
-        "c": ":",
-        "t": "Str"
+        "t": "Str",
+        "c": ":"
        },
        {
         "t": "Space"
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3851,66 +3890,66 @@
           []
          ],
          "short-caption=\"Programme\""
-        ],
-        "t": "Code"
+        ]
        },
        {
         "t": "Space"
        },
        {
-        "c": "among",
-        "t": "Str"
+        "t": "Str",
+        "c": "among"
        },
        {
         "t": "Space"
        },
        {
-        "c": "the",
-        "t": "Str"
+        "t": "Str",
+        "c": "the"
        },
        {
         "t": "Space"
        },
        {
-        "c": "caption’s",
-        "t": "Str"
+        "t": "Str",
+        "c": "caption’s"
        },
        {
         "t": "SoftBreak"
        },
        {
-        "c": "attributes,",
-        "t": "Str"
+        "t": "Str",
+        "c": "attributes,"
        },
        {
         "t": "Space"
        },
        {
-        "c": "read",
-        "t": "Str"
+        "t": "Str",
+        "c": "read"
        },
        {
         "t": "Space"
        },
        {
-        "c": "as",
-        "t": "Str"
+        "t": "Str",
+        "c": "as"
        },
        {
         "t": "Space"
        },
        {
-        "c": "inlines",
-        "t": "Str"
+        "t": "Str",
+        "c": "inlines"
        },
        {
         "t": "Space"
        },
        {
-        "c": "(",
-        "t": "Str"
+        "t": "Str",
+        "c": "("
        },
        {
+        "t": "Code",
         "c": [
          [
           "",
@@ -3918,51 +3957,50 @@
           []
          ],
          "table_captions_x"
-        ],
-        "t": "Code"
+        ]
        },
        {
-        "c": ").",
-        "t": "Str"
+        "t": "Str",
+        "c": ")."
        }
-      ],
-      "t": "Plain"
+      ]
      }
     ]
-   ],
-   "t": "BulletList"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "What",
-     "t": "Str"
+     "t": "Str",
+     "c": "What"
     },
     {
      "t": "Space"
     },
     {
-     "c": "plain",
-     "t": "Str"
+     "t": "Str",
+     "c": "plain"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pandoc",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(3.14,",
-     "t": "Str"
+     "t": "Str",
+     "c": "(3.14,"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Code",
      "c": [
       [
        "",
@@ -3970,213 +4008,213 @@
        []
       ],
       "-f markdown"
-     ],
-     "t": "Code"
+     ]
     },
     {
-     "c": ")",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "makes",
-     "t": "Str"
+     "t": "Str",
+     "c": ")"
     },
     {
      "t": "Space"
     },
     {
-     "c": "of",
-     "t": "Str"
+     "t": "Str",
+     "c": "makes"
     },
     {
      "t": "Space"
     },
     {
-     "c": "this",
-     "t": "Str"
+     "t": "Str",
+     "c": "of"
     },
     {
      "t": "Space"
     },
     {
-     "c": "page:",
-     "t": "Str"
+     "t": "Str",
+     "c": "this"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "page:"
     },
     {
      "t": "Space"
     },
     {
-     "c": "planets",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "planets"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "Space"
     },
     {
-     "c": "is",
-     "t": "Str"
+     "t": "Str",
+     "c": "is"
     },
     {
      "t": "Space"
     },
     {
-     "c": "read",
-     "t": "Str"
+     "t": "Str",
+     "c": "read"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "same",
-     "t": "Str"
+     "t": "Str",
+     "c": "same"
     },
     {
      "t": "Space"
     },
     {
-     "c": "cells,",
-     "t": "Str"
+     "t": "Str",
+     "c": "cells,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "spans",
-     "t": "Str"
+     "t": "Str",
+     "c": "spans"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "alignment,",
-     "t": "Str"
+     "t": "Str",
+     "c": "alignment,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "but",
-     "t": "Str"
+     "t": "Str",
+     "c": "but"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "widths",
-     "t": "Str"
+     "t": "Str",
+     "c": "widths"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "from",
-     "t": "Str"
+     "t": "Str",
+     "c": "from"
     },
     {
      "t": "Space"
     },
     {
-     "c": "how",
-     "t": "Str"
+     "t": "Str",
+     "c": "how"
     },
     {
      "t": "Space"
     },
     {
-     "c": "it",
-     "t": "Str"
+     "t": "Str",
+     "c": "it"
     },
     {
      "t": "Space"
     },
     {
-     "c": "is",
-     "t": "Str"
+     "t": "Str",
+     "c": "is"
     },
     {
      "t": "Space"
     },
     {
-     "c": "drawn,",
-     "t": "Str"
+     "t": "Str",
+     "c": "drawn,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "no",
-     "t": "Str"
+     "t": "Str",
+     "c": "no"
     },
     {
      "t": "Space"
     },
     {
-     "c": "row",
-     "t": "Str"
+     "t": "Str",
+     "c": "row"
     },
     {
      "t": "Space"
     },
     {
-     "c": "heads,",
-     "t": "Str"
+     "t": "Str",
+     "c": "heads,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
+     "t": "Code",
      "c": [
       [
        "",
@@ -4184,358 +4222,357 @@
        []
       ],
       "row-heads=\"3\""
-     ],
-     "t": "Code"
+     ]
     },
     {
      "t": "Space"
     },
     {
-     "c": "left",
-     "t": "Str"
+     "t": "Str",
+     "c": "left"
     },
     {
      "t": "Space"
     },
     {
-     "c": "as",
-     "t": "Str"
+     "t": "Str",
+     "c": "as"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "attribute.",
-     "t": "Str"
+     "t": "Str",
+     "c": "attribute."
     },
     {
      "t": "Space"
     },
     {
-     "c": "The",
-     "t": "Str"
+     "t": "Str",
+     "c": "The"
     },
     {
      "t": "Space"
     },
     {
-     "c": "programme",
-     "t": "Str"
+     "t": "Str",
+     "c": "programme"
     },
     {
      "t": "Space"
     },
     {
-     "c": "is",
-     "t": "Str"
+     "t": "Str",
+     "c": "is"
     },
     {
      "t": "Space"
     },
     {
-     "c": "not",
-     "t": "Str"
+     "t": "Str",
+     "c": "not"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "Space"
     },
     {
-     "c": "to",
-     "t": "Str"
+     "t": "Str",
+     "c": "to"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pandoc:",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc:"
     },
     {
      "t": "Space"
     },
     {
-     "c": "attributes",
-     "t": "Str"
+     "t": "Str",
+     "c": "attributes"
     },
     {
      "t": "Space"
     },
     {
-     "c": "after",
-     "t": "Str"
+     "t": "Str",
+     "c": "after"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "border",
-     "t": "Str"
+     "t": "Str",
+     "c": "border"
     },
     {
      "t": "Space"
     },
     {
-     "c": "are",
-     "t": "Str"
+     "t": "Str",
+     "c": "are"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pfm’s",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm’s"
     },
     {
      "t": "Space"
     },
     {
-     "c": "alone,",
-     "t": "Str"
+     "t": "Str",
+     "c": "alone,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "so",
-     "t": "Str"
+     "t": "Str",
+     "c": "so"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pandoc",
-     "t": "Str"
+     "t": "Str",
+     "c": "pandoc"
     },
     {
      "t": "Space"
     },
     {
-     "c": "reads",
-     "t": "Str"
+     "t": "Str",
+     "c": "reads"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "its"
     },
     {
      "t": "Space"
     },
     {
-     "c": "lines",
-     "t": "Str"
+     "t": "Str",
+     "c": "lines"
     },
     {
      "t": "Space"
     },
     {
-     "c": "as",
-     "t": "Str"
+     "t": "Str",
+     "c": "as"
     },
     {
      "t": "Space"
     },
     {
-     "c": "paragraphs.",
-     "t": "Str"
+     "t": "Str",
+     "c": "paragraphs."
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "What",
-     "t": "Str"
+     "t": "Str",
+     "c": "What"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "pfm",
-     "t": "Str"
+     "t": "Str",
+     "c": "pfm"
     },
     {
      "t": "Space"
     },
     {
-     "c": "writer",
-     "t": "Str"
+     "t": "Str",
+     "c": "writer"
     },
     {
      "t": "Space"
     },
     {
-     "c": "changes,",
-     "t": "Str"
+     "t": "Str",
+     "c": "changes,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "reading",
-     "t": "Str"
+     "t": "Str",
+     "c": "reading"
     },
     {
      "t": "Space"
     },
     {
-     "c": "back",
-     "t": "Str"
+     "t": "Str",
+     "c": "back"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "same:",
-     "t": "Str"
+     "t": "Str",
+     "c": "same:"
     },
     {
      "t": "Space"
     },
     {
-     "c": "it",
-     "t": "Str"
+     "t": "Str",
+     "c": "it"
     },
     {
      "t": "Space"
     },
     {
-     "c": "writes",
-     "t": "Str"
+     "t": "Str",
+     "c": "writes"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "links",
-     "t": "Str"
+     "t": "Str",
+     "c": "links"
     },
     {
      "t": "Space"
     },
     {
-     "c": "inline,",
-     "t": "Str"
+     "t": "Str",
+     "c": "inline,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "draws",
-     "t": "Str"
+     "t": "Str",
+     "c": "draws"
     },
     {
      "t": "Space"
     },
     {
-     "c": "each",
-     "t": "Str"
+     "t": "Str",
+     "c": "each"
     },
     {
      "t": "Space"
     },
     {
-     "c": "table",
-     "t": "Str"
+     "t": "Str",
+     "c": "table"
     },
     {
      "t": "Space"
     },
     {
-     "c": "to",
-     "t": "Str"
+     "t": "Str",
+     "c": "to"
     },
     {
      "t": "Space"
     },
     {
-     "c": "fit",
-     "t": "Str"
+     "t": "Str",
+     "c": "fit"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "its"
     },
     {
      "t": "Space"
     },
     {
-     "c": "cells.",
-     "t": "Str"
+     "t": "Str",
+     "c": "cells."
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "Header",
    "c": [
     2,
     [
@@ -4545,156 +4582,156 @@
     ],
     [
      {
-      "c": "The",
-      "t": "Str"
+      "t": "Str",
+      "c": "The"
      },
      {
       "t": "Space"
      },
      {
-      "c": "planets",
-      "t": "Str"
+      "t": "Str",
+      "c": "planets"
      }
     ]
-   ],
-   "t": "Header"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "Cells",
-     "t": "Str"
+     "t": "Str",
+     "c": "Cells"
     },
     {
      "t": "Space"
     },
     {
-     "c": "spanning",
-     "t": "Str"
+     "t": "Str",
+     "c": "spanning"
     },
     {
      "t": "Space"
     },
     {
-     "c": "rows",
-     "t": "Str"
+     "t": "Str",
+     "c": "rows"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "columns,",
-     "t": "Str"
+     "t": "Str",
+     "c": "columns,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "three",
-     "t": "Str"
+     "t": "Str",
+     "c": "three"
     },
     {
      "t": "Space"
     },
     {
-     "c": "columns",
-     "t": "Str"
+     "t": "Str",
+     "c": "columns"
     },
     {
      "t": "Space"
     },
     {
-     "c": "of",
-     "t": "Str"
+     "t": "Str",
+     "c": "of"
     },
     {
      "t": "Space"
     },
     {
-     "c": "row",
-     "t": "Str"
+     "t": "Str",
+     "c": "row"
     },
     {
      "t": "Space"
     },
     {
-     "c": "heads",
-     "t": "Str"
+     "t": "Str",
+     "c": "heads"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(the",
-     "t": "Str"
+     "t": "Str",
+     "c": "(the"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "group,",
-     "t": "Str"
+     "t": "Str",
+     "c": "group,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "subgroup,",
-     "t": "Str"
+     "t": "Str",
+     "c": "subgroup,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "the",
-     "t": "Str"
+     "t": "Str",
+     "c": "the"
     },
     {
      "t": "Space"
     },
     {
-     "c": "planet),",
-     "t": "Str"
+     "t": "Str",
+     "c": "planet),"
     },
     {
      "t": "Space"
     },
     {
-     "c": "numbers",
-     "t": "Str"
+     "t": "Str",
+     "c": "numbers"
     },
     {
      "t": "Space"
     },
     {
-     "c": "aligned",
-     "t": "Str"
+     "t": "Str",
+     "c": "aligned"
     },
     {
      "t": "Space"
     },
     {
-     "c": "right:",
-     "t": "Str"
+     "t": "Str",
+     "c": "right:"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "Table",
    "c": [
     [
      "planets",
@@ -4705,92 +4742,94 @@
      null,
      [
       {
+       "t": "Plain",
        "c": [
         {
-         "c": "Data",
-         "t": "Str"
+         "t": "Str",
+         "c": "Data"
         },
         {
          "t": "Space"
         },
         {
-         "c": "about",
-         "t": "Str"
+         "t": "Str",
+         "c": "about"
         },
         {
          "t": "Space"
         },
         {
-         "c": "the",
-         "t": "Str"
+         "t": "Str",
+         "c": "the"
         },
         {
          "t": "Space"
         },
         {
-         "c": "planets",
-         "t": "Str"
+         "t": "Str",
+         "c": "planets"
         },
         {
          "t": "Space"
         },
         {
-         "c": "of",
-         "t": "Str"
+         "t": "Str",
+         "c": "of"
         },
         {
          "t": "Space"
         },
         {
-         "c": "our",
-         "t": "Str"
+         "t": "Str",
+         "c": "our"
         },
         {
          "t": "Space"
         },
         {
-         "c": "solar",
-         "t": "Str"
+         "t": "Str",
+         "c": "solar"
         },
         {
          "t": "Space"
         },
         {
-         "c": "system",
-         "t": "Str"
+         "t": "Str",
+         "c": "system"
         },
         {
          "t": "Space"
         },
         {
-         "c": "(Planetary",
-         "t": "Str"
+         "t": "Str",
+         "c": "(Planetary"
         },
         {
          "t": "Space"
         },
         {
-         "c": "facts",
-         "t": "Str"
+         "t": "Str",
+         "c": "facts"
         },
         {
          "t": "Space"
         },
         {
-         "c": "taken",
-         "t": "Str"
+         "t": "Str",
+         "c": "taken"
         },
         {
          "t": "SoftBreak"
         },
         {
-         "c": "from",
-         "t": "Str"
+         "t": "Str",
+         "c": "from"
         },
         {
          "t": "Space"
         },
         {
+         "t": "Link",
          "c": [
           [
            "",
@@ -4799,58 +4838,56 @@
           ],
           [
            {
-            "c": "Nasa’s",
-            "t": "Str"
+            "t": "Str",
+            "c": "Nasa’s"
            },
            {
             "t": "Space"
            },
            {
-            "c": "Planetary",
-            "t": "Str"
+            "t": "Str",
+            "c": "Planetary"
            },
            {
             "t": "Space"
            },
            {
-            "c": "Fact",
-            "t": "Str"
+            "t": "Str",
+            "c": "Fact"
            },
            {
             "t": "Space"
            },
            {
-            "c": "Sheet",
-            "t": "Str"
+            "t": "Str",
+            "c": "Sheet"
            },
            {
             "t": "Space"
            },
            {
-            "c": "-",
-            "t": "Str"
+            "t": "Str",
+            "c": "-"
            },
            {
             "t": "Space"
            },
            {
-            "c": "Metric",
-            "t": "Str"
+            "t": "Str",
+            "c": "Metric"
            }
           ],
           [
            "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
            ""
           ]
-         ],
-         "t": "Link"
+         ]
         },
         {
-         "c": ").",
-         "t": "Str"
+         "t": "Str",
+         "c": ")."
         }
-       ],
-       "t": "Plain"
+       ]
       }
      ]
     ],
@@ -4992,13 +5029,13 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Name",
-             "t": "Str"
+             "t": "Str",
+             "c": "Name"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5015,33 +5052,33 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Mass",
-             "t": "Str"
+             "t": "Str",
+             "c": "Mass"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(10",
-             "t": "Str"
+             "t": "Str",
+             "c": "(10"
             },
             {
+             "t": "Superscript",
              "c": [
               {
-               "c": "24",
-               "t": "Str"
+               "t": "Str",
+               "c": "24"
               }
-             ],
-             "t": "Superscript"
+             ]
             },
             {
-             "c": "kg)",
-             "t": "Str"
+             "t": "Str",
+             "c": "kg)"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5058,20 +5095,20 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Diameter",
-             "t": "Str"
+             "t": "Str",
+             "c": "Diameter"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(km)",
-             "t": "Str"
+             "t": "Str",
+             "c": "(km)"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5088,33 +5125,33 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Density",
-             "t": "Str"
+             "t": "Str",
+             "c": "Density"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(kg/m",
-             "t": "Str"
+             "t": "Str",
+             "c": "(kg/m"
             },
             {
+             "t": "Superscript",
              "c": [
               {
-               "c": "3",
-               "t": "Str"
+               "t": "Str",
+               "c": "3"
               }
-             ],
-             "t": "Superscript"
+             ]
             },
             {
-             "c": ")",
-             "t": "Str"
+             "t": "Str",
+             "c": ")"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5131,33 +5168,33 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Gravity",
-             "t": "Str"
+             "t": "Str",
+             "c": "Gravity"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(m/s",
-             "t": "Str"
+             "t": "Str",
+             "c": "(m/s"
             },
             {
+             "t": "Superscript",
              "c": [
               {
-               "c": "2",
-               "t": "Str"
+               "t": "Str",
+               "c": "2"
               }
-             ],
-             "t": "Superscript"
+             ]
             },
             {
-             "c": ")",
-             "t": "Str"
+             "t": "Str",
+             "c": ")"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5174,34 +5211,34 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Length",
-             "t": "Str"
+             "t": "Str",
+             "c": "Length"
             },
             {
              "t": "Space"
             },
             {
-             "c": "of",
-             "t": "Str"
+             "t": "Str",
+             "c": "of"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "day",
-             "t": "Str"
+             "t": "Str",
+             "c": "day"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(hours)",
-             "t": "Str"
+             "t": "Str",
+             "c": "(hours)"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5218,47 +5255,47 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Distance",
-             "t": "Str"
+             "t": "Str",
+             "c": "Distance"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "from",
-             "t": "Str"
+             "t": "Str",
+             "c": "from"
             },
             {
              "t": "Space"
             },
             {
-             "c": "Sun",
-             "t": "Str"
+             "t": "Str",
+             "c": "Sun"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(10",
-             "t": "Str"
+             "t": "Str",
+             "c": "(10"
             },
             {
+             "t": "Superscript",
              "c": [
               {
-               "c": "6",
-               "t": "Str"
+               "t": "Str",
+               "c": "6"
               }
-             ],
-             "t": "Superscript"
+             ]
             },
             {
-             "c": "km)",
-             "t": "Str"
+             "t": "Str",
+             "c": "km)"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5275,27 +5312,27 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Mean",
-             "t": "Str"
+             "t": "Str",
+             "c": "Mean"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "temperature",
-             "t": "Str"
+             "t": "Str",
+             "c": "temperature"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "(°C)",
-             "t": "Str"
+             "t": "Str",
+             "c": "(°C)"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5312,27 +5349,27 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Number",
-             "t": "Str"
+             "t": "Str",
+             "c": "Number"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "of",
-             "t": "Str"
+             "t": "Str",
+             "c": "of"
             },
             {
              "t": "SoftBreak"
             },
             {
-             "c": "moons",
-             "t": "Str"
+             "t": "Str",
+             "c": "moons"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -5349,13 +5386,13 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Notes",
-             "t": "Str"
+             "t": "Str",
+             "c": "Notes"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ]
@@ -5393,20 +5430,20 @@
           2,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Terrestrial",
-              "t": "Str"
+              "t": "Str",
+              "c": "Terrestrial"
              },
              {
               "t": "Space"
              },
              {
-              "c": "planets",
-              "t": "Str"
+              "t": "Str",
+              "c": "planets"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5423,13 +5460,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Mercury",
-              "t": "Str"
+              "t": "Str",
+              "c": "Mercury"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5446,13 +5483,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0.330",
-              "t": "Str"
+              "t": "Str",
+              "c": "0.330"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5469,13 +5506,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "4,879",
-              "t": "Str"
+              "t": "Str",
+              "c": "4,879"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5492,13 +5529,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5427",
-              "t": "Str"
+              "t": "Str",
+              "c": "5427"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5515,13 +5552,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "3.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "3.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5538,13 +5575,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "4222.6",
-              "t": "Str"
+              "t": "Str",
+              "c": "4222.6"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5561,13 +5598,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "57.9",
-              "t": "Str"
+              "t": "Str",
+              "c": "57.9"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5584,13 +5621,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "167",
-              "t": "Str"
+              "t": "Str",
+              "c": "167"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5607,13 +5644,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0",
-              "t": "Str"
+              "t": "Str",
+              "c": "0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5630,34 +5667,34 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Closest",
-              "t": "Str"
+              "t": "Str",
+              "c": "Closest"
              },
              {
               "t": "Space"
              },
              {
-              "c": "to",
-              "t": "Str"
+              "t": "Str",
+              "c": "to"
              },
              {
               "t": "Space"
              },
              {
-              "c": "the",
-              "t": "Str"
+              "t": "Str",
+              "c": "the"
              },
              {
               "t": "Space"
              },
              {
-              "c": "Sun",
-              "t": "Str"
+              "t": "Str",
+              "c": "Sun"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -5683,13 +5720,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Venus",
-              "t": "Str"
+              "t": "Str",
+              "c": "Venus"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5706,13 +5743,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "4.87",
-              "t": "Str"
+              "t": "Str",
+              "c": "4.87"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5729,13 +5766,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "12,104",
-              "t": "Str"
+              "t": "Str",
+              "c": "12,104"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5752,13 +5789,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5243",
-              "t": "Str"
+              "t": "Str",
+              "c": "5243"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5775,13 +5812,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "8.9",
-              "t": "Str"
+              "t": "Str",
+              "c": "8.9"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5798,13 +5835,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "2802.0",
-              "t": "Str"
+              "t": "Str",
+              "c": "2802.0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5821,13 +5858,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "108.2",
-              "t": "Str"
+              "t": "Str",
+              "c": "108.2"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5844,13 +5881,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "464",
-              "t": "Str"
+              "t": "Str",
+              "c": "464"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5867,13 +5904,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0",
-              "t": "Str"
+              "t": "Str",
+              "c": "0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5912,13 +5949,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Earth",
-              "t": "Str"
+              "t": "Str",
+              "c": "Earth"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5935,13 +5972,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5.97",
-              "t": "Str"
+              "t": "Str",
+              "c": "5.97"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5958,13 +5995,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "12,756",
-              "t": "Str"
+              "t": "Str",
+              "c": "12,756"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -5981,13 +6018,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5514",
-              "t": "Str"
+              "t": "Str",
+              "c": "5514"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6004,13 +6041,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "9.8",
-              "t": "Str"
+              "t": "Str",
+              "c": "9.8"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6027,13 +6064,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "24.0",
-              "t": "Str"
+              "t": "Str",
+              "c": "24.0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6050,13 +6087,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "149.6",
-              "t": "Str"
+              "t": "Str",
+              "c": "149.6"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6073,13 +6110,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "15",
-              "t": "Str"
+              "t": "Str",
+              "c": "15"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6096,13 +6133,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1",
-              "t": "Str"
+              "t": "Str",
+              "c": "1"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6119,20 +6156,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Our",
-              "t": "Str"
+              "t": "Str",
+              "c": "Our"
              },
              {
               "t": "Space"
              },
              {
-              "c": "world",
-              "t": "Str"
+              "t": "Str",
+              "c": "world"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -6158,13 +6195,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Mars",
-              "t": "Str"
+              "t": "Str",
+              "c": "Mars"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6181,13 +6218,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0.642",
-              "t": "Str"
+              "t": "Str",
+              "c": "0.642"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6204,13 +6241,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "6,792",
-              "t": "Str"
+              "t": "Str",
+              "c": "6,792"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6227,13 +6264,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "3933",
-              "t": "Str"
+              "t": "Str",
+              "c": "3933"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6250,13 +6287,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "3.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "3.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6273,13 +6310,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "24.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "24.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6296,13 +6333,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "227.9",
-              "t": "Str"
+              "t": "Str",
+              "c": "227.9"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6319,13 +6356,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-65",
-              "t": "Str"
+              "t": "Str",
+              "c": "-65"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6342,13 +6379,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "2",
-              "t": "Str"
+              "t": "Str",
+              "c": "2"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6365,27 +6402,27 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "The",
-              "t": "Str"
+              "t": "Str",
+              "c": "The"
              },
              {
               "t": "Space"
              },
              {
-              "c": "red",
-              "t": "Str"
+              "t": "Str",
+              "c": "red"
              },
              {
               "t": "Space"
              },
              {
-              "c": "planet",
-              "t": "Str"
+              "t": "Str",
+              "c": "planet"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -6411,20 +6448,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Jovian",
-              "t": "Str"
+              "t": "Str",
+              "c": "Jovian"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "planets",
-              "t": "Str"
+              "t": "Str",
+              "c": "planets"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6441,20 +6478,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Gas",
-              "t": "Str"
+              "t": "Str",
+              "c": "Gas"
              },
              {
               "t": "Space"
              },
              {
-              "c": "giants",
-              "t": "Str"
+              "t": "Str",
+              "c": "giants"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6471,13 +6508,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Jupiter",
-              "t": "Str"
+              "t": "Str",
+              "c": "Jupiter"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6494,13 +6531,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1898",
-              "t": "Str"
+              "t": "Str",
+              "c": "1898"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6517,13 +6554,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "142,984",
-              "t": "Str"
+              "t": "Str",
+              "c": "142,984"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6540,13 +6577,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1326",
-              "t": "Str"
+              "t": "Str",
+              "c": "1326"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6563,13 +6600,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "23.1",
-              "t": "Str"
+              "t": "Str",
+              "c": "23.1"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6586,13 +6623,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "9.9",
-              "t": "Str"
+              "t": "Str",
+              "c": "9.9"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6609,13 +6646,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "778.6",
-              "t": "Str"
+              "t": "Str",
+              "c": "778.6"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6632,13 +6669,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-110",
-              "t": "Str"
+              "t": "Str",
+              "c": "-110"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6655,13 +6692,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "67",
-              "t": "Str"
+              "t": "Str",
+              "c": "67"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6678,27 +6715,27 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "The",
-              "t": "Str"
+              "t": "Str",
+              "c": "The"
              },
              {
               "t": "Space"
              },
              {
-              "c": "largest",
-              "t": "Str"
+              "t": "Str",
+              "c": "largest"
              },
              {
               "t": "Space"
              },
              {
-              "c": "planet",
-              "t": "Str"
+              "t": "Str",
+              "c": "planet"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -6724,13 +6761,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Saturn",
-              "t": "Str"
+              "t": "Str",
+              "c": "Saturn"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6747,13 +6784,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "568",
-              "t": "Str"
+              "t": "Str",
+              "c": "568"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6770,13 +6807,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "120,536",
-              "t": "Str"
+              "t": "Str",
+              "c": "120,536"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6793,13 +6830,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "687",
-              "t": "Str"
+              "t": "Str",
+              "c": "687"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6816,13 +6853,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "9.0",
-              "t": "Str"
+              "t": "Str",
+              "c": "9.0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6839,13 +6876,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "10.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "10.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6862,13 +6899,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1433.5",
-              "t": "Str"
+              "t": "Str",
+              "c": "1433.5"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6885,13 +6922,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-140",
-              "t": "Str"
+              "t": "Str",
+              "c": "-140"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6908,13 +6945,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "62",
-              "t": "Str"
+              "t": "Str",
+              "c": "62"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6953,20 +6990,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Ice",
-              "t": "Str"
+              "t": "Str",
+              "c": "Ice"
              },
              {
               "t": "Space"
              },
              {
-              "c": "giants",
-              "t": "Str"
+              "t": "Str",
+              "c": "giants"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -6983,13 +7020,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Uranus",
-              "t": "Str"
+              "t": "Str",
+              "c": "Uranus"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7006,13 +7043,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "86.8",
-              "t": "Str"
+              "t": "Str",
+              "c": "86.8"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7029,13 +7066,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "51,118",
-              "t": "Str"
+              "t": "Str",
+              "c": "51,118"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7052,13 +7089,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1271",
-              "t": "Str"
+              "t": "Str",
+              "c": "1271"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7075,13 +7112,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "8.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "8.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7098,13 +7135,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "17.2",
-              "t": "Str"
+              "t": "Str",
+              "c": "17.2"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7121,13 +7158,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "2872.5",
-              "t": "Str"
+              "t": "Str",
+              "c": "2872.5"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7144,13 +7181,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-195",
-              "t": "Str"
+              "t": "Str",
+              "c": "-195"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7167,13 +7204,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "27",
-              "t": "Str"
+              "t": "Str",
+              "c": "27"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7212,13 +7249,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Neptune",
-              "t": "Str"
+              "t": "Str",
+              "c": "Neptune"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7235,13 +7272,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "102",
-              "t": "Str"
+              "t": "Str",
+              "c": "102"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7258,13 +7295,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "49,528",
-              "t": "Str"
+              "t": "Str",
+              "c": "49,528"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7281,13 +7318,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "1638",
-              "t": "Str"
+              "t": "Str",
+              "c": "1638"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7304,13 +7341,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "11.0",
-              "t": "Str"
+              "t": "Str",
+              "c": "11.0"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7327,13 +7364,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "16.1",
-              "t": "Str"
+              "t": "Str",
+              "c": "16.1"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7350,13 +7387,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "4495.1",
-              "t": "Str"
+              "t": "Str",
+              "c": "4495.1"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7373,13 +7410,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-200",
-              "t": "Str"
+              "t": "Str",
+              "c": "-200"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7396,13 +7433,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "14",
-              "t": "Str"
+              "t": "Str",
+              "c": "14"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7441,20 +7478,20 @@
           2,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Dwarf",
-              "t": "Str"
+              "t": "Str",
+              "c": "Dwarf"
              },
              {
               "t": "Space"
              },
              {
-              "c": "planets",
-              "t": "Str"
+              "t": "Str",
+              "c": "planets"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7471,13 +7508,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Pluto",
-              "t": "Str"
+              "t": "Str",
+              "c": "Pluto"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7494,13 +7531,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0.0146",
-              "t": "Str"
+              "t": "Str",
+              "c": "0.0146"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7517,13 +7554,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "2,370",
-              "t": "Str"
+              "t": "Str",
+              "c": "2,370"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7540,13 +7577,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "2095",
-              "t": "Str"
+              "t": "Str",
+              "c": "2095"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7563,13 +7600,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "0.7",
-              "t": "Str"
+              "t": "Str",
+              "c": "0.7"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7586,13 +7623,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "153.3",
-              "t": "Str"
+              "t": "Str",
+              "c": "153.3"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7609,13 +7646,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5906.4",
-              "t": "Str"
+              "t": "Str",
+              "c": "5906.4"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7632,13 +7669,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "-225",
-              "t": "Str"
+              "t": "Str",
+              "c": "-225"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7655,13 +7692,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "5",
-              "t": "Str"
+              "t": "Str",
+              "c": "5"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -7678,64 +7715,66 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Declassified",
-              "t": "Str"
+              "t": "Str",
+              "c": "Declassified"
              },
              {
               "t": "Space"
              },
              {
-              "c": "as",
-              "t": "Str"
+              "t": "Str",
+              "c": "as"
              },
              {
               "t": "Space"
              },
              {
-              "c": "a",
-              "t": "Str"
+              "t": "Str",
+              "c": "a"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "planet",
-              "t": "Str"
+              "t": "Str",
+              "c": "planet"
              },
              {
               "t": "Space"
              },
              {
-              "c": "in",
-              "t": "Str"
+              "t": "Str",
+              "c": "in"
              },
              {
               "t": "Space"
              },
              {
-              "c": "2006,",
-              "t": "Str"
+              "t": "Str",
+              "c": "2006,"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "but",
-              "t": "Str"
+              "t": "Str",
+              "c": "but"
              },
              {
               "t": "Space"
              },
              {
-              "c": "this",
-              "t": "Str"
+              "t": "Str",
+              "c": "this"
              },
              {
               "t": "Space"
              },
              {
+              "t": "Link",
               "c": [
                [
                 "",
@@ -7744,30 +7783,28 @@
                ],
                [
                 {
-                 "c": "remains",
-                 "t": "Str"
+                 "t": "Str",
+                 "c": "remains"
                 },
                 {
                  "t": "SoftBreak"
                 },
                 {
-                 "c": "controversial",
-                 "t": "Str"
+                 "t": "Str",
+                 "c": "controversial"
                 }
                ],
                [
                 "https://www.usatoday.com/story/tech/2014/10/02/pluto-planet-solar-system/16578959/",
                 ""
                ]
-              ],
-              "t": "Link"
+              ]
              },
              {
-              "c": ".",
-              "t": "Str"
+              "t": "Str",
+              "c": "."
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -7784,10 +7821,10 @@
      ],
      []
     ]
-   ],
-   "t": "Table"
+   ]
   },
   {
+   "t": "Header",
    "c": [
     2,
     [
@@ -7797,282 +7834,282 @@
     ],
     [
      {
-      "c": "The",
-      "t": "Str"
+      "t": "Str",
+      "c": "The"
      },
      {
       "t": "Space"
      },
      {
-      "c": "programme",
-      "t": "Str"
+      "t": "Str",
+      "c": "programme"
      }
     ]
-   ],
-   "t": "Header"
+   ]
   },
   {
+   "t": "Para",
    "c": [
     {
-     "c": "A",
-     "t": "Str"
+     "t": "Str",
+     "c": "A"
     },
     {
      "t": "Space"
     },
     {
-     "c": "head,",
-     "t": "Str"
+     "t": "Str",
+     "c": "head,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "two",
-     "t": "Str"
+     "t": "Str",
+     "c": "two"
     },
     {
      "t": "Space"
     },
     {
-     "c": "bodies",
-     "t": "Str"
+     "t": "Str",
+     "c": "bodies"
     },
     {
      "t": "Space"
     },
     {
-     "c": "(one",
-     "t": "Str"
+     "t": "Str",
+     "c": "(one"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "day,",
-     "t": "Str"
+     "t": "Str",
+     "c": "day,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "each",
-     "t": "Str"
+     "t": "Str",
+     "c": "each"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "its",
-     "t": "Str"
+     "t": "Str",
+     "c": "its"
     },
     {
      "t": "Space"
     },
     {
-     "c": "date",
-     "t": "Str"
+     "t": "Str",
+     "c": "date"
     },
     {
      "t": "Space"
     },
     {
-     "c": "as",
-     "t": "Str"
+     "t": "Str",
+     "c": "as"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "head",
-     "t": "Str"
+     "t": "Str",
+     "c": "head"
     },
     {
      "t": "Space"
     },
     {
-     "c": "row)",
-     "t": "Str"
+     "t": "Str",
+     "c": "row)"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "foot,",
-     "t": "Str"
+     "t": "Str",
+     "c": "foot,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "each",
-     "t": "Str"
+     "t": "Str",
+     "c": "each"
     },
     {
      "t": "Space"
     },
     {
-     "c": "with",
-     "t": "Str"
+     "t": "Str",
+     "c": "with"
     },
     {
      "t": "Space"
     },
     {
-     "c": "attributes;",
-     "t": "Str"
+     "t": "Str",
+     "c": "attributes;"
     },
     {
      "t": "Space"
     },
     {
-     "c": "talks",
-     "t": "Str"
+     "t": "Str",
+     "c": "talks"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "meals",
-     "t": "Str"
+     "t": "Str",
+     "c": "meals"
     },
     {
      "t": "Space"
     },
     {
-     "c": "across",
-     "t": "Str"
+     "t": "Str",
+     "c": "across"
     },
     {
      "t": "Space"
     },
     {
-     "c": "all",
-     "t": "Str"
+     "t": "Str",
+     "c": "all"
     },
     {
      "t": "Space"
     },
     {
-     "c": "rooms,",
-     "t": "Str"
+     "t": "Str",
+     "c": "rooms,"
     },
     {
      "t": "Space"
     },
     {
-     "c": "centred;",
-     "t": "Str"
+     "t": "Str",
+     "c": "centred;"
     },
     {
      "t": "SoftBreak"
     },
     {
-     "c": "workshops",
-     "t": "Str"
+     "t": "Str",
+     "c": "workshops"
     },
     {
      "t": "Space"
     },
     {
-     "c": "over",
-     "t": "Str"
+     "t": "Str",
+     "c": "over"
     },
     {
      "t": "Space"
     },
     {
-     "c": "two",
-     "t": "Str"
+     "t": "Str",
+     "c": "two"
     },
     {
      "t": "Space"
     },
     {
-     "c": "hours;",
-     "t": "Str"
+     "t": "Str",
+     "c": "hours;"
     },
     {
      "t": "Space"
     },
     {
-     "c": "widths",
-     "t": "Str"
+     "t": "Str",
+     "c": "widths"
     },
     {
      "t": "Space"
     },
     {
-     "c": "and",
-     "t": "Str"
+     "t": "Str",
+     "c": "and"
     },
     {
      "t": "Space"
     },
     {
-     "c": "a",
-     "t": "Str"
+     "t": "Str",
+     "c": "a"
     },
     {
      "t": "Space"
     },
     {
-     "c": "short",
-     "t": "Str"
+     "t": "Str",
+     "c": "short"
     },
     {
      "t": "Space"
     },
     {
-     "c": "caption:",
-     "t": "Str"
+     "t": "Str",
+     "c": "caption:"
     }
-   ],
-   "t": "Para"
+   ]
   },
   {
+   "t": "Table",
    "c": [
     [
      "programme",
@@ -8089,159 +8126,159 @@
     [
      [
       {
-       "c": "Programme",
-       "t": "Str"
+       "t": "Str",
+       "c": "Programme"
       }
      ],
      [
       {
+       "t": "Plain",
        "c": [
         {
-         "c": "The",
-         "t": "Str"
+         "t": "Str",
+         "c": "The"
         },
         {
          "t": "Space"
         },
         {
-         "c": "programme",
-         "t": "Str"
+         "t": "Str",
+         "c": "programme"
         },
         {
          "t": "Space"
         },
         {
-         "c": "of",
-         "t": "Str"
+         "t": "Str",
+         "c": "of"
         },
         {
          "t": "Space"
         },
         {
-         "c": "a",
-         "t": "Str"
+         "t": "Str",
+         "c": "a"
         },
         {
          "t": "Space"
         },
         {
-         "c": "two-day",
-         "t": "Str"
+         "t": "Str",
+         "c": "two-day"
         },
         {
          "t": "Space"
         },
         {
-         "c": "meeting",
-         "t": "Str"
+         "t": "Str",
+         "c": "meeting"
         },
         {
          "t": "Space"
         },
         {
-         "c": "on",
-         "t": "Str"
+         "t": "Str",
+         "c": "on"
         },
         {
          "t": "Space"
         },
         {
-         "c": "plain-text",
-         "t": "Str"
+         "t": "Str",
+         "c": "plain-text"
         },
         {
          "t": "Space"
         },
         {
-         "c": "tables:",
-         "t": "Str"
+         "t": "Str",
+         "c": "tables:"
         },
         {
          "t": "Space"
         },
         {
-         "c": "one",
-         "t": "Str"
+         "t": "Str",
+         "c": "one"
         },
         {
          "t": "Space"
         },
         {
-         "c": "body",
-         "t": "Str"
+         "t": "Str",
+         "c": "body"
         },
         {
          "t": "Space"
         },
         {
-         "c": "per",
-         "t": "Str"
+         "t": "Str",
+         "c": "per"
         },
         {
          "t": "SoftBreak"
         },
         {
-         "c": "day,",
-         "t": "Str"
+         "t": "Str",
+         "c": "day,"
         },
         {
          "t": "Space"
         },
         {
-         "c": "each",
-         "t": "Str"
+         "t": "Str",
+         "c": "each"
         },
         {
          "t": "Space"
         },
         {
-         "c": "with",
-         "t": "Str"
+         "t": "Str",
+         "c": "with"
         },
         {
          "t": "Space"
         },
         {
-         "c": "a",
-         "t": "Str"
+         "t": "Str",
+         "c": "a"
         },
         {
          "t": "Space"
         },
         {
-         "c": "head",
-         "t": "Str"
+         "t": "Str",
+         "c": "head"
         },
         {
          "t": "Space"
         },
         {
-         "c": "row",
-         "t": "Str"
+         "t": "Str",
+         "c": "row"
         },
         {
          "t": "Space"
         },
         {
-         "c": "for",
-         "t": "Str"
+         "t": "Str",
+         "c": "for"
         },
         {
          "t": "Space"
         },
         {
-         "c": "its",
-         "t": "Str"
+         "t": "Str",
+         "c": "its"
         },
         {
          "t": "Space"
         },
         {
-         "c": "date.",
-         "t": "Str"
+         "t": "Str",
+         "c": "date."
         }
-       ],
-       "t": "Plain"
+       ]
       }
      ]
     ],
@@ -8251,8 +8288,8 @@
        "t": "AlignLeft"
       },
       {
-       "c": 0.14285714285714285,
-       "t": "ColWidth"
+       "t": "ColWidth",
+       "c": 0.14285714285714285
       }
      ],
      [
@@ -8260,8 +8297,8 @@
        "t": "AlignDefault"
       },
       {
-       "c": 0.2857142857142857,
-       "t": "ColWidth"
+       "t": "ColWidth",
+       "c": 0.2857142857142857
       }
      ],
      [
@@ -8269,8 +8306,8 @@
        "t": "AlignDefault"
       },
       {
-       "c": 0.2857142857142857,
-       "t": "ColWidth"
+       "t": "ColWidth",
+       "c": 0.2857142857142857
       }
      ],
      [
@@ -8278,8 +8315,8 @@
        "t": "AlignDefault"
       },
       {
-       "c": 0.2857142857142857,
-       "t": "ColWidth"
+       "t": "ColWidth",
+       "c": 0.2857142857142857
       }
      ]
     ],
@@ -8312,13 +8349,13 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Time",
-             "t": "Str"
+             "t": "Str",
+             "c": "Time"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -8335,20 +8372,20 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Main",
-             "t": "Str"
+             "t": "Str",
+             "c": "Main"
             },
             {
              "t": "Space"
             },
             {
-             "c": "hall",
-             "t": "Str"
+             "t": "Str",
+             "c": "hall"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -8365,20 +8402,20 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Room",
-             "t": "Str"
+             "t": "Str",
+             "c": "Room"
             },
             {
              "t": "Space"
             },
             {
-             "c": "1",
-             "t": "Str"
+             "t": "Str",
+             "c": "1"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -8395,20 +8432,20 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Room",
-             "t": "Str"
+             "t": "Str",
+             "c": "Room"
             },
             {
              "t": "Space"
             },
             {
-             "c": "2",
-             "t": "Str"
+             "t": "Str",
+             "c": "2"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ]
@@ -8449,27 +8486,27 @@
           4,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Monday",
-              "t": "Str"
+              "t": "Str",
+              "c": "Monday"
              },
              {
               "t": "Space"
              },
              {
-              "c": "4",
-              "t": "Str"
+              "t": "Str",
+              "c": "4"
              },
              {
               "t": "Space"
              },
              {
-              "c": "May",
-              "t": "Str"
+              "t": "Str",
+              "c": "May"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8497,13 +8534,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "09:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "09:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8520,48 +8557,48 @@
           3,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Welcome,",
-              "t": "Str"
+              "t": "Str",
+              "c": "Welcome,"
              },
              {
               "t": "Space"
              },
              {
-              "c": "and",
-              "t": "Str"
+              "t": "Str",
+              "c": "and"
              },
              {
               "t": "Space"
              },
              {
-              "c": "why",
-              "t": "Str"
+              "t": "Str",
+              "c": "why"
              },
              {
               "t": "Space"
              },
              {
-              "c": "tables",
-              "t": "Str"
+              "t": "Str",
+              "c": "tables"
              },
              {
               "t": "Space"
              },
              {
-              "c": "are",
-              "t": "Str"
+              "t": "Str",
+              "c": "are"
              },
              {
               "t": "Space"
              },
              {
-              "c": "hard",
-              "t": "Str"
+              "t": "Str",
+              "c": "hard"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8587,13 +8624,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "10:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "10:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8610,20 +8647,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Lightning",
-              "t": "Str"
+              "t": "Str",
+              "c": "Lightning"
              },
              {
               "t": "Space"
              },
              {
-              "c": "talks",
-              "t": "Str"
+              "t": "Str",
+              "c": "talks"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8640,41 +8677,41 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Workshop:",
-              "t": "Str"
+              "t": "Str",
+              "c": "Workshop:"
              },
              {
               "t": "Space"
              },
              {
-              "c": "drawing",
-              "t": "Str"
+              "t": "Str",
+              "c": "drawing"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "grids",
-              "t": "Str"
+              "t": "Str",
+              "c": "grids"
              },
              {
               "t": "Space"
              },
              {
-              "c": "by",
-              "t": "Str"
+              "t": "Str",
+              "c": "by"
              },
              {
               "t": "Space"
              },
              {
-              "c": "hand",
-              "t": "Str"
+              "t": "Str",
+              "c": "hand"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8691,48 +8728,48 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Reading",
-              "t": "Str"
+              "t": "Str",
+              "c": "Reading"
              },
              {
               "t": "Space"
              },
              {
-              "c": "group:",
-              "t": "Str"
+              "t": "Str",
+              "c": "group:"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "grids",
-              "t": "Str"
+              "t": "Str",
+              "c": "grids"
              },
              {
               "t": "Space"
              },
              {
-              "c": "in",
-              "t": "Str"
+              "t": "Str",
+              "c": "in"
              },
              {
               "t": "Space"
              },
              {
-              "c": "the",
-              "t": "Str"
+              "t": "Str",
+              "c": "the"
              },
              {
               "t": "Space"
              },
              {
-              "c": "wild",
-              "t": "Str"
+              "t": "Str",
+              "c": "wild"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8758,13 +8795,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "11:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "11:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8781,41 +8818,41 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Panel:",
-              "t": "Str"
+              "t": "Str",
+              "c": "Panel:"
              },
              {
               "t": "Space"
              },
              {
-              "c": "tables",
-              "t": "Str"
+              "t": "Str",
+              "c": "tables"
              },
              {
               "t": "Space"
              },
              {
-              "c": "in",
-              "t": "Str"
+              "t": "Str",
+              "c": "in"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "plain",
-              "t": "Str"
+              "t": "Str",
+              "c": "plain"
              },
              {
               "t": "Space"
              },
              {
-              "c": "text",
-              "t": "Str"
+              "t": "Str",
+              "c": "text"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8832,20 +8869,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Hack",
-              "t": "Str"
+              "t": "Str",
+              "c": "Hack"
              },
              {
               "t": "Space"
              },
              {
-              "c": "time",
-              "t": "Str"
+              "t": "Str",
+              "c": "time"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8873,13 +8910,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "12:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "12:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -8896,13 +8933,13 @@
           3,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Lunch",
-              "t": "Str"
+              "t": "Str",
+              "c": "Lunch"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8942,27 +8979,27 @@
           4,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Tuesday",
-              "t": "Str"
+              "t": "Str",
+              "c": "Tuesday"
              },
              {
               "t": "Space"
              },
              {
-              "c": "5",
-              "t": "Str"
+              "t": "Str",
+              "c": "5"
              },
              {
               "t": "Space"
              },
              {
-              "c": "May",
-              "t": "Str"
+              "t": "Str",
+              "c": "May"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -8990,13 +9027,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "09:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "09:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -9013,27 +9050,27 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Tables",
-              "t": "Str"
+              "t": "Str",
+              "c": "Tables"
              },
              {
               "t": "Space"
              },
              {
-              "c": "in",
-              "t": "Str"
+              "t": "Str",
+              "c": "in"
              },
              {
               "t": "Space"
              },
              {
-              "c": "editors",
-              "t": "Str"
+              "t": "Str",
+              "c": "editors"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -9050,34 +9087,34 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Workshop:",
-              "t": "Str"
+              "t": "Str",
+              "c": "Workshop:"
              },
              {
               "t": "Space"
              },
              {
-              "c": "spans",
-              "t": "Str"
+              "t": "Str",
+              "c": "spans"
              },
              {
               "t": "Space"
              },
              {
-              "c": "and",
-              "t": "Str"
+              "t": "Str",
+              "c": "and"
              },
              {
               "t": "SoftBreak"
              },
              {
-              "c": "attributes",
-              "t": "Str"
+              "t": "Str",
+              "c": "attributes"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -9094,20 +9131,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Open",
-              "t": "Str"
+              "t": "Str",
+              "c": "Open"
              },
              {
               "t": "Space"
              },
              {
-              "c": "space",
-              "t": "Str"
+              "t": "Str",
+              "c": "space"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -9133,13 +9170,13 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "10:00",
-              "t": "Str"
+              "t": "Str",
+              "c": "10:00"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ],
@@ -9156,20 +9193,20 @@
           1,
           [
            {
+            "t": "Plain",
             "c": [
              {
-              "c": "Closing",
-              "t": "Str"
+              "t": "Str",
+              "c": "Closing"
              },
              {
               "t": "Space"
              },
              {
-              "c": "talk",
-              "t": "Str"
+              "t": "Str",
+              "c": "talk"
              }
-            ],
-            "t": "Plain"
+            ]
            }
           ]
          ]
@@ -9207,13 +9244,13 @@
          1,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "19:00",
-             "t": "Str"
+             "t": "Str",
+             "c": "19:00"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ],
@@ -9230,34 +9267,34 @@
          3,
          [
           {
+           "t": "Plain",
            "c": [
             {
-             "c": "Dinner",
-             "t": "Str"
+             "t": "Str",
+             "c": "Dinner"
             },
             {
              "t": "Space"
             },
             {
-             "c": "by",
-             "t": "Str"
+             "t": "Str",
+             "c": "by"
             },
             {
              "t": "Space"
             },
             {
-             "c": "the",
-             "t": "Str"
+             "t": "Str",
+             "c": "the"
             },
             {
              "t": "Space"
             },
             {
-             "c": "river",
-             "t": "Str"
+             "t": "Str",
+             "c": "river"
             }
-           ],
-           "t": "Plain"
+           ]
           }
          ]
         ]
@@ -9265,46 +9302,7 @@
       ]
      ]
     ]
-   ],
-   "t": "Table"
+   ]
   }
- ],
- "meta": {
-  "title": {
-   "c": [
-    {
-     "c": "Fancy",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "tables",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "in",
-     "t": "Str"
-    },
-    {
-     "t": "Space"
-    },
-    {
-     "c": "pfm",
-     "t": "Str"
-    }
-   ],
-   "t": "MetaInlines"
-  }
- },
- "pandoc-api-version": [
-  1,
-  23,
-  1,
-  2
  ]
 }

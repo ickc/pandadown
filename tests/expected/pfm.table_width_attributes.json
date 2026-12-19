@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,9 +18,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -294,9 +292,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -500,9 +496,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -748,9 +742,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -954,9 +946,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1155,9 +1145,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1352,9 +1340,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -1686,9 +1672,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -2046,9 +2030,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [

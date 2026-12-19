@@ -77,15 +77,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     // a declaration needs no whitespace after its name
     (7, "commonmark", "x <!b>\n", "<p>x <!b></p>\n"),
     (7, "commonmark_x", "<!a~$> y\n", "<!a~$> y\n"),
-    // spaces, tabs and one line ending before an inline link's `)`
-    (8, "commonmark", "[a](b )\n", "<p><a href=\"b\">a</a></p>\n"),
-    (8, "gfm", "[](a\n)\n", "<p><a href=\"a\"></a></p>\n"),
-    (
-        8,
-        "commonmark",
-        "[a](<b> )\n",
-        "<p><a href=\"b\">a</a></p>\n",
-    ),
     // the rule of three asks about the runs' lengths, and a closer
     // partly used is still its run
     (
@@ -124,14 +115,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     // (the spec's words: commonmark.js takes JavaScript's `\s` for
     // whitespace, a vertical tab too, and reads no emphasis here)
     (10, "commonmark", "*\u{b}a*\n", "<p><em>\u{b}a</em></p>\n"),
-    // an HTML block ends on its first line if the end is there
-    (
-        11,
-        "commonmark",
-        "<!-->\n*a*\n",
-        "<!-->\n\n<p><em>a</em></p>\n",
-    ),
-    (11, "commonmark", "<?>\n*a*\n", "<?>\n\n<p><em>a</em></p>\n"),
     // a closing fence is the innermost div's that the line reaches, and
     // no lazy line of a paragraph in a div it does not
     (
@@ -193,8 +176,6 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
     ),
     // a list marker's letter is one of `a`-`z`
     (21, "commonmark_x", "é) x\n", "<p>é) x</p>\n"),
-    // a line indented by one to three spaces after block attributes
-    (22, "commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
     // pfm: a line block in a block quote takes no lazy line
     (
         53,
@@ -324,6 +305,14 @@ fn spec_over_pandoc() {
 fn as_pandoc() {
     let long = "é".repeat(600);
     check(&[
+        // pandoc 3.15 reads these as the spec says (commonmark 0.4,
+        // commonmark-extensions 0.3): DEVIATIONS.md 8, 11 and 22, withdrawn
+        ("commonmark", "[a](b )\n", "<p><a href=\"b\">a</a></p>\n"),
+        ("gfm", "[](a\n)\n", "<p><a href=\"a\"></a></p>\n"),
+        ("commonmark", "[a](<b> )\n", "<p><a href=\"b\">a</a></p>\n"),
+        ("commonmark", "<!-->\n*a*\n", "<!-->\n\n<p><em>a</em></p>\n"),
+        ("commonmark", "<?>\n*a*\n", "<?>\n\n<p><em>a</em></p>\n"),
+        ("commonmark_x", "{#id}\n x\n", "<p id=\"id\">x</p>\n"),
         // a label's 999 characters are characters
         (
             "commonmark",

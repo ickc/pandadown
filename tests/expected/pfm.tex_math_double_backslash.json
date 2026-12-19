@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,9 +18,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -92,9 +90,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -168,9 +164,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -396,16 +390,14 @@
   {
    "oracle": "markdown",
    "example": 4,
-   "line": 53,
+   "line": 90,
    "section": "tex_math_double_backslash",
    "markdown": "\\\\(a { \\\\) } \\\\) b and \\\\(a % \\\\)\nc\\\\) and \\\\(a \\\\\\\\) b\\\\)\n",
    "format": "pfm+tex_math_double_backslash",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -482,16 +474,14 @@
   {
    "oracle": "markdown",
    "example": 5,
-   "line": 63,
+   "line": 117,
    "section": "tex_math_double_backslash",
    "markdown": "\\\\(x and \\\\[y\n\n\\\\(x\\) and \\(x\\)\n\n`\\\\(x\\\\)` and $\\\\(x\\\\)$\n",
    "format": "pfm+tex_math_double_backslash",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -583,16 +573,14 @@
   {
    "oracle": "commonmark_x",
    "example": 6,
-   "line": 77,
+   "line": 131,
    "section": "tex_math_double_backslash",
    "markdown": "\\\\(x\\\\) and \\\\[y\\\\]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [

@@ -61,7 +61,7 @@ fn json_errors() {
     // JSON after the document: an error, not a panic (found by fuzzing)
     let trailing = pandadown(
         &["-f", "json"],
-        r#"{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[]} x"#,
+        r#"{"pandoc-api-version":[1,24],"meta":{},"blocks":[]} x"#,
     );
     assert!(String::from_utf8_lossy(&trailing.stderr).contains("trailing"));
 }
@@ -83,7 +83,7 @@ fn byte_order_marks() {
     let both = pandadown(&[a.to_str().unwrap(), b.to_str().unwrap()], "");
     assert_eq!(stdout(&both), "<p>one</p>\n<h1>Two</h1>\n");
     std::fs::remove_dir_all(&dir).ok();
-    let json = r#"{"pandoc-api-version":[1,23,1,2],"meta":{},"blocks":[]}"#;
+    let json = r#"{"pandoc-api-version":[1,24],"meta":{},"blocks":[]}"#;
     let read = pandadown(&["-f", "json", "-t", "json"], &format!("{bom}{json}"));
     assert_eq!(stdout(&read), format!("{json}\n"));
 }

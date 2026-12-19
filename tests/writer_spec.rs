@@ -131,7 +131,7 @@ fn run(input: &str, flavour: &str, i: &Info, at: &str) -> Result {
     let doc = if i.json {
         let text = if input.trim_start().starts_with('[') {
             format!(
-                "{{\"pandoc-api-version\":[1,23,1],\"meta\":{{}},\"blocks\":{}}}",
+                "{{\"pandoc-api-version\":[1,24],\"meta\":{{}},\"blocks\":{}}}",
                 input.trim()
             )
         } else {

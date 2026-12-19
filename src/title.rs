@@ -49,21 +49,26 @@ pub(crate) fn title_block(s: &str, ext: Extensions) -> Option<(Meta, usize)> {
         }
         pos = (end + 1).min(s.len());
     }
-    let mut meta = Meta::new();
     let mut fields = fields.into_iter();
     // an empty title or date is none; an empty author line is one author
-    if let Some(title) = fields.next().filter(|t| !t.trim().is_empty()) {
-        meta.insert("title".into(), MetaValue::MetaInlines(inlines(&title, ext)));
+    let title = fields.next().filter(|t| !t.trim().is_empty());
+    let authors = fields.next();
+    let date = fields.next().filter(|t| !t.trim().is_empty());
+    // in pandoc's order (its metadata keeps its order since pandoc 3.15):
+    // date, author, title
+    let mut meta = Meta::new();
+    if let Some(date) = date {
+        meta.insert("date".into(), MetaValue::MetaInlines(inlines(&date, ext)));
     }
-    if let Some(authors) = fields.next() {
+    if let Some(authors) = authors {
         let authors = split_authors(inlines(&authors, ext));
         meta.insert(
             "author".into(),
             MetaValue::MetaList(authors.into_iter().map(MetaValue::MetaInlines).collect()),
         );
     }
-    if let Some(date) = fields.next().filter(|t| !t.trim().is_empty()) {
-        meta.insert("date".into(), MetaValue::MetaInlines(inlines(&date, ext)));
+    if let Some(title) = title {
+        meta.insert("title".into(), MetaValue::MetaInlines(inlines(&title, ext)));
     }
     Some((meta, pos))
 }

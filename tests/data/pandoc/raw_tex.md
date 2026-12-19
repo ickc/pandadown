@@ -48,10 +48,23 @@ A `%` in a brace group starts a comment to the end of the line, as in TeX,
 so this group does not close. A group that does not close, or an optional
 argument that does not close, is not raw TeX:
 
-```````````````````````````````` example
+```````````````````````````````` example deviation native 71
 a \foo{%x} b \foo{x c
 .
 <p>a \foo{%x} b \foo{x c</p>
+.
+[ Para
+    [ Str "a"
+    , Space
+    , Str "\\foo{%x}"
+    , Space
+    , Str "b"
+    , Space
+    , Str "\\foo{x"
+    , Space
+    , Str "c"
+    ]
+]
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -469,10 +482,29 @@ a \b\*{y} x \b\![o]{y}{z} w \b\* {y} v
 <p>a  x  w  {y} v</p>
 ````````````````````````````````
 
-```````````````````````````````` example
+```````````````````````````````` example deviation native 71
 a \b\*{ x \emph\;{ y \emph\'{ z
 .
 <p>a *{ x \emph;{ y { z</p>
+.
+[ Para
+    [ Str "a"
+    , Space
+    , RawInline (Format "tex") "\\b"
+    , Str "*{"
+    , Space
+    , Str "x"
+    , Space
+    , Str "\\emph;{"
+    , Space
+    , Str "y"
+    , Space
+    , RawInline (Format "tex") "\\emph\\'"
+    , Str "{"
+    , Space
+    , Str "z"
+    ]
+]
 ````````````````````````````````
 
 Most of pandoc's commands read no optional argument, so a `[` after one

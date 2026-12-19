@@ -311,7 +311,7 @@ impl NoteNumbers {
     ///
     /// The clean room's site `note-numbers`: cleanroom/contracts/note-numbers.md.
     pub(crate) fn meta(&mut self, meta: &mut panir::Meta) {
-        // (in the order of the keys as the map keeps them: sorted)
+        // (in the keys' order, the document's: pandoc 3.15's too)
         for v in meta.values_mut() {
             self.meta_value(v);
         }

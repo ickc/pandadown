@@ -32,7 +32,7 @@ if out.exists():
     exts.update(re.findall(r'"([a-z0-9_+-]+)"', out.read_text()))
 exts = sorted(exts)
 images = [x for e in exts for x in ({"t": "Image", "c": [["", [], []], [], [f"x.{e}", ""]]}, {"t": "Space"})]
-doc = {"pandoc-api-version": [1, 23, 1], "meta": {}, "blocks": [{"t": "Para", "c": images}]}
+doc = {"pandoc-api-version": [1, 24], "meta": {}, "blocks": [{"t": "Para", "c": images}]}
 html = subprocess.run(
     ["pandoc", "-f", "json", "-t", "html5", "--wrap=none"],
     input=json.dumps(doc).encode(),

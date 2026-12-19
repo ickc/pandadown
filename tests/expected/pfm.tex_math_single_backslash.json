@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,9 +18,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -120,9 +118,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -246,9 +242,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -336,9 +330,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -623,16 +615,14 @@
   {
    "oracle": "markdown",
    "example": 5,
-   "line": 61,
+   "line": 109,
    "section": "tex_math_single_backslash",
    "markdown": "\\(a\\(b\\)c\\) and \\(a\\\\\\) b\\) and \\(a { \\) } \\)\n",
    "format": "pfm+tex_math_single_backslash",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -706,16 +696,14 @@
   {
    "oracle": "markdown",
    "example": 6,
-   "line": 69,
+   "line": 133,
    "section": "tex_math_single_backslash",
    "markdown": "\\(x and [y\n\n\\(a\\) \\(b\n\n`\\(x\\)` and $\\(x\\)$ and \\\\(x\\\\)\n",
    "format": "pfm+tex_math_single_backslash",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -819,16 +807,14 @@
   {
    "oracle": "commonmark_x",
    "example": 7,
-   "line": 83,
+   "line": 147,
    "section": "tex_math_single_backslash",
    "markdown": "\\(x\\) and \\[y\\]\n",
    "format": "pfm",
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [

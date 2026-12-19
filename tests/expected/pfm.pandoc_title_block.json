@@ -1,5 +1,5 @@
 {
- "pandoc": "pandoc 3.14",
+ "pandoc": "pandoc 3.15",
  "html_args": [
   "-t",
   "html5",
@@ -18,11 +18,18 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2026-10-02"
+       }
+      ]
+     },
      "author": {
       "t": "MetaList",
       "c": [
@@ -57,15 +64,6 @@
           "c": "Roe"
          }
         ]
-       }
-      ]
-     },
-     "date": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "2026-10-02"
        }
       ]
      },
@@ -115,20 +113,9 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
-     "author": {
-      "t": "MetaList",
-      "c": [
-       {
-        "t": "MetaInlines",
-        "c": []
-       }
-      ]
-     },
      "date": {
       "t": "MetaInlines",
       "c": [
@@ -149,6 +136,15 @@
        {
         "t": "Str",
         "c": "2019"
+       }
+      ]
+     },
+     "author": {
+      "t": "MetaList",
+      "c": [
+       {
+        "t": "MetaInlines",
+        "c": []
        }
       ]
      },
@@ -200,9 +196,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "author": {
@@ -267,9 +261,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {},
     "blocks": [
@@ -324,11 +316,18 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2026"
+       }
+      ]
+     },
      "author": {
       "t": "MetaList",
       "c": [
@@ -382,15 +381,6 @@
        }
       ]
      },
-     "date": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "2026"
-       }
-      ]
-     },
      "title": {
       "t": "MetaInlines",
       "c": [
@@ -439,9 +429,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "author": {
@@ -483,11 +471,18 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
+     "date": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "D"
+       }
+      ]
+     },
      "author": {
       "t": "MetaList",
       "c": [
@@ -503,15 +498,6 @@
        {
         "t": "MetaInlines",
         "c": []
-       }
-      ]
-     },
-     "date": {
-      "t": "MetaInlines",
-      "c": [
-       {
-        "t": "Str",
-        "c": "D"
        }
       ]
      },
@@ -556,9 +542,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "author": {
@@ -610,9 +594,7 @@
    "ast": {
     "pandoc-api-version": [
      1,
-     23,
-     1,
-     2
+     24
     ],
     "meta": {
      "title": {

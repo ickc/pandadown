@@ -1,10 +1,12 @@
 # pandadown
 
 pandoc's CommonMark readers (`commonmark`, `commonmark_x`, `gfm`, with any
-of their extensions) and pandoc's HTML writer, in safe Rust; and, in
-progress, `pfm`: pandoc's `commonmark_x` plus the extensions of pandoc's
-own markdown that commonmark_x lacks (citations, raw TeX, grid tables...).
-The output is
+of their extensions) and pandoc's HTML writer, in safe Rust; and
+`pfm` 1.0: pandoc's `commonmark_x` plus the extensions of pandoc's
+own markdown that commonmark_x lacks (citations, raw TeX, grid tables...),
+frozen on 2026-12-19 ([SPEC.md](SPEC.md), the way in; what is promised:
+[DESIGN.md, "pfm 1.0: what is promised"](DESIGN.md#pfm-10-what-is-promised-kolen-2026-12-19);
+[CHANGELOG.md](CHANGELOG.md)). The output is
 pandoc's own AST ([panir](https://github.com/ickc/panir)'s types, which
 encode as pandoc's JSON), the same AST pandoc gives, checked case by case
 against pandoc 3.14.
@@ -121,7 +123,7 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
     YAML's aliases copy is bounded);
   - about 30× faster than pandoc (50 MB/s), with about a tenth of its
     memory (`markdown_to_html`, `markdown_to_json`).
-- **pfm** (DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
+- **pfm 1.0** ([SPEC.md](SPEC.md); DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
   commonmark_x as pandoc reads it (its dialect, its AST, its `attributes`,
   alerts and emoji), plus pandoc's markdown's extensions that commonmark_x
   lacks, each specified as a commonmark extension, with markdown's
@@ -139,7 +141,8 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   cell's own alignment, short captions and captions of several blocks
   (pfm's own grid_tables_x, table_captions_x and smart_x; a worked
   example of all of it: [`docs/examples/fancy-table.md`](docs/examples/fancy-table.md)). The pfm writer
-  (`-t pfm`) writes text that pfm reads back the same, and pandoc's
+  (`-t pfm`) writes text that pfm reads back the same (the promise of
+  pfm 1.0), and pandoc's
   markdown too with pfm's own extensions off, up to commonmark_x's AST
   conventions (DESIGN.md, "The AST conventions"; STATUS.md). pfm's own table_syntax (off by
   default; for a formatter) records each table's syntax as an attribute,

@@ -1625,7 +1625,13 @@ impl Writer {
                 if !item.is_empty() {
                     self.lone_loose = false;
                     // the rest of the box's line would be a paragraph
+                    // (in an item, as `item_with`'s blocks: two bullet
+                    // lists in a tight one kept apart by their bullets)
+                    self.item_depth += 1;
+                    self.margin += 2;
                     let body = self.blocks(&item, tight);
+                    self.margin -= 2;
+                    self.item_depth -= 1;
                     return format!("{marker}\n{}", indent(&body, "  ", true));
                 }
             }
@@ -3107,6 +3113,10 @@ impl Writer {
         // what comes after the text: a character, or unknown (`None`); a
         // block's end is as a line's
         let end_of_block = after.is_none() && self.inline_depth <= 1;
+        // (an inline after the text that is not a space or a line ending
+        // is written beginning with a character that is not whitespace)
+        let inline_after = matches!(after, Some(x)
+            if !matches!(x, Inline::Space | Inline::SoftBreak | Inline::LineBreak));
         let after = match after {
             None if end_of_block => Some('\n'),
             Some(Inline::Space) => Some(' '),
@@ -3157,6 +3167,23 @@ impl Writer {
             // entity again
             if self.ext.is_pfm() && matches!(c, ' ' | '\t' | '\n' | '\r') {
                 out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            // a no-break space as `\ ` where that reads as one
+            // (escaped_spaces; Kolen, 2026-12-19), with the text's own
+            // character after it on the line: not at a line's or a block's
+            // end, where an editor's stripping of trailing spaces would
+            // leave a backslash (a line break), nor before a space, which
+            // wrapping may make a line's end, nor at the end of an inline's
+            // text (its closing delimiter's flanking would see the space;
+            // before another inline it is written), nor at a pipe
+            // table cell's end (the cell is trimmed before it is read)
+            if c == '\u{a0}'
+                && self.ext.escapes_space()
+                && (i + 1 == chars.len() && inline_after
+                    || next.is_some_and(|n| !n.is_whitespace() || n == '\u{a0}'))
+            {
+                out.push_str("\\ ");
                 continue;
             }
             // a no-break (or other Unicode) space as an entity: it reads back

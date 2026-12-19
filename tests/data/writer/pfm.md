@@ -25,9 +25,9 @@ written generously:
 ```````````````````````````````` example json flavours=pfm cannot=15
 [{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p.\u00a01"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"elsewhere"}]]}]}]
 . pfm
-[x @{a.b.}, p\.&#xA0;1; -@c]
+[x @{a.b.}, p\.\ 1; -@c]
 . reads back
-[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 1"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x"},{"t":"Space"},{"t":"Str","c":"@{a.b.},"},{"t":"Space"},{"t":"Str","c":"p\\.&#xA0;1;"},{"t":"Space"},{"t":"Str","c":"-@c]"}]]}]}]
+[{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a.b.","citationPrefix":[{"t":"Str","c":"x"}],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 1"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0},{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x"},{"t":"Space"},{"t":"Str","c":"@{a.b.},"},{"t":"Space"},{"t":"Str","c":"p\\.\\"},{"t":"Space"},{"t":"Str","c":"1;"},{"t":"Space"},{"t":"Str","c":"-@c]"}]]}]}]
 ````````````````````````````````
 
 A `;` in a prefix or suffix is escaped, which splits no citations (#91):
@@ -1052,4 +1052,22 @@ bracketed span: its `:` would begin the table's caption:
 
 | a |
 |---|
+````````````````````````````````
+
+### Found at the freeze (2026-12-19)
+
+An empty task item's lists in a tight list, kept apart by their bullets
+alone, as in any tight item (a reference definition between them, which
+needs blank lines, made the item loose):
+
+```````````````````````````````` example flavours=pfm
+- a
+- [ ]
+  - c
+  * d
+. pfm
+- a
+- [ ]
+  - c
+  * d
 ````````````````````````````````

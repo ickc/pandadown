@@ -17,6 +17,66 @@ privately. "The private corpus" is about 1,100 real documents of Kolen's,
 in pandoc's markdown, never committed and read in place by the scripts;
 only counts from it are recorded ("A real-documents corpus" below).
 
+## pfm 1.0: what is promised (Kolen, 2026-12-19)
+
+pfm 1.0 is frozen as of 2026-12-19: its reading is the spec files read
+in the order of [SPEC.md](SPEC.md), with the register of deviations
+([DEVIATIONS.md](DEVIATIONS.md)); its writer's text is the pinned output
+in `tests/data/writer/`. What it was before is in
+[CHANGELOG.md](CHANGELOG.md).
+
+**The round-trip promise.** For text that pfm reads, writing the AST and
+reading the text back gives the same AST: f∘g∘f = f, where f reads and g
+writes. Idempotency follows: g∘f∘g∘f = g∘f, so writing a second time
+changes nothing. "The same" is up to the normalisations the round-trip
+checks apply, and no others:
+
+- adjacent `Str`s merged (a reader may leave a word in two pieces; the
+  text is the same): the random documents of `tests/roundtrip.rs`;
+- with wrapping (`--wrap=auto` or `none`), soft breaks and spaces as one
+  (wrapping writes either for the other): `tests/roundtrip.rs`,
+  `tests/writer_spec.rs`, `scripts/check_writer.py --wrap`.
+
+The spec inputs and the private corpus are compared exactly otherwise.
+pandoc's markdown reading the same text (with pfm's own extensions off)
+is a second, weaker promise: up to the AST conventions ("The AST
+conventions", `scripts/conventions.py`) and tables' widths
+(`scripts/check_writer.py`).
+
+There is no promise for ASTs that pfm does not produce (from pandoc's
+JSON, a filter, another reader): the writer writes them as near as the
+format allows, and "What the writer cannot write" is the closed list of
+the known gaps, each pinned with what it reads back to. A formatter or
+an editor that rewrites a file reads the text it wrote and compares the
+ASTs, and refuses to write on a difference (pandablack does): that
+check, not the writer, is the safety net.
+
+**What gates a change** to the reader or the writer:
+
+- the spec examples (`tests/data/pandoc/`, each pandoc 3.14's output or
+  a named register entry; `gen_expected.py --check`);
+- the pinned writer output (`tests/writer_spec.rs`);
+- the private corpus (the counts in STATUS.md: `check_writer.py --real`,
+  `difftest.py --real --classify`).
+
+The random documents (`difftest.py`, the random round trip) are
+advisory: a finding is fixed only when the fix is small and local, else
+it goes on the closed list or becomes an issue. No sweeps to
+convergence (Kolen, 2026-12-18 and 19).
+
+**How pfm changes after 1.0:**
+
+- a 1.0.x release fixes a bug, a reading or a writing against the spec,
+  with a changelog entry;
+- a change of reading or of the writer's style is a spec change: a
+  changelog entry, and the pull request shows the pinned output's diff
+  (`PANDADOWN_UPDATE_WRITER=1`, and the specs' expected outputs). No
+  preview switch (Kolen, 2026-12-16).
+
+At each pandoc release the oracle moves as before ("pandoc 3.14"): each
+difference is read and decided, and a change taken is a spec change.
+pfm's version is its own: the crate's version (0.x) is not tied to it.
+
 ## Scope (decided 2026-10-01)
 
 **Dialect: pandoc's CommonMark readers.** pandoc has two markdown
@@ -1519,8 +1579,8 @@ reads differently.
 
 ## Which reading wins: pfm on commonmark_x's base (Kolen, 2026-12-16)
 
-**pfm is commonmark_x as pandoc reads it, plus pandoc's markdown's
-extensions that commonmark_x lacks**, each written as a commonmark-style
+**pfm (pfm 1.0 since 2026-12-19) is commonmark_x as pandoc reads it,
+plus pandoc's markdown's extensions that commonmark_x lacks**, each written as a commonmark-style
 extension with its spec (Kolen, 2026-12-16). Before, pfm was pandoc's
 markdown read by CommonMark's rules, with markdown's dialect and AST
 ("Phase 3" below, the rule of 2026-10-16: history now). Why one base:

@@ -1626,7 +1626,9 @@ corpus measurements compare up to them. One each:
   figure's caption): markdown trims spaces and breaks off its ends.
 - `title_lines`: a title over lines: markdown makes each line ending a
   space, commonmark_x keeps it.
-- `math_ends`: `$` math's text: markdown trims it, commonmark_x not.
+- `math_ends`: `$` math's text: markdown trims it, commonmark_x not; and
+  a line's indentation inside it: markdown keeps it, commonmark_x strips
+  it as it does every paragraph line's. TeX reads both the same.
 - `code_classes`: a fenced code block's language: markdown lowercases it,
   renames `c++` and `objective-c` and puts it before the attributes'
   classes; commonmark_x keeps it as written, after them.

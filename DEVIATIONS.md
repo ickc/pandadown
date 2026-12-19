@@ -69,9 +69,10 @@ classes, each checked against `pandoc -f commonmark_x` by
 reads it as pfm does), not an entry:
 
 - **commonmark_x's dialect**: which blocks interrupt a paragraph,
-  CommonMark's containers, escapes, HTML blocks, emphasis and smart
-  quotes by the delimiter rules, code spans, fences, superscripts with
-  spaces, task lists, a backslash at a block's end, reference
+  CommonMark's containers, escapes (but `\ `, 69), HTML blocks,
+  emphasis and smart quotes by the delimiter rules, code spans, fences,
+  superscripts with spaces, task lists, a backslash at the end of a
+  block that is no paragraph or heading (70), reference
   definitions (titles over lines, a space before the title), metadata
   strings read as commonmark_x reads them, where a metadata block may
   be in a file (in several files: entry 26).
@@ -991,6 +992,50 @@ reads it as pfm does), not an entry:
   None of the random documents and no file of the private corpus differs
   by it. Found by hand during the sweep before the freeze.
 - **Examples:** pfm.raw_tex:27, pfm.raw_tex:28.
+
+## 69. `\ ` is a no-break space
+
+- **Formats:** pfm (escaped_spaces, pfm's own, on).
+- **pandadown:** a backslash before a space, in text, is a no-break
+  space: `i.e.\ the`, `5\ kg`, `p.\ 33`; before a line ending too (then
+  a soft break), and at a paragraph's or a heading's end, where it stays
+  (it is text, not the spaces trimmed there). A backslash and a space is
+  `\\ `. Not in a code span or math, nor in a destination, a title or an
+  attribute's value, which read a backslash and a space; nor at a pipe
+  table cell's end, which is trimmed first. A tab is spaces by then
+  (`--tab-stop`). Off, a backslash and a space.
+- **pandoc:** its commonmark_x reads a backslash and a space, as
+  CommonMark's spec says (only ASCII punctuation is escaped). Its
+  markdown reads a no-break space (all_symbols_escapable), and a space
+  in a title or an attribute's value.
+- **Why:** a decision: Kolen, 2026-12-19. pandoc's markdown and djot read
+  it so, and nobody who types `\ ` means CommonMark's visible backslash;
+  pandoc's markdown documents use it (`p.\ 33`). Only this escape:
+  CommonMark's others stay (all_symbols_escapable stays a switch, off).
+  The writer writes a backslash before a space as `\\ ` and a no-break
+  space as `&#xA0;`, as before.
+- **Examples:** `tests/deviations.rs`; `tests/data/pandoc/escaped_spaces.md`.
+
+## 70. A backslash at a paragraph's or a heading's end is a line break
+
+- **Formats:** pfm (escaped_line_breaks, on).
+- **pandadown:** a backslash at the end of a paragraph (wherever it is:
+  a list item's, a block quote's, a note's, a grid table cell's), of a
+  heading (ATX or setext) or of a table's caption is a line break, the
+  spaces before it gone: `![a](a.png) \` is an image and a break, no
+  figure. An even run of backslashes there is text (`a\\` is `a\`). Not
+  at the end of a line block's line, a definition's term, a pipe table's
+  cell or a metadata value of one line (no line ending after it). Off, a
+  backslash.
+- **pandoc:** its commonmark_x reads a backslash, as CommonMark's spec
+  says (examples 90, 644, 646: a hard line break does not end a block);
+  its markdown reads a break, in the same places as pandadown.
+- **Why:** a decision: Kolen, 2026-12-19. pandoc's markdown reads it so,
+  and its documents use it to keep an image out of a figure
+  (`![x](y.png) \`); nobody means a visible backslash there. The writer
+  writes such a break as `\` at the block's end (no line ending after
+  it), and a backslash there as `\\`.
+- **Examples:** `tests/deviations.rs`; `tests/data/pandoc/escaped_line_breaks.md`.
 
 ## Random and real documents
 

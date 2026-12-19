@@ -130,7 +130,9 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   (simple and multiline tables among them), and markdown's four dialect
   extensions switch its block rules back
   (`pfm+blank_before_header+blank_before_blockquote-lists_without_preceding_blankline+all_symbols_escapable`).
-  Tables' widths come from a
+  Two readings of a backslash are markdown's: `\ ` is a no-break space
+  (pfm's own escaped_spaces) and a backslash at a paragraph's end a line
+  break (escaped_line_breaks). Tables' widths come from a
   `widths` attribute, not from how a table is drawn (pfm's own
   table_width_attributes), and grid tables and captions hold all of
   pandoc's table AST: bodies, attributes on every part, row and cell, a

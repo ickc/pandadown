@@ -147,11 +147,13 @@ def title_lines(x):
 
 
 def math_ends(x):
-    """`$` math's text: markdown trims it, commonmark_x not."""
+    """`$` math's text: markdown trims it, commonmark_x not; and a line's
+    indentation in it: markdown keeps it, commonmark_x strips it as it
+    does every paragraph line's. TeX reads both the same."""
 
     def f(d):
         if d.get("t") == "Math":
-            return {**d, "c": [d["c"][0], d["c"][1].strip()]}
+            return {**d, "c": [d["c"][0], re.sub(r"\n[ \t]+", "\n", d["c"][1].strip())]}
         return d
 
     return _walk(x, f)

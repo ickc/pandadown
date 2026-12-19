@@ -177,8 +177,8 @@ reads it as pfm does), not an entry:
 - **Formats:** CommonMark family, pfm.
 - **pandadown:** `a****r***a` is `a*<em><strong>r</strong></em>a`, as
   commonmark.js; smart quotes are matched the same way.
-- **pandoc:** 3.14 gives `a**<strong>r</strong>*a` (3.10.2 read it as the
-  spec: a regression).
+- **pandoc:** 3.14 and 3.15 give `a**<strong>r</strong>*a` (3.10.2 read
+  it as the spec: a regression).
 - **Why:** the spec's algorithm (DESIGN.md, "Deliberate deviations from
   pandoc", 9; "Upstream issues", 9).
 - **Examples:** `tests/deviations.rs`.

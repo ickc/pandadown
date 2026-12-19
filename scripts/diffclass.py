@@ -47,6 +47,7 @@ NAMES = {
     "alerts": "commonmark_x's alerts (pandoc's commonmark_x reads them)",
     "emoji": "commonmark_x's emoji (pandoc's commonmark_x reads them)",
     "6": "DEVIATIONS 6: an HTML block of the seventh kind does not interrupt a paragraph",
+    "9": "DEVIATIONS 9: the rule of three, and what a failed closer leaves, go by the runs' lengths",
     "7": "DEVIATIONS 7: a declaration needs no whitespace after its name",
     "14": "DEVIATIONS 14: a link label holds no brackets",
     "25": "DEVIATIONS 25: simple and multiline tables are not read",
@@ -821,6 +822,8 @@ def as_cmjs(text: str, doc, smart: bool) -> bool:
 CM_ENTRIES = [
     # a tag's line right after a line of text
     ("6", re.compile(r"\S[^\n]*\n[ \t]*</?[A-Za-z]")),
+    # two runs of three or more delimiters on a line (the rule of three)
+    ("9", re.compile(r"([*_])\1\1[^\n]*?([*_])\2\2")),
 ]
 
 

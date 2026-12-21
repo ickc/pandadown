@@ -293,6 +293,8 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -428,15 +430,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "panir"
-version = "0.2.0"
-source = "git+https://github.com/ickc/panir?rev=e79c69b37cd4e7cd4eb49b0c0459d628b2f5f4a5#e79c69b37cd4e7cd4eb49b0c0459d628b2f5f4a5"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "pandadown"
 version = "0.1.0"
 dependencies = [
@@ -455,6 +448,16 @@ dependencies = [
  "markdown-it",
  "pandadown",
  "pulldown-cmark",
+]
+
+[[package]]
+name = "panir"
+version = "0.2.0"
+source = "git+https://github.com/ickc/panir?rev=bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb#bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb"
+dependencies = [
+ "indexmap",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

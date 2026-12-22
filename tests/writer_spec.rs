@@ -376,3 +376,22 @@ fn first_difference(name: &str, pinned: &str, now: &str) -> String {
         show(&b)
     )
 }
+
+/// Citations rendered, or written where their syntax is off: their text,
+/// escaped as that text is anywhere.
+#[test]
+fn a_citation_without_its_syntax_is_its_text() {
+    let text = "x[@k, p. 3] and [see @k], (@k).";
+    let doc = pandadown::parse_format(text, "pfm").unwrap();
+    for to in ["pfm-citations", "commonmark_x", "gfm"] {
+        let plain = pandadown::parse_format(text, to).unwrap();
+        let e = pandadown::Extensions::from_format(to).unwrap();
+        assert_eq!(
+            pandadown::to_markdown(&doc, e),
+            pandadown::to_markdown(&plain, e),
+            "{to}"
+        );
+    }
+    let e = pandadown::Extensions::from_format("gfm").unwrap();
+    assert_eq!(pandadown::to_markdown(&doc, e), format!("{text}\n"));
+}

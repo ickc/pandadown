@@ -65,6 +65,17 @@ pub fn to_markdown(doc: &Pandoc, ext: Extensions) -> String {
 /// `Wrap::Auto` and `Wrap::None`, reading it back gives the same AST but
 /// for spaces and soft breaks, which take each other's place.
 pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> String {
+    // without citations' syntax (they were rendered, or it is off), a
+    // citation is the text it shows
+    let uncited;
+    let doc = if ext.has(Extension::Citations) {
+        doc
+    } else {
+        let mut d = doc.clone();
+        panir::VisitMut::visit_pandoc(&mut Uncite, &mut d);
+        uncited = d;
+        &uncited
+    };
     // wrapped, soft breaks are spaces, where a line may end or not; and
     // adjacent `Str`s one, so that the text is the same however the AST
     // splits them (writing it again is a fixed point, as a formatter's)
@@ -2773,8 +2784,8 @@ impl Writer<'_> {
                 self.single_quotes -= single;
                 out.push(c);
             }
-            Inline::Cite(c) if self.ext.has(Extension::Citations) => self.cite(c, out),
-            Inline::Cite(c) => out.push_str(&self.inline_seq(&c.content)),
+            // (without citations there is none here: `Uncite`)
+            Inline::Cite(c) => self.cite(c, out),
             Inline::Code(c) => {
                 if self.in_pipe {
                     out.push_str(&code_span(&c.text).replace('|', "\\|"));
@@ -4796,22 +4807,46 @@ impl panir::VisitMut for Normalize {
                 *x = Inline::Space;
             }
         }
-        if xs
-            .windows(2)
-            .any(|w| matches!(w, [Inline::Str(_), Inline::Str(_)]))
-        {
-            let mut out: Vec<Inline> = Vec::with_capacity(xs.len());
-            for x in xs.drain(..) {
-                match (out.last_mut(), x) {
-                    (Some(Inline::Str(a)), Inline::Str(b)) => {
-                        let mut t = a.to_string();
-                        t.push_str(&b);
-                        *a = t.into();
-                    }
-                    (_, x) => out.push(x),
+        join_strs(xs);
+    }
+}
+
+/// Adjacent `Str`s as one.
+fn join_strs(xs: &mut Vec<Inline>) {
+    if xs
+        .windows(2)
+        .any(|w| matches!(w, [Inline::Str(_), Inline::Str(_)]))
+    {
+        let mut out: Vec<Inline> = Vec::with_capacity(xs.len());
+        for x in xs.drain(..) {
+            match (out.last_mut(), x) {
+                (Some(Inline::Str(a)), Inline::Str(b)) => {
+                    let mut t = a.to_string();
+                    t.push_str(&b);
+                    *a = t.into();
                 }
+                (_, x) => out.push(x),
             }
-            *xs = out;
+        }
+        *xs = out;
+    }
+}
+
+/// Citations as their content.
+struct Uncite;
+
+impl panir::VisitMut for Uncite {
+    fn visit_inlines(&mut self, xs: &mut Vec<Inline>) {
+        panir::walk_inlines(self, xs);
+        if xs.iter().any(|x| matches!(x, Inline::Cite(_))) {
+            *xs = std::mem::take(xs)
+                .into_iter()
+                .flat_map(|x| match x {
+                    Inline::Cite(c) => c.content,
+                    x => vec![x],
+                })
+                .collect();
+            join_strs(xs);
         }
     }
 }

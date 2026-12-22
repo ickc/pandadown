@@ -99,6 +99,9 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         at_block_start: false,
         item_depth: 0,
         generous: false,
+        lean: false,
+        place: Place::Paragraph,
+        place_next: Place::Paragraph,
         inline_depth: 0,
         bracket_depth: 0,
         in_table: 0,
@@ -106,8 +109,10 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         indent_lines: false,
         force_generous: false,
         headings: heading_labels(doc),
+        doc_notes: count_notes(doc),
         tildes: 0,
         carets: 0,
+        dollars: 0,
         note_cache: std::collections::HashMap::new(),
         omit_ids: generated_identifiers(doc, ext),
         in_meta: false,
@@ -381,6 +386,12 @@ struct Writer {
     /// (the fallback); else only where it would mean something here (see
     /// `text`), which `block_inlines` checks by reading the text back
     generous: bool,
+    /// escape only what the block's text alone does not show, or what is
+    /// sure to mean something: tried first, and read back
+    lean: bool,
+    /// what the text being written is read back as, and the next one's
+    place: Place,
+    place_next: Place,
     /// inlines being written, around the text (1: the text's own `Str`),
     /// and those of them in brackets (links, images, spans, citations)
     inline_depth: usize,
@@ -400,10 +411,13 @@ struct Writer {
     /// the document's headings' texts, as reference labels (a `[...]` of
     /// one is a link, with implicit_header_references)
     headings: std::collections::HashSet<String>,
+    /// how many notes the document has (their labels are `1` up to it)
+    doc_notes: usize,
     /// how many `~` and `^` the block's text has (one alone pairs with
     /// nothing)
     tildes: usize,
     carets: usize,
+    dollars: usize,
     /// notes written, by the note and the number of notes before it: the
     /// notes inside it and its body
     note_cache: std::collections::HashMap<(usize, usize), (Notes, String)>,
@@ -436,6 +450,19 @@ struct Writer {
     /// that part it from the one before), while the top level is written:
     /// for the notes' definitions that go among them
     top_starts: Option<Vec<usize>>,
+}
+
+/// Where a block's text stands, to read it back there: what starts a block
+/// in a paragraph is text in a heading or a cell.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum Place {
+    #[default]
+    Paragraph,
+    /// an ATX heading's line (a text of several lines is read as a
+    /// paragraph's)
+    Heading,
+    /// a pipe table's cell
+    Cell,
 }
 
 /// Notes' texts as written, each with its blocks' address.
@@ -1008,21 +1035,11 @@ impl Writer {
                     Some(Inline::Str(s)) if lead > 0 && s.len() > 2 * lead => {
                         let mut line = l.clone();
                         line[0] = Inline::Str(s[2 * lead..].into());
-                        format!("{}{}", " ".repeat(lead), self.inline_seq(&line))
+                        format!("{}{}", " ".repeat(lead), self.block_inlines(&line))
                     }
                     // (a space at an end, which the reader would drop
                     // or make indentation: `{.a} b` reads so)
-                    _ => {
-                        let (lead, rest) = match l.split_first() {
-                            Some((Inline::Space, rest)) => ("&#32;", rest),
-                            _ => ("", l.as_slice()),
-                        };
-                        let (rest, trail) = match rest.split_last() {
-                            Some((Inline::Space, init)) => (init, "&#32;"),
-                            _ => (rest, ""),
-                        };
-                        format!("{lead}{}{trail}", self.inline_seq(rest))
-                    }
+                    _ => self.block_inlines(l),
                 };
                 if t.is_empty() {
                     "|".to_owned()
@@ -1067,7 +1084,7 @@ impl Writer {
                 text
             }
             Block::LineBlock(lines) => {
-                let lines: Vec<_> = lines.iter().map(|l| self.inline_seq(l)).collect();
+                let lines: Vec<_> = lines.iter().map(|l| self.block_inlines(l)).collect();
                 lines.join("\\\n")
             }
             Block::CodeBlock(c) => self.code_block(&c.attr, &c.text),
@@ -1308,7 +1325,7 @@ impl Writer {
         } else {
             String::new()
         };
-        let mut text = self.block_inlines(&h.content);
+        let mut text = self.heading_text(h);
         // (pfm: a break at the end as a backslash, on the heading's line)
         text = self.final_break(&h.content, text);
         // where `\ ` is a no-break space, ` {` after a break's backslash
@@ -1332,7 +1349,7 @@ impl Writer {
             // does not read back, its text escaped generously
             if !attrs.is_empty() && !self.force_generous && !self.heading_reads_back(&written, h) {
                 self.force_generous = true;
-                let text = self.block_inlines(&h.content);
+                let text = self.heading_text(h);
                 self.force_generous = false;
                 return format!("{text}{attrs}\n{underline}");
             }
@@ -1348,7 +1365,7 @@ impl Writer {
             let text_bracket = matches!(h.content.last(), Some(Inline::Str(s)) if s.ends_with(']'));
             if text.ends_with(']') && (text_bracket || !self.heading_reads_back(&written, h)) {
                 self.force_generous = true;
-                text = self.block_inlines(&h.content);
+                text = self.heading_text(h);
                 self.force_generous = false;
             }
         }
@@ -1373,6 +1390,13 @@ impl Writer {
         } else {
             format!("{hashes} {text}{attrs}")
         }
+    }
+
+    fn heading_text(&mut self, h: &panir::Header) -> String {
+        if !has_line_break(&h.content) {
+            self.place_next = Place::Heading;
+        }
+        self.block_inlines(&h.content)
     }
 
     /// Does a heading's text, as written, read back as a heading with
@@ -1914,6 +1938,7 @@ impl Writer {
                     [] => String::new(),
                     [Block::Plain(xs)] | [Block::Para(xs)] => {
                         w.in_pipe = true;
+                        w.place_next = Place::Cell;
                         let t = w.block_inlines(xs);
                         w.in_pipe = false;
                         t
@@ -2134,12 +2159,14 @@ impl Writer {
             std::mem::take(&mut self.inline_depth),
             std::mem::take(&mut self.bracket_depth),
         );
-        let counts = (self.tildes, self.carets);
-        (self.tildes, self.carets) = count_in_text(xs);
+        let counts = (self.tildes, self.carets, self.dollars);
+        (self.tildes, self.carets, self.dollars) = count_in_text(xs);
         // (and its own attempts: a note's body inside a block's attempt
         // starts afresh, and leaves the block's as it was)
         let attempt = (
             std::mem::replace(&mut self.generous, false),
+            std::mem::replace(&mut self.lean, false),
+            std::mem::replace(&mut self.place, std::mem::take(&mut self.place_next)),
             self.strategy,
             self.emph_seen,
             std::mem::replace(&mut self.fill, std::mem::take(&mut self.fill_next)),
@@ -2148,13 +2175,15 @@ impl Writer {
         let text = self.block_inlines_at(xs);
         (
             self.generous,
+            self.lean,
+            self.place,
             self.strategy,
             self.emph_seen,
             self.fill,
             self.hang_now,
         ) = attempt;
         (self.inline_depth, self.bracket_depth) = depths;
-        (self.tildes, self.carets) = counts;
+        (self.tildes, self.carets, self.dollars) = counts;
         text
     }
 
@@ -2234,9 +2263,21 @@ impl Writer {
             .then(|| (0..1u8 << n).map(Strategy::Mask))
             .into_iter()
             .flatten();
+        // the emphasis as most would type it, and only the escapes that the
+        // text alone does not show the need of
+        if !self.force_generous {
+            self.strategy = strategies[0];
+            self.lean = true;
+            let text = self.attempt(xs, true);
+            self.lean = false;
+            if text.is_some() {
+                self.strategy = Strategy::Star;
+                return text.unwrap_or_default();
+            }
+        }
         let mut first = None;
-        // escaping only where needed first, read back to check; then
-        // escaping generously; and then, where raw HTML or a title goes
+        // escaping where a character could mean something, read back to
+        // check; then escaping generously; and then, where raw HTML or a title goes
         // over lines, all again with its later lines indented (one of
         // them may start a block)
         let saved = (self.generous, self.indent_lines);
@@ -2416,15 +2457,32 @@ impl Writer {
             .without(Extension::PandocTitleBlock)
             .without(Extension::MmdTitleBlock)
             .without(Extension::ImplicitFigures);
-        let mut text = text.to_owned();
+        let mut read = match self.place {
+            Place::Heading => format!("# {text}"),
+            Place::Cell => format!("| {text} |\n|---|"),
+            Place::Paragraph => text.to_owned(),
+        };
         for k in notes + 1..=self.notes.len() {
-            text.push_str(&format!("\n\n[^{k}]: x"));
+            read.push_str(&format!("\n\n[^{k}]: x"));
         }
-        let doc = crate::parse_with(&text, &reread_options(ext));
+        self.define_labels(text, notes, &mut read);
+        let doc = crate::parse_with(&read, &reread_options(ext));
         let mut blocks = doc.blocks;
-        let mut got = match blocks.pop() {
-            Some(Block::Para(ys)) if blocks.is_empty() => ys,
-            None => Vec::new(),
+        let mut got = match (blocks.pop(), self.place) {
+            (Some(Block::Para(ys)), Place::Paragraph) if blocks.is_empty() => ys,
+            (Some(Block::Header(h)), Place::Heading) if blocks.is_empty() => h.content,
+            (Some(Block::Table(mut t)), Place::Cell) if blocks.is_empty() => {
+                let row = t.head.rows.pop().map(|r| r.cells).unwrap_or_default();
+                match <[panir::Cell; 1]>::try_from(row) {
+                    Ok([c]) => match c.content.into_iter().next() {
+                        Some(Block::Plain(ys)) => ys,
+                        None => Vec::new(),
+                        _ => return false,
+                    },
+                    Err(_) => return false,
+                }
+            }
+            (None, Place::Paragraph) => Vec::new(),
             _ => return false,
         };
         // (wrapped, a line ending reads as a soft break, written for a space)
@@ -2434,6 +2492,41 @@ impl Writer {
             }
         }
         same_but_notes(got, xs)
+    }
+
+    /// Definitions for the labels in a block's `text` that the document
+    /// defines elsewhere, so that text in brackets that would be a link or
+    /// a note there is one in the text read back too: headings' texts,
+    /// notes' numbers, and `[_]: #`.
+    fn define_labels(&self, text: &str, notes: usize, read: &mut String) {
+        let mut open = None;
+        for (i, b) in text.bytes().enumerate() {
+            match (b, open) {
+                (b'[', _) => open = Some(i + 1),
+                (b']', Some(k)) => {
+                    open = None;
+                    let label = &text[k..i];
+                    if let Some(n) = label.strip_prefix('^') {
+                        // (this block's own, from `notes` on, have their
+                        // stand-ins)
+                        if n.bytes().all(|b| b.is_ascii_digit())
+                            && n.parse().is_ok_and(|n: usize| {
+                                n <= self.doc_notes && (n <= notes || n > self.notes.len())
+                            })
+                        {
+                            read.push_str(&format!("\n\n[^{n}]: x"));
+                        }
+                    } else if label == "_"
+                        || self.ext.has(Extension::ImplicitHeaderReferences)
+                            && label.len() < 1000
+                            && self.headings.contains(&crate::scan::normalize_label(label))
+                    {
+                        read.push_str(&format!("\n\n[{label}]: #"));
+                    }
+                }
+                _ => {}
+            }
+        }
     }
 
     fn inline_seq(&mut self, xs: &[Inline]) -> String {
@@ -3006,6 +3099,9 @@ impl Writer {
             Some(Inline::Code(_)) => Some('`'),
             Some(Inline::Quoted(q)) if q.quote_type == QuoteType::SingleQuote => Some('\''),
             Some(Inline::Quoted(_)) => Some('"'),
+            Some(Inline::Emph(_) | Inline::Strong(_)) => Some('*'),
+            Some(Inline::Strikeout(_) | Inline::Subscript(_)) => Some('~'),
+            Some(Inline::Superscript(_)) => Some('^'),
             _ => None,
         };
         let after_math =
@@ -3188,27 +3284,55 @@ impl Writer {
             None if from == 0 => Some(tail),
             None => None,
         };
-        let line_start = line.is_some_and(|l| l.trim_start().is_empty())
-            && (!out.is_empty() || self.inline_depth <= 1);
-        // a list marker's number or letter so far (`1`, `a`, `iv`, `#`)
-        let marker = line.is_some_and(|l| {
-            let l = l.trim_start().trim_start_matches('(');
-            // (pandoc's markdown reads any number of digits)
-            !l.is_empty()
-                && (l.chars().all(|c| c.is_ascii_digit())
-                    || l == "#"
-                    || l.chars().count() == 1 && l.chars().all(|c| c.is_ascii_alphabetic())
-                    || l.chars().all(|c| "ivxlcdmIVXLCDM".contains(c)))
-        });
-        // pandoc's markdown opens no quote right after a word (its `str`)
-        // ends: punctuation there stays escaped
-        if rest.is_empty() && matches!(after, Some('"' | '\'')) && has(Extension::Smart) {
-            return true;
-        }
-        // a list marker ends in a space or the line's end
-        let marker = marker && next.is_none_or(char::is_whitespace);
+        // (a new line in the text of an inline is a line's start; the start
+        // of an inline's text is not, nor is a heading's or a cell's)
+        let at_line =
+            self.place == Place::Paragraph && (tail.contains('\n') || self.inline_depth <= 1);
+        let line = line.filter(|_| at_line).map(str::trim_start);
+        let line_start = line.is_some_and(str::is_empty);
+        let block_start = line_start && self.at_block_start;
+        // the end of a line's word: what a marker needs after it
+        let word_ends = |x: Option<char>| x.is_none_or(|x| matches!(x, ' ' | '\t' | '\n'));
+        // a list marker's number or letter so far (`1`, `a`, `iv`, `#`),
+        // and the marker's end after it
+        let marker = word_ends(next)
+            && line.is_some_and(|l| {
+                let l = l.trim_start_matches('(');
+                !l.is_empty()
+                    && (l.chars().all(|c| c.is_ascii_digit())
+                        || l == "#"
+                        // (`A.` is one before two spaces only)
+                        || l.chars().count() == 1
+                            && l.chars().all(|x| {
+                                x.is_ascii_lowercase()
+                                    || x.is_ascii_uppercase() && (c == ')' || next != Some(' '))
+                            })
+                        || l.chars().all(|c| "ivxlcdm".contains(c))
+                        || l.chars().all(|c| "IVXLCDM".contains(c)) && (c == ')' || next != Some(' ')))
+            })
+            // (a list ends a paragraph only if it starts at 1)
+            && (!tail.contains('\n')
+                || line.is_some_and(|l| matches!(l.trim_start_matches('('), "1" | "#")));
         // between spaces, a delimiter can neither open nor close
         let spaced = ws(prev) && ws(next);
+        // what the text read back shows by itself: a delimiter that pairs
+        // with nothing needs no escape
+        if self.lean {
+            match c {
+                '`' | '*' | '_' | '^' | '$' | '<' | ']' | '!' => return false,
+                '{' if !block_start && !rest.contains(&'}') => return false,
+                // (a task's box: its item is not read here)
+                '[' => {
+                    let task = match rest {
+                        [] => next == Some(' '),
+                        [' ' | 'x' | 'X', ']', ..] => true,
+                        _ => false,
+                    };
+                    return block_start && task;
+                }
+                _ => {}
+            }
+        }
         match c {
             // (pfm, or all_symbols_escapable: before a space or a line
             // ending too, which pandoc's markdown reads as a no-break
@@ -3225,7 +3349,9 @@ impl Writer {
             // text, which then writes back the same)
             // (in the CommonMark flavours' pipe tables every `|` of a
             // cell's text is escaped after, code's and links' too)
-            '|' if self.ext.is_pfm() => line_start || self.in_table > 0,
+            '|' if self.ext.is_pfm() => {
+                self.in_table > 0 || line_start && (block_start || !self.lean)
+            }
             '|' => line_start && self.in_table == 0 && has(Extension::PipeTables),
             // attributes: after code, a link, an image, a span or other
             // attributes, at a heading's end, or a line's start; with
@@ -3253,7 +3379,8 @@ impl Writer {
                 line_start
                     && has(Extension::DefinitionLists)
                     && next.is_some_and(char::is_whitespace)
-                    || self.tildes > 1
+                    || !self.lean
+                        && self.tildes > 1
                         && (line_start
                             || (has(Extension::Strikeout) || has(Extension::Subscript)) && !spaced)
             }
@@ -3264,7 +3391,7 @@ impl Writer {
                     // a note `1`)
                     || has(Extension::Footnotes) && prev == Some('[') && !out.ends_with("\\[")
             }
-            '$' => has(Extension::TexMathDollars),
+            '$' => has(Extension::TexMathDollars) && self.dollars > 1,
             '<' => !next.is_some_and(|n| n.is_whitespace() || n.is_ascii_digit() || n == '='),
             // an entity: `&`, a name or `#` and digits, `;`
             '&' => {
@@ -3293,29 +3420,46 @@ impl Writer {
                 line_start && {
                     let k = rest.iter().position(|&x| x == ')');
                     k.is_some_and(|k| {
-                        rest[..k]
-                            .iter()
-                            .all(|x| x.is_alphanumeric() || matches!(*x, '@' | '#'))
+                        let l = &rest[..k];
+                        (matches!(l, ['@', ..] | ['#'])
+                            || l.iter().all(char::is_ascii_digit)
+                            || l.len() == 1 && l[0].is_ascii_alphabetic()
+                            || l.iter().all(|x| "ivxlcdm".contains(*x))
+                            || l.iter().all(|x| "IVXLCDM".contains(*x)))
                             && rest.get(k + 1).is_none_or(|x| x.is_whitespace())
                     })
                 }
             }
+            // a bullet, a rule, a setext heading's line or a table's; a dash
             '-' => {
-                line_start
+                line_start && (word_ends(next) || matches!(next, Some('-' | '|' | ':')))
                     || has(Extension::Smart) && (prev == Some('-') || next == Some('-'))
                     || has(Extension::Citations) && next == Some('@')
             }
-            '=' => line_start || has(Extension::Mark) && (prev == Some('=') || next == Some('=')),
-            '+' | '>' => line_start,
+            '=' => {
+                line_start && rest.iter().all(|&x| x == '=') && word_ends(after)
+                    || has(Extension::Mark) && (prev == Some('=') || next == Some('='))
+            }
+            '+' => line_start && (word_ends(next) || matches!(next, Some('-' | '=' | ':'))),
+            '>' => line_start,
             // a definition, a caption, a fenced div; an emoji
             ':' => {
                 line_start && !next.is_some_and(char::is_alphanumeric)
                     || has(Extension::Emoji) && opens_emoji(rest, after)
                     // (`Table:` or `table:` first on a line: a caption)
-                    || has(Extension::TableCaptions)
+                    || self.by_table
                         && line.is_some_and(|l| matches!(l.trim_start(), "Table" | "table"))
             }
-            '#' => line_start || ws(prev) && next.is_none_or(|n| n.is_whitespace() || n == '#'),
+            // a heading's hashes, before its text and (closing) after it
+            '#' => {
+                let k = rest.iter().take_while(|&&x| x == '#').count();
+                let ends = word_ends(rest.get(k).copied().or(after));
+                line_start && (ends || matches!(next, Some('.' | ')')))
+                    || self.place == Place::Heading
+                        && k == rest.len()
+                        && after == Some('\n')
+                        && prev.is_none_or(|p| p.is_whitespace() || p == '#')
+            }
             '@' => {
                 (has(Extension::Citations) || has(Extension::ExampleLists))
                     && !alnum(prev)
@@ -3604,10 +3748,10 @@ fn has_emphasis(x: &Inline) -> bool {
     }
 }
 
-/// How many `~` and `^` the text of these inlines has (in `Str`s, at any
+/// How many `~`, `^` and `$` the text of these inlines has (in `Str`s, at any
 /// depth, and a note's reference).
-fn count_in_text(xs: &[Inline]) -> (usize, usize) {
-    struct V(usize, usize);
+fn count_in_text(xs: &[Inline]) -> (usize, usize, usize) {
+    struct V(usize, usize, usize);
     impl panir::Visit for V {
         fn visit_inline(&mut self, x: &Inline) {
             match x {
@@ -3616,6 +3760,7 @@ fn count_in_text(xs: &[Inline]) -> (usize, usize) {
                         match b {
                             b'~' => self.0 += 1,
                             b'^' => self.1 += 1,
+                            b'$' => self.2 += 1,
                             _ => {}
                         }
                     }
@@ -3627,9 +3772,23 @@ fn count_in_text(xs: &[Inline]) -> (usize, usize) {
             panir::walk_inline_ref(self, x);
         }
     }
-    let mut v = V(0, 0);
+    let mut v = V(0, 0, 0);
     panir::Visit::visit_inlines(&mut v, xs);
-    (v.0, v.1)
+    (v.0, v.1, v.2)
+}
+
+/// How many notes a document has.
+fn count_notes(doc: &Pandoc) -> usize {
+    struct V(usize);
+    impl panir::Visit for V {
+        fn visit_inline(&mut self, x: &Inline) {
+            self.0 += usize::from(matches!(x, Inline::Note(_)));
+            panir::walk_inline_ref(self, x);
+        }
+    }
+    let mut v = V(0);
+    panir::Visit::visit_pandoc(&mut v, doc);
+    v.0
 }
 
 /// The texts of a document's headings, as reference labels.
@@ -5177,7 +5336,9 @@ fn is_autolink_url(url: &str) -> bool {
             .chars()
             .any(|c| c.is_ascii_control() || c == ' ' || c == '<' || c == '>')
         && !url.contains('\\')
-        && !url.contains('&')
+        && !url
+            .match_indices('&')
+            .any(|(i, _)| entity_after(&url[i + 1..]))
 }
 
 /// How deep parentheses may pair in a destination without `<>` (the

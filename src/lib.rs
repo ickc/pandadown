@@ -260,6 +260,10 @@ struct Prepared<'a> {
     /// where a title block (pfm) ends, 0 if there is none
     title: usize,
     lines: usize,
+    /// the lines of the YAML metadata block at the top, its delimiters'
+    /// among them: 0 if there is none, or a title block comes first
+    #[cfg_attr(not(feature = "yaml"), allow(dead_code))]
+    yaml_lines: usize,
     meta: panir::Meta,
     /// citations' note numbers so far (pandoc's markdown counts the
     /// metadata's first)
@@ -393,6 +397,8 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     #[cfg_attr(not(feature = "yaml"), allow(unused_mut))]
     let (mut meta, mut body) = pandoc_title.or_else(mmd_title).unwrap_or_default();
     let title = body;
+    #[cfg_attr(not(feature = "yaml"), allow(unused_mut))]
+    let mut yaml_lines = 0;
     #[cfg(feature = "yaml")]
     if ext.has(Extension::YamlMetadataBlock)
         && let Some((yaml_text, end)) = yaml::front_matter(&head[body.min(head.len())..])
@@ -403,6 +409,9 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         // `block::parse_unterminated`)
         let parse = |s: &str, unterminated: bool| read(s, &inner, unterminated).blocks;
         if let Some(yaml_meta) = yaml::metadata(yaml_text, &parse) {
+            if body == 0 {
+                yaml_lines = yaml_text.matches('\n').count() + 2;
+            }
             body += end;
             // (as pandoc: a YAML block's value replaces the title block's)
             for (k, v) in yaml_meta {
@@ -445,6 +454,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         body,
         title,
         lines,
+        yaml_lines,
         meta,
         notes: cite::NoteNumbers::default(),
         parts,
@@ -511,6 +521,24 @@ fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
 /// Read a document with the given options.
 pub fn parse_with(input: &str, opts: &Options) -> Pandoc {
     read(input, opts, false)
+}
+
+/// How many lines the YAML metadata block at the top of a text takes, its
+/// two delimiters among them, if the text begins with one that is read as
+/// metadata (for a formatter that keeps it as it was typed: its comments
+/// and its values' types are not in the AST).
+///
+/// ```
+/// use pandadown::{Extensions, Options, metadata_block};
+///
+/// let opts = Options::new(Extensions::PFM);
+/// assert_eq!(metadata_block("---\ntitle: a # b\n---\n\ntext\n", &opts), Some(3));
+/// assert_eq!(metadata_block("---\n\ntext\n", &opts), None);
+/// ```
+#[cfg(feature = "yaml")]
+pub fn metadata_block(input: &str, opts: &Options) -> Option<usize> {
+    let lines = prepare_meta(input, opts, false).yaml_lines;
+    (lines > 0).then_some(lines)
 }
 
 /// Markdown straight to HTML (as [`parse_with`] then [`to_html`]), one

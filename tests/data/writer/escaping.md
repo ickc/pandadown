@@ -75,23 +75,13 @@ a
 \: g
 \:: h
 \= i
-. pfm commonmark
+. pfm commonmark_x
 a
 \# b
 \- c
 \+ d
 \> e
 | f
-\: g
-\:: h
-\= i
-. commonmark_x
-a
-\# b
-\- c
-\+ d
-\> e
-\| f
 \: g
 \:: h
 \= i
@@ -226,7 +216,7 @@ With smart, quotes, two hyphens and three dots are escaped:
 ```````````````````````````````` example
 \"q\" and \'r\' and \-\- and \.\.\. and it's
 . pfm commonmark_x
-\"q\" and \'r\' and \-\- and \.\.. and it's
+\"q\" and \'r\' and \-- and \... and it's
 . gfm commonmark
 "q" and 'r' and -- and ... and it's
 ````````````````````````````````

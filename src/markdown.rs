@@ -2508,6 +2508,7 @@ impl Writer {
                 }
             }
             (Some(Block::Table(mut t)), Place::Caption) if blocks.is_empty() => {
+                crate::table_attrs::unmark(&mut t);
                 match t.caption.content.pop() {
                     Some(Block::Plain(ys) | Block::Para(ys)) if attr_is_empty(&t.attr) => ys,
                     None => Vec::new(),
@@ -2862,10 +2863,19 @@ impl Writer {
                 // (the notes in it are in a note: inline too)
                 self.note_depth += 1;
                 // (what a note holds is not compared when the block's text
-                // is read back: nothing is left to that)
-                let lean = std::mem::take(&mut self.lean);
+                // is read back: read back here, on its own, and a note in
+                // it not lean)
+                let lean = self.lean && self.note_depth == 1;
+                let (from, notes) = (out.len(), self.notes.len());
+                let outer = std::mem::replace(&mut self.lean, lean);
                 out.push_str(&self.inline_seq(xs));
-                self.lean = lean;
+                self.lean = false;
+                if lean && !self.reads_back(&out[from..], xs, notes) {
+                    out.truncate(from);
+                    self.notes.truncate(notes);
+                    out.push_str(&self.inline_seq(xs));
+                }
+                self.lean = outer;
                 self.note_depth -= 1;
                 out.push(']');
             }

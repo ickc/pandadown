@@ -316,7 +316,7 @@ pub(crate) fn settle(doc: &mut Pandoc, check: Option<&dyn Check>) -> Labels {
                 }
                 return;
             }
-            // (its lines as one)
+            // (its lines as one, whoever wrote it)
             let label = label.split_ascii_whitespace().collect::<Vec<_>>().join(" ");
             drop_mark(a, LINK_LABEL);
             let key = normalize_label(&label);

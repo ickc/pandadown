@@ -631,6 +631,9 @@ table_syntax. A formatter turns it on in the reader and the writer.
   whose destination is not its label's is written inline. A label that
   cannot be written, or would be read as something else, is dropped. What
   has no mark is written as without the extension.
+- **A link's label is its definition's**, as spelled there: `[Ref]` with
+  `[ref]: ...` leaves the definition alone, and `[text][Ref]` is
+  `[text][ref]`. A note's is that of its first reference.
 - **A heading's link has an empty label**, not a copy of the heading's
   text: the writer may write that text otherwise (`---` for a dash), and
   the link is to have whatever it wrote.

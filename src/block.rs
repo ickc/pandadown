@@ -229,8 +229,9 @@ pub(crate) struct LinkDef {
     pub attrs: Attributes,
     /// the line it is on (rebase_relative_paths)
     pub line: usize,
-    /// a heading's (implicit_header_references)
-    pub heading: bool,
+    /// source_syntax: its label as typed, its lines as one; a heading's
+    /// (implicit_header_references) is empty
+    pub label: String,
 }
 
 pub(crate) struct BlockTree {
@@ -3669,6 +3670,13 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title: title_raw,
         end: s[..end].trim_end_matches([' ', '\t', '\n', '\r']).len(),
     };
+    let typed = match ext.has(Extension::SourceSyntax) {
+        true => s[ls..le]
+            .split_ascii_whitespace()
+            .collect::<Vec<_>>()
+            .join(" "),
+        false => String::new(),
+    };
     let all = ext.has(Extension::AllSymbolsEscapable);
     let url = scan::unescape_with(&s[ds..de], all);
     let title = title
@@ -3681,7 +3689,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
             title,
             attrs: a,
             line: 0,
-            heading: false,
+            label: typed,
         },
         end,
         parts,

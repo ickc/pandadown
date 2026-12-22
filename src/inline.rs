@@ -1654,9 +1654,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                 let mut attrs = def.attrs.clone();
                 if self.ext.has(Extension::SourceSyntax) {
                     let mark = crate::source_syntax::made(crate::source_syntax::LINK_LABEL);
-                    // (a heading's: whatever its text is)
-                    let label = if def.heading { "" } else { label };
-                    attrs.push((mark, label.to_owned()));
+                    attrs.push((mark, def.label.clone()));
                 }
                 attrs
             },

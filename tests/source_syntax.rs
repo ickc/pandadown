@@ -101,6 +101,9 @@ fn links() {
     stays("[a link][l], [l], [L] (x) and [l][](x)\n\n[l]: /url \"Title\" {#i .c k=\"v\"}\n");
     stays("![an image][i] and ![i]\n\n[i]: a.png\n");
     stays("[*em* and `code`]\n\n[*em* and `code`]: <a b>\n");
+    // a definition keeps its spelling
+    stays("[Ref] and [ref]\n\n[ref]: /a\n");
+    becomes("[a][Ref]\n\n[ref]: /a\n", "[a][ref]\n\n[ref]: /a\n");
     // a definition nobody refers to is not in the AST
     becomes("[a]\n\n[a]: /a\n[b]: /b\n", "[a]\n\n[a]: /a\n");
     // headings' texts need no definition

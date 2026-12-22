@@ -1262,7 +1262,7 @@ impl Converter<'_> {
                     title: String::new(),
                     attrs: Vec::new(),
                     line: 0,
-                    heading: true,
+                    label: String::new(),
                 });
             }
             self.refmap = Some(refmap);

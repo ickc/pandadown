@@ -1,13 +1,23 @@
 ## The writer's escaping
 
-What the markdown writer escapes (DESIGN.md, "The markdown writer"):
-a character gets a backslash by its context, only where it would mean
-something. Each example is read by each flavour shown and written by the
-same flavour, `--wrap=preserve`; the format is `tests/writer_spec.rs`'s.
+What the markdown writer escapes (DESIGN.md, "The markdown writer").
+Text is first written with the escapes that it needs by itself (a block's
+marker at a line's start, a quote under smart, an emoji's alias) and
+read back: a `*`, a `[` or a backtick that pairs with nothing is as
+typed. Where it does not read back, each character that could mean
+something where it stands gets a backslash. Each example is read by each
+flavour shown and written by the same flavour, `--wrap=preserve`; the
+format is `tests/writer_spec.rs`'s.
 
 ### Backticks
 
-A backtick in text is always escaped.
+A backtick is escaped where another of its length would close it:
+
+```````````````````````````````` example
+a \` b \`\` c and \` d
+. pfm commonmark_x
+a \` b \`\` c and \` d
+````````````````````````````````
 
 ```````````````````````````````` example
 a \` b \`\` c
@@ -17,8 +27,7 @@ a ` b `` c
 
 ### Brackets
 
-`[` is left as it is where its `]` is in the same text with plain text
-between, and nothing after the `]` continues a link:
+`[` is as typed where nothing reads it as a link, a citation or a note:
 
 ```````````````````````````````` example
 a [ab] b and [a]c
@@ -26,9 +35,8 @@ a [ab] b and [a]c
 a [ab] b and [a]c
 ````````````````````````````````
 
-Else it is escaped: the `]` in another word, a link's continuation
-after it (`(`, `[`, `:`, `{`), or what the brackets hold could mean
-something (`x` or a space as a task box, `@` a citation, `^` a note):
+That is so with what looks like a task's box, a note or a definition,
+where it is none:
 
 ```````````````````````````````` example
 [a b] [x] [ ] [@k] [^n] [ab]: c
@@ -52,7 +60,7 @@ a] and [b\]c](/u)
 
 ### Emphasis delimiters
 
-`*` and `_` are escaped unless between spaces; `_` inside a word neither:
+`*` and `_` are escaped where they would pair:
 
 ```````````````````````````````` example
 2 * 3 and _ y _ and a\*b and \_a_b and snake_case_word
@@ -62,8 +70,9 @@ a] and [b\]c](/u)
 
 ### At a line's start
 
-`#`, `-`, `+`, `>`, `|`, `:` (before a space or `:`) and `=` are escaped
-at a line's start, where they could begin a block:
+`#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are
+escaped at a line's start, where they would begin a block or make a
+heading:
 
 ```````````````````````````````` example
 a
@@ -87,8 +96,7 @@ a
 \= i
 ````````````````````````````````
 
-`*` at a line's start is escaped where a list may interrupt a paragraph
-(not in pfm, where a list needs a blank line before it):
+So is `*`, as a list's marker:
 
 ```````````````````````````````` example
 a
@@ -98,8 +106,7 @@ a
 \* b
 ````````````````````````````````
 
-A `#` elsewhere is escaped where it could close a heading (after a
-space, before a space, `#` or the end):
+A `#` elsewhere is escaped only where it would close a heading:
 
 ```````````````````````````````` example
 a \# b and c#d and \#e
@@ -211,7 +218,8 @@ A `-` before `@` likewise (an author-suppressed citation):
 
 ### Smart punctuation
 
-With smart, quotes, two hyphens and three dots are escaped:
+With smart, quotes are escaped, and the first of two hyphens or three
+dots:
 
 ```````````````````````````````` example
 \"q\" and \'r\' and \-\- and \.\.\. and it's

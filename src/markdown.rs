@@ -622,7 +622,7 @@ fn attr_text(a: &Attr) -> String {
         }
         out
     };
-    // as `#id` and `.class` where pandoc's markdown reads them so (a
+    // as `#id` and `.class` where pandoc's markdown reads them so too (a
     // class starts with a letter), else as `id="..."` and `class="..."`
     let plain_id = a
         .identifier
@@ -1376,12 +1376,10 @@ impl Writer<'_> {
         let hashes = "#".repeat(h.level.clamp(1, 6) as usize);
         let mmd = self.ext.has(Extension::MmdHeaderIdentifiers);
         // with mmd_header_identifiers, text that ends in `[...]` would
-        // end in a label: escaped generously (`\[a\]`; pandoc's markdown
-        // reads `\[a][b]` as ending in the label `b`)
+        // end in a label: escaped generously (`\[a\]`)
         if mmd && !text.is_empty() && !self.force_generous && !text.contains('\n') {
             let written = format!("{hashes} {text}{attrs}");
-            let text_bracket = matches!(h.content.last(), Some(Inline::Str(s)) if s.ends_with(']'));
-            if text.ends_with(']') && (text_bracket || !self.heading_reads_back(&written, h)) {
+            if text.ends_with(']') && !self.heading_reads_back(&written, h) {
                 self.force_generous = true;
                 text = self.heading_text(h);
                 self.force_generous = false;
@@ -1389,7 +1387,7 @@ impl Writer<'_> {
         }
         if text.is_empty() && !attrs.is_empty() {
             // (with mmd_header_identifiers, an identifier alone as the
-            // label, which pandoc's markdown reads too)
+            // label)
             if mmd && h.attr.classes.is_empty() && h.attr.attributes.is_empty() {
                 let label = format!("{hashes} [{}]", h.attr.identifier);
                 let doc = crate::parse_with(
@@ -1411,7 +1409,7 @@ impl Writer<'_> {
     }
 
     fn heading_text(&mut self, h: &panir::Header) -> String {
-        if !has_line_break(&h.content) {
+        if !has_breaks(&h.content) {
             self.place_next = Place::Heading;
         }
         self.block_inlines(&h.content)
@@ -2488,7 +2486,12 @@ impl Writer<'_> {
             .without(Extension::PandocTitleBlock)
             .without(Extension::MmdTitleBlock)
             .without(Extension::ImplicitFigures);
-        let mut read = match self.place {
+        // (a heading's text of several lines, a raw inline's say)
+        let place = match self.place {
+            Place::Heading if text.contains('\n') => Place::Paragraph,
+            place => place,
+        };
+        let mut read = match place {
             Place::Heading => format!("# {text}"),
             Place::Cell => format!("| {text} |\n|---|"),
             Place::Caption => format!("| a |\n|---|\n\n: {text}"),
@@ -2500,7 +2503,7 @@ impl Writer<'_> {
         self.define_labels(text, notes, &mut read);
         let doc = crate::parse_with(&read, &reread_options(ext));
         let mut blocks = doc.blocks;
-        let mut got = match (blocks.pop(), self.place) {
+        let mut got = match (blocks.pop(), place) {
             (Some(Block::Para(ys)), Place::Paragraph) if blocks.is_empty() => ys,
             (Some(Block::Header(h)), Place::Heading) if blocks.is_empty() => h.content,
             (Some(Block::Table(mut t)), Place::Cell) if blocks.is_empty() => {
@@ -2849,7 +2852,7 @@ impl Writer<'_> {
             // (after a superscript, too: its `^` and a reference's `[^`
             // would open an inline note; and in pfm with a space at an end,
             // which an entity would make part of a word; and in pfm's
-            // metadata, where pandoc's markdown numbers an inline note's
+            // metadata, where pandoc numbers an inline note's
             // citations otherwise than a reference's)
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
@@ -3319,7 +3322,7 @@ impl Writer<'_> {
 
     /// Would `c`, written after `out` and before `next` (`None`: not
     /// known; `rest` is the rest of its text, `after` what comes after
-    /// that), mean something but text? For both pfm and pandoc's
+    /// that), mean something but text? For pfm and pandoc's
     /// markdown, with the writer's extensions. What it misses,
     /// `block_inlines` catches (the text does not read back: it is written
     /// again, escaped generously).
@@ -4819,11 +4822,12 @@ impl panir::VisitMut for Spaces {
 }
 
 /// Could a line start with this word and still be the paragraph's
-/// text, in pfm and pandoc's markdown (in CommonMark too)? Not a block's
+/// text, in every flavour (and in pandoc's markdown, which costs only
+/// where a line ends)? Not a block's
 /// marker (`-`, `>`, `#`, `|`, `:`, a list's `1.`, a fence, a tag...),
 /// nor raw TeX; a word, or text that only opens inlines.
 fn starts_nothing(w: &str) -> bool {
-    // (a word's own spaces: a no-break space's, as pandoc's markdown puts
+    // (a word's own spaces: a no-break space's, as smart puts
     // after an abbreviation)
     let w = w.split(' ').next().unwrap_or(w);
     let b = w.as_bytes();
@@ -4832,7 +4836,7 @@ fn starts_nothing(w: &str) -> bool {
     };
     let next = b.get(1).copied();
     let alnum = |x: Option<u8>| x.is_some_and(|x| x.is_ascii_alphanumeric());
-    // a list's marker: `1.`, `a)`, `iv.`, `(a)` (pandoc's markdown reads any
+    // a list's marker: `1.`, `a)`, `iv.`, `(a)` (any
     // number of digits)
     let marker = |m: &[u8]| {
         let Some((&d, n)) = m.split_last() else {

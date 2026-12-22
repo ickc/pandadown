@@ -1,8 +1,7 @@
 ## What the pfm writer adds
 
 DESIGN.md, "The pfm writer" (Phase 3): what pfm's writer does beyond
-commonmark_x's. Its text must read back to the same AST in pfm and in
-pandoc's markdown. commonmark_x is shown where it has the construct too.
+commonmark_x's. commonmark_x is shown where it has the construct too.
 The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
 
 ### Citations
@@ -67,7 +66,7 @@ a `\foo`{=tex}c
 a `\foo`{=tex}c
 ````````````````````````````````
 
-An environment that is not math, mid-paragraph, in a raw code span:
+An environment that is not math, mid-paragraph, as typed:
 
 ```````````````````````````````` example flavours=pfm
 a \begin{x}b\end{x} c
@@ -88,8 +87,9 @@ a `\foo
 
 ### Raw HTML
 
-An HTML block in a `{=html}` fence (pandoc's markdown reads Markdown in
-HTML blocks):
+An HTML block is as typed, and one from a `{=html}` fence is written the
+same (the AST keeps no trace of the fence), where it reads back as that
+block:
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 <div>
@@ -101,8 +101,8 @@ HTML blocks):
 </div>
 ````````````````````````````````
 
-A `<span>` or `<div>` tag, or a `<script>`-like one, inline, in a raw
-code span (pandoc's markdown would read a span, a div, a script's text):
+A tag in a line, from a raw code span or not, as itself (a pair of
+`<span>` tags is a span):
 
 ```````````````````````````````` example flavours=pfm
 a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
@@ -319,8 +319,7 @@ text
 
 ### Spans
 
-`[...]{}`, spaces at the text's ends included (pandoc's markdown keeps
-them since 3.12.1):
+`[...]{}`, spaces at the text's ends included:
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 [a]{.b} and <span class="c"> d </span>
@@ -415,10 +414,9 @@ a
 
 A heading with no text has its attributes on a line before it, which
 pfm reads as commonmark_x does (attributes after no text are none); with
-mmd_header_identifiers, an identifier alone as the label, which pandoc's
-markdown reads too ("What the writer cannot write", 17):
+mmd_header_identifiers, an identifier alone is the label:
 
-```````````````````````````````` example flavours=pfm,pfm+mmd_header_identifiers cannot=17 pandoc
+```````````````````````````````` example flavours=pfm,pfm+mmd_header_identifiers
 {#only}
 #
 . pfm
@@ -428,9 +426,8 @@ markdown reads too ("What the writer cannot write", 17):
 # [only]
 ````````````````````````````````
 
-With mmd_header_identifiers, text that ends in `[...]` is escaped
-generously, so as not to be read as a label, by pfm or pandoc's markdown
-(#95):
+With mmd_header_identifiers, text that ends in `[...]` and would be read
+as a label is escaped generously (#95):
 
 ```````````````````````````````` example flavours=pfm+mmd_header_identifiers
 # Head \[id]
@@ -443,16 +440,15 @@ generously, so as not to be read as a label, by pfm or pandoc's markdown
 
 # Head {id="a\]"}
 
-# Head \[a\]\[b\]
+# Head [a][b]
 ````````````````````````````````
 
 In a tight list's item, a heading, a block quote or a div with
 attributes right after the text is on the next line (the div fenced),
 and two bullet lists side by side are kept apart by their bullets alone:
-blank lines would make the item loose ("What the writer cannot write",
-18):
+blank lines would make the item loose:
 
-```````````````````````````````` example flavours=pfm cannot=18 pandoc
+```````````````````````````````` example flavours=pfm
 - a
   ::: d
   b
@@ -563,8 +559,8 @@ attributes the image's:
 
 ### Code languages
 
-A fenced code block's language as a word only where pandoc's renaming
-leaves it:
+One class is a word; more are in braces, in their order, the language
+first where it was:
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 ``` python
@@ -584,8 +580,7 @@ c
 ```
 ````````````````````````````````
 
-pandoc's markdown reads `c++` as `cpp`, so a `c++` from elsewhere is
-written as a class:
+A language's name as it is:
 
 ```````````````````````````````` example json flavours=pfm
 [{"t":"CodeBlock","c":[["",["c++"],[]],"a"]}]
@@ -644,8 +639,7 @@ CommonMark flavours write it ("What the writer cannot write", 15):
 [{"t":"Para","c":[{"t":"Str","c":"``"},{"t":"Space"},{"t":"Str","c":"b"}]}]
 ````````````````````````````````
 
-A blank line before headings and block quotes (pandoc's markdown needs
-one), in a tight item too:
+In a tight item, a heading or a block quote right after another block:
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 - ```
@@ -667,13 +661,170 @@ one), in a tight item too:
   > q
 ````````````````````````````````
 
-Emphasis with the other character inside first (`***x***` is read
-differently by pfm and pandoc's markdown):
+Emphasis in emphasis with `*` for both, where it reads back:
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 ***a*** and ***b* c**
 . pfm commonmark_x
 ***a*** and ***b* c**
+````````````````````````````````
+
+### As typed
+
+A tag over several lines, spaces in a superscript or a subscript, a
+quotation right after emphasis, a heading over several lines:
+
+```````````````````````````````` example flavours=pfm
+a <script
+src="x"></script> b
+. pfm
+a <script
+src="x"></script> b
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+^a b^ and ~c d~
+. pfm
+^a b^ and ~c d~
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+*c*'d'
+. pfm
+*c*'d'
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+a
+b
+===
+. pfm
+a
+b
+===
+````````````````````````````````
+
+A reference before its example list, a list that goes on without a new
+number, an image alone in a tight item, raw TeX over several lines first
+in a paragraph:
+
+```````````````````````````````` example flavours=pfm
+See (@a) and [@k].
+
+(@a) One.
+. pfm
+See (1) and [@k].
+
+(@) One.
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+(@) e
+(#) f
+
+@x. one
+. pfm
+(@) e
+(#) f
+
+@. one
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm
+[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]
+. pfm
+- ![a](b.png)
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+\begin{x}
+a
+\end{x} b
+. pfm
+\begin{x}
+a
+\end{x} b
+````````````````````````````````
+
+A paragraph that is empty, or begins with a line ending (what a line of
+attributes after a reference definition leaves), as commonmark_x's is:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+[o]: /u
+{.d}
+. pfm commonmark_x
+[_]: #
+{.empty}
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+[o]: /u
+{.d}
+text
+. pfm
+[_]: #
+{.empty}
+text
+````````````````````````````````
+
+A caption, a cell and a heading are read back as what they are: what
+starts a block in a paragraph is text there, and a caption's second line
+that would end it is escaped:
+
+```````````````````````````````` example flavours=pfm
+| - a | 1. b | > c |
+|-----|------|-----|
+| + d | # e  | : f |
+
+: Median, in the l-range (of all): about 5.
+
+# 1. - one
+. pfm
+| - a | 1. b | > c |
+|-----|------|-----|
+| + d | # e  | : f |
+
+: Median, in the l-range (of all): about 5.
+
+# 1. - one
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+| a |
+|---|
+| b |
+
+: one
+3\. two
+. pfm
+| a |
+|---|
+| b |
+
+: one
+3\. two
+````````````````````````````````
+
+Indented raw HTML after a definition would be the definition's: fenced:
+
+```````````````````````````````` example flavours=pfm
+term
+: definition
+
+```{=html}
+  <!-- a comment -->
+```
+
+after
+. pfm
+term
+: definition
+
+```{=html}
+  <!-- a comment -->
+```
+
+after
 ````````````````````````````````
 
 ### Neighbours (2026-12-17)

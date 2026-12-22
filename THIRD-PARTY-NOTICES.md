@@ -374,12 +374,13 @@ Kolen Cheung), as is its test data (below).
 
 ## Public lists behind the generated tables
 
-Three tables are lists of names, each name asked of pandoc (run as a
-program) and kept if pandoc treats it so: `src/html_attrs_table.rs`,
-`src/block_tags_table.rs` and `src/tex_commands.rs` (a fourth, of
-abbreviations, went on 2026-12-16 with its sources: the Unicode CLDR,
-pragmatic_segmenter, Wikipedia's list of Latin abbreviations, the
-Citation Style Language's locales and the U.S. GPO Style Manual).
+Two tables are lists of names, each name asked of pandoc (run as a
+program) and kept if pandoc treats it so: `src/html_attrs_table.rs` and
+`src/tex_commands.rs` (two others are gone: of abbreviations, 2026-12-16,
+with its sources, the Unicode CLDR, pragmatic_segmenter, Wikipedia's list
+of Latin abbreviations, the Citation Style Language's locales and the
+U.S. GPO Style Manual; of block tags, 2026-12-22, with the DocBook 5.2
+schema's element names).
 The candidates were read from the documents
 below (each table's header gives the exact addresses and the day they
 were fetched); no text of them is in pandadown, only the names that
@@ -396,15 +397,6 @@ given here.
   Document License (https://www.w3.org/copyright/document-license/):
   HTML 5.3 (Working Draft, 2018-10-18), HTML 4.01, WAI-ARIA 1.2, RDFa
   Core 1.1, SVG 2, MathML Core, XML 1.0; all at https://www.w3.org/TR/.
-- **DocBook 5.2 schema** (OASIS), its element names: "Copyright
-  1992-2015 HaL Computer Systems, Inc., O'Reilly & Associates, Inc.,
-  ArborText, Inc., Fujitsu Software Corporation, Norman Walsh, Sun
-  Microsystems, Inc., and the Organization for the Advancement of
-  Structured Information Standards (OASIS). Permission to use, copy,
-  modify and distribute the DocBook schema and its accompanying
-  documentation for any purpose and without fee is hereby granted in
-  perpetuity, provided that the above copyright notice and this
-  paragraph appear in all copies."
 - **KaTeX** (MIT, © Khan Academy and other contributors), its table of
   supported functions; **MathJax** documentation (Apache-2.0, © The
   MathJax Consortium), its list of TeX commands and environments.

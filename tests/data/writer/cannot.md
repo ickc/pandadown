@@ -2,52 +2,8 @@
 
 An example for each entry of DESIGN.md's "What the writer cannot write",
 numbered as there (`cannot=N`): the input, the text written, and what it
-reads back to. `pandoc` marks an entry where pandadown reads the text
-back as it was and pandoc's markdown does not. The format is
-`tests/writer_spec.rs`'s; `--wrap=preserve`.
-
-### 1. An inline HTML tag over several lines
-
-pandoc reads `a`, then the `<script` line and the rest as a raw HTML
-block:
-
-```````````````````````````````` example flavours=pfm cannot=1 pandoc
-a <script
-src="x"></script> b
-. pfm
-a <script
-src="x"></script> b
-````````````````````````````````
-
-### 2. Withdrawn: example references and example lists
-
-A reference before its list counts for no note number (DEVIATIONS.md,
-64), so the citations after it keep theirs when it is written as its
-number; and each example list is written so that the count reaches its
-start ("Example lists" in `pfm.md`). Both read back as they were
-(2026-12-17):
-
-```````````````````````````````` example flavours=pfm
-See (@a) and [@k].
-
-(@a) One.
-. pfm
-See (1) and [@k].
-
-(@) One.
-````````````````````````````````
-
-```````````````````````````````` example flavours=pfm
-(@) e
-(#) f
-
-@x. one
-. pfm
-(@) e
-(#) f
-
-@. one
-````````````````````````````````
+reads back to. A number that is missing here is one of 16 (`tables.md`)
+or withdrawn. The format is `tests/writer_spec.rs`'s; `--wrap=preserve`.
 
 ### 3. Table widths, with table_width_attributes off
 
@@ -67,26 +23,6 @@ See (1) and [@k].
 +--------+--------+-----------------+
 . reads back
 [{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidth","c":0.125}],[{"t":"AlignDefault"},{"t":"ColWidth","c":0.125}],[{"t":"AlignDefault"},{"t":"ColWidth","c":0.25}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Tool"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Weight"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Uses"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"Hammer"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Para","c":[{"t":"Str","c":"0.8"},{"t":"Space"},{"t":"Str","c":"kg"}]}]],[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"driving"},{"t":"Space"},{"t":"Str","c":"nails"}]}],[{"t":"Plain","c":[{"t":"Str","c":"pulling"},{"t":"Space"},{"t":"Str","c":"nails"}]}]]}]]]]]]],[["",[],[]],[]]]}]
-````````````````````````````````
-
-### 4. A space in a superscript or subscript
-
-pandoc reads text:
-
-```````````````````````````````` example flavours=pfm cannot=4 pandoc
-^a b^ and ~c d~
-. pfm
-^a b^ and ~c d~
-````````````````````````````````
-
-### 5. A quotation in single quotes right after emphasis
-
-pandoc reads an apostrophe and a closing quote:
-
-```````````````````````````````` example flavours=pfm cannot=5 pandoc
-*c*'d'
-. pfm
-*c*'d'
 ````````````````````````````````
 
 ### 6. Math with a `%` before its closer
@@ -113,46 +49,6 @@ $\sim 120%$
 [{"t":"Para","c":[{"t":"Code","c":[["",[],[]],"a``b"]}]}]
 . written again
 ```a``b```
-````````````````````````````````
-
-### 8. Withdrawn: an image alone in a tight list's item
-
-pfm makes a figure only from a paragraph, as commonmark_x does
-(2026-12-16), so the item's `Plain` reads back as it was:
-
-```````````````````````````````` example json flavours=pfm
-[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Image","c":[["",[],[]],[{"t":"Str","c":"a"}],["b.png",""]]}]}]]}]
-. pfm
-- ![a](b.png)
-````````````````````````````````
-
-### 9. A heading over several lines
-
-pandoc reads a paragraph `a`, and `b` as a heading:
-
-```````````````````````````````` example flavours=pfm cannot=9 pandoc
-a
-b
-===
-. pfm
-a
-b
-===
-````````````````````````````````
-
-### 10. Withdrawn: raw TeX over several lines first in a paragraph
-
-A raw code span keeps its line endings, as commonmark_x's does
-(2026-12-16), so the text reads back as it was:
-
-```````````````````````````````` example flavours=pfm
-\begin{x}
-a
-\end{x} b
-. pfm
-\begin{x}
-a
-\end{x} b
 ````````````````````````````````
 
 ### 11. Display math that ends in a backslash
@@ -350,26 +246,6 @@ x[^1] y[^2]
 [{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"AuthorInText"},"citationNoteNum":1,"citationHash":0},{"citationId":"a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"@c"},{"t":"Space"},{"t":"Str","c":"[@a]"}]]}]}]
 . written again
 @c [@a]
-````````````````````````````````
-
-### 24. A paragraph that is empty or begins with a line ending
-
-```````````````````````````````` example flavours=pfm,commonmark_x cannot=24
-[o]: /u
-{.d}
-. pfm commonmark_x
-[_]: #
-{.empty}
-````````````````````````````````
-
-```````````````````````````````` example flavours=pfm cannot=24
-[o]: /u
-{.d}
-text
-. pfm
-[_]: #
-{.empty}
-text
 ````````````````````````````````
 
 ### 25. A note's examples between two examples of one top-level block

@@ -44,8 +44,8 @@ markdown.)
 | pandoc reader | `pandoc/pandadown.lua`: `pandoc -f pandadown.lua --citeproc` gives `pandoc -f markdown --citeproc`'s output; in CI |
 | markdown writer | `to_markdown`: all 2568 CommonMark test inputs round-trip (AST and text); 2000 random documents (at 1,000,000: 3 fail, which CommonMark cannot write: DESIGN.md "The markdown writer"); pandoc's docs: fixed point, and pandoc reads it back the same. Tables (2026-12-15, DESIGN.md "Tables in the CommonMark flavours"): as pandoc's writers, a pipe table where one can show the table, else an HTML table (raw_html; its text pandoc's but for line breaks); without raw_html a flattened pipe table (pandoc: `[TABLE]`). 35 shapes in five flavours against pandoc's outputs (11 of 175 pairs differ on purpose, pinned), all fixed points; 100,000 random tables, 318,192 writes, all fixed points (2,000 in the tests); linear |
 | wrapping | `to_markdown_with` and `--wrap auto\|none\|preserve`, `--columns`: pandoc's defaults (`auto`, 72) for the command; a fixed point (DESIGN.md "Wrapping"); every round-tripping test input, wrapped at 20 and 72, and 20,000 random documents of each kind read back the same. Wrapped: about 20% more time and 30% more memory than unwrapped |
-| writer's style | 2026-12-11 (DESIGN.md, "The writer's style"): a formatter's choices where the AST leaves one, in every flavour: plain YAML (quoted only where YAML needs it), identifiers the reader would make left out, a `:` escaped only before an emoji's alias, `---` rules, aligned pipe tables and grid tables drawn by the table model's own code (each leaves the other's as it is, tested both ways), `::: word` divs, pandoc's `: ` definitions, line blocks' indentation as spaces. Each rule linear (`linear_time_writer_style`: 17 inputs at two sizes, pfm and commonmark_x); the round trips, `check_writer.py` and the CommonMark family against pandoc at their numbers; the writer 0–5% slower (pfm and commonmark_x on text with wide tables, which aligned are larger: 19% more text written and read back; gfm within noise), linear. Reading metadata of many keys was quadratic (keys compared pairwise): fixed |
-| writer's spec | 2026-12-16 (DESIGN.md, "The writer's spec"): the text written, pinned byte for byte, in `tests/data/writer/` (`tests/writer_spec.rs`): 179 examples in 8 files at pfm 1.0 (pfm 69, escaping 36, style 21, cannot 25, reverse 14, tables 9, wrapping 5, faults none; 149 when first pinned, 170 since the sweep before the freeze, 173 since the last rare issues); since 2026-12-19 a no-break space is written `\ ` where it reads back and is not fragile (Kolen; DESIGN.md, "Backslashes kept from markdown"), each written in pfm and commonmark_x (gfm and commonmark shown where they write otherwise), each read back and written again; a row of the style table, an escaping rule, a rule run in reverse, a pfm addition each. What the writer cannot write is a closed list of 26 (2 withdrawn with pfm's new base, 1 with example lists), each with its example, checked both ways. 8 faults found and pinned, filed (#68 to #75), with #60 and four known before; fixed 2026-12-17, and #97 and #98, filed then, the same day (DESIGN.md, "The last faults"); four more found by the random round trip before the freeze, fixed ("Before the freeze"); 22 found by the sweep before the freeze, fixed ("The sweep before the freeze"). A change of style: `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`, and the diff |
+| writer's style | 2026-12-11 (DESIGN.md, "The writer's style"): a formatter's choices where the AST leaves one, in every flavour: plain YAML (quoted only where YAML needs it), identifiers the reader would make left out, escapes only where the text needs them, `---` rules, aligned pipe tables and grid tables drawn by the table model's own code (each leaves the other's as it is, tested both ways), `::: word` divs, pandoc's `: ` definitions, line blocks' indentation as spaces. Each rule linear (`linear_time_writer_style`: 17 inputs at two sizes, pfm and commonmark_x); the round trips, `check_writer.py` and the CommonMark family against pandoc at their numbers; the writer 0–5% slower (pfm and commonmark_x on text with wide tables, which aligned are larger: 19% more text written and read back; gfm within noise), linear. Reading metadata of many keys was quadratic (keys compared pairwise): fixed |
+| writer's spec | 2026-12-16 (DESIGN.md, "The writer's spec"): the text written, pinned byte for byte, in `tests/data/writer/` (`tests/writer_spec.rs`): 183 examples in 8 files at pfm 1.2 (pfm 82, escaping 37, style 21, cannot 15, reverse 14, tables 9, wrapping 5, faults none), each written in pfm and commonmark_x (gfm and commonmark shown where they write otherwise), each read back and written again; what the writer cannot write, checked both ways. A change of style: `PANDADOWN_UPDATE_WRITER=1 cargo test --test writer_spec`, and the diff |
 | provenance | pandoc's source code was read in pfm's first days (2026-10-01 to 10-17). The 27 sites written then were written again in a clean room (2026-11-22); the lists of names that came from pandoc's source are made again by scripts from public candidates asked of pandoc; pandoc's own tests are fetched when the tests run, never committed. The account and its limits: DESIGN.md, "Prior art", "The clean room of 2026-11" and "The lists and the test data, made clean"; `cleanroom/` |
 | licence | GPL-2.0-or-later (`LICENSE.md`); the BSD and MIT notices of what it takes from others in `THIRD-PARTY-NOTICES.md` |
 | CI | on every push to `main` and every pull request: the tests on Linux, macOS and Windows; on Linux also linear time, the Lua reader through pandoc, clippy and fmt, the minimum Rust (1.97), wasm32 and JavaScript. `scripts/ci-local` runs the Linux jobs locally |
@@ -76,22 +76,10 @@ markdown.)
   authors, siunitx's `\SIlist`, `\qtylist` and `\numrange`, a size
   declaration's empty groups (`\tiny{}`), `\(` or `\[` in a
   multi-citation's note.
-- What the writer cannot write: a closed list of 26, three of them
-  withdrawn (DESIGN.md, "What the writer cannot write"; 2, example
-  references and example lists, 2026-12-17: they read back now,
-  "Example lists round-trip"), each pinned with
-  what it reads back to; 17 (a heading with no text but attributes) and
-  18 (in a tight item, what pandoc's markdown needs a blank line for)
-  added 2026-12-17, both pfm's text that pandoc's markdown reads
-  otherwise; 19 to 22 the same day (commonmark_x's empty `Str` for a
-  note's reference in a note, a caption that begins with a line ending,
-  a grid table's head with no body, a subscript ending a subscript
-  before punctuation); 23 and 24 before the freeze (an author-in-text
-  citation right before a bracketed one, a paragraph empty or beginning
-  with a line ending); 25 with example lists (a note's examples between
-  two of one top-level block's, Claude's call, Kolen's to overrule);
-  26 in the sweep before the freeze (a citation's text that spells its
-  source otherwise, Claude's call, Kolen's to overrule).
+- What the writer cannot write: a closed list of 26, ten of them
+  withdrawn, each of the others pinned with what it reads back to
+  (DESIGN.md, "What the writer cannot write"; 25 and 26 are Claude's
+  calls, Kolen's to overrule).
 - Writer faults (`tests/data/writer/faults.md`): #68, #71 to
   #75, #89 and #95 fixed 2026-12-17 (DESIGN.md, "The writer's fixes"),
   #96 to #98 the same day ("The last faults"), four found before the

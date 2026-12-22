@@ -46,8 +46,8 @@ markdown reads the text only decides between two equally good ones.
   it.
 
 **Fixed:** a caption whose second line would end it; indented raw HTML
-after a definition, a caption or a line block; a note with attributes
-around it; `\[a\]` in text where a heading elsewhere is called `a`.
+after a definition, a caption or a line block; attributes on an inline
+note.
 
 **What the writer cannot write** is shorter: seven entries were what only
 pandoc's markdown read otherwise, or read back now (1, 4, 5, 9, 17, 18 and

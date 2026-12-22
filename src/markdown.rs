@@ -109,7 +109,8 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         indent_lines: false,
         force_generous: false,
         headings: heading_labels(doc),
-        doc_notes: count_notes(doc),
+        doc,
+        doc_notes: std::cell::OnceCell::new(),
         tildes: 0,
         carets: 0,
         dollars: 0,
@@ -335,7 +336,7 @@ fn ends_in_unclosed_html(b: &Block) -> bool {
 /// NEL: the paragraph is then written again without it.
 const BREAK: char = '\u{85}';
 
-struct Writer {
+struct Writer<'a> {
     ext: Extensions,
     wrap: Wrap,
     columns: usize,
@@ -412,8 +413,10 @@ struct Writer {
     /// the document's headings' texts, as reference labels (a `[...]` of
     /// one is a link, with implicit_header_references)
     headings: std::collections::HashSet<String>,
-    /// how many notes the document has (their labels are `1` up to it)
-    doc_notes: usize,
+    doc: &'a Pandoc,
+    /// how many notes the document has (their labels are `1` up to it),
+    /// counted when first asked for
+    doc_notes: std::cell::OnceCell<usize>,
     /// how many `~` and `^` the block's text has (one alone pairs with
     /// nothing)
     tildes: usize,
@@ -695,7 +698,7 @@ fn longest_run(s: &str, c: char) -> usize {
     best
 }
 
-impl Writer {
+impl Writer<'_> {
     // ---------------------------------------------------------- blocks
 
     /// May this construct have attributes: commonmark_x's `attributes`,
@@ -2472,6 +2475,10 @@ impl Writer {
     /// numbers aside)? Its notes (from number `notes` on)
     /// get stand-in definitions; their contents are not compared.
     fn reads_back(&self, text: &str, xs: &[Inline], notes: usize) -> bool {
+        // (words alone in a cell or a heading mean nothing else)
+        if matches!(self.place, Place::Cell | Place::Heading) && words_alone(xs) {
+            return true;
+        }
         // (a block's text, not a document: no title block or metadata at
         // its start, and an image alone is no figure; the blocks around
         // it decide those)
@@ -2539,18 +2546,24 @@ impl Writer {
                 (b']', Some(k)) => {
                     open = None;
                     let label = &text[k..i];
+                    // (an inline link's text)
+                    if text[i + 1..].starts_with('(') && !label.starts_with('^') {
+                        continue;
+                    }
                     if let Some(n) = label.strip_prefix('^') {
                         // (this block's own, from `notes` on, have their
                         // stand-ins)
                         if n.bytes().all(|b| b.is_ascii_digit())
                             && n.parse().is_ok_and(|n: usize| {
-                                n <= self.doc_notes && (n <= notes || n > self.notes.len())
+                                (n <= notes || n > self.notes.len())
+                                    && n <= *self.doc_notes.get_or_init(|| count_notes(self.doc))
                             })
                         {
                             read.push_str(&format!("\n\n[^{n}]: x"));
                         }
                     } else if label == "_"
-                        || self.ext.has(Extension::ImplicitHeaderReferences)
+                        || !self.headings.is_empty()
+                            && self.ext.has(Extension::ImplicitHeaderReferences)
                             && label.len() < 1000
                             && self.headings.contains(&crate::scan::normalize_label(label))
                     {
@@ -3830,6 +3843,19 @@ fn count_in_text(xs: &[Inline]) -> (usize, usize, usize) {
     let mut v = V(0, 0, 0);
     panir::Visit::visit_inlines(&mut v, xs);
     (v.0, v.1, v.2)
+}
+
+/// ASCII letters, digits and commas, a space between two words at most.
+fn words_alone(xs: &[Inline]) -> bool {
+    let mut word = false;
+    xs.iter().all(|x| match x {
+        Inline::Str(s) => {
+            word = true;
+            !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b',')
+        }
+        Inline::Space => std::mem::replace(&mut word, false),
+        _ => false,
+    }) && word
 }
 
 /// How many notes a document has.

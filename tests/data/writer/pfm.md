@@ -805,6 +805,61 @@ that would end it is escaped:
 3\. two
 ````````````````````````````````
 
+A tag first in a cell or a heading, where no HTML block starts:
+
+```````````````````````````````` example
+| <img src="a.png"> | b |
+|---|---|
+| <!-- c --> | <div>x |
+
+# <div>a
+. pfm commonmark_x
+| <img src="a.png"> | b      |
+|-------------------|--------|
+| <!-- c -->        | <div>x |
+
+# <div>a
+. commonmark
+| <img src="a.png"> | b |
+|---|---|
+| <!-- c --> | <div>x |
+
+# <div>a
+````````````````````````````````
+
+A cell of a grid table whose first block has attributes, not the cell's:
+
+```````````````````````````````` example flavours=pfm
++-------------+
+|             |
+| {#m .name}  |
+| Earth       |
++-------------+
+. pfm
++------------+
+|            |
+| {#m .name} |
+| Earth      |
++------------+
+````````````````````````````````
+
+A backslash in a code block's attributes is an entity, as an info
+string's escapes:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+```{.a k="x&#92;"}
+c
+```
+
+[x]{k="x&#92;"}
+. pfm commonmark_x
+```a {k="x&#92;"}
+c
+```
+
+[x]{k="x\"}
+````````````````````````````````
+
 Indented raw HTML after a definition would be the definition's: fenced:
 
 ```````````````````````````````` example flavours=pfm

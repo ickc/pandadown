@@ -1458,7 +1458,8 @@ impl Writer<'_> {
             if !info.is_empty() {
                 info.push(' ');
             }
-            info.push_str(&attr_text(&rest));
+            // (an info string's backslashes escape, as text's)
+            info.push_str(&attr_text(&rest).replace('\\', "&#92;"));
         }
         let mut body = text.to_owned();
         if !body.is_empty() {
@@ -1679,7 +1680,10 @@ impl Writer<'_> {
             .iter()
             .map(|r| {
                 r.iter()
-                    .map(|xs| self.block_inlines(xs).replace('|', "\\|"))
+                    .map(|xs| {
+                        self.place_next = Place::Cell;
+                        self.block_inlines(xs).replace('|', "\\|")
+                    })
                     .collect()
             })
             .collect();
@@ -2067,9 +2071,14 @@ impl Writer<'_> {
                     if !attr_is_empty(&a) {
                         lines.push(self.attrs(&a));
                     } else if crate::table_x::cell_attrs(&text).is_some() {
-                        // text that would read as attributes
-                        let i = text.len() - text.trim_start_matches(' ').len();
-                        text.insert(i, '\\');
+                        // text that would read as the cell's attributes;
+                        // attributes of its first block: after a blank line
+                        if matches!(cell.content.first(), Some(Block::Para(_) | Block::Plain(_))) {
+                            let i = text.len() - text.trim_start_matches(' ').len();
+                            text.insert(i, '\\');
+                        } else {
+                            text.insert(0, '\n');
+                        }
                     }
                 }
                 if !text.is_empty() {
@@ -2413,7 +2422,9 @@ impl Writer<'_> {
                 at_block_start = false;
                 continue;
             }
-            if let (true, Inline::RawInline(r)) = (line_start, x) {
+            // (no HTML block starts in a cell or a heading)
+            let here = matches!(self.place, Place::Paragraph | Place::Caption);
+            if let (true, Inline::RawInline(r)) = (line_start && here, x) {
                 let alone = next.is_none_or(begins_with_break);
                 if r.format == "html" && self.ext.has(Extension::RawHtml) {
                     // (a block starts by its first line alone: a tag that
@@ -2493,7 +2504,9 @@ impl Writer<'_> {
         };
         let mut read = match place {
             Place::Heading => format!("# {text}"),
-            Place::Cell => format!("| {text} |\n|---|"),
+            Place::Cell if self.ext.is_pfm() => format!("| {text} |\n|---|"),
+            // (a cell's `|` are escaped after)
+            Place::Cell => format!("| {} |\n|---|", text.replace('|', "\\|")),
             Place::Caption => format!("| a |\n|---|\n\n: {text}"),
             Place::Paragraph => text.to_owned(),
         };

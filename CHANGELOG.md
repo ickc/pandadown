@@ -46,7 +46,9 @@ markdown reads the text only decides between two equally good ones.
   it.
 
 **Fixed:** a caption whose second line would end it; indented raw HTML
-after a definition, a caption or a line block; attributes on an inline
+after a definition, a caption or a line block; a tag first in a pipe
+table's cell or a heading (the CommonMark flavours broke the table); a
+backslash in a code block's attributes; attributes on an inline
 note.
 
 **What the writer cannot write** is shorter: seven entries were what only
@@ -62,7 +64,7 @@ it as typed.
 lines given a backslash 984 → 31, raw HTML put in a fence 345 → 0; pandoc's
 markdown reads 940 as it read the source (908 with 1.1), 20 nearer to pfm
 and 14 otherwise. Random pfm documents, 1,000,000: 31 fail to read back
-(106 with 1.1); random CommonMark ones: 8 (24).
+(106 with 1.1); random CommonMark ones: 5 (24).
 
 ## pfm 1.1 (2026-12-19)
 

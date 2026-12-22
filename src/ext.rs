@@ -21,6 +21,7 @@ use std::fmt;
 /// turns it on in both, so that a table keeps the syntax it was typed in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
+#[non_exhaustive]
 pub enum Extension {
     Abbreviations,
     Alerts,
@@ -541,6 +542,7 @@ impl fmt::Debug for Extensions {
 
 /// Why a format string was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormatError {
     UnknownFormat(String),
     UnknownExtension(String),

@@ -16,6 +16,7 @@ use std::ops::Range;
 /// a *marker* (characters that are syntax, not content, inside the
 /// element they belong to). [`SpanKind::is_marker`] tells them apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum SpanKind {
     // ---- block elements
     /// An ATX or setext heading, with its level.

@@ -7,6 +7,7 @@ use super::{Kind, Outline, State};
 
 /// What a [`Span`] is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum SpanKind {
     // ---- a line, from its indentation to its last character that is not
     // a space or a tab

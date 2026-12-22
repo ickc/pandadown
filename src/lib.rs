@@ -66,7 +66,6 @@
 mod ascii_map;
 mod attrs;
 mod block;
-mod block_tags_table;
 mod builder;
 mod cite;
 mod convert;
@@ -950,8 +949,6 @@ mod tests {
             entities::ENTITIES.iter().map(|x| x.0.as_bytes()),
         );
         sorted("SCHEMES", schemes::SCHEMES.iter());
-        sorted("BLOCK_TAGS", block_tags_table::BLOCK_TAGS.iter());
-        sorted("EITHER_TAGS", block_tags_table::EITHER_TAGS.iter());
         use tex_commands::*;
         for (name, t) in [
             ("ZERO_ARGS", ZERO_ARGS),

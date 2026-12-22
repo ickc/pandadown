@@ -193,7 +193,7 @@ pixi run gen-expected                                     # regenerate tests/exp
 pixi run gen-expected --fill                              # pandoc's HTML into pfm's specs; dialect check
 pixi run fetch-pandoc-tests                               # pandoc's own tests, into target/ (GPL: never committed)
 pixi run python scripts/gen_tex_commands.py               # src/tex_commands.rs (raw_tex): public candidates asked of pandoc
-pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs, gen_block_tags.py
+pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs
 pixi run test-lua                                         # pandoc/pandadown.lua through pandoc (cargo build --release first)
 pixi run python scripts/difftest.py -n 4000 --real DIR    # differential test against pandoc
 pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against pandoc's markdown

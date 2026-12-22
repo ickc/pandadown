@@ -120,6 +120,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         single_quotes: 0,
         link_depth: 0,
         list_after_text: false,
+        raw_apart: false,
         tilde_defs: false,
         by_table: false,
         examples: if ext.has(Extension::ExampleLists) {
@@ -437,8 +438,13 @@ struct Writer {
     /// pfm: the list being written follows a `Plain` with no blank line
     /// (see `blocks`)
     list_after_text: bool,
+    /// the block before goes on with indented lines (a definition, a
+    /// caption, or a line block right before): indented raw HTML after it
+    /// would be its own
+    raw_apart: bool,
     /// pfm: the definition list being written is right before a table,
-    /// so its definitions are marked `~` (a `:` one could be its caption)
+    /// where a last definition `:` after a blank line would be the table's
+    /// caption: marked `~`
     tilde_defs: bool,
     /// pfm: the paragraph being written is right before or after a table,
     /// where a `:` first in it would make it the table's caption
@@ -463,6 +469,8 @@ enum Place {
     Heading,
     /// a pipe table's cell
     Cell,
+    /// a table's caption, after its `: `
+    Caption,
 }
 
 /// Notes' texts as written, each with its blocks' address.
@@ -717,13 +725,15 @@ impl Writer {
         match r.format.as_str() {
             "tex" | "latex" => self.ext.has(Extension::RawTex) && reads_back(),
             "html" => {
+                let attribute = self.ext.has(Extension::RawAttribute);
                 let closes = || {
                     let t = r.text.trim();
                     t.get(..5).is_some_and(|t| t.eq_ignore_ascii_case("</div"))
                 };
                 self.ext.has(Extension::RawHtml)
+                    && !(self.raw_apart && r.text.starts_with(' ') && attribute)
                     && !(self.in_native_div && closes())
-                    && (!self.ext.has(Extension::RawAttribute) || reads_back())
+                    && (!attribute || reads_back())
             }
             _ => false,
         }
@@ -870,9 +880,7 @@ impl Writer {
             // but in a tight item, where the blank lines in the tags would
             // make the list loose, a div with attributes is fenced, right
             // after the text (or a block quote, a list or a definition
-            // list, whose paragraph the fence interrupts) (as pfm reads it, after commonmark_x;
-            // pandoc's markdown reads text: "What the writer cannot
-            // write", 18)
+            // list, whose paragraph the fence interrupts)
             let fenced_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::FencedDivs)
                 && tight
@@ -888,7 +896,7 @@ impl Writer {
             // pfm: an empty div with no attributes, last in a tight item,
             // as its opening tag alone, which the item's end closes (its
             // closing tag would need a blank line before it, which would
-            // make the item loose; pandoc's markdown reads it so too)
+            // make the item loose)
             let open_div = self.ext.is_pfm()
                 && self.ext.has(Extension::NativeDivs)
                 && tight
@@ -901,8 +909,6 @@ impl Writer {
                 && matches!(prev, Some(Block::Plain(_)))
                 && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
             let saved_after_text = std::mem::replace(&mut self.list_after_text, list_after_text);
-            // (pfm: a definition list right before a table: pandoc's
-            // markdown reads a `:` definition there as the table's caption)
             self.tilde_defs = self.ext.is_pfm()
                 && self.ext.has(Extension::TableCaptions)
                 && matches!(b, Block::DefinitionList(_))
@@ -912,6 +918,12 @@ impl Writer {
                 && matches!(b, Block::Para(_) | Block::Plain(_))
                 && (matches!(prev, Some(Block::Table(_)))
                     || matches!(at(i + 1), Some(Block::Table(_))));
+            self.raw_apart = match prev {
+                Some(Block::DefinitionList(_)) => true,
+                Some(Block::Table(t)) => !t.caption.content.is_empty() || !attr_is_empty(&t.attr),
+                Some(Block::LineBlock(_)) => tight,
+                _ => false,
+            };
             let text = match b {
                 _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
@@ -919,6 +931,7 @@ impl Writer {
                 _ => self.block(b, bullet_alt),
             };
             self.by_table = false;
+            self.raw_apart = false;
             self.list_after_text = saved_after_text;
             self.list_pad = saved;
             let this_div_html = div_after_plain;
@@ -964,7 +977,7 @@ impl Writer {
                         || (matches!(b, Block::BlockQuote(_))
                             && self.ext.has(Extension::BlankBeforeBlockquote)));
                 // (pfm: in a list, a `Plain` then a list, with no blank
-                // line, as pandoc's markdown reads it)
+                // line)
                 let plain_list = self.ext.is_pfm()
                     && self.item_depth > 0
                     && matches!(prev, Some(Block::Plain(_)))
@@ -1212,15 +1225,12 @@ impl Writer {
                     // (a figure is an image alone in a `Para`)
                     let tight = defs.iter().all(|d| !d.iter().any(loose_block));
                     out.push_str(&self.block_inlines(term));
-                    let marker = if std::mem::take(&mut self.tilde_defs) && i + 1 == items.len() {
-                        "~ "
-                    } else {
-                        ": "
-                    };
+                    let last = std::mem::take(&mut self.tilde_defs) && i + 1 == items.len();
+                    let marker = if last && !tight { "~ " } else { ": " };
                     for (k, d) in defs.iter().enumerate() {
                         // (pfm: a definition that ends in a `Plain` has
-                        // the next right after it: pandoc's markdown
-                        // decides each by what follows it)
+                        // the next right after it: what follows
+                        // it decides)
                         let close = k > 0
                             && self.ext.is_pfm()
                             && matches!(defs[k - 1].last(), Some(Block::Plain(_)));
@@ -1493,9 +1503,9 @@ impl Writer {
             return self.native_div(d);
         }
         let mut body = self.blocks(&d.content, false);
-        // a rule right before the closing fence: `___`, as `---` with a
-        // line after it could open a metadata block (pandoc's markdown
-        // tries one, and fails on what follows: "The writer's style")
+        // a rule right before the closing fence: `___`, which is as good,
+        // and pandoc's markdown takes a `---` with a line right after it
+        // for a metadata block's start and stops at what follows
         if matches!(d.content.last(), Some(Block::HorizontalRule))
             && self.ext.has(Extension::YamlMetadataBlock)
             && body.ends_with("---")
@@ -1826,15 +1836,16 @@ impl Writer {
         // a caption's text that begins with a line ending is trimmed, as a
         // heading's: `: ` and a line ending would end the caption
         // (DESIGN.md, "What the writer cannot write", 20)
-        let lead = |w: &mut Self, xs: &[Inline]| match xs {
-            [Inline::SoftBreak, rest @ ..] => {
-                let t = w.block_inlines(rest);
-                w.final_break(rest, t)
+        let lead = |w: &mut Self, xs: &[Inline]| {
+            let xs = match xs {
+                [Inline::SoftBreak, rest @ ..] => rest,
+                _ => xs,
+            };
+            if w.ext.has(Extension::PipeTables) {
+                w.place_next = Place::Caption;
             }
-            _ => {
-                let t = w.block_inlines(xs);
-                w.final_break(xs, t)
-            }
+            let t = w.block_inlines(xs);
+            w.final_break(xs, t)
         };
         let (text, rest) = match t.caption.content.as_slice() {
             [] => (String::new(), String::new()),
@@ -2395,7 +2406,7 @@ impl Writer {
             if let (true, true, Inline::RawInline(r)) = (at_block_start, self.tex_start_code, x)
                 && matches!(r.format.as_str(), "tex" | "latex")
             {
-                out.push_str(&code_span(&r.text));
+                out.push_str(&self.raw_span(&r.text));
                 out.push_str(&format!("{{={}}}", r.format));
                 line_start = false;
                 at_block_start = false;
@@ -2422,7 +2433,7 @@ impl Writer {
                         // be a fence here)
                         let fence = longest_run(&r.text, '`') >= 2;
                         if self.ext.has(Extension::RawAttribute) && !indent && !fence {
-                            out.push_str(&code_span(&r.text));
+                            out.push_str(&self.raw_span(&r.text));
                             out.push_str("{=html}");
                             line_start = false;
                             at_block_start = false;
@@ -2449,6 +2460,14 @@ impl Writer {
         out
     }
 
+    /// A raw inline's code span (pfm keeps its spaces, as commonmark_x).
+    fn raw_span(&self, text: &str) -> String {
+        match self.ext.is_pfm() {
+            true => raw_code_span(text),
+            false => code_span(text),
+        }
+    }
+
     /// Does `text` read back as `xs` (notes' contents and citations' note
     /// numbers aside)? Its notes (from number `notes` on)
     /// get stand-in definitions; their contents are not compared.
@@ -2465,6 +2484,7 @@ impl Writer {
         let mut read = match self.place {
             Place::Heading => format!("# {text}"),
             Place::Cell => format!("| {text} |\n|---|"),
+            Place::Caption => format!("| a |\n|---|\n\n: {text}"),
             Place::Paragraph => text.to_owned(),
         };
         for k in notes + 1..=self.notes.len() {
@@ -2485,6 +2505,13 @@ impl Writer {
                         _ => return false,
                     },
                     Err(_) => return false,
+                }
+            }
+            (Some(Block::Table(mut t)), Place::Caption) if blocks.is_empty() => {
+                match t.caption.content.pop() {
+                    Some(Block::Plain(ys) | Block::Para(ys)) if attr_is_empty(&t.attr) => ys,
+                    None => Vec::new(),
+                    _ => return false,
                 }
             }
             (None, Place::Paragraph) => Vec::new(),
@@ -2780,10 +2807,10 @@ impl Writer {
                     // (pfm keeps a raw code span's spaces, as commonmark_x)
                     match self.ext.is_pfm() {
                         true => {
-                            let span = raw_code_span(&r.text);
+                            let span = self.raw_span(&r.text);
                             out.push_str(&self.raw_lines(&span, out.ends_with('\n')));
                         }
-                        false => out.push_str(&code_span(&r.text)),
+                        false => out.push_str(&self.raw_span(&r.text)),
                     }
                     out.push_str(&format!("{{={}}}", r.format));
                 }
@@ -2834,7 +2861,11 @@ impl Writer {
                 out.push_str("^[");
                 // (the notes in it are in a note: inline too)
                 self.note_depth += 1;
+                // (what a note holds is not compared when the block's text
+                // is read back: nothing is left to that)
+                let lean = std::mem::take(&mut self.lean);
                 out.push_str(&self.inline_seq(xs));
+                self.lean = lean;
                 self.note_depth -= 1;
                 out.push(']');
             }
@@ -3031,8 +3062,18 @@ impl Writer {
                 || !matches!(x, Inline::Space | Inline::SoftBreak | Inline::LineBreak))
             && self.ext.has(Extension::Attributes)
         {
+            let from = out.len();
             self.inline(&s.content[0], prev, None, out);
-            out.push_str(&self.attrs(&without_wrapper(&s.attr)));
+            // (`^[a]{.b}` is no note, but a span after a `^`: a span
+            // around the note)
+            let around = out[from..].starts_with("^[") && self.ext.has(Extension::BracketedSpans);
+            if around {
+                out.insert(from, '[');
+                out.push(']');
+                out.push_str(&self.attrs(&s.attr));
+            } else {
+                out.push_str(&self.attrs(&without_wrapper(&s.attr)));
+            }
             return;
         }
         // (pfm: a span without attributes as a native span; `[x]{}` is
@@ -3067,11 +3108,6 @@ impl Writer {
         {
             out.push('[');
             out.push_str(&self.bracketed(&s.content));
-            // pandoc drops a line ending just before `]`, not one before
-            // a space (DESIGN.md, "Upstream issues")
-            if matches!(s.content.last(), Some(Inline::SoftBreak)) {
-                out.push(' ');
-            }
             out.push(']');
             out.push_str(&if attr_is_empty(&s.attr) {
                 "{}".to_owned()
@@ -3179,10 +3215,8 @@ impl Writer {
                 continue;
             }
             // with smart, its characters as the ASCII that reads back as them
-            // (not in a table, whose borders are of `-`, `=` and `+`)
             if self.ext.has(Extension::Smart)
                 && !self.generous
-                && self.in_table == 0
                 && SMART_CHARS.contains(&c)
                 && let Some(a) = self.smart_ascii(c, out, next)
             {
@@ -3293,8 +3327,8 @@ impl Writer {
         };
         // (a new line in the text of an inline is a line's start; the start
         // of an inline's text is not, nor is a heading's or a cell's)
-        let at_line =
-            self.place == Place::Paragraph && (tail.contains('\n') || self.inline_depth <= 1);
+        let at_line = matches!(self.place, Place::Paragraph | Place::Caption)
+            && (tail.contains('\n') || self.inline_depth <= 1);
         let line = line.filter(|_| at_line).map(str::trim_start);
         let line_start = line.is_some_and(str::is_empty);
         let block_start = line_start && self.at_block_start;
@@ -3327,7 +3361,10 @@ impl Writer {
         if self.lean {
             match c {
                 '`' | '*' | '_' | '^' | '$' | '<' | ']' | '!' => return false,
-                '|' if self.in_table == 0 => return false,
+                // (in an item a line block or a table may be right before)
+                '|' if self.in_table == 0 => {
+                    return block_start && self.item_depth > 0 && self.ext.is_pfm();
+                }
                 '{' if !block_start && !rest.contains(&'}') => return false,
                 // (a task's box: its item is not read here)
                 '[' => {
@@ -3343,8 +3380,7 @@ impl Writer {
         }
         match c {
             // (pfm, or all_symbols_escapable: before a space or a line
-            // ending too, which pandoc's markdown reads as a no-break
-            // space or a line break; pfm's text suits pandoc's markdown)
+            // ending too, a no-break space or a line break)
             '\\' => !next.is_some_and(|n| {
                 n.is_whitespace() && !(self.ext.is_pfm() || has(Extension::AllSymbolsEscapable))
                     || n.is_alphanumeric() && !has(Extension::RawTex)

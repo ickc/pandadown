@@ -3059,7 +3059,7 @@ Speed (callgrind, 1.2 MB of the manual repeated, to HTML): gfm 294.5M
 instructions before, 293.4M after; pfm 418.7M, 421.7M. A `Str`'s text
 was scanned twice, for ↩ and ↔ and then to escape it; one pass now.
 
-## Upstream issues (found, not reported yet)
+## Upstream issues (found; reported where it says so)
 
 Bugs found in pandoc or its libraries while matching them, with a
 reproduction each, to report (Kolen decides when).
@@ -3324,6 +3324,7 @@ reproduction each, to report (Kolen decides when).
    document's blocks; a footnote's are kept elsewhere.
 
 17. **commonmark-extensions' math: `$%` again and again is quadratic**
+   Reported 2026-12-22: jgm/commonmark-hs#196.
    (0.2.8, pandoc 3.14; found 2026-11-12 by `examples/superlinear`).
 
    ```
@@ -3351,7 +3352,7 @@ reproduction each, to report (Kolen decides when).
 
 19. **pandoc: n references to one footnote or definition copy it n
    times** (pandoc 3.14, every reader that has them; found 2026-11-13;
-   deviation 16).
+   deviation 16). Reported 2026-12-22: jgm/pandoc#12279.
 
    ```
    $ python3 -c "n=1333; print('\n---\n[^a]'*n + '::: a'*n)" | pandoc -f commonmark_x -t json | wc -c
@@ -4264,7 +4265,7 @@ writer should keep blank lines where the text has them (pandoc's AST has
 no place for them; now one before each top-level project); whether the
 query's keywords (for highlighting a query as one types it) are wanted.
 
-**Kolen's answers (2026-11-27, in the session; ickc/panda-editor#47).**
+**Kolen's answers (2026-11-27).**
 A project as a `Div` of class `project` around its heading, rather than a
 bare heading: "That's fine." The writer's one rule for blank lines (one
 before each top-level project, none elsewhere), rather than keeping the

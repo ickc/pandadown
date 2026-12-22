@@ -234,8 +234,9 @@ patches) cannot be accepted yet: a contributor agreement still has to be
 written, and until it exists no code from others can come in. This will
 be said here when it changes.
 
-[OWNER TO FILL IN: how the issue tracker is to be used, for example
-whether bug reports and questions are welcome there.]
+Bug reports and questions are welcome in the issue tracker. For a fault in
+what pandadown reads or writes, the smallest text that shows it, the format
+(`-f`, `-t`) and what pandoc gives for it help most.
 
 ## Security
 

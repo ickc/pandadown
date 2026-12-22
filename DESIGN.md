@@ -11,9 +11,11 @@ HTML. In order of priority: **safety** (no `unsafe`), **correctness**
 (pandoc's AST), **performance** (linear time and modest memory first, raw
 speed after), **understanding**.
 
-Issue and pull request numbers (`#14`) and commit hashes here and in
-`cleanroom/` refer to the project's development history, which is kept
-privately. "The private corpus" is about 1,100 real documents of Kolen's,
+Issue and pull request numbers (`#14`), "no. 14" in a commit's message,
+and commit hashes here and in `cleanroom/` refer to the project's
+development repository, which is kept privately; so are its history before
+2026-11-22 and `cleanroom/SITES.md`. This repository's history begins at
+the end of the clean room. "The private corpus" is about 1,100 real documents of Kolen's,
 in pandoc's markdown, never committed and read in place by the scripts;
 only counts from it are recorded ("A real-documents corpus" below).
 

@@ -154,6 +154,7 @@ pub struct Table {
 
 /// Why a table cannot be a pipe table ([`Table::pipe_misfit`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Misfit {
     /// A cell spans rows or columns.
     Merged { row: usize, col: usize },
@@ -178,6 +179,7 @@ pub enum Misfit {
 
 /// Why an operation could not be done; the table is as it was.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TableError {
     /// A row or column past the table's.
     OutOfRange,

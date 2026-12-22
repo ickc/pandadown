@@ -61,7 +61,7 @@ own; the block tree is internal and never leaves the crate.
 | `table.rs` | 1300 | the table model (`pandadown::table`): tables read as cells with their source text, written back as grid or pipe tables; operations |
 | `widths.rs` | 70 | characters' display widths (doclayout's) |
 | `taskpaper/` | 4600 | TaskPaper (`pandadown::taskpaper`, below): `mod.rs` the model, `spans.rs`, `pandoc.rs` the reader and writer, `query.rs` TaskPaper 3's queries, `date.rs` dates without a clock, `edit.rs` the edits |
-| generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `html_attrs_table.rs`, `block_tags_table.rs` (see "Generated tables") |
+| generated tables | 9600 | `entities.rs`, `emoji_table.rs`, `ascii_map.rs`, `unicode.rs`, `widths_table.rs`, `schemes.rs`, `tex_commands.rs`, `media_table.rs`, `html_attrs_table.rs` (see "Generated tables") |
 
 Who uses whom (generated tables left out):
 
@@ -423,7 +423,6 @@ binary-searched, and a unit test checks that each is sorted):
 | `schemes.rs` | the URI schemes rebase_relative_paths leaves alone (commonmark-extensions) | — |
 | `tex_commands.rs` | pandoc's LaTeX reader, asked about each command and environment of public LaTeX, KaTeX and MathJax documentation | `scripts/gen_tex_commands.py` |
 | `html_attrs_table.rs` | pandoc's HTML writer, asked about each attribute of public indexes (HTML, ARIA, RDFa, SVG, MathML) | `scripts/gen_html_attrs.py` |
-| `block_tags_table.rs` | pandoc's markdown, asked about each element of public vocabularies (HTML, SVG, MathML, DocBook, EPUB, XML) | `scripts/gen_block_tags.py` |
 | `media_table.rs` | pandoc's HTML writer, asked for each extension of `/etc/mime.types` (video, audio or embedded) | `scripts/gen_media.py` |
 
 Their licences are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

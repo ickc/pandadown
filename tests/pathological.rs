@@ -344,6 +344,33 @@ fn linear_time_writer_style() {
             "ordered lists side by side",
             Box::new(|n| "1. a\n\n1) b\n\n".repeat(n / 12)),
         ),
+        // text read back with the definitions the document has
+        (
+            "a heading's text in brackets, escaped",
+            Box::new(|n| "# a\n\n".to_owned() + &"\\[a\\] ".repeat(n / 6)),
+        ),
+        (
+            "notes' labels as text",
+            Box::new(|n| "x[^n]\n\n[^n]: y\n\n".to_owned() + &"\\[^1\\] ".repeat(n / 7)),
+        ),
+        // an inline note's text read back on its own
+        (
+            "inline notes side by side",
+            Box::new(|n| "a^[b\\* ^[c]] ".repeat(n / 13)),
+        ),
+        (
+            "inline notes in inline notes",
+            Box::new(|n| "a^[b* ".repeat(n / 40) + &"]".repeat(n / 40)),
+        ),
+        // lean, then escaped as needed, then generously
+        (
+            "delimiters that pair with nothing",
+            Box::new(|n| "\\*a \\[b \\`c \\$d ".repeat(n / 16)),
+        ),
+        (
+            "tables of one word",
+            Box::new(|n| "| a |\n|---|\n| 1. |\n\n: b\n3\\. c\n\n".repeat(n / 33)),
+        ),
         // rules
         ("rules", Box::new(|n| "---\n\n".repeat(n / 5))),
         (

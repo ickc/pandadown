@@ -123,7 +123,7 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
     YAML's aliases copy is bounded);
   - about 30× faster than pandoc (50 MB/s), with about a tenth of its
     memory (`markdown_to_html`, `markdown_to_json`).
-- **pfm 1.1** ([SPEC.md](SPEC.md); DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
+- **pfm 1.2** ([SPEC.md](SPEC.md); DESIGN.md, "Which reading wins: pfm on commonmark_x's base"):
   commonmark_x as pandoc reads it (its dialect, its AST, its `attributes`,
   alerts and emoji), plus pandoc's markdown's extensions that commonmark_x
   lacks, each specified as a commonmark extension, with markdown's
@@ -193,12 +193,12 @@ pixi run gen-expected                                     # regenerate tests/exp
 pixi run gen-expected --fill                              # pandoc's HTML into pfm's specs; dialect check
 pixi run fetch-pandoc-tests                               # pandoc's own tests, into target/ (GPL: never committed)
 pixi run python scripts/gen_tex_commands.py               # src/tex_commands.rs (raw_tex): public candidates asked of pandoc
-pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs, gen_block_tags.py
+pixi run python scripts/gen_html_attrs.py                 # likewise src/html_attrs_table.rs
 pixi run test-lua                                         # pandoc/pandadown.lua through pandoc (cargo build --release first)
 pixi run python scripts/difftest.py -n 4000 --real DIR    # differential test against pandoc
 pixi run python scripts/difftest.py -n 0 --formats pfm --real DIR  # pfm against pandoc's markdown
 pixi run python scripts/difftest.py --formats pfm --against commonmark_x  # pfm against pandoc's commonmark_x
-pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back by pfm and pandoc
+pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read back
 pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
 pixi run python scripts/check_sourcepos.py -n 20000       # the source map's lines against pandoc's sourcepos
 pixi run python scripts/check_spans.py -n 20000           # the source spans against pandoc's sourcepos

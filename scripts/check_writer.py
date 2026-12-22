@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The pfm writer, checked against pandoc: each input is read by pfm,
-written as pfm, and the text read again by pfm, which must give the AST
-it first read. pandoc's markdown (`-f markdown-latex_macros`, with
-commonmark_x's alerts and emoji where pfm has them on) can't read pfm's
-own grid_tables_x and table_captions_x, so the input is also written with
-them off, and pandoc must read that text as pfm does (with them off), up
-to commonmark_x's AST conventions (scripts/conventions.py; DESIGN.md,
-"The AST conventions"); with table_width_attributes (pfm's default),
-apart from tables' widths, row header columns, bodies' head rows and
-those attributes, which pandoc doesn't read.
+"""The pfm writer, checked: each input is read by pfm, written as pfm, and
+the text read again by pfm, which must give the AST it first read.
+
+And, for advice only, by pandoc: formatting should not change how pandoc's
+markdown (`-f markdown-latex_macros`, with commonmark_x's alerts and emoji
+where pfm has them on) reads a document, where that costs the text
+nothing. The input and the written text are both read by it, and counted
+where the two differ (tables' widths aside, which are their dashes'):
+"nearer", where the written text is then read as pfm reads it (a list
+after a paragraph, given its blank line), or "otherwise".
 
     pixi run python scripts/check_writer.py [--real DIR...] [--show N]
         [--wrap auto|none|preserve] [--columns N]
@@ -76,23 +76,6 @@ def without_widths(x):
     return {k: without_widths(v) for k, v in x.items()}
 
 
-def default_widths_as(p, d):
-    """`p` with each table's widths default where the same table of `d`
-    has default widths only: pfm's pipe tables (as commonmark_x's), where
-    pandoc's markdown gives a long row's table relative widths (an AST
-    convention)."""
-    if isinstance(p, list) and isinstance(d, list) and len(p) == len(d):
-        return [default_widths_as(a, b) for a, b in zip(p, d)]
-    if not (isinstance(p, dict) and isinstance(d, dict)):
-        return p
-    if p.get("t") == "Table" and d.get("t") == "Table":
-        if all(s[1].get("t") == "ColWidthDefault" for s in d["c"][2]):
-            c = list(p["c"])
-            c[2] = [[s[0], {"t": "ColWidthDefault"}] for s in c[2]]
-            p = {**p, "c": c}
-    return {k: default_widths_as(v, d.get(k)) if k in d else v for k, v in p.items()}
-
-
 def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
     """(name, input, format) -> None, or (name, input, written, what)."""
     name, text, fmt = item
@@ -102,27 +85,29 @@ def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
         return (name, text, written or "", "pandadown failed")
     again = run([str(PANDADOWN), "-f", fmt, "-t", fmt, *LAYOUT], written)
     d2 = blocks(run([str(PANDADOWN), "-f", fmt, "-t", "json", *LAYOUT[2:]], written))
-    exts = re.sub(r"[+-](grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax)", "", fmt[len("pfm"):])
-    off = "pfm" + exts + "-grid_tables_x-table_captions_x-smart_x"
-    written_off = run([str(PANDADOWN), "-f", fmt, "-t", off, *LAYOUT], text) or ""
-    d_off = blocks(run([str(PANDADOWN), "-f", off, "-t", "json", *LAYOUT[2:]], written_off))
-    widths = "-table_width_attributes" not in exts
-    pandoc_fmt = "markdown-latex_macros" + re.sub(r"[+-](table_width_attributes|attributes|alerts|emoji)", "", exts)
+    exts = re.sub(
+        r"[+-](grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax|table_width_attributes|attributes|alerts|emoji)",
+        "",
+        fmt[len("pfm"):],
+    )
+    pandoc_fmt = "markdown-latex_macros" + exts
     # (commonmark_x's alerts and emoji, which pandoc's markdown has too)
     for e in ("alerts", "emoji"):
-        if f"-{e}" not in exts:
+        if f"-{e}" not in fmt:
             pandoc_fmt += f"+{e}"
-    p = blocks(run(["pandoc", "-f", pandoc_fmt, "-t", "json", *LAYOUT[2:]], written_off))
+    before, after = (
+        blocks(run(["pandoc", "-f", pandoc_fmt, "-t", "json", *LAYOUT[2:]], t)) for t in (text, written)
+    )
     if "preserve" not in LAYOUT:
-        d1, d2, d_off, p = spaced(d1), spaced(d2), spaced(d_off), spaced(p)
+        d1, d2, before, after = (spaced(d) for d in (d1, d2, before, after))
     what = []
     if again != written:
         what.append("again")
     if d2 != d1:
         what.append("pfm")
-    p = default_widths_as(p, d_off)
-    if p is None or normalise(without_widths(p) if widths else p) != normalise(without_widths(d_off) if widths else d_off):
-        what.append("pandoc")
+    before, after, own = (normalise(without_widths(d)) for d in (before, after, d1))
+    if before != after:
+        what.append("pandoc, nearer" if after == own else "pandoc, otherwise")
     return (name, text, written, "+".join(what)) if what else None
 
 
@@ -157,7 +142,9 @@ def main() -> None:
         (OUT / f"{i}.in.md").write_text(text)
         (OUT / f"{i}.out.md").write_text(written)
         (OUT / f"{i}.name").write_text(f"{name} ({what})\n")
-    print(f"{len(items) - len(bad)} of {len(items)} read back the same by pfm and pandoc")
+    faults = [b for b in bad if not b[3].startswith("pandoc")]
+    print(f"{len(items) - len(faults)} of {len(items)} read back the same by pfm, and written again the same")
+    print(f"{len(items) - len(bad)} of {len(items)} read by pandoc's markdown as the input was")
     for what, n in sorted(counts.items()):
         print(f"  {n} differ for {what}")
     if not args.real:

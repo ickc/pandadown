@@ -14,15 +14,12 @@ uses:
 
 ```````````````````````````````` example json flavours=pfm,commonmark_x,gfm
 [{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"SoftBreak"},{"t":"RawInline","c":["html","<div>"]},{"t":"Str","c":"b"}]}]
-. pfm
+. pfm gfm
 a
-    `<div>`{=html}b
+    <div>b
 . commonmark_x
 a
 `<div>`{=html}b
-. gfm
-a
-    <div>b
 ````````````````````````````````
 
 ```````````````````````````````` example json flavours=pfm,commonmark_x,gfm

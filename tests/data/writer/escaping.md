@@ -1,24 +1,33 @@
 ## The writer's escaping
 
-What the markdown writer escapes (DESIGN.md, "The markdown writer"):
-a character gets a backslash by its context, only where it would mean
-something. Each example is read by each flavour shown and written by the
-same flavour, `--wrap=preserve`; the format is `tests/writer_spec.rs`'s.
+What the markdown writer escapes (DESIGN.md, "The markdown writer").
+Text is first written with the escapes that it needs by itself (a block's
+marker at a line's start, a quote under smart, an emoji's alias) and
+read back: a `*`, a `[` or a backtick that pairs with nothing is as
+typed. Where it does not read back, each character that could mean
+something where it stands gets a backslash. Each example is read by each
+flavour shown and written by the same flavour, `--wrap=preserve`; the
+format is `tests/writer_spec.rs`'s.
 
 ### Backticks
 
-A backtick in text is always escaped.
+A backtick is escaped where another of its length would close it:
+
+```````````````````````````````` example
+a \` b \`\` c and \` d
+. pfm commonmark_x
+a \` b \`\` c and \` d
+````````````````````````````````
 
 ```````````````````````````````` example
 a \` b \`\` c
 . pfm commonmark_x
-a \` b \`\` c
+a ` b `` c
 ````````````````````````````````
 
 ### Brackets
 
-`[` is left as it is where its `]` is in the same text with plain text
-between, and nothing after the `]` continues a link:
+`[` is as typed where nothing reads it as a link, a citation or a note:
 
 ```````````````````````````````` example
 a [ab] b and [a]c
@@ -26,16 +35,13 @@ a [ab] b and [a]c
 a [ab] b and [a]c
 ````````````````````````````````
 
-Else it is escaped: the `]` in another word, a link's continuation
-after it (`(`, `[`, `:`, `{`), or what the brackets hold could mean
-something (`x` or a space as a task box, `@` a citation, `^` a note):
+That is so with what looks like a task's box, a note or a definition,
+where it is none:
 
 ```````````````````````````````` example
 [a b] [x] [ ] [@k] [^n] [ab]: c
-. pfm
-\[a b] \[x] \[ ] [@k] \[^n] \[ab]: c
-. commonmark_x
-\[a b] \[x] \[ ] \[@k] \[^n] \[ab]: c
+. pfm commonmark_x
+[a b] [x] [ ] [@k] [^n] [ab]: c
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -54,18 +60,19 @@ a] and [b\]c](/u)
 
 ### Emphasis delimiters
 
-`*` and `_` are escaped unless between spaces; `_` inside a word neither:
+`*` and `_` are escaped where they would pair:
 
 ```````````````````````````````` example
 2 * 3 and _ y _ and a\*b and \_a_b and snake_case_word
 . pfm commonmark_x
-2 * 3 and _ y _ and a\*b and \_a_b and snake_case_word
+2 * 3 and _ y _ and a*b and _a_b and snake_case_word
 ````````````````````````````````
 
 ### At a line's start
 
-`#`, `-`, `+`, `>`, `|`, `:` (before a space or `:`) and `=` are escaped
-at a line's start, where they could begin a block:
+`#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are
+escaped at a line's start, where they would begin a block or make a
+heading:
 
 ```````````````````````````````` example
 a
@@ -78,16 +85,6 @@ a
 \:: h
 \= i
 . pfm commonmark_x
-a
-\# b
-\- c
-\+ d
-\> e
-\| f
-\: g
-\:: h
-\= i
-. commonmark
 a
 \# b
 \- c
@@ -99,8 +96,7 @@ a
 \= i
 ````````````````````````````````
 
-`*` at a line's start is escaped where a list may interrupt a paragraph
-(not in pfm, where a list needs a blank line before it):
+So is `*`, as a list's marker:
 
 ```````````````````````````````` example
 a
@@ -110,13 +106,12 @@ a
 \* b
 ````````````````````````````````
 
-A `#` elsewhere is escaped where it could close a heading (after a
-space, before a space, `#` or the end):
+A `#` elsewhere is escaped only where it would close a heading:
 
 ```````````````````````````````` example
 a \# b and c#d and \#e
 . pfm commonmark_x
-a \# b and c#d and #e
+a # b and c#d and #e
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -223,12 +218,13 @@ A `-` before `@` likewise (an author-suppressed citation):
 
 ### Smart punctuation
 
-With smart, quotes, two hyphens and three dots are escaped:
+With smart, quotes are escaped, and the first of two hyphens or three
+dots:
 
 ```````````````````````````````` example
 \"q\" and \'r\' and \-\- and \.\.\. and it's
 . pfm commonmark_x
-\"q\" and \'r\' and \-\- and \.\.. and it's
+\"q\" and \'r\' and \-- and \... and it's
 . gfm commonmark
 "q" and 'r' and -- and ... and it's
 ````````````````````````````````
@@ -284,9 +280,7 @@ about ~70 and 2^10
 about \~70 and \~60, 2\^10 and 3\^4
 . pfm commonmark_x
 about \~70 and \~60, 2\^10 and 3\^4
-. gfm
-about \~70 and \~60, 2^10 and 3^4
-. commonmark
+. gfm commonmark
 about ~70 and ~60, 2^10 and 3^4
 ````````````````````````````````
 
@@ -343,9 +337,9 @@ A backslash is escaped unless a space or a letter or digit follows
 ```````````````````````````````` example
 \\* and C:\\dir
 . pfm
-\\\* and C:\\dir
+\\* and C:\\dir
 . commonmark_x
-\\\* and C:\dir
+\\* and C:\dir
 ````````````````````````````````
 
 A backslash before a space or a line ending, or at a paragraph's or a
@@ -387,9 +381,9 @@ a\ b and c\ \ d and e\
 
 # f\ 
 . pfm
-a\ b and c\ \ d and e&#xA0;
+a\ b and c\ \ d and e&nbsp;
 
-# f&#xA0;
+# f&nbsp;
 ````````````````````````````````
 
 ```````````````````````````````` example flavours=pfm
@@ -400,8 +394,8 @@ f\  g
 |---|---|
 | \ d | e\ f |
 . pfm
-p\.\ 18, Fig.\ [@a] and a\ *b*, *c\ d* and \\\ e&#xA0;
-f&#xA0; g
+p.\ 18, Fig.\ [@a] and a\ *b*, *c\ d* and \\\ e&nbsp;
+f&nbsp; g
 
 | a\ b | c    |
 |------|------|
@@ -411,17 +405,17 @@ f&#xA0; g
 ```````````````````````````````` example json flavours=pfm,commonmark_x
 [{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Link","c":[["",[],[]],[{"t":"Str","c":"a\u00a0"}],["u",""]]},{"t":"Space"},{"t":"Str","c":"b\u00a0"},{"t":"Space"},{"t":"Str","c":"c"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"\u00a0d\u00a0"}]}]]]]]]],[["",[],[]],[]]]}]
 . pfm
-x [a&#xA0;](u) b&#xA0; c
+x [a&nbsp;](u) b&nbsp; c
 
 | h         |
 |-----------|
-| \ d&#xA0; |
+| \ d&nbsp; |
 . commonmark_x
-x [a&#xA0;](u) b&#xA0; c
+x [a&nbsp;](u) b&nbsp; c
 
 | h             |
 |---------------|
-| &#xA0;d&#xA0; |
+| &nbsp;d&nbsp; |
 ````````````````````````````````
 
 ### Never escaped
@@ -448,6 +442,8 @@ writer cannot write", 15):
 &#32;a\ b&#x2003;c&#32;
 . reads back
 [{"t":"Para","c":[{"t":"Space"},{"t":"Str","c":"a b c"},{"t":"Space"}]}]
+. written again
+&#32;a\ b c&#32;
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -455,5 +451,5 @@ writer cannot write", 15):
 . pfm
 &#32;a\ b&#32;
 . commonmark_x
-&#32;a&#xA0;b&#32;
+&#32;a&nbsp;b&#32;
 ````````````````````````````````

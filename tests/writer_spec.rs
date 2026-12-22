@@ -14,8 +14,6 @@
 //! - `cannot=N`: what the written text reads back to differs from the
 //!   input's AST, by entry N of DESIGN.md's "What the writer cannot
 //!   write";
-//! - `pandoc` (with `cannot=N`): only pandoc reads the text otherwise;
-//!   pandadown reads it back as it was (checked);
 //! - `issue=N` or `t6`: the example shows a known fault (an issue on
 //!   pandadown, or one known for a later fix); its text may read back
 //!   otherwise, or not be a fixed point.
@@ -52,8 +50,6 @@ struct Info {
     flavours: Vec<String>,
     layout: WriteOptions,
     cannot: Option<u32>,
-    /// pandoc reads the text otherwise; pandadown reads it back as it was
-    pandoc: bool,
     known_fault: bool,
 }
 
@@ -66,14 +62,12 @@ fn info(words: &str, at: &str) -> Info {
             columns: 72,
         },
         cannot: None,
-        pandoc: false,
         known_fault: false,
     };
     for w in words.split_whitespace() {
         match w.split_once('=') {
             None if w == "json" => i.json = true,
             None if w == "t6" => i.known_fault = true,
-            None if w == "pandoc" => i.pandoc = true,
             Some(("flavours", v)) => i.flavours = v.split(',').map(str::to_owned).collect(),
             Some(("wrap", "auto")) => i.layout.wrap = Wrap::Auto,
             Some(("wrap", "none")) => i.layout.wrap = Wrap::None,
@@ -209,11 +203,6 @@ fn render(path: &Path, problems: &mut Vec<String>) -> (String, Vec<Example>) {
             if !r.written.is_empty() && !r.written.ends_with('\n') && !i.known_fault {
                 problems.push(format!("{at}: {f}: the text does not end in a line ending"));
             }
-            if r.reads_back.is_some() && i.pandoc {
-                problems.push(format!(
-                    "{at}: {f}: reads back otherwise, though `pandoc` says only pandoc does"
-                ));
-            }
             if r.reads_back.is_some() && i.cannot.is_none() && !i.known_fault {
                 problems.push(format!(
                     "{at}: {f}: reads back otherwise, and the example names no entry of \
@@ -224,7 +213,7 @@ fn render(path: &Path, problems: &mut Vec<String>) -> (String, Vec<Example>) {
                 problems.push(format!("{at}: {f}: writing again changes the text"));
             }
         }
-        if i.cannot.is_some() && !i.pandoc && results.iter().all(|(_, r)| r.reads_back.is_none()) {
+        if i.cannot.is_some() && results.iter().all(|(_, r)| r.reads_back.is_none()) {
             problems.push(format!(
                 "{at}: marked `cannot`, but every flavour reads it back as it was"
             ));

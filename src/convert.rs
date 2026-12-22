@@ -2380,9 +2380,9 @@ impl UniqueIds {
 /// The identifier a heading of these inlines gets before it is made
 /// unique, as the reader makes it (auto_identifiers in pfm,
 /// gfm_auto_identifiers in the others), for the markdown writer; none
-/// where the AST alone may not tell (a note, a link, a citation, raw or
-/// a span but an emoji's: the reader makes the identifier from another
-/// reading of the text), or where the format makes none.
+/// where the AST alone may not tell (a note: the reader makes the
+/// identifier from another reading of the text), or where the format
+/// makes none.
 pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<String> {
     fn plain(xs: &[Inline]) -> bool {
         xs.iter().all(|x| match x {
@@ -2391,6 +2391,7 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
             | Inline::SoftBreak
             | Inline::LineBreak
             | Inline::Code(_)
+            | Inline::RawInline(_)
             | Inline::Math(_) => true,
             Inline::Emph(c)
             | Inline::Underline(c)
@@ -2400,13 +2401,11 @@ pub(crate) fn auto_identifier_base(xs: &[Inline], ext: Extensions) -> Option<Str
             | Inline::Subscript(c)
             | Inline::SmallCaps(c) => plain(c),
             Inline::Quoted(q) => plain(&q.content),
-            Inline::Span(s) => {
-                s.attr.classes == ["emoji"]
-                    && s.attr.identifier.is_empty()
-                    && s.attr.attributes.len() == 1
-                    && s.attr.attributes[0].0 == "data-emoji"
-            }
-            _ => false,
+            Inline::Cite(c) => plain(&c.content),
+            Inline::Link(l) => plain(&l.content),
+            Inline::Image(i) => plain(&i.content),
+            Inline::Span(s) => plain(&s.content),
+            Inline::Note(_) => false,
         })
     }
     if !plain(xs) {

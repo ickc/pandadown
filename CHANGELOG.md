@@ -7,6 +7,65 @@ an entry here; a change of reading or of the writer's style is a spec
 change, with an entry here and the pinned output's diff in its pull
 request.
 
+## pfm 1.2 (2026-12-22)
+
+The writer as a formatter: its text is what a careful person would have
+typed. Reading is as in 1.1. What the writer no longer does is write for
+pandoc's markdown as well (Kolen, 2026-12-22; DESIGN.md, "pfm 1.0: what is
+promised"): the round trip, f∘g∘f = f, is the promise, and how pandoc's
+markdown reads the text only decides between two equally good ones.
+
+**What changes in text that pfm 1.1 has formatted:**
+
+- **Escapes only where the text needs them.** A `*`, `_`, `[`, `` ` ``,
+  `$`, `<`, `|` or `^` that pairs with nothing is as typed; a list's
+  marker, a `#` or a `|` in a heading or a table's cell, where it starts
+  no block, too; of `--` and `...` as text only the first character is
+  escaped (`\--`, `\...`).
+- **Raw HTML bare**, where it reads back: blocks without a `{=html}`
+  fence, tags in a line without a `{=html}` code span. A fence that the
+  source had goes too, as the AST keeps no trace of it. Raw TeX in a line
+  likewise.
+- **Attributes on any inline or block** right after it, or on a line
+  before it (`x{.a}`, `{.a}` over a paragraph), where 1.1 wrote a span or
+  a div with `wrapper="1"`; in values, only the characters that need it
+  are entities.
+- **Two bullet lists side by side** are apart by their bullets alone,
+  without `[_]: #` between them.
+- **A code block's language comes first**: `` ```python {.numberLines} ``
+  where 1.1 wrote `` ```numberLines {.python} ``.
+- **`***x***`** where 1.1 wrote `*__x__*`.
+- **No-break spaces** that cannot be `\ ` are `&nbsp;`, not `&#xA0;`, and
+  other Unicode spaces are themselves.
+- **Headings' identifiers** that the reader makes from a text with links,
+  images, citations, raw or spans in it are left out, as the others were.
+- **Destinations and titles** have `<>` and escapes only where needed;
+  an address with `&` is `<...>` again.
+- **A line block's lines, notes and figures** follow the same rules as a
+  paragraph's; a note in a wrapped block no longer takes its layout from
+  it.
+
+**Fixed:** a caption whose second line would end it; indented raw HTML
+after a definition, a caption or a line block; a tag first in a pipe
+table's cell or a heading (the CommonMark flavours broke the table); a
+backslash in a code block's attributes; attributes on an inline
+note.
+
+**What the writer cannot write** is shorter: seven entries were what only
+pandoc's markdown read otherwise, or read back now (1, 4, 5, 9, 17, 18 and
+24, withdrawn).
+
+**New in the library:** `metadata_block(input, &options)`, how many lines
+the YAML metadata block at a text's top takes; for a formatter that keeps
+it as typed.
+
+**The counts:** the private corpus (974 files, formatted with
+`--wrap=preserve`): all read back the same, none changes the second time;
+lines given a backslash 984 → 31, raw HTML put in a fence 345 → 0; pandoc's
+markdown reads 940 as it read the source (908 with 1.1), 20 nearer to pfm
+and 14 otherwise. Random pfm documents, 1,000,000: 31 fail to read back
+(106 with 1.1); random CommonMark ones: 5 (24).
+
 ## pfm 1.1 (2026-12-19)
 
 pfm on pandoc 3.15, and two changes of reading (Kolen's calls).

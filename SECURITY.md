@@ -8,11 +8,8 @@ they did not write, is a vulnerability.
 
 ## Reporting a vulnerability
 
-Please report it privately, not in a public issue:
-
-[OWNER TO FILL IN: the contact for security reports, for example an
-e-mail address, or GitHub's private vulnerability reporting once it is
-turned on for this repository.]
+Please report it privately, not in a public issue: on GitHub, this
+repository's Security tab, "Report a vulnerability".
 
 It helps to include the smallest input that shows the problem, the
 command or the library call, the format (`-f`), and what happened (the

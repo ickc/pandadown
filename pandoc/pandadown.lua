@@ -15,7 +15,8 @@
 -- table_captions_x (short captions, captions of several blocks),
 -- smart_x (primes after digits, `33"`) and escaped_spaces (`\ ` a no-break
 -- space, as markdown reads it); its table_syntax (each table's
--- `table-syntax`, `pipe` or `grid`) is off unless turned on. The
+-- `table-syntax`, `pipe` or `grid`) and source_syntax (the labels of
+-- notes, links and examples) are off unless turned on. The
 -- `pandadown` command must be on PATH, or named
 -- by the environment variable PANDADOWN. It hands pandoc the document as
 -- pandoc's JSON.
@@ -104,6 +105,7 @@ Extensions = {
   smart_x = 'enable',
   escaped_spaces = 'enable',
   table_syntax = 'disable',
+  source_syntax = 'disable',
 }
 
 local function format(opts)

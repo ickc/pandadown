@@ -35,8 +35,8 @@ case listed in `tests/known_failures.txt`.
 Not here:
 
 - **pfm's own extensions**: `table_width_attributes`, `grid_tables_x`,
-  `table_captions_x`, `smart_x` and `table_syntax`. pandoc has no reading
-  of them, so nothing to deviate from. Their spec examples whose AST no
+  `table_captions_x`, `smart_x`, `source_syntax` and `table_syntax`.
+  pandoc has no reading of them, so nothing to deviate from. Their spec examples whose AST no
   markdown gives are marked `example deviation native` with the
   extension's name instead of a number.
 - **Where pfm reads as pandoc's markdown and CommonMark does not**: the

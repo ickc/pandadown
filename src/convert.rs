@@ -1031,6 +1031,8 @@ struct Converter<'a> {
     /// headings are being read for their identifiers, which leave notes
     /// out: a note's reference is an empty note, not converted
     naming: std::cell::Cell<bool>,
+    /// source_syntax: `last_text_line`'s, once found
+    last_text_line: std::cell::OnceCell<usize>,
 }
 
 impl<'a> Converter<'a> {
@@ -1054,6 +1056,7 @@ impl<'a> Converter<'a> {
             expansion: inline::Expansion::new(tree.text_len),
             note_sizes: RefCell::new(HashMap::new()),
             naming: Default::default(),
+            last_text_line: Default::default(),
         }
     }
 }
@@ -1134,7 +1137,24 @@ impl Converter<'_> {
         if self.ext.has(Extension::ImplicitFigures) {
             implicit_figures(&mut blocks);
         }
+        if self.ext.has(Extension::SourceSyntax) {
+            let here = self.last_text_line() > self.tree.nodes[n].start_line;
+            blocks = crate::source_syntax::labelled_note(label, here, blocks);
+        }
         Some(blocks)
+    }
+
+    /// The line where the document's last block that is no definition
+    /// starts (0: none): a note defined after it, or in it, is defined at
+    /// the end.
+    fn last_text_line(&self) -> usize {
+        *self.last_text_line.get_or_init(|| {
+            let nodes = &self.tree.nodes;
+            let mut children = self.tree.children(0).iter().rev();
+            children
+                .find(|&&k| !matches!(nodes[k].kind, Kind::FootnoteDef | Kind::RefDefs))
+                .map_or(0, |&k| nodes[k].start_line)
+        })
     }
 
     /// The bytes of text in a node and what it holds (what a copy of it
@@ -1242,6 +1262,7 @@ impl Converter<'_> {
                     title: String::new(),
                     attrs: Vec::new(),
                     line: 0,
+                    label: String::new(),
                 });
             }
             self.refmap = Some(refmap);
@@ -1415,7 +1436,13 @@ impl Converter<'_> {
                 Block::Para(self.inlines(&text, node.start_line))
             }
             Kind::Heading { level, .. } => {
-                let attrs = self.heading_attrs(n);
+                let mut attrs = self.heading_attrs(n);
+                if self.ext.has(Extension::SourceSyntax)
+                    && node.attrs.iter().any(|(k, v)| k == "id" && !v.is_empty())
+                {
+                    use crate::source_syntax::{ID_SYNTAX, made};
+                    attrs.push((made(ID_SYNTAX), "explicit".to_owned()));
+                }
                 let h = Block::Header(Box::new(Header {
                     level: *level as i64,
                     attr: Attr::default(),
@@ -1778,6 +1805,7 @@ impl Converter<'_> {
             expansion: inline::Expansion::new(0),
             note_sizes: RefCell::new(HashMap::new()),
             naming: Default::default(),
+            last_text_line: Default::default(),
         };
         if ext.has(Extension::TableCaptions) {
             c.find_captions();
@@ -1974,6 +2002,9 @@ impl Converter<'_> {
             }
             if data.tight {
                 to_plain(&mut bs);
+            }
+            if let Some(label) = self.tree.item_labels.get(&item) {
+                bs = crate::source_syntax::example_item(label, bs);
             }
             items.push(bs);
         }

@@ -147,7 +147,11 @@ The HTML is what `pandoc -t html5 --math-method=mathjax
   conventions (DESIGN.md, "The AST conventions"; STATUS.md). pfm's own table_syntax (off by
   default; for a formatter) records each table's syntax as an attribute,
   `table-syntax=pipe` or `grid`, and the writer then keeps a grid table a
-  grid table (DESIGN.md, "The source's table syntax").
+  grid table (DESIGN.md, "The source's table syntax"). Its companion
+  source_syntax (off too) records what else the AST has no place for: the
+  labels of notes, reference links and examples, where a note was defined,
+  and an identifier typed; the writer then keeps them (DESIGN.md, "The
+  source's labels"). `remove_source_marks` takes both off a document.
 - **TaskPaper** (`pandadown::taskpaper`, `-f taskpaper`, `-t taskpaper`;
   [`docs/taskpaper.md`](docs/taskpaper.md)): the dialect of Kolen's Zed
   extension, as a model with spans for an editor, a reader to pandoc's

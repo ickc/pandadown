@@ -12,8 +12,8 @@ paragraph's end is a line break (escaped_line_breaks) and `\ ` a
 no-break space (escaped_spaces); and commonmark_x's attributes, alerts
 and emoji are on. Simple and multiline tables are not read (off, and
 refused on); pfm adds its own table_width_attributes, grid_tables_x,
-table_captions_x, smart_x and escaped_spaces (on), and table_syntax
-(off). Each extension
+table_captions_x, smart_x and escaped_spaces (on), and source_syntax and
+table_syntax (off). Each extension
 is of one kind:
 
 - **new**: syntax commonmark_x lacks, from pandoc's markdown. It gets a
@@ -59,6 +59,7 @@ Within a kind, the order is the order of work.
 | table_captions_x | + | pfm | a short caption (`short-caption="..."`) and captions of several blocks (indented after a `:` caption); read (spec) |
 | smart_x | + | pfm | with smart, an unmatched quote after a digit is a prime (`33"` `33″`, `5'11"`, `3.5'`), not `'` before a letter; off: smart's, as pandoc's markdown; read (spec) |
 | table_syntax | - | pfm | each pipe or grid table's syntax as its last attribute, `table-syntax=pipe` or `table-syntax=grid`; the pfm writer keeps a `grid` table a grid table and never writes the attribute (DESIGN.md, "The source's table syntax"); tested (`tests/table_syntax.rs`) |
+| source_syntax | - | pfm | the labels of notes, reference links and examples, where a note was defined, and an identifier typed, as attributes; the pfm writer writes them so again and never the attributes (DESIGN.md, "The source's labels"); tested (`tests/source_syntax.rs`) |
 | escaped_spaces | + | pfm | `\ ` is a no-break space, in text (not in a destination, a title or an attribute), as pandoc's markdown and djot read it (Kolen, 2026-12-19); CommonMark's other escapes stay; off, a backslash and a space, as commonmark_x; read (spec) |
 | line_blocks | + | new | lines that begin with a pipe and a space; read (spec) |
 | example_lists | + | new | `(@)`, `(@label)`, and `(@label)` references; read (spec) |

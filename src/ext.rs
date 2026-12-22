@@ -5,7 +5,8 @@ use std::fmt;
 /// An extension, as pandoc names it: one of the 30 of pandoc's commonmark
 /// readers, or of the 74 of its markdown reader (pfm's), plus pfm's own
 /// `table_width_attributes`, `grid_tables_x`, `table_captions_x`,
-/// `smart_x`, `escaped_spaces` (on by default) and `table_syntax` (off).
+/// `smart_x`, `escaped_spaces` (on by default), `source_syntax` and `table_syntax`
+/// (off).
 ///
 /// `escaped_spaces` (pfm only, on by default; Kolen, 2026-12-19): `\ `
 /// is a no-break space, as pandoc's markdown and djot read it, in text
@@ -19,6 +20,15 @@ use std::fmt;
 /// `data-pos`), and the pfm writer keeps a `grid` table a grid table where
 /// it would fit a pipe table; it never writes the attribute. A formatter
 /// turns it on in both, so that a table keeps the syntax it was typed in.
+///
+/// `source_syntax` (pfm only, off by default; DESIGN.md, "The source's
+/// labels"): the reader records as attributes what the AST has no place
+/// for, a note's label and where it was defined, a reference link's label,
+/// an example's, and an identifier typed though it is the automatic one,
+/// and the pfm writer writes them so again; it never writes the
+/// attributes. For a formatter, as `table_syntax`.
+/// [`remove_source_marks`](crate::remove_source_marks) takes both
+/// extensions' attributes off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[non_exhaustive]
@@ -86,6 +96,7 @@ pub enum Extension {
     SimpleTables,
     Smart,
     SmartX,
+    SourceSyntax,
     Sourcepos,
     SpaceInAtxHeader,
     SpacedReferenceLinks,
@@ -111,7 +122,7 @@ pub enum Extension {
 use Extension::*;
 
 /// (extension, name, a commonmark extension, a markdown (pfm) extension)
-const ALL: [(Extension, &str, bool, bool); 83] = [
+const ALL: [(Extension, &str, bool, bool); 84] = [
     (Abbreviations, "abbreviations", false, true),
     (Alerts, "alerts", true, true),
     (AllSymbolsEscapable, "all_symbols_escapable", false, true),
@@ -200,6 +211,7 @@ const ALL: [(Extension, &str, bool, bool); 83] = [
     (SimpleTables, "simple_tables", false, true),
     (Smart, "smart", true, true),
     (SmartX, "smart_x", false, true),
+    (SourceSyntax, "source_syntax", false, true),
     (Sourcepos, "sourcepos", true, false),
     (SpaceInAtxHeader, "space_in_atx_header", false, true),
     (SpacedReferenceLinks, "spaced_reference_links", false, true),
@@ -353,7 +365,8 @@ impl Extensions {
     /// simple and multiline ones aren't read, widths come from a `widths`
     /// attribute (table_width_attributes), and grid tables and captions hold
     /// the rest of the table AST (grid_tables_x, table_captions_x); smart_x
-    /// makes primes after digits. pfm's own table_syntax is off.
+    /// makes primes after digits. pfm's own source_syntax and table_syntax
+    /// are off.
     pub const PFM: Extensions = Extensions::of(&[
         Alerts,
         Attributes,
@@ -592,7 +605,7 @@ mod tests {
         assert!(Extensions::from_format("pfm+sourcepos").is_err());
         let p = Extensions::from_format("pfm-citations+mark").unwrap();
         assert!(p.is_pfm() && !p.has(Citations) && p.has(Mark) && p.has(Smart));
-        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 81);
+        assert_eq!(Extension::all().filter(|e| e.for_markdown()).count(), 82);
         assert_eq!(Extension::all().filter(|e| e.for_commonmark()).count(), 30);
         assert_eq!(Extensions::PFM.iter().count(), 51);
         assert!(Extensions::from_format("pfm-simple_tables-multiline_tables").is_ok());
@@ -602,7 +615,14 @@ mod tests {
         );
         assert!(Extensions::from_format("commonmark+table_width_attributes").is_err());
         assert!(Extensions::from_format("commonmark_x+grid_tables_x").is_err());
-        // table_syntax: pfm's, off by default
+        // source_syntax and table_syntax: pfm's, off by default
+        assert!(!Extensions::PFM.has(SourceSyntax));
+        assert!(
+            Extensions::from_format("pfm+source_syntax")
+                .unwrap()
+                .has(SourceSyntax)
+        );
+        assert!(Extensions::from_format("commonmark_x+source_syntax").is_err());
         assert!(!Extensions::PFM.has(TableSyntax));
         assert!(
             Extensions::from_format("pfm+table_syntax")

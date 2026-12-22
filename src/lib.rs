@@ -81,6 +81,7 @@ mod markdown;
 mod media_table;
 mod scan;
 mod schemes;
+mod source_syntax;
 mod spans;
 pub mod table;
 mod table_attrs;
@@ -100,6 +101,7 @@ pub use ext::{Extension, Extensions, FormatError};
 pub use html::to_html;
 pub use markdown::{Wrap, WriteOptions, to_markdown, to_markdown_with};
 pub use panir;
+pub use source_syntax::remove_source_marks;
 pub use spans::{Span, SpanKind};
 
 use panir::Pandoc;
@@ -178,7 +180,8 @@ impl Options {
                 .extensions
                 .without(Extension::YamlMetadataBlock)
                 .without(Extension::PandocTitleBlock)
-                .without(Extension::MmdTitleBlock),
+                .without(Extension::MmdTitleBlock)
+                .without(Extension::SourceSyntax),
             tab_stop: 0,
             columns: self.columns,
             sources: Vec::new(),
@@ -361,7 +364,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         ended.push('\n');
         text = Cow::Owned(ended);
     }
-    let ext = opts.extensions;
+    let ext = opts.extensions.without(Extension::SourceSyntax);
     let fragments = fragments(opts);
     // where a metadata or title block may be: the whole text, or the first
     // fragment if it begins the text
@@ -515,7 +518,22 @@ fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
     convert_each(&p, opts, unterminated, |bs, _| blocks.extend(bs));
     let mut doc = Pandoc::new(blocks);
     doc.meta = p.meta;
+    if opts.extensions.has(Extension::SourceSyntax) {
+        source_syntax::settle(&mut doc, None);
+    }
     doc
+}
+
+/// The options without source_syntax, whose marks no HTML has.
+fn unmarked(opts: &Options) -> std::borrow::Cow<'_, Options> {
+    if opts.extensions.has(Extension::SourceSyntax) {
+        std::borrow::Cow::Owned(Options {
+            extensions: opts.extensions.without(Extension::SourceSyntax),
+            ..opts.clone()
+        })
+    } else {
+        std::borrow::Cow::Borrowed(opts)
+    }
 }
 
 /// Read a document with the given options.
@@ -544,6 +562,7 @@ pub fn metadata_block(input: &str, opts: &Options) -> Option<usize> {
 /// Markdown straight to HTML (as [`parse_with`] then [`to_html`]), one
 /// top-level block at a time: the whole AST is never in memory at once.
 pub fn markdown_to_html(input: &str, opts: &Options) -> String {
+    let opts = &*unmarked(opts);
     let p = prepare(input, opts, false);
     let mut w = html::Writer::new();
     convert_each(&p, opts, false, |bs, _| w.top_blocks(&bs));
@@ -583,6 +602,7 @@ pub struct HtmlBlock {
 /// assert_eq!(blocks[1], HtmlBlock { html: "\n<p>Some <em>text</em>\nhere.</p>".into(), lines: Some((3, 4)) });
 /// ```
 pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
+    let opts = &*unmarked(opts);
     let p = prepare(input, opts, false);
     let mut w = html::Writer::new();
     // where each block's HTML ends
@@ -667,7 +687,10 @@ pub fn source_spans_where(
     keep: impl Fn(SpanKind) -> bool,
 ) -> Vec<Span> {
     let p = prepare(input, opts, false);
-    let ext = opts.extensions.without(Extension::YamlMetadataBlock);
+    let ext = opts
+        .extensions
+        .without(Extension::YamlMetadataBlock)
+        .without(Extension::SourceSyntax);
     let tree = block::parse_recording(&p.text[p.body..], ext, &p.parts);
     let mut raw = tree.element_spans();
     raw.retain(|r| keep(r.kind));
@@ -685,6 +708,10 @@ pub fn markdown_to_json<W: std::io::Write>(
     opts: &Options,
     mut out: W,
 ) -> std::io::Result<()> {
+    // (a label is settled over the whole document)
+    if opts.extensions.has(Extension::SourceSyntax) {
+        return out.write_all(panir::to_string(&parse_with(input, opts)).as_bytes());
+    }
     let mut p = prepare(input, opts, false);
     let mut head = Pandoc::new(Vec::new());
     head.meta = std::mem::take(&mut p.meta);

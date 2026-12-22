@@ -229,6 +229,9 @@ pub(crate) struct LinkDef {
     pub attrs: Attributes,
     /// the line it is on (rebase_relative_paths)
     pub line: usize,
+    /// source_syntax: its label as typed, its lines as one; a heading's
+    /// (implicit_header_references) is empty
+    pub label: String,
 }
 
 pub(crate) struct BlockTree {
@@ -240,6 +243,8 @@ pub(crate) struct BlockTree {
     pub text_len: usize,
     /// example_lists: each label's number, and the line it is on
     pub examples: HashMap<String, (u64, usize)>,
+    /// source_syntax: the example items' labels, by node
+    pub item_labels: HashMap<usize, String>,
     /// what was recorded for the source spans, if asked (`parse_recording`)
     pub rec: Option<Box<BlockRec>>,
 }
@@ -274,6 +279,7 @@ struct Parser<'a> {
     examples: HashMap<String, (u64, usize)>,
     next_example: u64,
     example_label: Option<String>,
+    item_labels: HashMap<usize, String>,
     offset: usize,
     column: usize,
     next_nonspace: usize,
@@ -547,6 +553,7 @@ fn parse_blocks_with(
         examples: HashMap::new(),
         next_example: 1,
         example_label: None,
+        item_labels: HashMap::new(),
         offset: 0,
         column: 0,
         next_nonspace: 0,
@@ -678,6 +685,7 @@ fn parse_blocks_with(
         footnotes: p.footnotes,
         text_len: input.len(),
         examples: p.examples,
+        item_labels: p.item_labels,
         rec: p.rec,
     }
 }
@@ -1975,7 +1983,11 @@ impl<'a> Parser<'a> {
             && let Some(mut data) = self.parse_list_marker(container)
         {
             self.close_unmatched_blocks();
+            let mut typed = None;
             if let Some(label) = self.example_label.take() {
+                if !label.is_empty() && ext.has(Extension::SourceSyntax) {
+                    typed = Some(label.clone());
+                }
                 // numbered in document order; a label seen before
                 // keeps its number
                 let n = match self.examples.get(&label) {
@@ -2003,6 +2015,9 @@ impl<'a> Parser<'a> {
                 self.add_child(Kind::List(data.clone()));
             }
             let id = self.add_child(Kind::Item(data));
+            if let Some(label) = typed {
+                self.item_labels.insert(id, label);
+            }
             if self.rec.is_some() {
                 // (a marker is a run of characters up to a space, a tab or
                 // the line's end)
@@ -3655,6 +3670,13 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
         title: title_raw,
         end: s[..end].trim_end_matches([' ', '\t', '\n', '\r']).len(),
     };
+    let typed = match ext.has(Extension::SourceSyntax) {
+        true => s[ls..le]
+            .split_ascii_whitespace()
+            .collect::<Vec<_>>()
+            .join(" "),
+        false => String::new(),
+    };
     let all = ext.has(Extension::AllSymbolsEscapable);
     let url = scan::unescape_with(&s[ds..de], all);
     let title = title
@@ -3667,6 +3689,7 @@ fn parse_reference(s: &str, ext: Extensions) -> Option<(String, LinkDef, usize, 
             title,
             attrs: a,
             line: 0,
+            label: typed,
         },
         end,
         parts,

@@ -13,6 +13,7 @@ use panir::{
 };
 
 use crate::ext::{Extension, Extensions};
+use crate::source_syntax;
 
 /// How the writer lays text out in lines (pandoc's `--wrap`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -86,6 +87,17 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         wrapped = normalized(doc);
         &wrapped
     };
+    // source_syntax: the labels, each of one thing, and the examples'
+    let settled;
+    let (doc, labels, item_labels) = if ext.has(Extension::SourceSyntax) {
+        let mut d = doc.clone();
+        let labels = source_syntax::settle(&mut d, Some(&Writable(ext)));
+        let items = source_syntax::take_item_labels(&mut d.blocks);
+        settled = d;
+        (&settled, labels, items)
+    } else {
+        (doc, Default::default(), Default::default())
+    };
     let mut w = Writer {
         ext,
         wrap: opts.wrap,
@@ -126,7 +138,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         carets: 0,
         dollars: 0,
         note_cache: std::collections::HashMap::new(),
-        omit_ids: generated_identifiers(doc, ext),
+        omit_ids: Default::default(),
         in_meta: false,
         in_native_div: false,
         single_quotes: 0,
@@ -136,12 +148,17 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         tilde_defs: false,
         by_table: false,
         examples: if ext.has(Extension::ExampleLists) {
-            example_plan(doc)
+            example_plan(doc, &item_labels)
         } else {
             ExamplePlan::default()
         },
         top_starts: None,
+        labels,
     };
+    if ext.has(Extension::ImplicitHeaderReferences) {
+        w.name_headings();
+    }
+    w.omit_ids = generated_identifiers(doc, ext, &w.labels);
     let mut out = String::new();
     if !doc.meta.is_empty() && ext.has(Extension::YamlMetadataBlock) {
         out.push_str("---\n");
@@ -157,9 +174,10 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     // `-->`) would take the notes' definitions written after it: it is
     // written after them (a note's definition may stand anywhere).
     let mut last = None;
-    if let (false, Some((b @ Block::RawBlock(r), rest))) =
-        (w.notes.is_empty(), doc.blocks.split_last())
-    {
+    if let (false, Some((b @ Block::RawBlock(r), rest))) = (
+        w.notes.is_empty() && w.labels.links.is_empty(),
+        doc.blocks.split_last(),
+    ) {
         // (not one that a blank line ends; nor after a `Plain`, which is
         // one only with the HTML right after it)
         if r.format == "html"
@@ -177,16 +195,33 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     let starts = w.top_starts.take().unwrap_or_default();
     let mut notes = Vec::new();
     let mut placed = Vec::new();
-    for (i, (key, n)) in std::mem::take(&mut w.notes).into_iter().enumerate() {
-        match w.examples.gaps.get(&key) {
-            Some(&(g, s)) if g < starts.len() => placed.push((g, s, note_definition(i + 1, &n))),
-            Some(&(_, s)) => notes.push((s, i + 1, n)),
-            None => notes.push((i64::MIN, i + 1, n)),
+    let mut defined = std::collections::HashSet::new();
+    for note in std::mem::take(&mut w.notes) {
+        let (name, n) = (w.note_name(&note), note.text);
+        // source_syntax: one definition for a label's references, after
+        // the first one's block or at the end, as it was
+        if let Some(label) = &note.label {
+            let label = crate::scan::normalize_label(label);
+            if !defined.insert(label.clone()) {
+                continue;
+            }
+            if let Some(&g) = w.labels.places.get(&label)
+                && g < starts.len()
+                && !w.examples.gaps.contains_key(&note.key)
+            {
+                placed.push((g, placed.len() as i64, note_definition(&name, &n)));
+                continue;
+            }
+        }
+        match w.examples.gaps.get(&note.key) {
+            Some(&(g, s)) if g < starts.len() => placed.push((g, s, note_definition(&name, &n))),
+            Some(&(_, s)) => notes.push((s, name, n)),
+            None => notes.push((i64::MIN, name, n)),
         }
     }
     // (in the order of the blocks they go before, and as `example_plan`
     // orders them; the others as written, a note's notes before them)
-    notes.sort_by_key(|&(s, _, _)| s);
+    notes.sort_by_key(|x| x.0);
     if !placed.is_empty() {
         placed.sort_by_key(|&(g, s, _)| (g, s));
         let mut with = String::with_capacity(body.len());
@@ -236,8 +271,21 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
             if !out.is_empty() {
                 out.push_str("\n\n");
             }
-            out.push_str(&note_definition(*i, n));
+            out.push_str(&note_definition(i, n));
         }
+    }
+    // source_syntax: the links' definitions, at the end (a heading's text
+    // needs none)
+    let mut first = true;
+    for def in &w.labels.links {
+        if !out.is_empty() {
+            // (after an HTML block or a note that ends in one, whose own
+            // line ending is written)
+            out.push_str(if first { "\n\n" } else { "\n" });
+        }
+        first = false;
+        out.push_str(&link_definition(def));
+        open_at_end = false;
     }
     if let Some(b) = last {
         out.push_str("\n\n");
@@ -249,7 +297,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
     // (written in a fence, it has no such line: the text ends as any)
     if !out.is_empty() && !(open_at_end && out.ends_with('\n')) {
         // metadata alone: its block's `---` line is the text's last
-        if body.is_empty() && notes_none && last.is_none() && out.ends_with("---\n\n") {
+        if body.is_empty() && notes_none && first && last.is_none() && out.ends_with("---\n\n") {
             out.pop();
         } else {
             out.push('\n');
@@ -259,7 +307,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
 }
 
 /// A note's definition, `[^i]: ` and its text.
-fn note_definition(i: usize, n: &str) -> String {
+fn note_definition(i: &str, n: &str) -> String {
     // (an HTML block keeps the space after the colon: on the next line,
     // as a fence)
     let fenced = n.starts_with("```")
@@ -470,6 +518,8 @@ struct Writer<'a> {
     /// that part it from the one before), while the top level is written:
     /// for the notes' definitions that go among them
     top_starts: Option<Vec<usize>>,
+    /// source_syntax: the document's labels
+    labels: source_syntax::Labels,
 }
 
 /// Where a block's text stands, to read it back there: what starts a block
@@ -488,7 +538,20 @@ enum Place {
 }
 
 /// Notes' texts as written, each with its blocks' address.
-type Notes = Vec<(usize, String)>;
+type Notes = Vec<WrittenNote>;
+
+/// A note written by reference: its definition is still to be.
+#[derive(Clone)]
+struct WrittenNote {
+    /// its blocks' address
+    key: usize,
+    text: String,
+    /// source_syntax: the label it had
+    label: Option<String>,
+    /// how many notes with no label there are up to this one, itself
+    /// counted: its number, but for the labels that are numbers
+    nth: usize,
+}
 
 /// What smart makes of `'`, `--`, `---` and `...` (an apostrophe, an en
 /// dash, an em dash, an ellipsis).
@@ -1165,9 +1228,15 @@ impl Writer<'_> {
                             .examples
                             .markers
                             .get(&(&**l as *const panir::OrderedList as usize))
-                            .and_then(|m| m.get(i));
+                            .and_then(|m| m.get(i))
+                            .cloned();
+                        if let Some(label) = planned.as_deref().and_then(marker_label)
+                            && self.examples.labels.contains(label)
+                        {
+                            self.examples.written.insert(label.to_owned());
+                        }
                         match a.delimiter {
-                            _ if planned.is_some() => planned.cloned().unwrap_or_default(),
+                            _ if planned.is_some() => planned.unwrap_or_default(),
                             ListNumberDelim::Period => "@.".to_owned(),
                             ListNumberDelim::OneParen => "@)".to_owned(),
                             _ => "(@)".to_owned(),
@@ -1337,7 +1406,21 @@ impl Writer<'_> {
     fn header(&mut self, h: &panir::Header) -> String {
         // an identifier the reader would make from the text is left out
         // (not in a note: see `generated_identifiers`)
-        let generated = !self.in_meta
+        // (source_syntax: unless it was typed)
+        let typed = self.ext.has(Extension::SourceSyntax)
+            && source_syntax::get(&h.attr, source_syntax::ID_SYNTAX).is_some();
+        let unmarked;
+        let h = if typed {
+            unmarked = panir::Header {
+                attr: source_syntax::without(&h.attr, source_syntax::ID_SYNTAX),
+                ..h.clone()
+            };
+            &unmarked
+        } else {
+            h
+        };
+        let generated = !typed
+            && !self.in_meta
             && self.note_depth == 0
             && !h.attr.identifier.is_empty()
             && self.omit_ids.contains(h.attr.identifier.as_str());
@@ -1424,6 +1507,41 @@ impl Writer<'_> {
             self.place_next = Place::Heading;
         }
         self.block_inlines(&h.content)
+    }
+
+    /// The labels that the headings' texts, as written, are: what text in
+    /// brackets must not be by chance, and what a link to a heading has
+    /// (source_syntax).
+    fn name_headings(&mut self) {
+        let doc = self.doc;
+        let mut heads = Vec::new();
+        headings_flow(&doc.blocks, &mut heads);
+        let mut seen = std::collections::HashSet::new();
+        for h in heads {
+            if !source_syntax::nameable(&h.content) {
+                continue;
+            }
+            let label = self.heading_text(h);
+            let label = label.split_ascii_whitespace().collect::<Vec<_>>().join(" ");
+            let key = crate::scan::normalize_label(&label);
+            let written = format!("[{label}]");
+            // (the first of those alike is the one named; a link's
+            // definition comes before any)
+            if !seen.insert(key.clone())
+                || self.labels.by_label.contains_key(&key)
+                || crate::scan::scan_link_label(written.as_bytes(), 0)
+                    .is_none_or(|(_, end, _)| end + 1 != written.len())
+            {
+                continue;
+            }
+            let url = format!("#{}", h.attr.identifier);
+            self.labels.heading_keys.insert(key, url.clone());
+            let named = source_syntax::Heading {
+                label,
+                content: h.content.clone(),
+            };
+            self.labels.headings.entry(url).or_insert(named);
+        }
     }
 
     /// Does a heading's text, as written, read back as a heading with
@@ -1588,11 +1706,13 @@ impl Writer<'_> {
                         if !matches!(b, Block::Para(_) | Block::Plain(_))
                             && (!tight || matches!(b, Block::RawBlock(_))))))
         {
+            let original = item;
             let mut item = item.to_vec();
             match &mut item[0] {
                 Block::Plain(xs) | Block::Para(xs) => *xs = rest_first.to_vec(),
                 _ => {}
             }
+            self.copied(original, &item);
             let marker = format!("{bullet} [{}]", if checked { "x" } else { " " });
             if matches!(&item[0], Block::Plain(xs) | Block::Para(xs) if xs.is_empty()) {
                 item.remove(0);
@@ -1612,6 +1732,46 @@ impl Writer<'_> {
             return self.item_with(&marker, 2, &item, tight);
         }
         self.item(bullet, item, tight)
+    }
+
+    /// What is kept by the address of an example list, or of a note's
+    /// blocks, for a copy of them too.
+    fn copied(&mut self, from: &[Block], to: &[Block]) {
+        #[derive(Default)]
+        struct V {
+            lists: Vec<usize>,
+            notes: Vec<usize>,
+        }
+        impl panir::Visit for V {
+            fn visit_block(&mut self, b: &Block) {
+                if let Block::OrderedList(l) = b {
+                    self.lists.push(&**l as *const panir::OrderedList as usize);
+                }
+                panir::walk_block_ref(self, b);
+            }
+            fn visit_inline(&mut self, x: &Inline) {
+                if let Inline::Note(bs) = x {
+                    self.notes.push(bs.as_ptr() as usize);
+                }
+                panir::walk_inline_ref(self, x);
+            }
+        }
+        if self.examples.markers.is_empty() {
+            return;
+        }
+        let (mut a, mut b) = (V::default(), V::default());
+        panir::Visit::visit_blocks(&mut a, from);
+        panir::Visit::visit_blocks(&mut b, to);
+        for (a, b) in a.lists.iter().zip(b.lists) {
+            if let Some(m) = self.examples.markers.get(a) {
+                self.examples.markers.insert(b, m.clone());
+            }
+        }
+        for (a, b) in a.notes.iter().zip(b.notes) {
+            if let Some(&g) = self.examples.gaps.get(a) {
+                self.examples.gaps.insert(b, g);
+            }
+        }
     }
 
     /// A list item: the marker, a space, the blocks indented under it.
@@ -2147,14 +2307,26 @@ impl Writer<'_> {
     /// as one marked `pipe`)?
     fn table_reads_back(&self, text: &str, t: &panir::Table, notes: usize) -> bool {
         let mut text = text.to_owned();
-        for k in notes + 1..=self.notes.len() {
-            text.push_str(&format!("\n\n[^{k}]: x"));
+        for n in &self.notes[notes..] {
+            text.push_str(&format!("\n\n[^{}]: x", self.note_name(n)));
+        }
+        let mut examples = [false; 2];
+        if self.ext.has(Extension::SourceSyntax) {
+            let own = text.clone();
+            examples = self.define_labels(&own, notes, &mut text);
         }
         let ext = self
             .ext
             .without(Extension::YamlMetadataBlock)
             .without(Extension::TableSyntax);
-        let doc = crate::parse_with(&text, &reread_options(ext));
+        let mut doc = crate::parse_with(&text, &reread_options(ext));
+        if examples[1] {
+            doc.blocks.pop();
+        }
+        if examples[0] && !doc.blocks.is_empty() {
+            doc.blocks.remove(0);
+        }
+        source_syntax::take_item_labels(&mut doc.blocks);
         match doc.blocks.as_slice() {
             [Block::Table(u)] => {
                 let mut t = t.clone();
@@ -2521,12 +2693,18 @@ impl Writer<'_> {
             Place::Caption => format!("| a |\n|---|\n\n: {text}"),
             Place::Paragraph => text.to_owned(),
         };
-        for k in notes + 1..=self.notes.len() {
-            read.push_str(&format!("\n\n[^{k}]: x"));
+        for n in &self.notes[notes..] {
+            read.push_str(&format!("\n\n[^{}]: x", self.note_name(n)));
         }
-        self.define_labels(text, notes, &mut read);
+        let [before, after] = self.define_labels(text, notes, &mut read);
         let doc = crate::parse_with(&read, &reread_options(ext));
         let mut blocks = doc.blocks;
+        if after {
+            blocks.pop();
+        }
+        if before && !blocks.is_empty() {
+            blocks.remove(0);
+        }
         let mut got = match (blocks.pop(), place) {
             (Some(Block::Para(ys)), Place::Paragraph) if blocks.is_empty() => ys,
             (Some(Block::Header(h)), Place::Heading) if blocks.is_empty() => h.content,
@@ -2564,10 +2742,21 @@ impl Writer<'_> {
     /// Definitions for the labels in a block's `text` that the document
     /// defines elsewhere, so that text in brackets that would be a link or
     /// a note there is one in the text read back too: headings' texts,
-    /// notes' numbers, and `[_]: #`.
-    fn define_labels(&self, text: &str, notes: usize, read: &mut String) {
+    /// notes' numbers, and `[_]: #`. With source_syntax, also the labels
+    /// of notes, links and examples; the examples' are a list at the start
+    /// of those written before, and one at the end of the others (`@e
+    /// [p. 3]` is a citation before its example, a number after): is there
+    /// one, each?
+    fn define_labels(&self, text: &str, notes: usize, read: &mut String) -> [bool; 2] {
         let mut open = None;
+        let mut defined = std::collections::HashSet::new();
+        let mut escaped = false;
         for (i, b) in text.bytes().enumerate() {
+            let was = escaped;
+            escaped = b == b'\\' && !was;
+            if was {
+                continue;
+            }
             match (b, open) {
                 (b'[', _) => open = Some(i + 1),
                 (b']', Some(k)) => {
@@ -2577,7 +2766,27 @@ impl Writer<'_> {
                     if text[i + 1..].starts_with('(') && !label.starts_with('^') {
                         continue;
                     }
-                    if let Some(n) = label.strip_prefix('^') {
+                    // (each once)
+                    if !defined.insert(label) {
+                        continue;
+                    }
+                    let key = || crate::scan::normalize_label(label);
+                    if !self.labels.links.is_empty()
+                        && label.len() < 1000
+                        && let Some(&k) = self.labels.by_label.get(&key())
+                    {
+                        let def = link_definition(&self.labels.links[k]);
+                        read.push_str(&format!("\n\n{def}"));
+                    } else if !self.labels.heading_keys.is_empty()
+                        && label.len() < 1000
+                        && let Some(url) = self.labels.heading_keys.get(&key())
+                    {
+                        read.push_str(&format!("\n\n[{label}]: {}", destination(url)));
+                    } else if let Some(n) = label.strip_prefix('^')
+                        && self.labels.notes.contains(&crate::scan::normalize_label(n))
+                    {
+                        read.push_str(&format!("\n\n[^{n}]: x"));
+                    } else if let Some(n) = label.strip_prefix('^') {
                         // (this block's own, from `notes` on, have their
                         // stand-ins)
                         if n.bytes().all(|b| b.is_ascii_digit())
@@ -2592,7 +2801,7 @@ impl Writer<'_> {
                         || !self.headings.is_empty()
                             && self.ext.has(Extension::ImplicitHeaderReferences)
                             && label.len() < 1000
-                            && self.headings.contains(&crate::scan::normalize_label(label))
+                            && self.headings.contains(&key())
                     {
                         read.push_str(&format!("\n\n[{label}]: #"));
                     }
@@ -2600,6 +2809,84 @@ impl Writer<'_> {
                 _ => {}
             }
         }
+        let (mut before, mut after) = (String::new(), String::new());
+        if !self.examples.labels.is_empty() && text.contains('@') {
+            for (i, _) in text.match_indices('@') {
+                let end = crate::block::example_label_end(text.as_bytes(), i + 1);
+                let label = &text[i + 1..end];
+                if self.examples.labels.contains(label) && defined.insert(&text[i..end]) {
+                    let list = match self.note_depth == 0 && self.examples.written.contains(label) {
+                        true => &mut before,
+                        false => &mut after,
+                    };
+                    list.push_str(&format!("(@{label}) x\n"));
+                }
+            }
+        }
+        let some = [!before.is_empty(), !after.is_empty()];
+        if some[0] {
+            // (and no line of the text goes on the list)
+            read.insert_str(0, &format!("{before}\n"));
+        }
+        if some[1] {
+            read.push_str(&format!("\n\n{after}"));
+        }
+        some
+    }
+
+    /// What a note is called: its label, or a number that is no label.
+    fn note_name(&self, n: &WrittenNote) -> String {
+        match &n.label {
+            Some(label) => label.clone(),
+            None => self.labels.free_number(n.nth).to_string(),
+        }
+    }
+
+    /// A link's or an image's text, `text`, written: what follows it, if it
+    /// is by reference (source_syntax): `]`, `][]` or `][label]`.
+    /// (`before`: what is written before it).
+    fn by_reference(
+        &self,
+        a: &Attr,
+        target: &panir::Target,
+        text: &str,
+        around: [Option<&Inline>; 2],
+        before: &str,
+    ) -> Option<String> {
+        if !self.ext.has(Extension::SourceSyntax) || self.in_meta {
+            return None;
+        }
+        let [prev, next] = around;
+        let mut label = source_syntax::get(a, source_syntax::LINK_LABEL)?;
+        if label.is_empty() {
+            label = &self.labels.headings.get(target.url.as_str())?.label;
+        }
+        let key = crate::scan::normalize_label(label);
+        // (a space where a line may end: `BREAK`)
+        if crate::scan::normalize_label(&text.replace(BREAK, " ")) != key {
+            return Some(format!("][{label}]"));
+        }
+        // `[x]` could be a citation's, or an example's as if it were one
+        // (`@a [x]`); go on with what follows; be a task's box; and at the
+        // end of a heading, its identifier (mmd_header_identifiers)
+        let after_key = matches!(prev, Some(Inline::Cite(_)))
+            || matches!(prev, Some(Inline::Space | Inline::SoftBreak)) && {
+                let before = before.trim_end_matches([' ', '\n', BREAK]);
+                let word = before.rfind([' ', '\n', BREAK]).map_or(0, |i| i + 1);
+                before[word..].contains('@')
+            };
+        let alone = !after_key
+            && match next {
+                Some(Inline::Str(s)) => !s.starts_with(['(', '[', '{', ':']),
+                Some(Inline::Space | Inline::SoftBreak | Inline::LineBreak) => {
+                    !self.ext.has(Extension::SpacedReferenceLinks)
+                }
+                None => {
+                    self.place != Place::Heading || !self.ext.has(Extension::MmdHeaderIdentifiers)
+                }
+                _ => false,
+            };
+        Some(if alone && key != "x" { "]" } else { "][]" }.to_owned())
     }
 
     fn inline_seq(&mut self, xs: &[Inline]) -> String {
@@ -2856,18 +3143,25 @@ impl Writer<'_> {
                     out.push_str(&format!("{{={}}}", r.format));
                 }
             }
-            Inline::Link(l) => self.link(l, out),
+            Inline::Link(l) => self.link(l, [prev, next], out),
             Inline::Image(i) => {
+                let at = out.len();
                 out.push_str("![");
-                out.push_str(&self.inline_seq(&i.content));
-                out.push_str(&self.target(&i.target));
-                if !attr_is_empty(&i.attr) && self.attrs_ok(Extension::LinkAttributes) {
-                    out.push_str(&self.attrs(&i.attr));
+                let text = self.inline_seq(&i.content);
+                out.push_str(&text);
+                if let Some(end) =
+                    self.by_reference(&i.attr, &i.target, &text, [prev, next], &out[..at])
+                {
+                    out.push_str(&end);
+                    return;
                 }
+                out.push_str(&self.target(&i.target));
+                self.link_attrs(&i.attr, out);
             }
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
-                    && matches!(bs.as_slice(), [Block::Para(xs)] if xs.is_empty()) =>
+                    && matches!(source_syntax::peel(bs), (marks, [Block::Para(xs)])
+                        if xs.is_empty() && note_label(marks).is_none()) =>
             {
                 out.push_str("^[]");
             }
@@ -2880,7 +3174,7 @@ impl Writer<'_> {
             // citations otherwise than a reference's)
             Inline::Note(bs)
                 if self.ext.has(Extension::InlineNotes)
-                    && matches!(bs.as_slice(), [Block::Para(xs)]
+                    && matches!(source_syntax::peel(bs), (marks, [Block::Para(xs)])
                         if !(self.note_depth == 0
                             && (self.in_line_block
                                 && xs.iter().any(|x| matches!(x, Inline::SoftBreak))
@@ -2889,14 +3183,18 @@ impl Writer<'_> {
                                 || next_opens_bracket(next)))
                         && (self.note_depth > 0
                             || (self.ext.is_pfm() && self.in_meta)
-                            || xs.iter().any(has_note)
+                            // (source_syntax: as it was)
+                            || marks.is_some_and(|a| {
+                                source_syntax::get(a, source_syntax::NOTE_SYNTAX).is_some()
+                            })
+                            || note_label(marks).is_none() && xs.iter().any(has_note)
                             // (an image alone: a definition's would be a
                             // figure)
                             || matches!(xs.as_slice(), [Inline::Image(_)])
                             || matches!(prev, Some(Inline::Superscript(_)))
                             || (self.ext.is_pfm() && edge_space(xs)))) =>
             {
-                let [Block::Para(xs)] = bs.as_slice() else {
+                let (_, [Block::Para(xs)]) = source_syntax::peel(bs) else {
                     unreachable!()
                 };
                 out.push_str("^[");
@@ -2924,9 +3222,11 @@ impl Writer<'_> {
                 // attempt at the block around it (`block_inlines`): written
                 // once (else attempts nest, each note's within the block's)
                 let key = (bs.as_ptr() as usize, self.notes.len());
+                let (marks, bs) = source_syntax::peel(bs);
+                let label = note_label(marks).map(str::to_owned);
                 if let Some((inner, body)) = self.note_cache.get(&key).cloned() {
                     self.notes.extend(inner);
-                    self.notes.push((key.0, body));
+                    self.push_note(key.0, body, label);
                 } else {
                     let base = self.notes.len();
                     self.note_depth += 1;
@@ -2939,12 +3239,23 @@ impl Writer<'_> {
                     self.note_depth -= 1;
                     let inner = self.notes[base..].to_vec();
                     self.note_cache.insert(key, (inner, body.clone()));
-                    self.notes.push((key.0, body));
+                    self.push_note(key.0, body, label);
                 }
-                out.push_str(&format!("[^{}]", self.notes.len()));
+                let name = self.notes.last().map(|n| self.note_name(n));
+                out.push_str(&format!("[^{}]", name.unwrap_or_default()));
             }
             Inline::Span(s) => self.span(s, prev, out),
         }
+    }
+
+    fn push_note(&mut self, key: usize, text: String, label: Option<String>) {
+        let before = self.notes.last().map_or(0, |n| n.nth);
+        self.notes.push(WrittenNote {
+            key,
+            text,
+            nth: before + usize::from(label.is_none()),
+            label,
+        });
     }
 
     /// After a link's or an image's text: `](destination "title")`.
@@ -2993,7 +3304,7 @@ impl Writer<'_> {
         out
     }
 
-    fn link(&mut self, l: &panir::Link, out: &mut String) {
+    fn link(&mut self, l: &panir::Link, around: [Option<&Inline>; 2], out: &mut String) {
         // the text is the URL (`<http://x>`, `<mailto:a@b>`), or the email
         // address (`<a@b>`)
         let text = match l.content.as_slice() {
@@ -3061,14 +3372,29 @@ impl Writer<'_> {
                 return;
             }
         }
+        let at = out.len();
         out.push('[');
         self.link_depth += 1;
         let text = self.bracketed(&l.content);
         self.link_depth -= 1;
         out.push_str(&text);
+        if let Some(end) = self.by_reference(&l.attr, &l.target, &text, around, &out[..at]) {
+            out.push_str(&end);
+            return;
+        }
         out.push_str(&self.target(&l.target));
-        if !attr_is_empty(&l.attr) && self.attrs_ok(Extension::LinkAttributes) {
-            out.push_str(&self.attrs(&l.attr));
+        self.link_attrs(&l.attr, out);
+    }
+
+    /// A link's or an image's attributes, after its destination (never the
+    /// label that source_syntax records).
+    fn link_attrs(&self, a: &Attr, out: &mut String) {
+        let mut a = std::borrow::Cow::Borrowed(a);
+        if self.ext.has(Extension::SourceSyntax) {
+            source_syntax::unlabel(a.to_mut());
+        }
+        if !attr_is_empty(&a) && self.attrs_ok(Extension::LinkAttributes) {
+            out.push_str(&self.attrs(&a));
         }
     }
 
@@ -3088,6 +3414,29 @@ impl Writer<'_> {
     }
 
     fn span(&mut self, s: &panir::Span, prev: Option<&Inline>, out: &mut String) {
+        // source_syntax: an example's number, by its label (no longer an
+        // example's: its number)
+        if self.ext.has(Extension::SourceSyntax)
+            && let Some(label) = source_syntax::get(&s.attr, source_syntax::EXAMPLE_LABEL)
+        {
+            let own = source_syntax::without(&s.attr, source_syntax::EXAMPLE_LABEL);
+            if self.examples.labels.contains(label) && !self.in_meta {
+                out.push('@');
+                out.push_str(label);
+                if !attr_is_empty(&own) {
+                    out.push_str(&self.attrs(&own));
+                }
+            } else if attr_is_empty(&own) {
+                out.push_str(&self.inline_seq(&s.content));
+            } else {
+                let s = panir::Span {
+                    attr: own,
+                    content: s.content.clone(),
+                };
+                self.span(&s, prev, out);
+            }
+            return;
+        }
         // emoji
         if self.ext.has(Extension::Emoji)
             && s.attr.classes == ["emoji"]
@@ -3576,6 +3925,7 @@ impl Writer<'_> {
         // which a note the writer numbers could make a reference)
         if let Some(v) = plain_text(&c.content)
             && !(self.ext.has(Extension::Footnotes) && has_number_note_label(&v))
+            && (self.labels.notes.is_empty() || !v.contains("[^"))
         {
             if self.cite_reads_back(&v, c) {
                 out.push_str(&v);
@@ -3885,6 +4235,12 @@ fn words_alone(xs: &[Inline]) -> bool {
     }) && word
 }
 
+/// An example's label in its marker, `(@label)`, `@label.` or `@label)`.
+fn marker_label(marker: &str) -> Option<&str> {
+    let label = marker.trim_start_matches('(').strip_prefix('@')?;
+    label.strip_suffix([')', '.']).filter(|l| !l.is_empty())
+}
+
 /// How many notes a document has.
 fn count_notes(doc: &Pandoc) -> usize {
     struct V(usize);
@@ -3951,7 +4307,10 @@ fn heading_labels(doc: &Pandoc) -> std::collections::HashSet<String> {
 /// A start that no text gives (lower than 1, or above the next number,
 /// with no item before that could have counted) is written as near as it
 /// goes: such an AST is not one the reader makes.
-fn example_plan(doc: &Pandoc) -> ExamplePlan {
+fn example_plan(
+    doc: &Pandoc,
+    typed: &std::collections::HashMap<(usize, usize), String>,
+) -> ExamplePlan {
     use std::collections::{HashMap, HashSet};
     type Items = Vec<(usize, usize)>;
     /// An item, in the order read: its list, and its place in the list.
@@ -4217,9 +4576,16 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
         .into_iter()
         .for_each(|own| items.extend(own));
     texts.push(items);
-    texts.append(&mut w.cells);
     let mut markers = HashMap::new();
-    for items in texts {
+    let mut all_labels = HashSet::new();
+    let body_text = texts.len() - 1;
+    texts.append(&mut w.cells);
+    // source_syntax: the labels typed
+    let typed = |k: usize, n: usize| {
+        let list = lists[k] as *const panir::OrderedList as usize;
+        typed.get(&(list, n))
+    };
+    for (text, items) in texts.into_iter().enumerate() {
         let (_, target) = back(&items);
         // forward: each item's number taken (0 for none), or the item
         // whose label it uses again
@@ -4228,21 +4594,32 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
         let mut number = vec![0; items.len()];
         let mut again = vec![None; items.len()];
         let mut labelled = vec![false; items.len()];
+        // (each typed label's first item)
+        let mut typed_by: HashMap<&String, usize> = HashMap::new();
         for (j, &(k, n)) in items.iter().enumerate() {
             let s = lists[k].list_attributes.start;
             if n == 0 && s != count + 1 && (1..=count).contains(&s) {
                 let t = taker[(s - 1) as usize];
                 labelled[t] = true;
                 again[j] = Some(t);
-            } else if n == 0 || count < target[j + 1] {
+            } else if let Some(&t) = typed(k, n).and_then(|l| typed_by.get(l)) {
+                again[j] = Some(t);
+            } else if n == 0 || count < target[j + 1] || typed(k, n).is_some() {
+                if let Some(l) = typed(k, n) {
+                    typed_by.insert(l, j);
+                }
                 count += 1;
                 taker.push(j);
                 number[j] = count;
             }
         }
         let label = |t: usize| {
+            let (k, n) = items[t];
+            if let Some(l) = typed(k, n).filter(|l| typed_by.get(l) == Some(&t)) {
+                return l.clone();
+            }
             let mut name = number[t].to_string();
-            while w.keys.contains(&name) {
+            while w.keys.contains(&name) || typed_by.contains_key(&name) {
                 name.insert(0, 'x');
             }
             name
@@ -4250,7 +4627,9 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
         for (j, &(k, n)) in items.iter().enumerate() {
             let name = match again[j] {
                 Some(t) => format!("@{}", label(t)),
-                None if labelled[j] => format!("@{}", label(j)),
+                None if labelled[j] || typed(k, n).is_some_and(|l| typed_by.get(l) == Some(&j)) => {
+                    format!("@{}", label(j))
+                }
                 None if number[j] > 0 => "@".to_owned(),
                 None => "#".to_owned(),
             };
@@ -4264,19 +4643,68 @@ fn example_plan(doc: &Pandoc) -> ExamplePlan {
                 .entry(l as *const panir::OrderedList as usize)
                 .or_insert_with(|| vec![String::new(); l.content.len()])[n] = marker;
         }
+        // (a grid table cell's and metadata's are not the document's)
+        if text == body_text {
+            all_labels.extend(typed_by.into_keys().cloned());
+        }
     }
-    ExamplePlan { markers, gaps }
+    ExamplePlan {
+        markers,
+        gaps,
+        labels: all_labels,
+        written: HashSet::new(),
+    }
 }
 
 /// What `example_plan` decides.
 #[derive(Default)]
 struct ExamplePlan {
+    /// source_syntax: the labels typed that the document's items have
+    labels: std::collections::HashSet<String>,
+    /// those of them whose items are written
+    written: std::collections::HashSet<String>,
     /// each example list's items' markers, by the list's address
     markers: std::collections::HashMap<usize, Vec<String>>,
     /// for a note that holds examples, by its blocks' address: the
     /// top-level block that its definition goes before (past the last:
     /// at the end), and its place in the order they are read
     gaps: std::collections::HashMap<usize, (usize, i64)>,
+}
+
+/// The headings in the flow of the text, in order.
+fn headings_flow<'a>(bs: &'a [Block], out: &mut Vec<&'a panir::Header>) {
+    for b in bs {
+        match b {
+            Block::Header(h) => out.push(h),
+            Block::BlockQuote(bs) => headings_flow(bs, out),
+            Block::Div(d) => headings_flow(&d.content, out),
+            Block::BulletList(items) => items.iter().for_each(|i| headings_flow(i, out)),
+            Block::OrderedList(l) => l.content.iter().for_each(|i| headings_flow(i, out)),
+            Block::DefinitionList(items) => {
+                for (_, defs) in items {
+                    defs.iter().for_each(|d| headings_flow(d, out));
+                }
+            }
+            Block::Figure(f) => headings_flow(&f.content, out),
+            _ => {}
+        }
+    }
+}
+
+/// The headings, in order, if all are in the flow of the text (none in a
+/// note, a table, a caption).
+pub(crate) fn headings_in_flow(doc: &Pandoc) -> Option<Vec<&panir::Header>> {
+    struct All(usize);
+    impl panir::Visit for All {
+        fn visit_block(&mut self, b: &Block) {
+            self.0 += usize::from(matches!(b, Block::Header(_)));
+            panir::walk_block_ref(self, b);
+        }
+    }
+    let (mut all, mut heads) = (All(0), Vec::new());
+    panir::Visit::visit_blocks(&mut all, &doc.blocks);
+    headings_flow(&doc.blocks, &mut heads);
+    (all.0 == heads.len()).then_some(heads)
 }
 
 /// The headings' identifiers that the reader would make from their text,
@@ -4288,36 +4716,22 @@ struct ExamplePlan {
 /// left out), then that pass again with the choice made, to check it
 /// (linear: a hash set and a counter per base). Where a heading is not in
 /// the flow of the text (in a note, a table, a caption), none is left out.
-fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::HashSet<String> {
+fn generated_identifiers(
+    doc: &Pandoc,
+    ext: Extensions,
+    labels: &source_syntax::Labels,
+) -> std::collections::HashSet<String> {
     use std::collections::{HashMap, HashSet};
     let none = HashSet::new();
+    let marks = ext.has(Extension::SourceSyntax);
     let pfm = ext.is_pfm() && ext.has(Extension::AutoIdentifiers);
     let gfm = !ext.is_pfm() && ext.has(Extension::GfmAutoIdentifiers);
     let attrs = ext.has(Extension::Attributes) || ext.has(Extension::HeaderAttributes);
     if !(pfm || gfm) || !attrs {
         return none;
     }
-    // the headings in the flow, in order
-    fn flow<'a>(bs: &'a [Block], out: &mut Vec<&'a panir::Header>) {
-        for b in bs {
-            match b {
-                Block::Header(h) => out.push(h),
-                Block::BlockQuote(bs) => flow(bs, out),
-                Block::Div(d) => flow(&d.content, out),
-                Block::BulletList(items) => items.iter().for_each(|i| flow(i, out)),
-                Block::OrderedList(l) => l.content.iter().for_each(|i| flow(i, out)),
-                Block::DefinitionList(items) => {
-                    for (_, defs) in items {
-                        defs.iter().for_each(|d| flow(d, out));
-                    }
-                }
-                Block::Figure(f) => flow(&f.content, out),
-                _ => {}
-            }
-        }
-    }
     let mut heads = Vec::new();
-    flow(&doc.blocks, &mut heads);
+    headings_flow(&doc.blocks, &mut heads);
     // every heading, and every identifier, anywhere in the blocks
     // (`.2`: the inlines walked too, for the notes in them; pfm needs not:
     // a note is written after all the text, so a heading in it, written
@@ -4412,7 +4826,19 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
     if all.0 != heads.len() {
         return none;
     }
-    let base = |h: &panir::Header| crate::convert::auto_identifier_base(&h.content, ext);
+    let base = |h: &panir::Header| {
+        if marks {
+            // (written as it was typed, so what a note gives an
+            // identifier is known)
+            let typed = labels.heading_as_typed(&h.content);
+            return crate::convert::auto_identifier_base(&typed, ext);
+        }
+        crate::convert::auto_identifier_base(&h.content, ext)
+    };
+    // (source_syntax: an identifier typed is written)
+    let typed = |h: &panir::Header| {
+        marks && source_syntax::get(&h.attr, source_syntax::ID_SYNTAX).is_some()
+    };
     if gfm {
         // commonmark-hs: an identifier made is its base, or the base and
         // a count of the headings before that made it: left out only
@@ -4451,6 +4877,7 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
             continue;
         }
         match b {
+            _ if typed(h) => ids.reserve(id),
             Some(b) if ids.peek(&b) == id => {
                 ids.unique(&b, false);
                 omit.entry(id).or_insert(true);
@@ -4470,7 +4897,7 @@ fn generated_identifiers(doc: &Pandoc, ext: Extensions) -> std::collections::Has
     let mut ids = crate::convert::UniqueIds::default();
     for &h in &heads {
         let id = h.attr.identifier.as_str();
-        if id.is_empty() || omit.contains(id) {
+        if id.is_empty() || omit.contains(id) && !typed(h) {
             let Some(b) = base(h) else {
                 return none;
             };
@@ -4975,6 +5402,66 @@ fn fill_lines(text: &str, width: usize, first: usize) -> (String, bool) {
     (out, broke)
 }
 
+/// source_syntax: the number of an example, by its label?
+fn is_example_number(s: &panir::Span) -> bool {
+    source_syntax::get(&s.attr, source_syntax::EXAMPLE_LABEL).is_some()
+}
+
+/// A note's label (source_syntax).
+fn note_label(marks: Option<&Attr>) -> Option<&str> {
+    source_syntax::get(marks?, source_syntax::NOTE_LABEL)
+}
+
+/// A link's definition (source_syntax).
+fn link_definition(def: &source_syntax::LinkDef) -> String {
+    let t = &def.target;
+    let url = if t.url.is_empty() {
+        "<>".to_owned()
+    } else {
+        destination(&t.url)
+    };
+    let mut out = format!("[{}]: {url}", def.label);
+    if !t.title.is_empty() {
+        out.push_str(&format!(" {}", title(&t.title)));
+    }
+    if !attr_is_empty(&def.attr) {
+        out.push_str(&format!(" {}", attr_text(&def.attr)));
+    }
+    out
+}
+
+/// Labels that read back as what they stand for: read, each on its own.
+struct Writable(Extensions);
+
+impl Writable {
+    fn read(&self, text: &str) -> Vec<Inline> {
+        let ext = self
+            .0
+            .without(Extension::SourceSyntax)
+            .without(Extension::YamlMetadataBlock)
+            .without(Extension::PandocTitleBlock)
+            .without(Extension::MmdTitleBlock);
+        match crate::parse_with(text, &reread_options(ext))
+            .blocks
+            .as_mut_slice()
+        {
+            [Block::Para(xs)] => std::mem::take(xs),
+            _ => Vec::new(),
+        }
+    }
+}
+
+impl source_syntax::Check for Writable {
+    fn note(&self, label: &str) -> bool {
+        let xs = self.read(&format!("a[^{label}]\n\n[^{label}]: x"));
+        matches!(xs.as_slice(), [Inline::Str(_), Inline::Note(_)])
+    }
+    fn link(&self, def: &source_syntax::LinkDef) -> bool {
+        let xs = self.read(&format!("[a][{}]\n\n{}", def.label, link_definition(def)));
+        matches!(xs.as_slice(), [Inline::Link(l)] if l.target == def.target && l.attr == def.attr)
+    }
+}
+
 /// Equal (`got` read back, `xs` written), but a note matches any note
 /// (its text is written elsewhere).
 fn same_but_notes(mut got: Vec<Inline>, xs: &[Inline]) -> bool {
@@ -4983,6 +5470,17 @@ fn same_but_notes(mut got: Vec<Inline>, xs: &[Inline]) -> bool {
         fn visit_inline(&mut self, x: &mut Inline) {
             match x {
                 Inline::Note(bs) => bs.clear(),
+                // (a link's label, as the text's own definitions have it)
+                Inline::Link(l) => {
+                    source_syntax::unlabel(&mut l.attr);
+                    panir::walk_inline(self, x);
+                }
+                Inline::Image(i) => {
+                    source_syntax::unlabel(&mut i.attr);
+                    panir::walk_inline(self, x);
+                }
+                // (an example's number too)
+                Inline::Span(s) if is_example_number(s) => s.content.clear(),
                 // a citation's note number counts from the document's start
                 Inline::Cite(c) => {
                     for k in &mut c.citations {
@@ -4994,11 +5492,15 @@ fn same_but_notes(mut got: Vec<Inline>, xs: &[Inline]) -> bool {
             }
         }
     }
-    // (`xs` copied only if it has notes or citations to strip)
+    // (`xs` copied only if it has any of those to strip)
     struct Has(bool);
     impl panir::Visit for Has {
         fn visit_inline(&mut self, x: &Inline) {
-            if matches!(x, Inline::Note(_) | Inline::Cite(_)) {
+            if matches!(x, Inline::Note(_) | Inline::Cite(_))
+                || matches!(x, Inline::Span(s) if is_example_number(s))
+                || matches!(x, Inline::Link(l) if source_syntax::is_labelled(&l.attr))
+                || matches!(x, Inline::Image(i) if source_syntax::is_labelled(&i.attr))
+            {
                 self.0 = true;
             } else if !self.0 {
                 panir::walk_inline_ref(self, x);
@@ -5208,6 +5710,15 @@ fn normalize_notes(b: &mut Block) {
         fn visit_inline(&mut self, x: &mut Inline) {
             match x {
                 Inline::Note(bs) => bs.clear(),
+                Inline::Span(s) if is_example_number(s) => s.content.clear(),
+                Inline::Link(l) => {
+                    source_syntax::unlabel(&mut l.attr);
+                    panir::walk_inline(self, x);
+                }
+                Inline::Image(i) => {
+                    source_syntax::unlabel(&mut i.attr);
+                    panir::walk_inline(self, x);
+                }
                 Inline::Cite(c) => {
                     for x in &mut c.citations {
                         x.note_num = 0;
@@ -5275,7 +5786,12 @@ fn next_opens_bracket(next: Option<&Inline>) -> bool {
             .citations
             .first()
             .is_some_and(|x| x.mode != panir::CitationMode::AuthorInText),
-        Some(Inline::Link(_) | Inline::Span(_)) => true,
+        // (` {.c}`, a space's attributes, begins with the space)
+        Some(Inline::Span(s)) => {
+            source_syntax::get(&s.attr, "wrapper").is_none()
+                || !matches!(s.content.first(), Some(Inline::Space | Inline::SoftBreak))
+        }
+        Some(Inline::Link(_)) => true,
         Some(Inline::Str(s)) => s.starts_with('['),
         _ => false,
     }

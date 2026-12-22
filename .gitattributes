@@ -1,0 +1,3 @@
+# The tests compare texts byte for byte: line endings as committed, on
+# Windows too.
+* -text

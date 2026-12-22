@@ -7,6 +7,15 @@ use std::time::Instant;
 
 include!("common/pathological_cases.rs");
 
+/// Did an input 8 times as long take more than linear time, `t8` after `t1`?
+/// Linear: 8x; quadratic: 64x; small inputs are noisy, 2 ms allowed. Where
+/// the short one fits the CPU's caches and the long one does not, a linear
+/// one can pass 24x: then `t32`, of 4 times as long again (linear: 4x;
+/// quadratic: 16x), decides.
+fn superlinear(t1: f64, t8: f64, t32: impl FnOnce() -> f64) -> bool {
+    t8 > 24.0 * t1 + 0.002 && t32() > 10.0 * t8
+}
+
 fn time(input: &str, format: &str) -> f64 {
     (0..3)
         .map(|_| {
@@ -25,8 +34,7 @@ fn linear_time() {
     for (name, format, make) in cases() {
         let (small, big) = (make(20_000), make(160_000));
         let (t1, t8) = (time(&small, format), time(&big, format));
-        // linear: 8x; quadratic: 64x. Small inputs are noisy: allow 2 ms.
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || time(&make(640_000), format)) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
@@ -51,7 +59,7 @@ fn linear_time_blocks() {
     for (name, format, make) in cases() {
         let (small, big) = (make(20_000), make(160_000));
         let (t1, t8) = (time(&small, format), time(&big, format));
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || time(&make(640_000), format)) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
@@ -78,7 +86,7 @@ fn linear_time_spans() {
         let (small, big) = (make(20_000), make(160_000));
         for format in [format, "pfm"] {
             let (t1, t8) = (time(&small, format), time(&big, format));
-            if t8 > 24.0 * t1 + 0.002 {
+            if superlinear(t1, t8, || time(&make(640_000), format)) {
                 bad.push(format!("{name} ({format}): {t1:.4}s -> {t8:.4}s"));
             }
         }
@@ -98,7 +106,7 @@ fn linear_time_pfm() {
         }
         let (small, big) = (make(20_000), make(160_000));
         let (t1, t8) = (time(&small, "pfm"), time(&big, "pfm"));
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || time(&make(640_000), "pfm")) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
@@ -133,7 +141,7 @@ fn linear_time_files() {
                 .collect()
         };
         let (t1, t8) = (time(&files(2_000)), time(&files(16_000)));
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || time(&files(64_000))) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
@@ -176,11 +184,104 @@ fn linear_time_writer() {
     for (name, make) in all {
         let (small, big) = (make(20_000), make(160_000));
         let (t1, t8) = (write_time(&small), write_time(&big));
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || write_time(&make(640_000))) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
     assert!(bad.is_empty(), "superlinear writer: {bad:#?}");
+}
+
+/// source_syntax (DESIGN.md, "The source's labels"): read and written with
+/// labels, the same inputs and ones of labels.
+#[test]
+#[ignore]
+fn linear_time_source_syntax() {
+    let ext = pandadown::Extensions::from_format("pfm+source_syntax").unwrap();
+    let time = |input: &str| {
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                let doc = pandadown::parse(input, ext);
+                std::hint::black_box(pandadown::to_markdown(&doc, ext));
+                t.elapsed().as_secs_f64()
+            })
+            .fold(f64::MAX, f64::min)
+    };
+    type Make = Box<dyn Fn(usize) -> String>;
+    let mut all: Vec<(&str, Make)> = cases()
+        .into_iter()
+        .filter(|(_, format, _)| !format.starts_with("pfm"))
+        .map(|(name, _, make)| (name, make))
+        .collect();
+    fn each(n: usize, f: impl Fn(usize) -> String) -> String {
+        (0..n).map(f).collect()
+    }
+    let more: Vec<(&str, Make)> = vec![
+        (
+            "one link definition",
+            Box::new(|n| "[l] [a *b*][l] ".repeat(n / 15) + "\n\n[l]: /l\n"),
+        ),
+        (
+            "links after a long word",
+            Box::new(|n| "x@".repeat(n / 4) + " " + &"[l] ".repeat(n / 8) + "\n\n[l]: /l\n"),
+        ),
+        (
+            "many link definitions",
+            Box::new(|n| each(n / 26, |i| format!("[l{i}]\n\n[l{i}]: /l{i}\n\n"))),
+        ),
+        (
+            "many links in a paragraph",
+            Box::new(|n| {
+                each(n / 26, |i| format!("[l{i}] "))
+                    + "\n\n"
+                    + &each(n / 26, |i| format!("[l{i}]: /l\n"))
+            }),
+        ),
+        (
+            "one note",
+            Box::new(|n| "a[^n] ".repeat(n / 6) + "\n\n[^n]: N @c.\n"),
+        ),
+        (
+            "many notes",
+            Box::new(|n| each(n / 26, |i| format!("a[^n{i}]\n\n[^n{i}]: b\n\n"))),
+        ),
+        (
+            "numbered notes backwards",
+            Box::new(|n| {
+                each(n / 24, |i| format!("a[^{}] ", n - i))
+                    + &each(n / 24, |i| format!("\n\n[^{}]: b", n - i))
+            }),
+        ),
+        (
+            "examples and their numbers",
+            Box::new(|n| each(n / 26, |i| format!("(@e{i}) x @e{i} @e0\n"))),
+        ),
+        (
+            "an example in nested tasks",
+            Box::new(|n| {
+                each((n / 200).min(400), |i| "  ".repeat(i) + "- [ ] a\n") + "(@e) x\n\n@e\n"
+            }),
+        ),
+        (
+            "headings with their identifiers, and links to them",
+            Box::new(|n| each(n / 34, |i| format!("# H {i} {{#h-{i}}}\n\n[H {i}]\n\n"))),
+        ),
+        (
+            "headings of links to headings",
+            Box::new(|n| each(n / 24, |i| format!("# H{i} [x][H{i}]\n\n"))),
+        ),
+    ];
+    all.extend(more);
+    let mut bad = Vec::new();
+    for (name, make) in all {
+        let (small, big) = (make(20_000), make(160_000));
+        let (t1, t8) = (time(&small), time(&big));
+        eprintln!("{name}: {t1:.4}s -> {t8:.4}s");
+        if superlinear(t1, t8, || time(&make(640_000))) {
+            bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
+        }
+    }
+    assert!(bad.is_empty(), "superlinear source_syntax: {bad:#?}");
 }
 
 /// TaskPaper (`pandadown::taskpaper`): the model, the spans, the reader,
@@ -269,7 +370,7 @@ fn linear_time_taskpaper() {
     for (name, make) in cases {
         let (small, big) = (make(20_000), make(160_000));
         let (t1, t8) = (time(&small), time(&big));
-        if t8 > 24.0 * t1 + 0.002 {
+        if superlinear(t1, t8, || time(&make(640_000))) {
             bad.push(format!("{name}: {t1:.4}s -> {t8:.4}s"));
         }
     }
@@ -284,7 +385,7 @@ fn linear_time_taskpaper() {
         t.elapsed().as_secs_f64()
     };
     let (t1, t8) = (qtime(5_000), qtime(40_000));
-    if t8 > 24.0 * t1 + 0.002 {
+    if superlinear(t1, t8, || qtime(160_000)) {
         bad.push(format!("long queries: {t1:.4}s -> {t8:.4}s"));
     }
     assert!(bad.is_empty(), "superlinear: {bad:#?}");
@@ -489,7 +590,7 @@ fn linear_time_writer_style() {
             let (small, big) = (make(20_000), make(160_000));
             let (t1, t8) = (write_time(&small), write_time(&big));
             eprintln!("{name} ({format}): {t1:.4}s -> {t8:.4}s");
-            if t8 > 24.0 * t1 + 0.002 {
+            if superlinear(t1, t8, || write_time(&make(640_000))) {
                 bad.push(format!("{name} ({format}): {t1:.4}s -> {t8:.4}s"));
             }
         }
@@ -577,7 +678,7 @@ fn linear_time_writer_tables() {
             let (small, big) = (make(20_000), make(160_000));
             let (t1, t8) = (write_time(&small), write_time(&big));
             eprintln!("{name} ({format}): {t1:.4}s -> {t8:.4}s");
-            if t8 > 24.0 * t1 + 0.002 {
+            if superlinear(t1, t8, || write_time(&make(640_000))) {
                 bad.push(format!("{name} ({format}): {t1:.4}s -> {t8:.4}s"));
             }
         }

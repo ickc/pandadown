@@ -587,6 +587,7 @@ const PFM_OWN: &[&str] = &[
     "grid_tables_x",
     "table_captions_x",
     "smart_x",
+    "source_syntax",
     "table_syntax",
 ];
 

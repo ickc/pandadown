@@ -66,6 +66,7 @@ NAMES = {
     "grid_tables_x": "pfm's own grid_tables_x",
     "smart_x": "pfm's own smart_x (primes)",
     "table_captions_x": "pfm's own table_captions_x",
+    "source_syntax": "pfm's own source_syntax",
     "table_syntax": "pfm's own table_syntax",
     "cm": "CommonMark's reading (commonmark.js), no entry named",
 }
@@ -75,7 +76,7 @@ def oracle_of(fmt: str) -> str:
     """pandoc's format for a pfm format (as difftest.compare)."""
     exts = fmt[3:]
     return "markdown-latex_macros" + re.sub(
-        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax|attributes|alerts|emoji)", "", exts
+        r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|source_syntax|table_syntax|attributes|alerts|emoji)", "", exts
     )
 
 
@@ -200,7 +201,7 @@ def rewrite_each(text: str, pattern, repl, keep) -> str:
     return text
 
 
-OWN = ["smart_x", "grid_tables_x", "table_captions_x", "table_syntax"]
+OWN = ["smart_x", "grid_tables_x", "table_captions_x", "source_syntax", "table_syntax"]
 
 
 def own_extensions(state):

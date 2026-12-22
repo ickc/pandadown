@@ -641,6 +641,11 @@ fn attr_text(a: &Attr) -> String {
     format!("{{{}}}", parts.join(" "))
 }
 
+/// Does the text end in a backslash that escapes what comes next?
+fn odd_backslashes(s: &str) -> bool {
+    s.bytes().rev().take_while(|&b| b == b'\\').count() % 2 == 1
+}
+
 /// Does an entity's name (or number) and `;` begin the text, so that a `&`
 /// before it would mean one?
 fn entity_after(rest: &str) -> bool {
@@ -2270,9 +2275,9 @@ impl Writer {
             self.lean = true;
             let text = self.attempt(xs, true);
             self.lean = false;
-            if text.is_some() {
+            if let Some(text) = text {
                 self.strategy = Strategy::Star;
-                return text.unwrap_or_default();
+                return text;
             }
         }
         let mut first = None;
@@ -3271,6 +3276,8 @@ impl Writer {
     ) -> bool {
         let has = |e| self.ext.has(e);
         let prev = out.chars().next_back();
+        // (an escaped `-` before is no part of a dash)
+        let dash = prev == Some('-') && !odd_backslashes(&out[..out.len() - 1]);
         let ws = |x: Option<char>| x.is_some_and(char::is_whitespace);
         let alnum = |x: Option<char>| x.is_some_and(char::is_alphanumeric);
         // the line so far (an empty `out` may be a line's start)
@@ -3320,6 +3327,7 @@ impl Writer {
         if self.lean {
             match c {
                 '`' | '*' | '_' | '^' | '$' | '<' | ']' | '!' => return false,
+                '|' if self.in_table == 0 => return false,
                 '{' if !block_start && !rest.contains(&'}') => return false,
                 // (a task's box: its item is not read here)
                 '[' => {
@@ -3349,9 +3357,7 @@ impl Writer {
             // text, which then writes back the same)
             // (in the CommonMark flavours' pipe tables every `|` of a
             // cell's text is escaped after, code's and links' too)
-            '|' if self.ext.is_pfm() => {
-                self.in_table > 0 || line_start && (block_start || !self.lean)
-            }
+            '|' if self.ext.is_pfm() => self.in_table > 0 || line_start,
             '|' => line_start && self.in_table == 0 && has(Extension::PipeTables),
             // attributes: after code, a link, an image, a span or other
             // attributes, at a heading's end, or a line's start; with
@@ -3409,7 +3415,10 @@ impl Writer {
                 marker
                     // an ellipsis: three dots or more
                     || has(Extension::Smart) && {
-                        let before = out.chars().rev().take_while(|&x| x == '.').count();
+                        let dots = out.bytes().rev().take_while(|&x| x == b'.').count();
+                        // (the first of them escaped is none of it)
+                        let before = dots
+                            - usize::from(dots > 0 && odd_backslashes(&out[..out.len() - dots]));
                         let after = rest.iter().take_while(|&&x| x == '.').count();
                         before + 1 + after >= 3
                     }
@@ -3433,7 +3442,7 @@ impl Writer {
             // a bullet, a rule, a setext heading's line or a table's; a dash
             '-' => {
                 line_start && (word_ends(next) || matches!(next, Some('-' | '|' | ':')))
-                    || has(Extension::Smart) && (prev == Some('-') || next == Some('-'))
+                    || has(Extension::Smart) && (dash || next == Some('-'))
                     || has(Extension::Citations) && next == Some('@')
             }
             '=' => {

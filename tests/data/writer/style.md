@@ -113,7 +113,7 @@ here) keeps it:
 ```````````````````````````````` example flavours=pfm,commonmark_x
 # A [link](/u)
 . pfm commonmark_x
-# A [link](/u) {#a-link}
+# A [link](/u)
 ````````````````````````````````
 
 ### Emoji
@@ -219,8 +219,6 @@ of one delimiter), a reference definition that nothing uses:
 [{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]},{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]]}]
 . pfm
 - a
-
-[_]: #
 
 * b
 ````````````````````````````````

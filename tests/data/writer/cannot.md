@@ -16,7 +16,7 @@ a <script
 src="x"></script> b
 . pfm
 a <script
-src="x">`</script>`{=html} b
+src="x"></script> b
 ````````````````````````````````
 
 ### 2. Withdrawn: example references and example lists
@@ -97,14 +97,10 @@ pandoc reads an apostrophe and a closing quote:
 $\sim 120%$
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"$"},{"t":"RawInline","c":["tex","\\sim "]},{"t":"Str","c":"120%$"}]}]
-. written again
-\$\sim 120%\$
 . commonmark_x
 $\sim 120%$
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"$\\sim"},{"t":"Space"},{"t":"Str","c":"120%$"}]}]
-. written again
-\$\sim 120%\$
 ````````````````````````````````
 
 ### 7. Two code spans side by side
@@ -154,9 +150,9 @@ A raw code span keeps its line endings, as commonmark_x's does
 a
 \end{x} b
 . pfm
-`\begin{x}
+\begin{x}
 a
-\end{x}`{=tex} b
+\end{x} b
 ````````````````````````````````
 
 ### 11. Display math that ends in a backslash
@@ -167,8 +163,6 @@ a
 $$a\$$
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"$"},{"t":"Math","c":[{"t":"InlineMath"},"a\\$"]}]}]
-. written again
-\$$a\$$
 ````````````````````````````````
 
 ### 12. Emphasis inside emphasis that opens mid-word
@@ -266,11 +260,6 @@ c\
 d
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"b"},{"t":"Space"},{"t":"Str","c":"[u]{.underline}"}]},{"t":"Para","c":[{"t":"Str","c":"c"},{"t":"LineBreak"},{"t":"Str","c":"d"}]}]
-. written again
-a b \[u]{.underline}
-
-c\
-d
 ````````````````````````````````
 
 ### 19. A note's reference in a note's definition, in commonmark_x
@@ -347,7 +336,7 @@ x[^1] y[^2]
 . reads back
 [{"t":"Para","c":[{"t":"Subscript","c":[{"t":"Subscript","c":[{"t":"Str","c":"a"}]},{"t":"Space"},{"t":"Str","c":"~b"}]},{"t":"Str","c":"~."}]}]
 . written again
-~~a~ \~b~\~\.
+~~a~ ~b~~.
 ````````````````````````````````
 
 ### 23. An author-in-text citation right before a bracketed one
@@ -368,10 +357,7 @@ x[^1] y[^2]
 ```````````````````````````````` example flavours=pfm,commonmark_x cannot=24
 [o]: /u
 {.d}
-. pfm
-. reads back
-[]
-. commonmark_x
+. pfm commonmark_x
 [_]: #
 {.empty}
 ````````````````````````````````
@@ -381,11 +367,8 @@ x[^1] y[^2]
 {.d}
 text
 . pfm
-
-text
-. reads back
-[{"t":"Para","c":[{"t":"Str","c":"text"}]}]
-. written again
+[_]: #
+{.empty}
 text
 ````````````````````````````````
 

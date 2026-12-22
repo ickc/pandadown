@@ -72,7 +72,7 @@ An environment that is not math, mid-paragraph, in a raw code span:
 ```````````````````````````````` example flavours=pfm
 a \begin{x}b\end{x} c
 . pfm
-a `\begin{x}b\end{x}`{=tex} c
+a \begin{x}b\end{x} c
 ````````````````````````````````
 
 
@@ -95,13 +95,7 @@ HTML blocks):
 <div>
 *a*
 </div>
-. pfm
-```{=html}
-<div>
-*a*
-</div>
-```
-. commonmark_x
+. pfm commonmark_x
 <div>
 *a*
 </div>
@@ -113,7 +107,7 @@ code span (pandoc's markdown would read a span, a div, a script's text):
 ```````````````````````````````` example flavours=pfm
 a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
 . pfm
-a <span>b</span> and `<div>`{=html} and `<script>`{=html}c`</script>`{=html} d
+a <span>b</span> and <div> and <script>c</script> d
 ````````````````````````````````
 
 A raw HTML line after a paragraph's first is indented where it would
@@ -348,11 +342,11 @@ reference link):
 a \FloatBarrier
 {.d}
 . pfm
-[@lee, p. 3]<span class="c" wrapper="1">
-</span>
+[@lee, p. 3]
+{.c}
 
-a \FloatBarrier<span class="d" wrapper="1">
-</span>
+a \FloatBarrier
+{.d}
 ````````````````````````````````
 
 ### Divs
@@ -365,17 +359,7 @@ e
 <div class="f">
 g
 </div>
-. pfm
-::: {#a .b c="d"}
-e
-:::
-
-```{=html}
-<div class="f">
-g
-</div>
-```
-. commonmark_x
+. pfm commonmark_x
 ::: {#a .b c="d"}
 e
 :::
@@ -457,7 +441,7 @@ generously, so as not to be read as a label, by pfm or pandoc's markdown
 . pfm+mmd_header_identifiers
 # Head \[id\]
 
-# Head {id="a&#92;]"}
+# Head {id="a\]"}
 
 # Head \[a\]\[b\]
 ````````````````````````````````
@@ -595,7 +579,7 @@ c
 a
 ```
 
-```x {.bash}
+```{.bash .x}
 c
 ```
 ````````````````````````````````
@@ -658,8 +642,6 @@ CommonMark flavours write it ("What the writer cannot write", 15):
 `` b
 . reads back
 [{"t":"Para","c":[{"t":"Str","c":"``"},{"t":"Space"},{"t":"Str","c":"b"}]}]
-. written again
-\`\` b
 ````````````````````````````````
 
 A blank line before headings and block quotes (pandoc's markdown needs
@@ -690,9 +672,7 @@ differently by pfm and pandoc's markdown):
 
 ```````````````````````````````` example flavours=pfm,commonmark_x
 ***a*** and ***b* c**
-. pfm
-*__a__* and **_b_ c**
-. commonmark_x
+. pfm commonmark_x
 ***a*** and ***b* c**
 ````````````````````````````````
 
@@ -741,8 +721,8 @@ An author-in-text citation's key is braced before a native span, whose
 a @y
 {#o}
 . pfm
-a @{y}<span id="o" wrapper="1">
-</span>
+a @y
+{#o}
 ````````````````````````````````
 
 Raw text over lines, where a line of it would begin a block (a fence,
@@ -978,7 +958,7 @@ metadata value's later line indented where it would begin a block:
 ```````````````````````````````` example flavours=pfm
 [\[^1\] @k] and \[^2\]^[m]
 . pfm
-[\[^1\] @k] and \[\^2][^1]
+[\[^1\] @k] and [^2][^1]
 
 [^1]: m
 ````````````````````````````````

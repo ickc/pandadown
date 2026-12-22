@@ -1084,10 +1084,10 @@ impl<'a, 'c> Parser<'a, 'c> {
         }
         if line <= self.ctx.line || !self.ext.has(Extension::Citations) || !self.textual_cite() {
             self.pos = i;
-            self.toks.push(Tok::Str(n.to_string()));
+            self.example_number(start, i, n);
             return true;
         }
-        self.bare_cite_to_number(n);
+        self.bare_cite_to_number(start, i, n);
         true
     }
 
@@ -1112,8 +1112,29 @@ impl<'a, 'c> Parser<'a, 'c> {
             self.toks.push(Tok::Str("-".into()));
             return true;
         }
-        self.bare_cite_to_number(n);
+        self.bare_cite_to_number(start, i, n);
         true
+    }
+
+    /// The number `n` for the label from `start` to `end` (with
+    /// source_syntax, marked with it).
+    fn example_number(&mut self, start: usize, end: usize, n: u64) {
+        self.toks.push(if self.ext.has(Extension::SourceSyntax) {
+            let label = &self.s[start..end];
+            Tok::Inline(crate::source_syntax::example_reference(label, n))
+        } else {
+            Tok::Str(n.to_string())
+        });
+    }
+
+    /// Is what was read last an inline, not text? (An example's number is
+    /// text, marked by source_syntax or not.)
+    fn after_inline(&self) -> bool {
+        match self.toks.last() {
+            Some(Tok::Inline(Inline::Span(s))) => !crate::source_syntax::is_example_reference(s),
+            Some(Tok::Inline(_)) => true,
+            _ => false,
+        }
     }
 
     /// Is a citation's key at `at` (`@` or `-@`) longer than the label that
@@ -1122,8 +1143,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// first, a label only if it is the whole key.
     fn longer_key(&mut self, at: usize, label_end: usize) -> bool {
         if !self.ext.has(Extension::Citations)
-            || !matches!(self.toks.last(), Some(Tok::Inline(_)))
-                && crate::cite::after_word(self.char_before(at))
+            || !self.after_inline() && crate::cite::after_word(self.char_before(at))
         {
             return false;
         }
@@ -1134,13 +1154,13 @@ impl<'a, 'c> Parser<'a, 'c> {
     /// as an example's number: it counts for no note number (pandoc's
     /// markdown counts it, as the citation it read first: DEVIATIONS.md,
     /// 64).
-    fn bare_cite_to_number(&mut self, n: u64) {
+    fn bare_cite_to_number(&mut self, start: usize, end: usize, n: u64) {
         if let Some(Tok::Inline(Inline::Cite(c))) = self.toks.last()
             && c.citations.len() == 1
             && matches!(c.content.as_slice(), [Inline::Str(_)])
         {
             self.toks.pop();
-            self.toks.push(Tok::Str(n.to_string()));
+            self.example_number(start, end, n);
             // (no citation's span, nor its key's: the AST has the number)
             if let Some(r) = &mut self.rec {
                 r.truncate(r.len().saturating_sub(2));
@@ -1154,9 +1174,7 @@ impl<'a, 'c> Parser<'a, 'c> {
     fn textual_cite(&mut self) -> bool {
         let start = self.pos;
         // after a word, but not right after raw TeX or code
-        if !matches!(self.toks.last(), Some(Tok::Inline(_)))
-            && crate::cite::after_word(self.char_before(start))
-        {
+        if !self.after_inline() && crate::cite::after_word(self.char_before(start)) {
             return false;
         }
         // nor right after emphasis closes (pandoc's markdown counts that as
@@ -1632,7 +1650,16 @@ impl<'a, 'c> Parser<'a, 'c> {
                 url: url.into(),
                 title: def.title.clone().into(),
             },
-            def.attrs.clone(),
+            {
+                let mut attrs = def.attrs.clone();
+                if self.ext.has(Extension::SourceSyntax) {
+                    let mark = crate::source_syntax::made(crate::source_syntax::LINK_LABEL);
+                    // (a heading's: whatever its text is)
+                    let label = if def.heading { "" } else { label };
+                    attrs.push((mark, label.to_owned()));
+                }
+                attrs
+            },
         ))
     }
 
@@ -2621,7 +2648,14 @@ impl<'a, 'c> Parser<'a, 'c> {
                             attr: attrs::to_attr(&a),
                             content,
                         })),
-                        Some(BracketResult::Note) => Inline::Note(vec![Block::Para(content)]),
+                        Some(BracketResult::Note) => {
+                            let blocks = vec![Block::Para(content)];
+                            Inline::Note(if self.ext.has(Extension::SourceSyntax) {
+                                crate::source_syntax::inline_note(blocks)
+                            } else {
+                                blocks
+                            })
+                        }
                         Some(BracketResult::HtmlSpan(attr)) => span_inline(attr, content),
                         None => unreachable!("a bracket closes only when matched"),
                     };
@@ -2955,7 +2989,8 @@ fn add_inline_attrs(a: &Attributes, x: Inline) -> Inline {
             i.attr = attrs::add_to_attr(a, i.attr);
             Inline::Image(i)
         }
-        Inline::Span(mut s) => {
+        // (an example's number is text, marked by source_syntax or not)
+        Inline::Span(mut s) if !crate::source_syntax::is_example_reference(&s) => {
             s.attr = attrs::add_to_attr(a, s.attr);
             Inline::Span(s)
         }

@@ -226,7 +226,7 @@ PFM_DIALECT = (
 
 
 # pfm's own extensions, which pandoc doesn't have
-PFM_OWN = r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax)"
+PFM_OWN = r"[+-](table_width_attributes|grid_tables_x|table_captions_x|smart_x|escaped_spaces|source_syntax|table_syntax)"
 
 
 def oracle_format(fmt: str, oracle: str = "markdown") -> str:

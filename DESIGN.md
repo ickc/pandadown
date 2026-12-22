@@ -595,6 +595,66 @@ generator: 74,889 of 100,000 once) written as grid tables, the same AST,
 a fixed point, and read without the extension, written with it as
 without. `linear_time_writer*` unchanged.
 
+### The source's labels
+
+pandoc's AST has a note's text where the note is referred to and a
+link's destination in the link: that `[^why]` was its name, that the link
+was `[text][ref]`, or that `(@good)` was an example's label is not in it.
+For a conversion nothing is lost; a formatter that writes `[^1]` for
+`[^why]` spoils the source. (Kolen, 2026-12-22: attributes that hold the
+references, as table_syntax does the tables' syntax, over a larger AST or
+a record beside it. An attribute goes with its node through a filter or
+pandoc's JSON, and the comparison of ASTs that guards a formatter covers
+it.)
+
+**The extension: `source_syntax`**, pfm's own and **off by default**, as
+table_syntax. A formatter turns it on in the reader and the writer.
+
+| attribute | on | what it says |
+|---|---|---|
+| `note-label="why"` | a `Div` around the note's blocks | defined as `[^why]:` |
+| `note-place="here"` | the same `Div` | defined before the document's last block, not at the end |
+| `note-syntax="inline"` | the same `Div` | `^[...]` |
+| `link-label="ref"` | the `Link` or `Image` | `[text][ref]`, `[ref][]` or `[ref]`, with `[ref]: ...` elsewhere |
+| `link-label=""` | the `Link` | names a heading by its text (implicit_header_references) |
+| `example-label="good"` | a `Div` around the item's blocks; a `Span` around the number | `(@good)`; `@good` |
+| `id-syntax="explicit"` | the `Header` | `{#id}` typed, though the reader would make the same |
+
+- **Reading.** An author's own attributes of these names are dropped with
+  the extension on, as table_syntax's is: only the reader makes them.
+  Metadata is read without. Off, nothing changes. The document read with
+  it is the one read without but for the marks: `remove_source_marks`
+  takes them off (and table_syntax's).
+- **A label stands for one thing** (`settle`, run after reading and before
+  writing). The first use of a label decides: a note's copy that a filter
+  changed is a note of its own, with a number that is no label; a link
+  whose destination is not its label's is written inline. A label that
+  cannot be written, or would be read as something else, is dropped. What
+  has no mark is written as without the extension.
+- **A heading's link has an empty label**, not a copy of the heading's
+  text: the writer may write that text otherwise (`---` for a dash), and
+  the link is to have whatever it wrote.
+- **Where a note is defined**: at the end if it was there, else after the
+  block (of the top level) that refers to it first. A definition's exact
+  place is not kept: one before its reference, or far from it, moves.
+- **A shortcut `[ref]`** where the text is the label and nothing around it
+  would change how it reads; `[ref][]` there (`@key [ref]`, `[x]` in a
+  task); else `[text][ref]`.
+- **Definitions of links** are at the end, in the order first used.
+- **Dropped marks**, where the AST cannot hold what they say: an
+  identifier's, in a document with a heading in a note or a table, where
+  the writer gives every heading its identifier; an example's, where
+  `@label` is also a citation (before a bracket), or `(#)` in its list
+  makes the count another; a figure's image's with attributes of its own.
+- **Not kept**, as not in the AST at all: a definition that nothing
+  refers to, comments between definitions; and, as a matter of style, how
+  a list is numbered (`1. 1. 1.`).
+- **Checked** (`tests/source_syntax.rs`): every test input, and random
+  documents of references and definitions, round-trip with it, marks
+  included, if they do without; read with it and unmarked they are what is
+  read without. 800,000 random documents and the private corpus (974
+  files): none fails. Linear in the text (`tests/pathological.rs`).
+
 ### The writer's spec (2026-12-16)
 
 The writer's text is pinned byte for byte, not only its properties:

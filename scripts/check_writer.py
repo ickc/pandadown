@@ -86,7 +86,7 @@ def check(item: tuple[str, str, str]) -> tuple[str, str, str, str] | None:
     again = run([str(PANDADOWN), "-f", fmt, "-t", fmt, *LAYOUT], written)
     d2 = blocks(run([str(PANDADOWN), "-f", fmt, "-t", "json", *LAYOUT[2:]], written))
     exts = re.sub(
-        r"[+-](grid_tables_x|table_captions_x|smart_x|escaped_spaces|table_syntax|table_width_attributes|attributes|alerts|emoji)",
+        r"[+-](grid_tables_x|table_captions_x|smart_x|escaped_spaces|source_syntax|table_syntax|table_width_attributes|attributes|alerts|emoji)",
         "",
         fmt[len("pfm"):],
     )

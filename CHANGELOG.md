@@ -15,6 +15,12 @@ pandoc's markdown as well (Kolen, 2026-12-22; DESIGN.md, "pfm 1.0: what is
 promised"): the round trip, f∘g∘f = f, is the promise, and how pandoc's
 markdown reads the text only decides between two equally good ones.
 
+**New, off by default: `source_syntax`** (DESIGN.md, "The source's
+labels"), for a formatter: the labels of notes, reference links and
+examples are kept, notes are defined where they were (after their block or
+at the end), an inline note stays inline, and an identifier typed stays
+though it is the automatic one. Without it nothing of this changes.
+
 **What changes in text that pfm 1.1 has formatted:**
 
 - **Escapes only where the text needs them.** A `*`, `_`, `[`, `` ` ``,

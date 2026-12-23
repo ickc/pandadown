@@ -1062,6 +1062,28 @@ reads it as pfm does), not an entry:
   undocumented and its own writer removes it.
 - **Examples:** pfm.tex_math_single_backslash:4, pfm.tex_math_single_backslash:5, pfm.tex_math_double_backslash:3, pfm.tex_math_double_backslash:4.
 
+## 72. Attributes alone in a list item go to the next item's first block
+
+- **Formats:** commonmark_x and pfm (attributes).
+- **pandadown:** an item, or a definition, that holds nothing but a line
+  of attributes (`- {.y}`) gives them to the first block of the next one,
+  and to that block alone, as attributes on a line before any block do. An
+  empty item between is passed over, and attributes of the next item's own
+  before its first block take their place.
+- **pandoc:** commonmark-hs gives them to the next item as a whole, and so
+  to each of its blocks: after `: {.y}`, the paragraph `c` and the
+  heading `# bar` of the next definition both have the class `y`. An empty
+  item takes them, and they are lost; the item's own attributes join them.
+- **Why:** known, accepted (Claude, 2026-12-23, Kolen's to overrule): an
+  accident of the library. Attributes are for the block after them, and
+  are read so everywhere else (in one item, `{.y}`, `c` and `# bar` give
+  the heading none); here an identifier (`- {#y}`) would be on every block
+  of the item, so in the document more than once. Matching it would mean
+  attributes kept on items, which have none in the AST, for text that no
+  one means to write. DESIGN.md, "Upstream issues", 26. Found by the
+  random documents of the last sweep before the freeze.
+- **Examples:** `tests/deviations.rs`.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -1139,9 +1161,7 @@ freeze): 2, 2 and 2 differ in the three sweeps; the first two sweeps'
 were one entry 9 (the rule of three), one 61, and two reader faults,
 fixed (attributes at an item's end; an unclosed div's blank lines); the
 third's one 61 and one fault, fixed (reference definitions in a term).
-The last sweep (2026-12-18): 2 differ, one 61 and one filed (#120:
-commonmark_x puts attributes alone in a definition on a heading later in
-the next definition too).
+The last sweep (2026-12-18): 2 differ, one 61 and one 72.
 
 The private corpus (974 files, 2026-12-17, after the last faults, the
 same before the freeze and in each of its three sweeps): 477 differ, none unexplained: the AST conventions in 357 (348 nothing

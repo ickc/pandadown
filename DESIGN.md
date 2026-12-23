@@ -3519,6 +3519,19 @@ reproduction each, to report (Kolen decides when).
    (commonmark_x reads `{#t}` there as the table's), as pandadown does.
 
 
+26. **commonmark-extensions: attributes alone in a list item go to every
+   block of the next item** (pandoc 3.15; found 2026-12-18; deviation 72).
+   A line of attributes that nothing follows in its item is given to the
+   next item, which gives it to each of its blocks:
+
+   ```
+   $ printf -- '- {#y}\n- c\n\n  d\n' | pandoc -f commonmark_x -t html
+   ```
+
+   gives `<p id="y">c</p>` and `<p id="y">d</p>`, one identifier twice;
+   in a definition list alike. Fix: the first block only, or attributes
+   that end an item on nothing.
+
 ## Math: MathJax now, an editor later (2026-10-02)
 
 pandadown writes math as pandoc does for MathJax: the TeX untouched, in

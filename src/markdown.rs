@@ -3012,18 +3012,12 @@ impl Writer<'_> {
             Inline::Emph(xs) => {
                 let c = self.emph_char(prev, next);
                 let inner = self.emph_inner(xs, c, false);
-                out.push(c);
-                out.push_str(&inner);
-                out.push(c);
+                push_emph(out, prev, c, 1, &inner);
             }
             Inline::Strong(xs) => {
                 let c = self.emph_char(prev, next);
                 let inner = self.emph_inner(xs, c, true);
-                out.push(c);
-                out.push(c);
-                out.push_str(&inner);
-                out.push(c);
-                out.push(c);
+                push_emph(out, prev, c, 2, &inner);
             }
             Inline::Underline(xs) | Inline::SmallCaps(xs) => {
                 let class = if matches!(x, Inline::Underline(_)) {
@@ -3293,10 +3287,7 @@ impl Writer<'_> {
                     let d = self.inner_char(c, strong, inner_strong, at_edge);
                     let n = if inner_strong { 2 } else { 1 };
                     let inner = self.emph_inner(ys, d, inner_strong);
-                    let delim: String = std::iter::repeat_n(d, n).collect();
-                    out.push_str(&delim);
-                    out.push_str(&inner);
-                    out.push_str(&delim);
+                    push_emph(&mut out, prev, d, n, &inner);
                 }
                 _ => self.inline(x, prev, next, &mut out),
             }
@@ -3525,13 +3516,11 @@ impl Writer<'_> {
         // what comes after the text: a character, or unknown (`None`); a
         // block's end is as a line's
         let end_of_block = after.is_none() && self.inline_depth <= 1;
-        // a word right beside emphasis whose text has a space or punctuation
-        // at that edge: its character there as an entity, whose `&` or `;`
-        // lets the delimiter flank (beside a letter it could not)
-        let word = |c| crate::scan::flank_class(c) == crate::scan::CharClass::Word;
-        let start_entity = word(s.chars().next()) && before.is_some_and(|x| no_word_edge(x, true));
-        let end_entity =
-            word(s.chars().next_back()) && after.is_some_and(|x| no_word_edge(x, false));
+        // a word right after emphasis whose text ends in punctuation or a
+        // space (as written): its first character as an entity (`push_emph`)
+        let start_entity = matches!(before, Some(Inline::Emph(_) | Inline::Strong(_)))
+            && is_word(s.chars().next())
+            && !is_word(out.trim_end_matches(['*', '_']).chars().next_back());
         // (an inline after the text that is not a space or a line ending
         // is written beginning with a character that is not whitespace)
         let inline_after = matches!(after, Some(x)
@@ -3556,7 +3545,7 @@ impl Writer<'_> {
         // (nearly every word: letters, digits and other characters that no
         // rule below escapes or writes otherwise, as it is)
         if !(after_math && s.starts_with(|c: char| c.is_ascii_digit()))
-            && !(start_entity || end_entity)
+            && !start_entity
             && s.bytes().all(|b| b.is_ascii_alphanumeric() || b >= 0x80)
             && (s.is_ascii() || !s.chars().any(crate::scan::is_unicode_space))
             && !(self.ext.has(Extension::Smart) && s.contains(SMART_CHARS))
@@ -3577,7 +3566,7 @@ impl Writer<'_> {
                 out.push_str(&format!("&#{};", c as u32));
                 continue;
             }
-            if start_entity && i == 0 || end_entity && i + 1 == chars.len() {
+            if start_entity && i == 0 {
                 prev = Some(c);
                 out.push_str(&format!("&#{};", c as u32));
                 continue;
@@ -4206,21 +4195,26 @@ fn has_emphasis(x: &Inline) -> bool {
     }
 }
 
-/// Is it emphasis whose text ends (or begins) in a space or punctuation of a
-/// `Str`? Its delimiter there does not flank beside a word.
-fn no_word_edge(x: &Inline, at_end: bool) -> bool {
-    let (Inline::Emph(xs) | Inline::Strong(xs)) = x else {
-        return false;
-    };
-    match if at_end { xs.last() } else { xs.first() } {
-        Some(Inline::Str(s)) => {
-            let mut cs = s.chars();
-            let c = if at_end { cs.next_back() } else { cs.next() };
-            crate::scan::flank_class(c) != crate::scan::CharClass::Word
-        }
-        Some(x) => no_word_edge(x, at_end),
-        None => false,
+/// Is `c` neither whitespace nor punctuation to a delimiter's flanking?
+fn is_word(c: Option<char>) -> bool {
+    crate::scan::flank_class(c) == crate::scan::CharClass::Word
+}
+
+/// Emphasis, `n` of `c` around `inner`. Where that begins with punctuation
+/// or a space, the delimiter would not flank right after a word (`prev`):
+/// the word's last character becomes an entity, whose `;` lets it.
+fn push_emph(out: &mut String, prev: Option<&Inline>, c: char, n: usize, inner: &str) {
+    if matches!(prev, Some(Inline::Str(_)))
+        && !is_word(inner.trim_start_matches(['*', '_']).chars().next())
+        && let Some(last) = out.chars().next_back().filter(|&l| is_word(Some(l)))
+    {
+        out.pop();
+        out.push_str(&format!("&#{};", last as u32));
     }
+    let delim = || std::iter::repeat_n(c, n);
+    out.extend(delim());
+    out.push_str(inner);
+    out.extend(delim());
 }
 
 /// How many `~`, `^` and `$` the text of these inlines has (in `Str`s, at any

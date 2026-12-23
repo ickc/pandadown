@@ -94,6 +94,21 @@ be another AST.) A word at the edge needs none:
 *a&nbsp;* b, *a&nbsp;*. and b*c*d and b*c.* d
 ````````````````````````````````
 
+So where the emphasis ends or begins in code, a link, math or anything else
+written with punctuation there; not where that ends in a letter:
+
+```````````````````````````````` example
+**`Vec`**&#115; and &#97;*[b](/u)*&#99; and *~~d~~*&#101; and *$x$*&#121;
+. pfm commonmark_x
+**`Vec`**&#115; and &#97;*[b](/u)*&#99; and *~~d~~*&#101; and *$x$*&#121;
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+*see @key*s
+. pfm
+*see @key*s
+````````````````````````````````
+
 ### At a line's start
 
 `#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are

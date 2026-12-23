@@ -9,7 +9,7 @@ A release is:
 
 - the crate `pandadown` on crates.io;
 - a GitHub release with `SHA256SUMS`, the command for linux-64, linux-aarch64,
-  linux-64-musl, linux-aarch64-musl, osx-64, osx-arm64 and win-64
+  linux-64-musl, linux-aarch64-musl, osx-64, osx-arm64, win-64 and win-arm64
   (`pandadown-VERSION-PLATFORM.tar.gz`), and `pandadown.wasm` (what
   `js/pandadown.mjs` loads, as `scripts/build-wasm` builds it), with the notices
   that go with it (`scripts/notices` writes those of the Rust crates).

@@ -2,7 +2,7 @@
 # CI's Linux jobs (.github/workflows/ci.yml), run locally, e.g. before
 # pushing. Run from anywhere; stops at the first failure.
 #
-#     scripts/ci-local            # all: test, pandoc, lint, msrv, wasm
+#     scripts/ci-local            # all: test, pandoc, lint, msrv, phones, wasm
 #     scripts/ci-local lint test  # some
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +30,10 @@ lint_() {
 msrv_() {
     cargo +1.97 test
 }
+phones_() {
+    cargo check --lib --locked --target aarch64-apple-ios
+    cargo check --lib --locked --target aarch64-linux-android
+}
 wasm_() {
     scripts/build-wasm
     printf '# Hi\n\n*x* $y$\n' |
@@ -40,7 +44,7 @@ wasm_() {
 }
 
 jobs=("$@")
-[ ${#jobs[@]} -eq 0 ] && jobs=(test pandoc lint msrv wasm)
+[ ${#jobs[@]} -eq 0 ] && jobs=(test pandoc lint msrv phones wasm)
 for j in "${jobs[@]}"; do
     echo "== $j"
     "${j}_"

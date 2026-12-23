@@ -181,6 +181,9 @@ A release's archives on GitHub hold the command
 | `osx-64`, `osx-arm64` | macOS, Intel and Apple silicon |
 | `win-64`, `win-arm64` | Windows, x86_64 and ARM |
 
+The Windows command is one file and needs nothing installed: the C runtime
+is linked into it.
+
 On Linux take the first; the static one is for Alpine, for a system older
 than those, or for a container with no libc. Both write the same output. The
 static one carries the mimalloc allocator, musl's own being slow; built from

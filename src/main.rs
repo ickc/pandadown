@@ -16,6 +16,12 @@
 use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
+/// The static Linux command (musl): musl's own allocator is slow. The
+/// command's alone, never the library's.
+#[cfg(all(target_env = "musl", feature = "mimalloc"))]
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 const USAGE: &str = "usage: pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
 
 fn usage() -> ExitCode {

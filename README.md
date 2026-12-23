@@ -169,6 +169,24 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works (the pipeline,
 the modules, diagrams), [DESIGN.md](DESIGN.md) for the reasons and
 [STATUS.md](STATUS.md) for what comes next.
 
+## Install
+
+A release's archives on GitHub hold the command
+(`pandadown-VERSION-PLATFORM.tar.gz`, checksums in `SHA256SUMS`):
+
+| platform | runs on |
+|---|---|
+| `linux-64`, `linux-aarch64` | Linux with glibc 2.28 or later: RHEL 8 (and AlmaLinux, Rocky), Debian 10, Ubuntu 20.04, or later |
+| `linux-64-musl`, `linux-aarch64-musl` | any Linux, Alpine and older systems included: one static file that needs no library |
+| `osx-64`, `osx-arm64` | macOS, Intel and Apple silicon |
+| `win-64` | Windows, x86_64 |
+
+On Linux take the first; the static one is for Alpine, for a system older
+than those, or for a container with no libc. Both write the same output. The
+static one carries the mimalloc allocator, musl's own being slow; built from
+the source for a musl system, ask for it with
+`cargo install pandadown --features mimalloc`.
+
 ## Building and testing
 
 Rust 1.97 or later; nothing else for the library, the command and
@@ -207,7 +225,7 @@ pixi run python scripts/check_writer.py [--real DIR]      # the pfm writer, read
 pixi run python scripts/cmjs_check.py -n 20000            # against commonmark.js, the reference implementation (its header: npm install, once)
 pixi run python scripts/check_sourcepos.py -n 20000       # the source map's lines against pandoc's sourcepos
 pixi run python scripts/check_spans.py -n 20000           # the source spans against pandoc's sourcepos
-scripts/ci-local [test|pandoc|lint|msrv|wasm...]         # CI's Linux jobs, run locally
+scripts/ci-local [test|pandoc|lint|msrv|wasm|linux...]   # CI's Linux jobs, run locally
 scripts/parse-diff [-a pandoc:markdown] [-b pandadown:pfm] [-t native|html] FILE...  # two parsers' output, as a diff
 PANDADOWN_SHOW=spec.commonmark_x/ast cargo test --test conformance  # show failures
 ```

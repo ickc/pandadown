@@ -1,5 +1,5 @@
 # Release pandadown when a tag vVERSION is pushed (VERSION as Cargo.toml has
-# it): the crate to crates.io, and a GitHub release with the command for five
+# it): the crate to crates.io, and a GitHub release with the command for seven
 # platforms, pandadown.wasm and their SHA256SUMS. crates.io trusts this
 # workflow (trusted publishing, OpenID Connect): no token is stored. The setup
 # is in RELEASING.md.
@@ -36,8 +36,8 @@ jobs:
           name: release-notes
           path: ${{ runner.temp }}/notes.md
 
-  # nothing is published before every check passes. (Its wasm job makes and
-  # tests the pandadown.wasm that is released.)
+  # nothing is published before every check passes. (Its wasm and linux jobs
+  # make and test the pandadown.wasm and Linux binaries that are released.)
   ci:
     needs: check
     uses: ./.github/workflows/ci.yml
@@ -62,13 +62,12 @@ jobs:
             cargo package --list
           fi
 
+  # (the Linux ones are ci.yml's, built in containers and checked there)
   build:
     needs: check
     strategy:
       matrix:
         include:
-          - { platform: linux-64, os: ubuntu-22.04 }
-          - { platform: linux-aarch64, os: ubuntu-22.04-arm }
           - { platform: osx-64, os: macos-15-intel }
           - { platform: osx-arm64, os: macos-15 }
           - { platform: win-64, os: windows-2022 }
@@ -108,7 +107,7 @@ jobs:
           sha256sum -- * > ../SHA256SUMS
           mv ../SHA256SUMS .
           cat SHA256SUMS
-          [ "$(wc -l < SHA256SUMS)" -eq 8 ] || { echo "not five binaries, the wasm and two notices"; exit 1; }
+          [ "$(wc -l < SHA256SUMS)" -eq 10 ] || { echo "not seven binaries, the wasm and two notices"; exit 1; }
         working-directory: files
       - uses: actions/upload-artifact@v7
         with:

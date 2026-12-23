@@ -14,7 +14,8 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp "${TMPDIR:-/tmp}/notices.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 cargo fetch --locked
-cargo about generate --locked --offline --fail -o "$tmp" about.hbs
+# (mimalloc: in the musl binaries)
+cargo about generate --locked --offline --fail --features mimalloc -o "$tmp" about.hbs
 if [[ ${1:-} == --check ]]; then
     cmp "$tmp" RUST-NOTICES.txt || { echo "run scripts/notices" >&2; exit 1; }
 else

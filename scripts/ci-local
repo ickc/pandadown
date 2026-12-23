@@ -2,7 +2,8 @@
 # CI's Linux jobs (.github/workflows/ci.yml), run locally, e.g. before
 # pushing. Run from anywhere; stops at the first failure.
 #
-#     scripts/ci-local            # all: test, pandoc, lint, msrv, phones, wasm
+#     scripts/ci-local            # all: test, pandoc, lint, msrv, phones, wasm,
+#                                 # linux (podman or docker)
 #     scripts/ci-local lint test  # some
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,8 +44,17 @@ wasm_() {
     node js/test.mjs target/wasm32-wasip1/release/pandadown.wasm target/release/pandadown
 }
 
+linux_() {
+    out=$(mktemp -d)
+    scripts/linux-binaries "$out"
+    if [ "$(uname -m)" = x86_64 ]; then
+        scripts/linux-container linux-64-musl "$out" cargo test --locked --features mimalloc
+    fi
+    rm -rf "$out"
+}
+
 jobs=("$@")
-[ ${#jobs[@]} -eq 0 ] && jobs=(test pandoc lint msrv phones wasm)
+[ ${#jobs[@]} -eq 0 ] && jobs=(test pandoc lint msrv phones wasm linux)
 for j in "${jobs[@]}"; do
     echo "== $j"
     "${j}_"

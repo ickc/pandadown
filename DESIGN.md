@@ -820,7 +820,10 @@ text reads back, and is pinned in `pfm.md`.
     which the writer writes as a backslash), the citations read back the
     same and the text does not. Writing the source's spelling would mean
     keeping it in the AST; not worth it (Claude, 2026-12-17, Kolen's to
-    overrule). Found by the random round trip (T9's sweep).
+    overrule). Found by the random round trip (T9's sweep). So too, only
+    when lines are wrapped, a text whose line ending comes after a
+    backslash (`[\`, then `[@3]]`): wrapping makes it a space, and the
+    two a no-break space (added 2026-12-23).
 27. **A line ending inside a line block's line** (a `LineBreak` or a
     `SoftBreak` between a line's inlines; pfm): the reader joins a line
     and the lines that go on it into one text without line endings

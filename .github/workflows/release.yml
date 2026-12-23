@@ -92,6 +92,7 @@ jobs:
     needs: [ci, build]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: pandadown-bin-*
@@ -101,11 +102,13 @@ jobs:
         with:
           name: pandadown-wasm
           path: files
+      # (in the binaries' archives already: these go with the wasm)
+      - run: cp THIRD-PARTY-NOTICES.md RUST-NOTICES.txt files/
       - run: |
           sha256sum -- * > ../SHA256SUMS
           mv ../SHA256SUMS .
           cat SHA256SUMS
-          [ "$(wc -l < SHA256SUMS)" -eq 6 ] || { echo "not five binaries and the wasm"; exit 1; }
+          [ "$(wc -l < SHA256SUMS)" -eq 8 ] || { echo "not five binaries, the wasm and two notices"; exit 1; }
         working-directory: files
       - uses: actions/upload-artifact@v7
         with:

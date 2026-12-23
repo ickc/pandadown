@@ -265,5 +265,6 @@ The licence is in [LICENSE.md](LICENSE.md) (the Free Software Foundation's
 own Markdown text, from <https://www.gnu.org/licenses/gpl-2.0.md>). It is
 the same licence as pandoc's. Parts
 come from others' BSD and MIT projects, whose notices are in
-`THIRD-PARTY-NOTICES.md` and go with every copy. Test data under `tests/`
+`THIRD-PARTY-NOTICES.md` and go with every copy; those of the Rust crates
+it links are in `RUST-NOTICES.txt`, and go with every binary. Test data under `tests/`
 has its own licences (DESIGN.md).

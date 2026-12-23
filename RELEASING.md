@@ -9,10 +9,17 @@ A release is:
 
 - the crate `pandadown` on crates.io;
 - a GitHub release with `SHA256SUMS`, the command for linux-64, linux-aarch64,
-  osx-64, osx-arm64 and win-64 (`pandadown-VERSION-PLATFORM.tar.gz`; the Linux
-  ones built on Ubuntu 22.04's glibc), and `pandadown.wasm` (what
+  linux-64-musl, linux-aarch64-musl, osx-64, osx-arm64 and win-64
+  (`pandadown-VERSION-PLATFORM.tar.gz`), and `pandadown.wasm` (what
   `js/pandadown.mjs` loads, as `scripts/build-wasm` builds it), with the notices
   that go with it (`scripts/notices` writes those of the Rust crates).
+
+The Linux archives are built by CI's `linux` jobs, which the release takes as
+they are: the glibc ones in `manylinux_2_28` (glibc 2.28), the musl ones
+static, in `musllinux_1_2`, with mimalloc (the images by digest, in
+`scripts/linux-container`). `scripts/check-linux` checks both and runs them in
+older and newer systems; `scripts/ci-local linux` does the same here, with
+podman or docker, for this machine's architecture.
 
 Nothing is published to npm from here.
 

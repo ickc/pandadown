@@ -10,8 +10,12 @@ mkdir -p "$3"
 out=$(cd "$3" && pwd)
 cd "$(dirname "$0")/.."
 
+# musl's own allocator is slow: the static Linux command has mimalloc
+features=
+case $platform in *-musl) features=mimalloc ;; esac
+
 CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=true \
-    cargo build --release --locked
+    cargo build --release --locked --features "$features"
 
 target=${CARGO_TARGET_DIR:-target}
 exe=pandadown
@@ -22,6 +26,7 @@ name=pandadown-$version-$platform
 stage=$(mktemp -d)
 mkdir "$stage/$name"
 cp "$target/release/$exe" README.md LICENSE.md THIRD-PARTY-NOTICES.md RUST-NOTICES.txt "$stage/$name/"
-tar -czf "$name.tar.gz" -C "$stage" "$name"
-# (moved afterwards: tar takes a Windows path, C:..., for a remote host)
-mv "$name.tar.gz" "$out/"
+# (written beside what it packs and moved afterwards: tar takes a Windows path,
+# C:..., for a remote host, and the sources may be read-only)
+(cd "$stage" && tar -czf "$name.tar.gz" "$name")
+mv "$stage/$name.tar.gz" "$out/"

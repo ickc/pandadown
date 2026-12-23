@@ -21,6 +21,11 @@ saphyr-parser = { version = "0.3", optional = true }
 # pattern's reach is promised by the crate, not by us: an optional feature)
 regex = { version = "1", optional = true }
 
+# for the command alone, and only when asked for: the static musl binary of the
+# releases (scripts/build-binary)
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1.52", optional = true }
+
 [features]
 default = ["yaml"]
 # yaml_metadata_block (saphyr-parser: no unsafe code itself; arraydeque has some)
@@ -29,6 +34,9 @@ yaml = ["dep:saphyr-parser"]
 # the library and the command stay without the dependency, an editor turns
 # it on
 taskpaper-regex = ["dep:regex"]
+# the command's allocator on musl, whose own is slow (src/main.rs); the
+# library never sets one. Nothing on other targets
+mimalloc = ["dep:mimalloc"]
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }

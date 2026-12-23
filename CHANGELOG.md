@@ -11,8 +11,10 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 
 ## pandadown 0.1.0 (2026-12-23)
 
-The first release, on crates.io and on GitHub (the command for five
-platforms, and `pandadown.wasm`). An alpha: the API and the command's
+The first release, on crates.io and on GitHub (the command for Linux, macOS
+and Windows, and `pandadown.wasm`). On Linux, x86_64 and aarch64: a build for
+glibc 2.28 or later, and a static one (musl, with the mimalloc allocator) for
+any Linux. An alpha: the API and the command's
 options may change in a new minor version.
 
 - pandoc's `commonmark`, `commonmark_x` and `gfm` readers, with their

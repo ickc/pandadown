@@ -48,6 +48,31 @@ jobs:
         # one at a time: the tests time themselves, and must not share the CPU
         run: cargo test --release --test pathological -- --ignored --test-threads=1
 
+  # the Linux binaries as released, built in their containers, checked and
+  # run in older and newer systems (scripts/linux-binaries); release.yml
+  # releases these files
+  linux:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/linux-binaries dist
+      # (another libc and another allocator: the tests once there too)
+      - name: Tests (musl)
+        if: matrix.arch == 'x86_64'
+        run: scripts/linux-container linux-64-musl "$RUNNER_TEMP/out" cargo test --locked --features mimalloc
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pandadown-bin-linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
   pandoc:
     # In a private repository only a run asked for by hand does anything
     # (its minutes are billed); in a public one every push and pull request.

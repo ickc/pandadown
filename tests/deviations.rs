@@ -275,6 +275,28 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "![a](a.png) \\\n\nb\\\n\n# c\\\n",
         "<p><img src=\"a.png\" alt=\"a\" /><br />\n</p>\n<p>b<br />\n</p>\n<h1 id=\"c\">c<br />\n</h1>\n",
     ),
+    // attributes alone in an item go to the next item's first block, not to
+    // each of its blocks
+    (
+        72,
+        "commonmark_x",
+        "b\n: {.y}\n: c\n\n    # bar\n",
+        "<dl>\n<dt>b</dt>\n<dd>\n\n</dd>\n<dd>\nc\n<h1 id=\"bar\">bar</h1>\n</dd>\n</dl>\n",
+    ),
+    (
+        72,
+        "pfm",
+        "b\n: {.y}\n: c\n\n    # bar\n",
+        "<dl>\n<dt>b</dt>\n<dd>\n\n</dd>\n<dd>\nc\n<h1 id=\"bar\">bar</h1>\n</dd>\n</dl>\n",
+    ),
+    (
+        72,
+        "commonmark_x",
+        "- {#y}\n- c\n\n  d\n",
+        "<ul>\n<li></li>\n<li><p id=\"y\">c</p>\n<p>d</p></li>\n</ul>\n",
+    ),
+    // a command's argument is raw TeX, a `$` in it that closes no math too
+    (73, "pfm", "a \\emph{x $ y} z\n", "<p>a  z</p>\n"),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of

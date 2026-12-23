@@ -113,6 +113,7 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         list_pad: 0,
         lone_loose: false,
         emph_seen: 0,
+        mixed: false,
         in_cite: false,
         note_depth: 0,
         in_line_block: false,
@@ -424,6 +425,9 @@ struct Writer<'a> {
     lone_loose: bool,
     /// emphases written so far in this attempt (`Strategy::Mask`)
     emph_seen: usize,
+    /// a word beside emphasis within emphasis of the other delimiter gets
+    /// an entity too (the last attempts: `push_emph`)
+    mixed: bool,
     /// in a citation's brackets, where `;` separates citations
     in_cite: bool,
     /// how many notes the text is in
@@ -2520,6 +2524,18 @@ impl Writer<'_> {
                 }
             }
         }
+        // and with an entity beside emphasis that begins or ends in the
+        // other delimiter (`&#97;_**b* c* a*b* c_`)
+        self.mixed = n > 1;
+        for st in masks.filter(|_| n > 1) {
+            self.strategy = st;
+            if let Some(text) = self.attempt(xs, true) {
+                self.strategy = Strategy::Star;
+                (self.generous, self.indent_lines, self.mixed) = (saved.0, saved.1, false);
+                return text;
+            }
+        }
+        self.mixed = false;
         // nothing reads back: the first strategy, escaped generously (and
         // lines indented), unfilled
         self.generous = true;
@@ -3012,18 +3028,12 @@ impl Writer<'_> {
             Inline::Emph(xs) => {
                 let c = self.emph_char(prev, next);
                 let inner = self.emph_inner(xs, c, false);
-                out.push(c);
-                out.push_str(&inner);
-                out.push(c);
+                self.push_emph(out, prev, c, 1, &inner);
             }
             Inline::Strong(xs) => {
                 let c = self.emph_char(prev, next);
                 let inner = self.emph_inner(xs, c, true);
-                out.push(c);
-                out.push(c);
-                out.push_str(&inner);
-                out.push(c);
-                out.push(c);
+                self.push_emph(out, prev, c, 2, &inner);
             }
             Inline::Underline(xs) | Inline::SmallCaps(xs) => {
                 let class = if matches!(x, Inline::Underline(_)) {
@@ -3279,6 +3289,34 @@ impl Writer<'_> {
         }
     }
 
+    /// Is `x` of the delimiters around emphasis that ends in `c`? Those of
+    /// the other character too, unless `mixed`: `*_a_*` ends in punctuation.
+    fn same_run(&self, c: char, x: char) -> bool {
+        x == c || !self.mixed && matches!(x, '*' | '_')
+    }
+
+    /// Emphasis, `n` of `c` around `inner`. Where that begins with punctuation
+    /// or a space, the delimiter would not flank right after a word (`prev`):
+    /// the word's last character becomes an entity, whose `;` lets it.
+    fn push_emph(&self, out: &mut String, prev: Option<&Inline>, c: char, n: usize, inner: &str) {
+        if matches!(prev, Some(Inline::Str(_)))
+            && !is_word(
+                inner
+                    .trim_start_matches(|x| self.same_run(c, x))
+                    .chars()
+                    .next(),
+            )
+            && let Some(last) = out.chars().next_back().filter(|&l| is_word(Some(l)))
+        {
+            out.pop();
+            out.push_str(&format!("&#{};", last as u32));
+        }
+        let delim = || std::iter::repeat_n(c, n);
+        out.extend(delim());
+        out.push_str(inner);
+        out.extend(delim());
+    }
+
     /// The contents of emphasis written with `c`: an emphasis inside, at
     /// either end, uses the other character.
     fn emph_inner(&mut self, xs: &[Inline], c: char, strong: bool) -> String {
@@ -3293,11 +3331,10 @@ impl Writer<'_> {
                     let d = self.inner_char(c, strong, inner_strong, at_edge);
                     let n = if inner_strong { 2 } else { 1 };
                     let inner = self.emph_inner(ys, d, inner_strong);
-                    let delim: String = std::iter::repeat_n(d, n).collect();
-                    out.push_str(&delim);
-                    out.push_str(&inner);
-                    out.push_str(&delim);
+                    self.push_emph(&mut out, prev, d, n, &inner);
                 }
+                // (beside a space the delimiter would not flank)
+                Inline::Space if at_edge => out.push_str("&#32;"),
                 _ => self.inline(x, prev, next, &mut out),
             }
         }
@@ -3525,6 +3562,14 @@ impl Writer<'_> {
         // what comes after the text: a character, or unknown (`None`); a
         // block's end is as a line's
         let end_of_block = after.is_none() && self.inline_depth <= 1;
+        // a word right after emphasis whose text ends in punctuation or a
+        // space (as written): its first character as an entity (`push_emph`)
+        let start_entity = matches!(before, Some(Inline::Emph(_) | Inline::Strong(_)))
+            && is_word(s.chars().next())
+            && out.chars().next_back().is_some_and(|c| {
+                let inner = out.trim_end_matches(|x| self.same_run(c, x));
+                !is_word(inner.chars().next_back())
+            });
         // (an inline after the text that is not a space or a line ending
         // is written beginning with a character that is not whitespace)
         let inline_after = matches!(after, Some(x)
@@ -3549,6 +3594,7 @@ impl Writer<'_> {
         // (nearly every word: letters, digits and other characters that no
         // rule below escapes or writes otherwise, as it is)
         if !(after_math && s.starts_with(|c: char| c.is_ascii_digit()))
+            && !start_entity
             && s.bytes().all(|b| b.is_ascii_alphanumeric() || b >= 0x80)
             && (s.is_ascii() || !s.chars().any(crate::scan::is_unicode_space))
             && !(self.ext.has(Extension::Smart) && s.contains(SMART_CHARS))
@@ -3565,6 +3611,11 @@ impl Writer<'_> {
             let next = chars.get(i + 1).copied().or(after);
             // `$x$5` is no math: the digit as an entity
             if after_math && prev.is_none() && c.is_ascii_digit() {
+                prev = Some(c);
+                out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            if start_entity && i == 0 {
                 prev = Some(c);
                 out.push_str(&format!("&#{};", c as u32));
                 continue;
@@ -4191,6 +4242,11 @@ fn has_emphasis(x: &Inline) -> bool {
         }
         _ => false,
     }
+}
+
+/// Is `c` neither whitespace nor punctuation to a delimiter's flanking?
+fn is_word(c: Option<char>) -> bool {
+    crate::scan::flank_class(c) == crate::scan::CharClass::Word
 }
 
 /// How many `~`, `^` and `$` the text of these inlines has (in `Str`s, at any

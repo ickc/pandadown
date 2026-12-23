@@ -1062,6 +1062,48 @@ reads it as pfm does), not an entry:
   undocumented and its own writer removes it.
 - **Examples:** pfm.tex_math_single_backslash:4, pfm.tex_math_single_backslash:5, pfm.tex_math_double_backslash:3, pfm.tex_math_double_backslash:4.
 
+## 72. Attributes alone in a list item go to the next item's first block
+
+- **Formats:** commonmark_x and pfm (attributes).
+- **pandadown:** an item, or a definition, that holds nothing but a line
+  of attributes (`- {.y}`) gives them to the first block of the next one,
+  and to that block alone, as attributes on a line before any block do. An
+  empty item between is passed over, and attributes of the next item's own
+  before its first block take their place.
+- **pandoc:** commonmark-hs gives them to the next item as a whole, and so
+  to each of its blocks: after `: {.y}`, the paragraph `c` and the
+  heading `# bar` of the next definition both have the class `y`. An empty
+  item takes them, and they are lost; the item's own attributes join them.
+- **Why:** known, accepted (Claude, 2026-12-23, Kolen's to overrule): an
+  accident of the library. Attributes are for the block after them, and
+  are read so everywhere else (in one item, `{.y}`, `c` and `# bar` give
+  the heading none); here an identifier (`- {#y}`) would be on every block
+  of the item, so in the document more than once. Matching it would mean
+  attributes kept on items, which have none in the AST, for text that no
+  one means to write. DESIGN.md, "Upstream issues", 26. Found by the
+  random documents of the last sweep before the freeze.
+- **Examples:** `tests/deviations.rs`.
+
+## 73. A `$` that closes no math, in a command's argument, is TeX
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** a command's argument ends at its closing brace, whatever
+  is between: `\emph{x $ y}` is raw TeX, as `\foo{x $ y}` is.
+- **pandoc:** its markdown asks its LaTeX reader (68), which reads the
+  arguments of the commands it knows to hold text (`\emph`, `\textbf`,
+  `\footnote`, `\section`, `\href`'s second, a citation's options) as
+  LaTeX: a `$` or `\(` there that opens no closed math fails the argument.
+  Then `\emph{x $ y}` is text, and `\b{x $ y}` is `\b` and text. Closed
+  math (`\emph{x $y$ z}`), an escaped `\$`, a citation's keys, `\mbox`,
+  `\url`, `\label` and a command it does not know are read as pfm does.
+- **Why:** known, accepted (Claude, 2026-12-23, Kolen's to overrule), as
+  68: following it would take a table of which arguments of hundreds of
+  commands are text, and the math looked for in each, for TeX that LaTeX
+  itself refuses (a `$` left open). Read as raw TeX, the text is kept as
+  it was typed. Found by the random documents of the last sweep before
+  the freeze, once in 30,000.
+- **Examples:** `tests/deviations.rs`.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -1098,19 +1140,17 @@ may be in more than one class):
 | 67 raw TeX's arguments take a superscript's closer | 2 | 1 | 3 | 2 | 1 | | 2 | 2 | 2 | 2 |
 | unexplained by the classifier | 1 | 1 | 1 | 1 | | 1 | 2 | | 1 | |
 
-The nine the classifier leaves are read by hand: one is a reader
-difference, filed (#119: a known command's argument with a `$` that
-closes no math is text in pandoc's markdown, raw TeX in pfm); the rest
-are explained: 67 with a line ending after it (seed 1), 34 (an inline
-note after a superscript's opener with no-break spaces, seed 7), and
-commonmark_x's dialect where commonmark_x lacks the syntax to check it
-(a grid table right after a reference definition is the paragraph's
-text, as a pipe table is; an example list's item that ends a block
-quote's paragraph; a setext heading over lines in an example item; an
-empty example item whose next line is not its own; an example list that
-interrupts a paragraph, with 64). The earlier sweeps (the same seeds)
-found six reader faults, then two, then none against pandoc's markdown
-(DESIGN.md, "The sweep before the freeze").
+The nine the classifier leaves are read by hand, and explained: 73, 67
+with a line ending after it (seed 1), 34 (an inline note after a
+superscript's opener with no-break spaces, seed 7), and commonmark_x's
+dialect where commonmark_x lacks the syntax to check it (a grid table
+right after a reference definition is the paragraph's text, as a pipe
+table is; an example list's item that ends a block quote's paragraph; a
+setext heading over lines in an example item; an empty example item
+whose next line is not its own; an example list that interrupts a
+paragraph, with 64). The earlier sweeps (the same seeds) found six
+reader faults, then two, then none against pandoc's markdown (DESIGN.md,
+"The sweep before the freeze").
 
 Before (2026-12-17, the third sweep before the freeze): 29, 29, 38, 29,
 26, 35, 33, 37, 26 and 41 differed, two unexplained, read by hand.
@@ -1139,9 +1179,7 @@ freeze): 2, 2 and 2 differ in the three sweeps; the first two sweeps'
 were one entry 9 (the rule of three), one 61, and two reader faults,
 fixed (attributes at an item's end; an unclosed div's blank lines); the
 third's one 61 and one fault, fixed (reference definitions in a term).
-The last sweep (2026-12-18): 2 differ, one 61 and one filed (#120:
-commonmark_x puts attributes alone in a definition on a heading later in
-the next definition too).
+The last sweep (2026-12-18): 2 differ, one 61 and one 72.
 
 The private corpus (974 files, 2026-12-17, after the last faults, the
 same before the freeze and in each of its three sweeps): 477 differ, none unexplained: the AST conventions in 357 (348 nothing

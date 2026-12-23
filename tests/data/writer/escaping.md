@@ -68,6 +68,64 @@ a] and [b\]c](/u)
 2 * 3 and _ y _ and a*b and _a_b and snake_case_word
 ````````````````````````````````
 
+Emphasis right beside a word, where its text ends or begins in a space
+(a no-break one, say) or punctuation: the delimiter there would not
+flank, so the word's character beside it is written as an entity, whose
+`;` or `&` is punctuation. (The space written outside the emphasis would
+be another AST.) A word at the edge needs none:
+
+```````````````````````````````` example
+*a&nbsp;*&#98;c and b&#99;*&nbsp;a* and b&#99;**&nbsp;a&nbsp;**&#100;e
+. pfm
+*a&nbsp;*&#98;c and b&#99;*\ a* and b&#99;**\ a&nbsp;**&#100;e
+. commonmark_x
+*a&nbsp;*&#98;c and b&#99;*&nbsp;a* and b&#99;**&nbsp;a&nbsp;**&#100;e
+````````````````````````````````
+
+```````````````````````````````` example
+*a.*&#98; and &#98;*(a* and *x **a!***&#98; and *a&#x2003;*&#233;
+. pfm commonmark_x
+*a\.*&#98; and &#98;*\(a* and *x **a\!***&#98; and *a&#x2003;*&#233;
+````````````````````````````````
+
+```````````````````````````````` example
+*a&nbsp;* b, *a&nbsp;*. and b*c*d and b*c.* d
+. pfm commonmark_x
+*a&nbsp;* b, *a&nbsp;*. and b*c*d and b*c.* d
+````````````````````````````````
+
+So where the emphasis ends or begins in code, a link, math or anything else
+written with punctuation there; not where that ends in a letter:
+
+```````````````````````````````` example
+**`Vec`**&#115; and &#97;*[b](/u)*&#99; and *~~d~~*&#101; and *$x$*&#121;
+. pfm commonmark_x
+**`Vec`**&#115; and &#97;*[b](/u)*&#99; and *~~d~~*&#101; and *$x$*&#121;
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+*see @key*s
+. pfm
+*see @key*s
+````````````````````````````````
+
+A space at an edge of the emphasis is an entity, as at a block's:
+
+```````````````````````````````` example
+*a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
+. pfm commonmark_x
+*a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
+````````````````````````````````
+
+Emphasis within emphasis that needs the other delimiter begins or ends in
+punctuation too, tried last:
+
+```````````````````````````````` example
+a***b* c* a***b* c*
+. pfm commonmark_x
+&#97;_**b* c* a*b* c_
+````````````````````````````````
+
 ### At a line's start
 
 `#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are

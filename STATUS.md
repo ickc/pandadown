@@ -76,9 +76,9 @@ markdown.)
   authors, siunitx's `\SIlist`, `\qtylist` and `\numrange`, a size
   declaration's empty groups (`\tiny{}`), `\(` or `\[` in a
   multi-citation's note.
-- What the writer cannot write: a closed list of 26, ten of them
+- What the writer cannot write: a closed list of 27, ten of them
   withdrawn, each of the others pinned with what it reads back to
-  (DESIGN.md, "What the writer cannot write"; 25 and 26 are Claude's
+  (DESIGN.md, "What the writer cannot write"; 25 to 27 are Claude's
   calls, Kolen's to overrule).
 - Writer faults (`tests/data/writer/faults.md`): #68, #71 to
   #75, #89 and #95 fixed 2026-12-17 (DESIGN.md, "The writer's fixes"),
@@ -90,14 +90,12 @@ markdown.)
 - #110 and #111 matched (2026-12-17); #113, #114 and #115 matched, #118
   kept as DEVIATIONS.md 68 (2026-12-18, DESIGN.md, "The last rare
   issues").
-- **Open at pfm 1.0, for 1.0.x** (`gh issue list`, 2026-12-19): #119
-  (reader: a known command's argument with a `$` that closes no math),
-  #120 (reader: commonmark_x's attributes alone in a definition reaching
-  a later heading). Not filed yet: one file of the private corpus that
-  the classifier does not explain (simple tables with other
-  differences); a line break inside a line block's line does not
-  round-trip; emphasis whose text ends in a no-break space before a
-  word (`*a&#xA0;*b`) is written so that its closer does not flank.
+- **Open at pfm 1.0, for 1.0.x** (2026-12-19), settled 2026-12-23: the two
+  reader differences are kept, DEVIATIONS.md 72 and 73; a line break
+  inside a line block's line cannot be written (the closed list, 27);
+  emphasis whose text ends in a no-break space before a word reads back.
+  Left: one file of the private corpus that the classifier does not
+  explain (simple tables with other differences).
 - The CommonMark flavours' tables: a pipe table loses what it can't
   show (later head rows, the foot, bodies, attributes, row heads; the
   caption is a paragraph after it), as pandoc's; an HTML table reads back

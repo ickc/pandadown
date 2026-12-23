@@ -820,7 +820,19 @@ text reads back, and is pinned in `pfm.md`.
     which the writer writes as a backslash), the citations read back the
     same and the text does not. Writing the source's spelling would mean
     keeping it in the AST; not worth it (Claude, 2026-12-17, Kolen's to
-    overrule). Found by the random round trip (T9's sweep).
+    overrule). Found by the random round trip (T9's sweep). So too, only
+    when lines are wrapped, a text whose line ending comes after a
+    backslash (`[\`, then `[@3]]`): wrapping makes it a space, and the
+    two a no-break space (added 2026-12-23).
+27. **A line ending inside a line block's line** (a `LineBreak` or a
+    `SoftBreak` between a line's inlines; pfm): the reader joins a line
+    and the lines that go on it into one text without line endings
+    (`| a\`, then `  b`, is `a\ b`: a no-break space), and a line
+    ending is all that either break is read from, so no text gives one
+    there. pfm reads no such AST: it comes from elsewhere. It is written
+    as a paragraph's is, so the line block ends at the break, and what
+    follows it, the block's later lines too, reads back as a paragraph.
+    Added 2026-12-23 (Claude, Kolen's to overrule).
 
 ### The writer's fixes (2026-12-17)
 
@@ -3509,6 +3521,19 @@ reproduction each, to report (Kolen decides when).
    Fix: leave them out (gfm), or write them before the table
    (commonmark_x reads `{#t}` there as the table's), as pandadown does.
 
+
+26. **commonmark-extensions: attributes alone in a list item go to every
+   block of the next item** (pandoc 3.15; found 2026-12-18; deviation 72).
+   A line of attributes that nothing follows in its item is given to the
+   next item, which gives it to each of its blocks:
+
+   ```
+   $ printf -- '- {#y}\n- c\n\n  d\n' | pandoc -f commonmark_x -t html
+   ```
+
+   gives `<p id="y">c</p>` and `<p id="y">d</p>`, one identifier twice;
+   in a definition list alike. Fix: the first block only, or attributes
+   that end an item on nothing.
 
 ## Math: MathJax now, an editor later (2026-10-02)
 

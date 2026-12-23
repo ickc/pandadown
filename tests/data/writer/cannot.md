@@ -283,3 +283,35 @@ T[^1].
 [see\
 @b]
 ````````````````````````````````
+
+### 27. A line ending inside a line block's line
+
+```````````````````````````````` example json flavours=pfm cannot=27
+[{"t":"LineBlock","c":[[{"t":"Str","c":"a"},{"t":"LineBreak"},{"t":"Str","c":"b"}],[{"t":"Str","c":"c"}]]}]
+. pfm
+| a\
+b
+| c
+. reads back
+[{"t":"LineBlock","c":[[{"t":"Str","c":"a\\"}]]},{"t":"Para","c":[{"t":"Str","c":"b"},{"t":"SoftBreak"},{"t":"Str","c":"|"},{"t":"Space"},{"t":"Str","c":"c"}]}]
+. written again
+| a\\
+
+b
+| c
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm cannot=27
+[{"t":"LineBlock","c":[[{"t":"Str","c":"a"},{"t":"SoftBreak"},{"t":"Str","c":"b"}],[{"t":"Str","c":"c"}]]}]
+. pfm
+| a
+b
+| c
+. reads back
+[{"t":"LineBlock","c":[[{"t":"Str","c":"a"}]]},{"t":"Para","c":[{"t":"Str","c":"b"},{"t":"SoftBreak"},{"t":"Str","c":"|"},{"t":"Space"},{"t":"Str","c":"c"}]}]
+. written again
+| a
+
+b
+| c
+````````````````````````````````

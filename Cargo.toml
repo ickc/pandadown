@@ -12,7 +12,8 @@ keywords = ["pandoc", "commonmark", "markdown", "parser", "html"]
 categories = ["text-processing", "parser-implementations"]
 
 [dependencies]
-panir = { git = "https://github.com/ickc/panir", rev = "bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb" }
+# from here the commit; the published crate, the version from crates.io
+panir = { git = "https://github.com/ickc/panir", rev = "bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb", version = "0.2.0" }
 serde_json = "1"
 unicode-normalization = "0.1"
 saphyr-parser = { version = "0.3", optional = true }

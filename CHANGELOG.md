@@ -7,6 +7,22 @@ an entry here; a change of reading or of the writer's style is a spec
 change, with an entry here and the pinned output's diff in its pull
 request.
 
+The crate's releases have entries of their own, `## pandadown VERSION`.
+
+## pandadown 0.1.0 (2026-12-23)
+
+The first release, on crates.io and on GitHub (the command for five
+platforms, and `pandadown.wasm`). An alpha: the API and the command's
+options may change in a new minor version.
+
+- pandoc's `commonmark`, `commonmark_x` and `gfm` readers, with their
+  extensions, and `pfm` 1.2 (below).
+- Writers: pandoc's HTML, pandoc's JSON, markdown, TaskPaper.
+- For editors: source spans, a source map of the top-level blocks, tables
+  as cells that can be changed and written back.
+- A Lua reader for pandoc (`pandoc/pandadown.lua`), and for JavaScript
+  `js/pandadown.mjs`, which runs `pandadown.wasm`.
+
 ## pfm 1.2 (2026-12-22)
 
 The writer as a formatter: its text is what a careful person would have

@@ -31,7 +31,7 @@ msrv_() {
     cargo +1.97 test
 }
 wasm_() {
-    cargo build --release --target wasm32-wasip1
+    scripts/build-wasm
     printf '# Hi\n\n*x* $y$\n' |
         wasmtime target/wasm32-wasip1/release/pandadown.wasm -f commonmark_x |
         grep -q '<h1 id="hi">Hi</h1>'

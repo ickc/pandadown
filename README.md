@@ -14,9 +14,10 @@ against pandoc 3.15.
 (Named panmark until 2026-11-22.)
 
 pandadown is a Rust library and a command, at version 0.x: its API and
-the command's options may change in any release, without a deprecation
-period. It is not published on crates.io yet; use it from this repository
-(Cargo's `git` dependency) or build the command from source. It reads
+the command's options may change in any new minor version, without a deprecation
+period. A release is the crate `pandadown` on crates.io, and on GitHub the
+command and `pandadown.wasm` ([RELEASING.md](RELEASING.md)); what is not
+released yet is taken from this repository (Cargo's `git` dependency). It reads
 markdown and writes HTML, pandoc's JSON and markdown; it is not a
 replacement for pandoc, whose other readers and writers, filters and
 citation processing it leaves to pandoc (pandoc can use it as its reader:

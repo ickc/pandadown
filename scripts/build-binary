@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# The pandadown command for the machine this runs on, packed as a release
+# publishes it: OUT/pandadown-VERSION-PLATFORM.tar.gz.
+#
+#     scripts/build-binary VERSION PLATFORM OUT
+set -euo pipefail
+version=$1
+platform=$2
+mkdir -p "$3"
+out=$(cd "$3" && pwd)
+cd "$(dirname "$0")/.."
+
+CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=true \
+    cargo build --release --locked
+
+target=${CARGO_TARGET_DIR:-target}
+exe=pandadown
+[ -f "$target/release/$exe.exe" ] && exe=$exe.exe
+"$target/release/$exe" --version
+
+name=pandadown-$version-$platform
+stage=$(mktemp -d)
+mkdir "$stage/$name"
+cp "$target/release/$exe" README.md LICENSE.md THIRD-PARTY-NOTICES.md "$stage/$name/"
+tar -czf "$name.tar.gz" -C "$stage" "$name"
+# (moved afterwards: tar takes a Windows path, C:..., for a remote host)
+mv "$name.tar.gz" "$out/"

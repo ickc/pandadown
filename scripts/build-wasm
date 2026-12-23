@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# pandadown.wasm as released: the command for wasm32-wasip1, optimized for
+# size and stripped (DESIGN.md, "JavaScript and wasm": a browser needs it
+# small). CI tests this build and the release workflow publishes it.
+# Written to CARGO_TARGET_DIR (else target/), in
+# wasm32-wasip1/release/pandadown.wasm.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
+    CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_DEBUG=0 \
+    CARGO_PROFILE_RELEASE_STRIP=true \
+    cargo build --release --locked --target wasm32-wasip1

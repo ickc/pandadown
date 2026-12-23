@@ -11,7 +11,8 @@ A release is:
 - a GitHub release with `SHA256SUMS`, the command for linux-64, linux-aarch64,
   osx-64, osx-arm64 and win-64 (`pandadown-VERSION-PLATFORM.tar.gz`; the Linux
   ones built on Ubuntu 22.04's glibc), and `pandadown.wasm` (what
-  `js/pandadown.mjs` loads, as `scripts/build-wasm` builds it).
+  `js/pandadown.mjs` loads, as `scripts/build-wasm` builds it), with the notices
+  that go with it (`scripts/notices` writes those of the Rust crates).
 
 Nothing is published to npm from here.
 

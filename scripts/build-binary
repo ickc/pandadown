@@ -21,7 +21,7 @@ exe=pandadown
 name=pandadown-$version-$platform
 stage=$(mktemp -d)
 mkdir "$stage/$name"
-cp "$target/release/$exe" README.md LICENSE.md THIRD-PARTY-NOTICES.md "$stage/$name/"
+cp "$target/release/$exe" README.md LICENSE.md THIRD-PARTY-NOTICES.md RUST-NOTICES.txt "$stage/$name/"
 tar -czf "$name.tar.gz" -C "$stage" "$name"
 # (moved afterwards: tar takes a Windows path, C:..., for a remote host)
 mv "$name.tar.gz" "$out/"

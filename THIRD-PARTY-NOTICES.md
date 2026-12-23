@@ -10,7 +10,8 @@ Test data under `tests/` has its own licences and is not part of the
 library ("Test data", at the end; DESIGN.md, "Prior art, and what was
 taken from where"). pandadown's
 Rust dependencies (panir, serde_json, unicode-normalization, ...) carry
-their own licences; an app collects those itself (e.g. with cargo-about).
+their own licences: `RUST-NOTICES.txt` has them for pandadown's own
+binaries; an app collects those itself (e.g. with cargo-about).
 
 ## commonmark-hs (`commonmark`, Haskell)
 

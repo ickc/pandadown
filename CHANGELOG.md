@@ -32,7 +32,9 @@ Reading is as in 1.2.
   character, punctuation, or an inline written with punctuation (code, a
   link, math), did not read back. The word's character beside it is
   written as an entity now (`*a&nbsp;*&#98;`, `*a.*&#98;`,
-  `` **`Vec`**&#115; ``). Only text that did not read back changes.
+  `` **`Vec`**&#115; ``). Nor did emphasis that ends or begins in a space:
+  that is written `&#32;` (`*a&#32;* b`). Only text that did not read
+  back changes.
 
 ## pfm 1.2 (2026-12-22)
 

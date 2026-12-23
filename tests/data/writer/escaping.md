@@ -109,6 +109,14 @@ written with punctuation there; not where that ends in a letter:
 *see @key*s
 ````````````````````````````````
 
+A space at an edge of the emphasis is an entity, as at a block's:
+
+```````````````````````````````` example
+*a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
+. pfm commonmark_x
+*a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
+````````````````````````````````
+
 ### At a line's start
 
 `#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are

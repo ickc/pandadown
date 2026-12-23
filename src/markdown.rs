@@ -3289,6 +3289,8 @@ impl Writer<'_> {
                     let inner = self.emph_inner(ys, d, inner_strong);
                     push_emph(&mut out, prev, d, n, &inner);
                 }
+                // (beside a space the delimiter would not flank)
+                Inline::Space if at_edge => out.push_str("&#32;"),
                 _ => self.inline(x, prev, next, &mut out),
             }
         }

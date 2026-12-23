@@ -34,7 +34,8 @@ Reading is as in 1.2.
   written as an entity now (`*a&nbsp;*&#98;`, `*a.*&#98;`,
   `` **`Vec`**&#115; ``). Nor did emphasis that ends or begins in a space:
   that is written `&#32;` (`*a&#32;* b`). Only text that did not read
-  back changes.
+  back changes. The same entity is tried last for emphasis within emphasis
+  after a word, which takes both delimiters (`&#97;_**b* c* a*b* c_`).
 
 ## pfm 1.2 (2026-12-22)
 

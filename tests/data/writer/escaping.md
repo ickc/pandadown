@@ -117,6 +117,15 @@ A space at an edge of the emphasis is an entity, as at a block's:
 *a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
 ````````````````````````````````
 
+Emphasis within emphasis that needs the other delimiter begins or ends in
+punctuation too, tried last:
+
+```````````````````````````````` example
+a***b* c* a***b* c*
+. pfm commonmark_x
+&#97;_**b* c* a*b* c_
+````````````````````````````````
+
 ### At a line's start
 
 `#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are

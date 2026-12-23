@@ -8,7 +8,7 @@ pfm is at **pfm 1.2** (2026-12-22; 1.0 frozen 2026-12-19) ([SPEC.md](SPEC.md), t
 [CHANGELOG.md](CHANGELOG.md); what is promised and how it changes:
 DESIGN.md, "pfm 1.0: what is promised"). pandadown, the crate, is at
 0.1.0, a version not tied to pfm's: its Rust API and its command may
-still change in any release. It is not on crates.io. The oracle is **pandoc 3.15**
+still change in any new minor version. It is not on crates.io yet (RELEASING.md). The oracle is **pandoc 3.15**
 (commonmark 0.4, commonmark-extensions 0.3; since 2026-12-19: DESIGN.md, "pandoc 3.15"): every expected output in
 `tests/expected/` is that pandoc's. Six spec examples keep pfm 1.0's reading against it, pending Kolen's call (DEVIATIONS.md, 71). "The private corpus" below is about
 1,100 real documents of the author's in pandoc's markdown, read in place

@@ -1,0 +1,174 @@
+# Release pandadown when a tag vVERSION is pushed (VERSION as Cargo.toml has
+# it): the crate to crates.io, and a GitHub release with the command for five
+# platforms, pandadown.wasm and their SHA256SUMS. crates.io trusts this
+# workflow (trusted publishing, OpenID Connect): no token is stored. The setup
+# is in RELEASING.md.
+#
+# Run by hand, it is a rehearsal: everything is built, checked and packed,
+# and nothing is published.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      panir: ${{ steps.v.outputs.panir }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The versions agree, and a tag is that version
+        id: v
+        run: |
+          args=(--notes "$RUNNER_TEMP/notes.md")
+          if [ "$GITHUB_EVENT_NAME" = push ]; then args+=(--tag "$GITHUB_REF_NAME"); fi
+          python3 scripts/release_check.py "${args[@]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes.md
+
+  # nothing is published before every check passes. (Its wasm job makes and
+  # tests the pandadown.wasm that is released.)
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  # The package as crates.io will take it, built from its own files. It needs
+  # panir from crates.io: a release stops here until that is published.
+  package:
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - env:
+          PANIR: ${{ needs.check.outputs.panir }}
+        run: |
+          if curl -fsSL https://index.crates.io/pa/ni/panir | grep -qF "\"vers\":\"$PANIR\""; then
+            cargo package
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "panir $PANIR is not on crates.io: publish it first"; exit 1
+          else
+            echo "::warning::panir $PANIR is not on crates.io: the package is listed, not built"
+            cargo package --list
+          fi
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { platform: linux-64, os: ubuntu-22.04 }
+          - { platform: linux-aarch64, os: ubuntu-22.04-arm }
+          - { platform: osx-64, os: macos-15-intel }
+          - { platform: osx-arm64, os: macos-15 }
+          - { platform: win-64, os: windows-2022 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: bash
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          PLATFORM: ${{ matrix.platform }}
+        run: scripts/build-binary "$VERSION" "$PLATFORM" dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pandadown-bin-${{ matrix.platform }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # the release's files and their checksums, also in a rehearsal
+  pack:
+    needs: [ci, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pandadown-bin-*
+          path: files
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: pandadown-wasm
+          path: files
+      - run: |
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+          [ "$(wc -l < SHA256SUMS)" -eq 6 ] || { echo "not five binaries and the wasm"; exit 1; }
+        working-directory: files
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: files/*
+
+  crates:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [check, ci, package, pack]
+    runs-on: ubuntu-24.04
+    environment: crates
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      # (a version already there is left: the first one is published by hand,
+      # and a release that failed later is run again. crates.io's sparse
+      # index: one line of JSON a version)
+      - name: Is it there already?
+        id: there
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          status=$(curl -sS -o "$RUNNER_TEMP/index" -w '%{http_code}' https://index.crates.io/pa/nd/pandadown)
+          case $status in
+            200) if grep -qF "\"vers\":\"$VERSION\"" "$RUNNER_TEMP/index"; then echo "published=true" >> "$GITHUB_OUTPUT"; echo "already published"; fi ;;
+            404) ;;
+            *) echo "crates.io's index answered $status"; exit 1 ;;
+          esac
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.there.outputs.published != 'true'
+        id: auth
+      - if: steps.there.outputs.published != 'true'
+        run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [check, crates]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: files
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: notes
+      # an existing release is left as it is: others pin its files' checksums
+      - name: A GitHub release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then echo "already released"; exit; fi
+          args=(--verify-tag --title "pandadown $VERSION" --notes-file notes/notes.md)
+          if [ "$PRERELEASE" = true ]; then args+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" files/*

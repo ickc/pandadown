@@ -76,9 +76,9 @@ markdown.)
   authors, siunitx's `\SIlist`, `\qtylist` and `\numrange`, a size
   declaration's empty groups (`\tiny{}`), `\(` or `\[` in a
   multi-citation's note.
-- What the writer cannot write: a closed list of 26, ten of them
+- What the writer cannot write: a closed list of 27, ten of them
   withdrawn, each of the others pinned with what it reads back to
-  (DESIGN.md, "What the writer cannot write"; 25 and 26 are Claude's
+  (DESIGN.md, "What the writer cannot write"; 25 to 27 are Claude's
   calls, Kolen's to overrule).
 - Writer faults (`tests/data/writer/faults.md`): #68, #71 to
   #75, #89 and #95 fixed 2026-12-17 (DESIGN.md, "The writer's fixes"),

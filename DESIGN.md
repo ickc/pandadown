@@ -821,6 +821,15 @@ text reads back, and is pinned in `pfm.md`.
     same and the text does not. Writing the source's spelling would mean
     keeping it in the AST; not worth it (Claude, 2026-12-17, Kolen's to
     overrule). Found by the random round trip (T9's sweep).
+27. **A line ending inside a line block's line** (a `LineBreak` or a
+    `SoftBreak` between a line's inlines; pfm): the reader joins a line
+    and the lines that go on it into one text without line endings
+    (`| a\`, then `  b`, is `a\ b`: a no-break space), and a line
+    ending is all that either break is read from, so no text gives one
+    there. pfm reads no such AST: it comes from elsewhere. It is written
+    as a paragraph's is, so the line block ends at the break, and what
+    follows it, the block's later lines too, reads back as a paragraph.
+    Added 2026-12-23 (Claude, Kolen's to overrule).
 
 ### The writer's fixes (2026-12-17)
 

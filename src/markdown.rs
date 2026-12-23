@@ -3525,6 +3525,13 @@ impl Writer<'_> {
         // what comes after the text: a character, or unknown (`None`); a
         // block's end is as a line's
         let end_of_block = after.is_none() && self.inline_depth <= 1;
+        // a word right beside emphasis whose text has a space or punctuation
+        // at that edge: its character there as an entity, whose `&` or `;`
+        // lets the delimiter flank (beside a letter it could not)
+        let word = |c| crate::scan::flank_class(c) == crate::scan::CharClass::Word;
+        let start_entity = word(s.chars().next()) && before.is_some_and(|x| no_word_edge(x, true));
+        let end_entity =
+            word(s.chars().next_back()) && after.is_some_and(|x| no_word_edge(x, false));
         // (an inline after the text that is not a space or a line ending
         // is written beginning with a character that is not whitespace)
         let inline_after = matches!(after, Some(x)
@@ -3549,6 +3556,7 @@ impl Writer<'_> {
         // (nearly every word: letters, digits and other characters that no
         // rule below escapes or writes otherwise, as it is)
         if !(after_math && s.starts_with(|c: char| c.is_ascii_digit()))
+            && !(start_entity || end_entity)
             && s.bytes().all(|b| b.is_ascii_alphanumeric() || b >= 0x80)
             && (s.is_ascii() || !s.chars().any(crate::scan::is_unicode_space))
             && !(self.ext.has(Extension::Smart) && s.contains(SMART_CHARS))
@@ -3565,6 +3573,11 @@ impl Writer<'_> {
             let next = chars.get(i + 1).copied().or(after);
             // `$x$5` is no math: the digit as an entity
             if after_math && prev.is_none() && c.is_ascii_digit() {
+                prev = Some(c);
+                out.push_str(&format!("&#{};", c as u32));
+                continue;
+            }
+            if start_entity && i == 0 || end_entity && i + 1 == chars.len() {
                 prev = Some(c);
                 out.push_str(&format!("&#{};", c as u32));
                 continue;
@@ -4190,6 +4203,23 @@ fn has_emphasis(x: &Inline) -> bool {
             c.iter().any(has_emphasis)
         }
         _ => false,
+    }
+}
+
+/// Is it emphasis whose text ends (or begins) in a space or punctuation of a
+/// `Str`? Its delimiter there does not flank beside a word.
+fn no_word_edge(x: &Inline, at_end: bool) -> bool {
+    let (Inline::Emph(xs) | Inline::Strong(xs)) = x else {
+        return false;
+    };
+    match if at_end { xs.last() } else { xs.first() } {
+        Some(Inline::Str(s)) => {
+            let mut cs = s.chars();
+            let c = if at_end { cs.next_back() } else { cs.next() };
+            crate::scan::flank_class(c) != crate::scan::CharClass::Word
+        }
+        Some(x) => no_word_edge(x, at_end),
+        None => false,
     }
 }
 

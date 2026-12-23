@@ -23,6 +23,16 @@ options may change in a new minor version.
 - A Lua reader for pandoc (`pandoc/pandadown.lua`), and for JavaScript
   `js/pandadown.mjs`, which runs `pandadown.wasm`.
 
+## pfm, not released yet
+
+Reading is as in 1.2.
+
+- **Fixed, in the writer (every format):** emphasis right beside a word,
+  whose text ends or begins there in a no-break space, another space
+  character or punctuation, did not read back. The word's character
+  beside it is written as an entity now (`*a&nbsp;*&#98;`, `*a.*&#98;`).
+  Only text that did not read back changes.
+
 ## pfm 1.2 (2026-12-22)
 
 The writer as a formatter: its text is what a careful person would have

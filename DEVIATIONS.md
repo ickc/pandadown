@@ -1084,6 +1084,26 @@ reads it as pfm does), not an entry:
   random documents of the last sweep before the freeze.
 - **Examples:** `tests/deviations.rs`.
 
+## 73. A `$` that closes no math, in a command's argument, is TeX
+
+- **Formats:** pfm (raw_tex).
+- **pandadown:** a command's argument ends at its closing brace, whatever
+  is between: `\emph{x $ y}` is raw TeX, as `\foo{x $ y}` is.
+- **pandoc:** its markdown asks its LaTeX reader (68), which reads the
+  arguments of the commands it knows to hold text (`\emph`, `\textbf`,
+  `\footnote`, `\section`, `\href`'s second, a citation's options) as
+  LaTeX: a `$` or `\(` there that opens no closed math fails the argument.
+  Then `\emph{x $ y}` is text, and `\b{x $ y}` is `\b` and text. Closed
+  math (`\emph{x $y$ z}`), an escaped `\$`, a citation's keys, `\mbox`,
+  `\url`, `\label` and a command it does not know are read as pfm does.
+- **Why:** known, accepted (Claude, 2026-12-23, Kolen's to overrule), as
+  68: following it would take a table of which arguments of hundreds of
+  commands are text, and the math looked for in each, for TeX that LaTeX
+  itself refuses (a `$` left open). Read as raw TeX, the text is kept as
+  it was typed. Found by the random documents of the last sweep before
+  the freeze, once in 30,000.
+- **Examples:** `tests/deviations.rs`.
+
 ## Random and real documents
 
 `scripts/difftest.py --formats pfm --neutral --classify` sorts every
@@ -1120,19 +1140,17 @@ may be in more than one class):
 | 67 raw TeX's arguments take a superscript's closer | 2 | 1 | 3 | 2 | 1 | | 2 | 2 | 2 | 2 |
 | unexplained by the classifier | 1 | 1 | 1 | 1 | | 1 | 2 | | 1 | |
 
-The nine the classifier leaves are read by hand: one is a reader
-difference, filed (#119: a known command's argument with a `$` that
-closes no math is text in pandoc's markdown, raw TeX in pfm); the rest
-are explained: 67 with a line ending after it (seed 1), 34 (an inline
-note after a superscript's opener with no-break spaces, seed 7), and
-commonmark_x's dialect where commonmark_x lacks the syntax to check it
-(a grid table right after a reference definition is the paragraph's
-text, as a pipe table is; an example list's item that ends a block
-quote's paragraph; a setext heading over lines in an example item; an
-empty example item whose next line is not its own; an example list that
-interrupts a paragraph, with 64). The earlier sweeps (the same seeds)
-found six reader faults, then two, then none against pandoc's markdown
-(DESIGN.md, "The sweep before the freeze").
+The nine the classifier leaves are read by hand, and explained: 73, 67
+with a line ending after it (seed 1), 34 (an inline note after a
+superscript's opener with no-break spaces, seed 7), and commonmark_x's
+dialect where commonmark_x lacks the syntax to check it (a grid table
+right after a reference definition is the paragraph's text, as a pipe
+table is; an example list's item that ends a block quote's paragraph; a
+setext heading over lines in an example item; an empty example item
+whose next line is not its own; an example list that interrupts a
+paragraph, with 64). The earlier sweeps (the same seeds) found six
+reader faults, then two, then none against pandoc's markdown (DESIGN.md,
+"The sweep before the freeze").
 
 Before (2026-12-17, the third sweep before the freeze): 29, 29, 38, 29,
 26, 35, 33, 37, 26 and 41 differed, two unexplained, read by hand.

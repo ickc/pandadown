@@ -295,6 +295,8 @@ const SPEC_OVER_PANDOC: &[(u32, &str, &str, &str)] = &[
         "- {#y}\n- c\n\n  d\n",
         "<ul>\n<li></li>\n<li><p id=\"y\">c</p>\n<p>d</p></li>\n</ul>\n",
     ),
+    // a command's argument is raw TeX, a `$` in it that closes no math too
+    (73, "pfm", "a \\emph{x $ y} z\n", "<p>a  z</p>\n"),
 ];
 
 /// The tests here that are no case of `SPEC_OVER_PANDOC`, by the entry of

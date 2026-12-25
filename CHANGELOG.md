@@ -38,6 +38,17 @@ Reading is as in 1.2.
   that is written `&#32;` (`*a&#32;* b`). Only text that did not read
   back changes. The same entity is tried last for emphasis within emphasis
   after a word, which takes both delimiters (`&#97;_**b* c* a*b* c_`).
+- **Fixed, in the writer:** strikeout, a superscript, a subscript and (with
+  smart) a quotation that begins or ends in a space did not read back. The
+  space is written `&#32;`, as emphasis's is (`~~a&#32;~~ b`).
+- **Fixed, in the writer:** in a tight list's item, a line block, a table
+  or a definition list after a block quote or a list joined its paragraph
+  (`- > a`, then `  | j`). So did some other pairs: rows after rows, an
+  alert after a quote, raw TeX after raw TeX. A blank line parts them now,
+  or, where that would make the list loose, a `>` line that ends the
+  quote.
+- **Fixed, in the writer (every format):** emphasis inside emphasis that
+  opens inside a word (`o*b***b*o*`) reads back: `&#111;_b*b*o_`.
 
 ## pfm 1.2 (2026-12-22)
 

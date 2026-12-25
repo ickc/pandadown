@@ -273,7 +273,9 @@ read back with the same extensions, it gives the same AST.
   emphases, every choice of `*` or `_` for each (at most 64 more tries,
   so time stays linear).
 - **The rest is the reader's rules, run in reverse**:
-  - spaces at a block's edge as `&#32;`, non-ASCII spaces as entities (they
+  - spaces at a block's edge as `&#32;`, and at an edge of emphasis,
+    strikeout, a superscript, a subscript or a quotation, whose delimiters
+    would not flank beside one; non-ASCII spaces as entities (they
     don't stop flanking), but a no-break space in pfm as `\ ` where the
     text's own character follows it on the line (below, "Backslashes
     kept from markdown");
@@ -284,6 +286,15 @@ read back with the same extensions, it gives the same AST.
   - after an HTML block, a blank line even in a tight item (an HTML block
     goes on to one); text after a list or quote gets a blank line only
     when the list ends in a paragraph it would run into;
+  - in a tight item, a blank line too before what would otherwise go on
+    the block before (a line block, a table or a definition list after a
+    quote's or a list's paragraph, rows after rows, anything after a
+    caption, an alert after a quote, raw TeX after raw TeX). Where an
+    item of the list has a `Plain`, that blank line would make the list
+    loose: a block quote that ends in a paragraph then ends with a `>`
+    line instead (a definition list before a table takes the blank line
+    either way). After a list or a definition list in such a list there
+    is no such line, and the block reads back as part of it;
   - a loose list's only item, with one block, gets an unused reference
     definition after a blank line (else it would be tight);
   - a paragraph that is empty or starts with a line ending (what a
@@ -746,10 +757,9 @@ text reads back, and is pinned in `pfm.md`.
     keeps, as commonmark_x does.
 11. **Display math that ends in a backslash** (pfm, commonmark_x): `$$a\$$`
     has no closer.
-12. **Emphasis inside emphasis that opens mid-word** (`o*b***b*o*`; the
-    CommonMark flavours): the rule of three leaves no closer to match,
-    and `_` cannot open mid-word; so spec example 417's
-    `foo******bar*********baz`, which `tests/roundtrip.rs` leaves out.
+12. *Withdrawn* (2026-12-25): emphasis inside emphasis that opens
+    mid-word (`o*b***b*o*`); it is written with `_`, and the words beside
+    it as entities (`&#111;_b*b*o_`).
 13. **A paragraph that is one soft break** (the CommonMark flavours):
     `&#10;` would be text; an empty paragraph is what is written.
 14. **A heading that begins with a line ending** (every flavour): the
@@ -833,6 +843,12 @@ text reads back, and is pinned in `pfm.md`.
     as a paragraph's is, so the line block ends at the break, and what
     follows it, the block's later lines too, reads back as a paragraph.
     Added 2026-12-23 (Claude, Kolen's to overrule).
+28. **Spec example 417's runs, twice in a paragraph** (every flavour):
+    `foo******bar*********baz` on two lines. The second is written
+    `foo****bar***\*\*\*\*\*\*baz`, which reads back otherwise.
+    `tests/roundtrip.rs` leaves such documents out. It was so before
+    entry 12 was withdrawn, under whose name it was left out. Added
+    2026-12-25.
 
 ### The writer's fixes (2026-12-17)
 

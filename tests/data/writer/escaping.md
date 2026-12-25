@@ -117,6 +117,35 @@ A space at an edge of the emphasis is an entity, as at a block's:
 *a&#32;* b and **&#32;a** and *a&#32;*&#98; and *&#32;* and *x **y**&#32;*
 ````````````````````````````````
 
+So too at an edge of strikeout, a superscript or a subscript, whose
+delimiters would not flank beside the space:
+
+```````````````````````````````` example
+~~a&#32;~~ b and ~~&#32;a~~ and x~~&#32;a&#32;~~y and ~~&#32;~~
+. pfm commonmark_x
+~~a&#32;~~ b and ~~&#32;a~~ and x~~&#32;a&#32;~~y and ~~&#32;~~
+. commonmark
+~~a ~~ b and ~~ a~~ and x~~ a ~~y and ~~ ~~
+````````````````````````````````
+
+```````````````````````````````` example
+x^a&#32;^ b and ^&#32;2^ and H~&#32;2&#32;~O and ^&#32;^ and ~a&#32;~
+. pfm commonmark_x
+x^a&#32;^ b and ^&#32;2^ and H~&#32;2&#32;~O and ^&#32;^ and ~a&#32;~
+. gfm commonmark
+x^a ^ b and ^ 2^ and H~ 2 ~O and ^ ^ and ~a ~
+````````````````````````````````
+
+And of a quotation, with smart:
+
+```````````````````````````````` example
+"a&#32;" b and "&#32;a" and '&#32;a&#32;' and "&#32;"
+. pfm commonmark_x
+"a&#32;" b and "&#32;a" and '&#32;a&#32;' and "&#32;"
+. gfm commonmark
+"a " b and " a" and ' a ' and " "
+````````````````````````````````
+
 Emphasis within emphasis that needs the other delimiter begins or ends in
 punctuation too, tried last:
 
@@ -124,6 +153,21 @@ punctuation too, tried last:
 a***b* c* a***b* c*
 . pfm commonmark_x
 &#97;_**b* c* a*b* c_
+````````````````````````````````
+
+So is emphasis inside emphasis that opens inside a word, where `_` can
+neither open nor close: the words beside it get the entity:
+
+```````````````````````````````` example
+o*b***b*o* and x*foo******bar*********baz*
+. pfm commonmark_x
+&#111;_b*b*o_ and &#120;_foo****bar****_\*\*\**baz*
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+o*b***b*o* o*b***b*o* o*b***b*o* o*b***b*o*
+. pfm commonmark_x
+&#111;_b*b*o_ &#111;_b*b*o_ &#111;_b*b*o_ &#111;_b*b*o_
 ````````````````````````````````
 
 ### At a line's start

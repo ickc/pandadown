@@ -144,6 +144,172 @@ c
 | d e
 ````````````````````````````````
 
+### Blocks that would go on the one before, in a tight item
+
+A blank line parts them, where no item has a `Plain` to show that the
+list was made loose:
+
+```````````````````````````````` example flavours=pfm
+- > a
+
+  | j
+. pfm
+- > a
+
+  | j
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- > a
+
+  | h |
+  |---|
+  | c |
+. pfm
+- > a
+
+  | h |
+  |---|
+  | c |
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- > a
+
+  u
+  : e
+. pfm commonmark_x
+- > a
+
+  u
+  : e
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- - a
+
+  | j
+. pfm
+- - a
+
+  | j
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- | a
+
+  | h |
+  |---|
+  | c |
+. pfm
+- | a
+
+  | h |
+  |---|
+  | c |
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- | h |
+  |---|
+  | c |
+
+  | j
+. pfm
+- | h |
+  |---|
+  | c |
+
+  | j
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- > [!NOTE]
+  > a
+
+  > b
+. pfm commonmark_x
+- > [!NOTE]
+  > a
+
+  > b
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- \begin{x}
+  \end{x}
+
+  \newpage
+. pfm
+- \begin{x}
+  \end{x}
+
+  \newpage
+````````````````````````````````
+
+Where one has, a block quote that ends in a paragraph ends it itself, with
+a `>` line:
+
+```````````````````````````````` example flavours=pfm
+- > a
+  >
+  | j
+- z
+. pfm
+- > a
+  >
+  | j
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- > > a
+  >
+  u
+  : e
+- z
+. pfm commonmark_x
+- > > a
+  >
+  u
+  : e
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- > [!NOTE]
+  > a
+  >
+  b
+- z
+. pfm commonmark_x
+- > [!NOTE]
+  > a
+  >
+  b
+- z
+````````````````````````````````
+
+A definition list takes the blank line before a table itself:
+
+```````````````````````````````` example flavours=pfm
+- t
+  : d
+
+  | h |
+  |---|
+  | c |
+- z
+. pfm
+- t
+  : d
+
+  | h |
+  |---|
+  | c |
+- z
+````````````````````````````````
+
 ### Example lists
 
 The AST keeps each example list's start, not its items' markers, nor

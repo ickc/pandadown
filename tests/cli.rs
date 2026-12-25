@@ -131,6 +131,116 @@ fn metadata_of_each_file() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
+/// `--source` names the files that standard input is joined from: the same
+/// JSON as the command given the files.
+#[test]
+fn sources_of_stdin() {
+    let dir = std::env::temp_dir().join(format!("pandadown-cli-source-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("notes/a=b")).unwrap();
+    std::fs::create_dir_all(dir.join("trees")).unwrap();
+    // (the second has no final line ending, the third is empty, and a
+    // directory and a file have names with `=`)
+    let files = [
+        (
+            "notes/a=b/x=y.md",
+            "---\na: 1\nonly: A\n---\n\n![w](wren.jpg) ![o][oak] [up](../map.pdf)\n",
+        ),
+        (
+            "trees/index.md",
+            "---\na: 2\n---\n\n![beech](beech.jpg)\n\n[oak]: oak.jpg\n\nno line ending",
+        ),
+        ("trees/empty.md", ""),
+        ("-", "![here](here.jpg)\r\n\r\n[root](/x) [gone](#y)\r\n"),
+    ];
+    // (`-` for the command given files is standard input, so it is `./-`
+    // there: no directory either way)
+    let paths: Vec<String> = files
+        .iter()
+        .map(|(name, content)| {
+            let path = if *name == "-" { "./-" } else { name };
+            std::fs::write(dir.join(path), content).unwrap();
+            path.to_owned()
+        })
+        .collect();
+    let (text, sources) = pandadown::join_files(&files);
+    let named: Vec<String> = sources
+        .iter()
+        .map(|s| format!("--source={}:{}", s.first_line, s.path))
+        .collect();
+    for format in [
+        "commonmark+rebase_relative_paths",
+        "commonmark_x+rebase_relative_paths",
+        "pfm+rebase_relative_paths",
+        "pfm",
+    ] {
+        let mut args = vec!["-f", format, "-t", "json"];
+        args.extend(paths.iter().map(String::as_str));
+        let from_files = Command::new(env!("CARGO_BIN_EXE_pandadown"))
+            .args(&args)
+            .current_dir(&dir)
+            .output()
+            .expect("pandadown runs");
+        let mut args = vec!["-f", format, "-t", "json"];
+        args.extend(named.iter().map(String::as_str));
+        let from_stdin = pandadown(&args, &text);
+        assert_eq!(stdout(&from_stdin), stdout(&from_files), "{format}");
+        if format.ends_with("rebase_relative_paths") {
+            for want in [
+                "notes/a=b/wren.jpg",
+                "notes/a=b/../map.pdf",
+                "trees/oak.jpg",
+                "trees/beech.jpg",
+                "\"here.jpg\"",
+            ] {
+                assert!(
+                    stdout(&from_stdin).contains(want),
+                    "{format}: {want} not in {}",
+                    stdout(&from_stdin)
+                );
+            }
+        }
+    }
+    std::fs::remove_dir_all(&dir).ok();
+    // the value apart from its option; the path holds a colon (which no
+    // file's name has on Windows)
+    let one = pandadown(
+        &[
+            "-f",
+            "commonmark+rebase_relative_paths",
+            "--source",
+            "1:d/a:b/in.md",
+        ],
+        "![x](x.png)\n",
+    );
+    assert!(
+        stdout(&one).contains("src=\"d/a:b/x.png\""),
+        "{}",
+        stdout(&one)
+    );
+}
+
+#[test]
+fn source_errors() {
+    for (args, why) in [
+        (&["--source=a.md"][..], "not LINE:PATH"),
+        (&["--source=0:a.md"], "no line number"),
+        (&["--source=-1:a.md"], "no line number"),
+        (&["--source=x:a.md"], "no line number"),
+        (&["--source=:a.md"], "no line number"),
+        (&["--source=3:a.md", "--source=3:b.md"], "must be after"),
+        (&["--source=3:a.md", "--source=2:b.md"], "must be after"),
+        (&["--source=1:a.md", "a.md"], "goes with no FILE"),
+        (&["--source=1:a.md", "-"], "goes with no FILE"),
+        (&["--source"], "needs a value"),
+    ] {
+        let o = pandadown(args, "a\n");
+        assert_eq!(o.status.code(), Some(2), "{args:?}");
+        let said = String::from_utf8_lossy(&o.stderr);
+        assert!(said.contains(why), "{args:?}: {said}");
+        assert!(o.stdout.is_empty(), "{args:?}");
+    }
+}
+
 #[test]
 fn help_and_version() {
     let help = pandadown(&["--help"], "");

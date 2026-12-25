@@ -19,9 +19,8 @@
 -- notes, links and examples) are off unless turned on. The
 -- `pandadown` command must be on PATH, or named
 -- by the environment variable PANDADOWN. It hands pandoc the document as
--- pandoc's JSON.
---
--- Not passed on: the input files' names (rebase_relative_paths).
+-- pandoc's JSON. The input files' names are passed on (`--source`), for
+-- rebase_relative_paths and each file's metadata block.
 
 Extensions = {
   abbreviations = 'disable',
@@ -127,5 +126,11 @@ function Reader(input, opts)
   -- which a fenced code block left open would keep as a blank line: the
   -- last one is taken off
   local text = tostring(input):gsub('\n\n$', '\n')
+  -- each file and the line it begins at
+  local line = 1
+  for _, source in ipairs(input) do
+    args[#args + 1] = string.format('--source=%d:%s', line, source.name)
+    line = line + select(2, source.text:gsub('\n', ''))
+  end
   return pandoc.read(pandoc.pipe(pandadown, args, text), 'json')
 end

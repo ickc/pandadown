@@ -66,13 +66,18 @@ let md = pandadown::to_markdown_with(&doc, Extensions::COMMONMARK_X, &WriteOptio
 The command line:
 
 ```sh
-pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [--source LINE:PATH]... [FILE...]
 pandadown -f commonmark_x+implicit_figures -t json README.md
 pandadown -f gfm -t spans README.md                    # the source spans, a span a line
 pandadown -f taskpaper todo.taskpaper                  # TaskPaper to HTML (or -t json, -t pfm, -t spans)
 pandadown -f gfm -t taskpaper notes.md                 # markdown to a TaskPaper outline
 pandoc -t json doc.docx | pandadown -f json -t pfm   # pandoc's JSON to pandadown's writers
 ```
+
+Text on standard input that is several files already joined is named with
+`--source=LINE:PATH`, once a file: the file at PATH begins at line LINE.
+rebase_relative_paths and pfm's metadata block at the top of each file then
+work as when the command opens the files.
 
 In JavaScript (Node, Deno, Bun, browsers; no dependencies), the command
 built for `wasm32-wasip1` (1.2 MB optimized for size, 0.5 MB compressed) with `js/pandadown.mjs`:

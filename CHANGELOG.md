@@ -13,6 +13,12 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 
 - `markdown_to_html_blocks_with`: `markdown_to_html_blocks` through a filter
   of one top-level block at a time.
+- The command: `--source=LINE:PATH`, repeatable, names the files that
+  standard input is joined from (for rebase_relative_paths, and pfm's
+  metadata block at the top of each file).
+- `pandoc/pandadown.lua` passes pandoc's input files' names on, so both
+  work through pandoc too: a later file's metadata block, read before as
+  text, is now metadata (pfm).
 
 ## pandadown 0.1.0 (2026-12-23)
 

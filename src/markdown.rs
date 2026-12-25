@@ -1152,11 +1152,16 @@ impl Writer<'_> {
                 let quote_line = prev
                     .filter(|p| seen && apart && open_para(p))
                     .and_then(|p| self.quote_line(p, b, &out));
+                // (a fence, where the format has none, is text)
+                let fence = matches!(b, Block::Div(_))
+                    && (self.ext.has(Extension::FencedDivs)
+                        || self.ext.is_pfm()
+                        || self.quote_like(b));
                 let joins = lazy
                     || quotes
                     || html_before
                     || div_html_before
-                    || !matches!(b, Block::Div(_)) && prev.is_some_and(|p| open_end(p, &out));
+                    || !fence && prev.is_some_and(|p| open_end(p, &out));
                 let needs_blank = apart && quote_line.is_none() && (!seen || joins);
                 if let Some(line) = quote_line {
                     out.push('\n');
@@ -1216,7 +1221,8 @@ impl Writer<'_> {
 
     /// In a tight item, would `b`, written `text` right after `prev` (which
     /// ends `out`), go on it: as a lazy line of the paragraph it ends in, or
-    /// as more of it? (Text after a definition list: `blocks`.) `text_next`: it begins with a line of text, or is a div.
+    /// as more of it? (Text after a definition list: `blocks`.) `text_next`:
+    /// it begins with a line of text, or is a div.
     /// `seen`: a blank line would make the list loose.
     fn goes_on(
         &self,
@@ -1238,7 +1244,8 @@ impl Writer<'_> {
         let tex =
             |b: &Block| matches!(b, Block::RawBlock(r) if r.format == "tex" || r.format == "latex");
         let own = weak || tex(b);
-        let words = text_next && !matches!(b, Block::Div(_));
+        // (raw HTML may be written in a fence)
+        let words = text_next && !matches!(b, Block::Div(_)) && !text.starts_with("```");
         // (after a table with a caption or attributes there is a line where
         // it does no harm, whatever the table ends in)
         let captioned = matches!(last_leaf(prev), Block::Table(t)
@@ -1250,7 +1257,13 @@ impl Writer<'_> {
                 if matches!(t.caption.content.last(), None | Some(Block::Plain(_) | Block::Para(_))));
         let lazy = open_end(prev, out) && (own || words || of_caption)
             || captioned
-                && (own || matches!(b, Block::Plain(_) | Block::Para(_)) && self.quote_like(prev));
+                && (own
+                    || matches!(b, Block::Plain(_) | Block::Para(_)) && self.quote_like(prev)
+                    // (an alert)
+                    || words
+                        && !matches!(b, Block::Header(_))
+                        && self.quote_like(prev)
+                        && matches!(prev, Block::Div(_)));
         // rows go on after rows (a grid table's after its `+` line)
         let last = out.rsplit('\n').next().unwrap_or_default();
         let rows = || {

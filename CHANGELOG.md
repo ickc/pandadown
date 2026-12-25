@@ -41,6 +41,12 @@ Reading is as in 1.2.
 - **Fixed, in the writer:** strikeout, a superscript, a subscript and (with
   smart) a quotation that begins or ends in a space did not read back. The
   space is written `&#32;`, as emphasis's is (`~~a&#32;~~ b`).
+- **Fixed, in the writer:** in a tight list's item, a line block, a table
+  or a definition list after a block quote or a list joined its paragraph
+  (`- > a`, then `  | j`). So did some other pairs: rows after rows, an
+  alert after a quote, raw TeX after raw TeX. A blank line parts them now,
+  or, where that would make the list loose, a `>` line that ends the
+  quote.
 
 ## pfm 1.2 (2026-12-22)
 

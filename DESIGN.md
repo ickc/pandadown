@@ -284,6 +284,15 @@ read back with the same extensions, it gives the same AST.
   - after an HTML block, a blank line even in a tight item (an HTML block
     goes on to one); text after a list or quote gets a blank line only
     when the list ends in a paragraph it would run into;
+  - in a tight item, a blank line too before what would otherwise go on
+    the block before (a line block, a table or a definition list after a
+    quote's or a list's paragraph, rows after rows, anything after a
+    caption, an alert after a quote, raw TeX after raw TeX). Where an
+    item of the list has a `Plain`, that blank line would make the list
+    loose: a block quote that ends in a paragraph then ends with a `>`
+    line instead (a definition list before a table takes the blank line
+    either way). After a list or a definition list in such a list there
+    is no such line, and the block reads back as part of it;
   - a loose list's only item, with one block, gets an unused reference
     definition after a blank line (else it would be tight);
   - a paragraph that is empty or starts with a line ending (what a

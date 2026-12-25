@@ -212,7 +212,11 @@ fn sources_of_stdin() {
         ],
         "![x](x.png)\n",
     );
-    assert!(stdout(&one).contains("src=\"d/a:b/x.png\""), "{}", stdout(&one));
+    assert!(
+        stdout(&one).contains("src=\"d/a:b/x.png\""),
+        "{}",
+        stdout(&one)
+    );
 }
 
 #[test]

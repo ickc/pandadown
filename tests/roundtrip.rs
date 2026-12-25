@@ -198,9 +198,9 @@ fn random_documents() {
         let m1 = pandadown::to_markdown(&d1, ext);
         let d2 = pandadown::parse(&m1, ext);
         if merge_strs(d1.clone()) != merge_strs(d2) {
-            // what CommonMark cannot write (DESIGN, "Checked"): spec
-            // example 417's `foo******bar*********baz` inside emphasis that
-            // opens mid-word
+            // what CommonMark cannot write (DESIGN, "What the writer cannot
+            // write", 28): spec example 417's `foo******bar*********baz`
+            // with more of its kind in one paragraph
             if !doc.contains("foo******bar*********baz") {
                 bad.push((fmt, doc, m1));
             }

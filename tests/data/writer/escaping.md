@@ -155,6 +155,21 @@ a***b* c* a***b* c*
 &#97;_**b* c* a*b* c_
 ````````````````````````````````
 
+So is emphasis inside emphasis that opens inside a word, where `_` can
+neither open nor close: the words beside it get the entity:
+
+```````````````````````````````` example
+o*b***b*o* and x*foo******bar*********baz*
+. pfm commonmark_x
+&#111;_b*b*o_ and &#120;_foo****bar****_\*\*\**baz*
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+o*b***b*o* o*b***b*o* o*b***b*o* o*b***b*o*
+. pfm commonmark_x
+&#111;_b*b*o_ &#111;_b*b*o_ &#111;_b*b*o_ &#111;_b*b*o_
+````````````````````````````````
+
 ### At a line's start
 
 `#`, `-`, `+`, `>`, `:` (before a space or `:`) and a line of `=` are

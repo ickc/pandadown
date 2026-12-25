@@ -61,16 +61,6 @@ $$a\$$
 [{"t":"Para","c":[{"t":"Str","c":"$"},{"t":"Math","c":[{"t":"InlineMath"},"a\\$"]}]}]
 ````````````````````````````````
 
-### 12. Emphasis inside emphasis that opens mid-word
-
-```````````````````````````````` example flavours=commonmark_x,gfm,commonmark cannot=12
-o*b***b*o*
-. commonmark_x
-o*b*b*o*
-. reads back
-[{"t":"Para","c":[{"t":"Str","c":"o"},{"t":"Emph","c":[{"t":"Str","c":"b"}]},{"t":"Str","c":"b"},{"t":"Emph","c":[{"t":"Str","c":"o"}]}]}]
-````````````````````````````````
-
 ### 13. A paragraph that is one soft break
 
 ```````````````````````````````` example json flavours=commonmark_x,gfm,commonmark cannot=13
@@ -314,4 +304,19 @@ b
 
 b
 | c
+````````````````````````````````
+
+### 28. Spec example 417's runs, twice in a paragraph
+
+```````````````````````````````` example cannot=28
+foo******bar*********baz
+foo******bar*********baz
+. pfm commonmark_x
+foo******bar*********baz
+foo****bar***\*\*\*\*\*\*baz
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"foo"},{"t":"Strong","c":[{"t":"Strong","c":[{"t":"Strong","c":[{"t":"Str","c":"bar"}]}]}]},{"t":"Emph","c":[{"t":"Strong","c":[{"t":"Str","c":"baz"},{"t":"SoftBreak"},{"t":"Str","c":"foo"}]},{"t":"Str","c":"bar"}]},{"t":"Str","c":"********baz"}]}]
+. written again
+foo******bar*********baz
+foo**bar*********baz
 ````````````````````````````````

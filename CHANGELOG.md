@@ -47,6 +47,8 @@ Reading is as in 1.2.
   alert after a quote, raw TeX after raw TeX. A blank line parts them now,
   or, where that would make the list loose, a `>` line that ends the
   quote.
+- **Fixed, in the writer (every format):** emphasis inside emphasis that
+  opens inside a word (`o*b***b*o*`) reads back: `&#111;_b*b*o_`.
 
 ## pfm 1.2 (2026-12-22)
 

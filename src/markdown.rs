@@ -2615,7 +2615,11 @@ impl Writer<'_> {
         // and with an entity beside emphasis that begins or ends in the
         // other delimiter (`&#97;_**b* c* a*b* c_`)
         self.mixed = n > 1;
-        for st in masks.filter(|_| n > 1) {
+        // (past `MASK_EMPHASES`, where there is no mask: `_` around `*`)
+        for st in masks
+            .chain([Strategy::UnderscoreThenStar])
+            .filter(|_| n > 1)
+        {
             self.strategy = st;
             if let Some(text) = self.attempt(xs, true) {
                 self.strategy = Strategy::Star;
@@ -3410,12 +3414,14 @@ impl Writer<'_> {
     /// the word's last character becomes an entity, whose `;` lets it.
     fn push_emph(&self, out: &mut String, prev: Option<&Inline>, c: char, n: usize, inner: &str) {
         if matches!(prev, Some(Inline::Str(_)))
-            && !is_word(
-                inner
-                    .trim_start_matches(|x| self.same_run(c, x))
-                    .chars()
-                    .next(),
-            )
+            // (`_` cannot open inside a word: tried with `mixed`)
+            && (self.mixed && c == '_'
+                || !is_word(
+                    inner
+                        .trim_start_matches(|x| self.same_run(c, x))
+                        .chars()
+                        .next(),
+                ))
             && let Some(last) = out.chars().next_back().filter(|&l| is_word(Some(l)))
         {
             out.pop();
@@ -3678,7 +3684,8 @@ impl Writer<'_> {
             && is_word(s.chars().next())
             && out.chars().next_back().is_some_and(|c| {
                 let inner = out.trim_end_matches(|x| self.same_run(c, x));
-                !is_word(inner.chars().next_back())
+                // (nor can `_` close inside one)
+                self.mixed && c == '_' || !is_word(inner.chars().next_back())
             });
         // (an inline after the text that is not a space or a line ending
         // is written beginning with a character that is not whitespace)

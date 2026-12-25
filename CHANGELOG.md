@@ -11,6 +11,8 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 
 ## pandadown, not released yet
 
+- `markdown_to_html_blocks_with`: `markdown_to_html_blocks` through a filter
+  of one top-level block at a time.
 - The command: `--source=LINE:PATH`, repeatable, names the files that
   standard input is joined from (for rebase_relative_paths, and pfm's
   metadata block at the top of each file).

@@ -3614,7 +3614,9 @@ no lines. The pieces joined are `markdown_to_html`'s HTML byte for byte
 (`tests/source_map.rs`, on every test input and on random documents). That
 is what an editor needs to keep a source pane and a preview pane together:
 which part of the preview a line made, and which lines a part of the
-preview came from. The questions of 2026-10-01, answered for this slice:
+preview came from. `markdown_to_html_blocks_with` gives a function each
+block before it is written, for what a filter would do in a document
+read whole. The questions of 2026-10-01, answered for this slice:
 
 - **Lines, not offsets.** The reader changes the text before it parses
   it: tabs become spaces, `\r\n` and `\r` become `\n`, the text is made

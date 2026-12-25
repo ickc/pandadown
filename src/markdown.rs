@@ -2915,6 +2915,24 @@ impl Writer<'_> {
         out
     }
 
+    /// The contents of strikeout, a superscript, a subscript or a
+    /// quotation. A delimiter beside a space does not flank, so where the
+    /// syntax is read (`read`) a space at an edge is an entity, as in
+    /// emphasis (`emph_inner`).
+    fn delimited_seq(&mut self, xs: &[Inline], read: bool) -> String {
+        let mut out = String::new();
+        for (i, x) in xs.iter().enumerate() {
+            let prev = if i > 0 { xs.get(i - 1) } else { None };
+            let next = xs.get(i + 1);
+            let at_edge = i == 0 || i + 1 == xs.len();
+            match x {
+                Inline::Space if read && at_edge => out.push_str("&#32;"),
+                _ => self.inline(x, prev, next, &mut out),
+            }
+        }
+        out
+    }
+
     /// The delimiter for emphasis (not inside other emphasis).
     fn emph_char(&mut self, prev: Option<&Inline>, next: Option<&Inline>) -> char {
         if let Some(c) = self.mask_char() {
@@ -3055,17 +3073,20 @@ impl Writer<'_> {
             }
             Inline::Strikeout(xs) => {
                 out.push_str("~~");
-                out.push_str(&self.inline_seq(xs));
+                let read = self.ext.has(Extension::Strikeout);
+                out.push_str(&self.delimited_seq(xs, read));
                 out.push_str("~~");
             }
             Inline::Superscript(xs) => {
                 out.push('^');
-                out.push_str(&self.inline_seq(xs));
+                let read = self.ext.has(Extension::Superscript);
+                out.push_str(&self.delimited_seq(xs, read));
                 out.push('^');
             }
             Inline::Subscript(xs) => {
                 out.push('~');
-                out.push_str(&self.inline_seq(xs));
+                let read = self.ext.has(Extension::Subscript);
+                out.push_str(&self.delimited_seq(xs, read));
                 out.push('~');
             }
             Inline::Quoted(q) => {
@@ -3077,7 +3098,8 @@ impl Writer<'_> {
                 out.push(c);
                 let single = usize::from(c == '\'');
                 self.single_quotes += single;
-                out.push_str(&self.inline_seq(&q.content));
+                let read = self.ext.has(Extension::Smart);
+                out.push_str(&self.delimited_seq(&q.content, read));
                 self.single_quotes -= single;
                 out.push(c);
             }

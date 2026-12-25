@@ -38,6 +38,9 @@ Reading is as in 1.2.
   that is written `&#32;` (`*a&#32;* b`). Only text that did not read
   back changes. The same entity is tried last for emphasis within emphasis
   after a word, which takes both delimiters (`&#97;_**b* c* a*b* c_`).
+- **Fixed, in the writer:** strikeout, a superscript, a subscript and (with
+  smart) a quotation that begins or ends in a space did not read back. The
+  space is written `&#32;`, as emphasis's is (`~~a&#32;~~ b`).
 
 ## pfm 1.2 (2026-12-22)
 

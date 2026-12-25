@@ -113,6 +113,9 @@ pub fn to_markdown_with(doc: &Pandoc, ext: Extensions, opts: &WriteOptions) -> S
         list_pad: 0,
         lone_loose: false,
         blank_unseen: false,
+        blank_seen: false,
+        after_rows: false,
+        attrs_first: false,
         emph_seen: 0,
         mixed: false,
         in_cite: false,
@@ -427,6 +430,15 @@ struct Writer<'a> {
     /// the blocks being written are a list's items' and no item has a
     /// `Plain`: a blank line between two of them is not seen
     blank_unseen: bool,
+    /// a blank line in the block being written would make the tight list it
+    /// is in loose (a table's caption then goes right after it)
+    blank_seen: bool,
+    /// pfm, where a blank line would make the list loose: the attributes of
+    /// the table being written go on a line before it, not after it
+    attrs_first: bool,
+    /// the block being written is right after a pipe table, where a `|` in
+    /// its first line would make that a row: every `|` escaped
+    after_rows: bool,
     /// emphases written so far in this attempt (`Strategy::Mask`)
     emph_seen: usize,
     /// a word beside emphasis within emphasis of the other delimiter gets
@@ -977,7 +989,9 @@ impl Writer<'_> {
             let div_after_plain = self.ext.is_pfm()
                 && self.ext.has(Extension::NativeDivs)
                 && !fenced_after_plain
-                && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(_)));
+                && matches!((prev, b), (Some(Block::Plain(_)), Block::Div(_)))
+                // (an alert is a quote, which interrupts the text)
+                && !(tight && self.quote_like(b));
             // pfm: an empty div with no attributes, last in a tight item,
             // as its opening tag alone, which the item's end closes (its
             // closing tag would need a blank line before it, which would
@@ -1009,17 +1023,65 @@ impl Writer<'_> {
                 Some(Block::LineBlock(_)) => tight,
                 _ => false,
             };
-            let text = match b {
+            // Would a blank line in `b` (or before it: below) make the list
+            // loose? Not where no item has a `Plain` to show it.
+            let seen = tight && !self.blank_unseen;
+            let saved_seen = std::mem::replace(&mut self.blank_seen, seen);
+            // (the line interrupts the block before, which the table would
+            // go on; after the table, it would be a caption's, which the
+            // next block could go on)
+            self.attrs_first = seen
+                && self.ext.is_pfm()
+                && self.ext.has(Extension::Attributes)
+                && matches!(b, Block::Table(t) if t.caption.content.is_empty()
+                        && matches!(bs.get(i + 1), Some(Block::LineBlock(_) | Block::Table(_)
+                            | Block::DefinitionList(_) | Block::RawBlock(_) | Block::Div(_) | Block::Header(_)))
+                    || prev.is_some_and(|p| self.runs_into_table(p)));
+            let notes = self.notes.len();
+            let mut text = match b {
                 _ if open_div => "<div>".to_owned(),
                 Block::RawBlock(r) if html_after_plain => r.text.trim_end_matches('\n').to_owned(),
                 Block::Div(d) if div_after_plain => self.native_div(d),
                 _ => self.block(b, bullet_alt),
             };
+            // right after a pipe table, a line with a `|` would be a row
+            // (its `|` escaped once, for all in it)
+            let row = |text: &str| {
+                tight
+                    && matches!(prev, Some(Block::Table(t)) if t.caption.content.is_empty())
+                    && !matches!(b, Block::Table(_) | Block::LineBlock(_))
+                    && out.ends_with('|')
+                    && begins_as_row(text)
+            };
+            if !self.after_rows && row(&text) {
+                self.notes.truncate(notes);
+                self.after_rows = true;
+                text = self.block(b, bullet_alt);
+                self.after_rows = false;
+            }
+            // (a quote's table: the quote begins with an empty line)
+            if seen && matches!(b, Block::BlockQuote(_)) && row(&text) {
+                text.insert_str(0, ">\n");
+            }
+            // (after a definition list, a blank line is not seen before what
+            // begins as a paragraph)
+            let seen = seen
+                && !(matches!(prev, Some(Block::DefinitionList(_)))
+                    && match b {
+                        Block::Plain(_) => true,
+                        Block::Table(_) => text.starts_with('|'),
+                        Block::Header(h) => has_breaks(&h.content),
+                        _ => false,
+                    });
+            self.blank_seen = saved_seen;
             self.by_table = false;
             self.raw_apart = false;
             self.list_after_text = saved_after_text;
             self.list_pad = saved;
-            let this_div_html = div_after_plain;
+            let this_div_html = div_after_plain
+                || self.ext.is_pfm()
+                    && matches!(b, Block::Div(d) if attr_is_empty(&d.attr))
+                    && text.ends_with("</div>");
             if text.is_empty() && !matches!(b, Block::Para(_) | Block::Plain(_)) {
                 prev = Some(b);
                 continue;
@@ -1042,7 +1104,7 @@ impl Writer<'_> {
                 // two block quotes in a row would be one, and two line
                 // blocks
                 let quotes = matches!(
-                    (prev, b),
+                    (prev.map(|p| self.unwrapped(p)), b),
                     (Some(Block::BlockQuote(_)), Block::BlockQuote(_))
                         | (Some(Block::LineBlock(_)), Block::LineBlock(_))
                 );
@@ -1069,38 +1131,41 @@ impl Writer<'_> {
                     && matches!(b, Block::BulletList(_) | Block::OrderedList(_));
                 // in a tight item, what would go on the block before needs
                 // a line between them
-                let lazy = tight && prev.is_some_and(|p| self.goes_on(p, b, &out, &text));
-                // (text goes on an alert too; a div's fence interrupts it)
-                let open_alert = !matches!(b, Block::Div(_) | Block::Header(_))
-                    && prev.is_some_and(|p| {
-                        matches!(p, Block::Div(_)) && self.quote_like(p) && open_para(p)
-                    });
-                let needs_blank = (!tight
+                let lazy =
+                    tight && prev.is_some_and(|p| self.goes_on(p, b, &out, &text, text_next, seen));
+                let apart = (!tight
                     || quotes
                     || html_before
                     || div_html_before
                     || blank_before
-                    || (text_next && (open_before || open_alert)))
+                    || (text_next && open_before))
                     && !html_after_plain
                     && !div_after_plain
                     && !fenced_after_plain
                     && !plain_list
-                    && !open_html_before;
-                // where no `Plain` shows that a blank line makes the list
-                // loose, that line is blank (and between a definition list
-                // and a table it never does); where one does, after a block
-                // quote that ends in a paragraph, it is a `>` line, which
-                // ends the paragraph inside the quote
-                let unseen = self.blank_unseen
-                    || matches!((prev, b), (Some(Block::DefinitionList(_)), Block::Table(_)));
-                let quote_line = tight
-                    && !unseen
-                    && (needs_blank || lazy)
-                    && !self.quote_like(b)
-                    && prev.is_some_and(|p| self.quote_like(p) && ends_quoted_para(p));
-                let needs_blank = !quote_line && (needs_blank || lazy && unseen);
-                if quote_line {
-                    out.push_str("\n>");
+                    && !open_html_before
+                    || lazy;
+                // that line is blank; but where it would make the list loose,
+                // a block quote that ends in a paragraph ends it itself, with
+                // a `>` line, and there is no line before what interrupts a
+                // paragraph, or where the block before does not end in one
+                let quote_line = prev
+                    .filter(|p| seen && apart && open_para(p))
+                    .and_then(|p| self.quote_line(p, b, &out));
+                // (a fence, where the format has none, is text)
+                let fence = matches!(b, Block::Div(_))
+                    && (self.ext.has(Extension::FencedDivs)
+                        || self.ext.is_pfm()
+                        || self.quote_like(b));
+                let joins = lazy
+                    || quotes
+                    || html_before
+                    || div_html_before
+                    || !fence && prev.is_some_and(|p| open_end(p, &out));
+                let needs_blank = apart && quote_line.is_none() && (!seen || joins);
+                if let Some(line) = quote_line {
+                    out.push('\n');
+                    out.push_str(&line);
                 }
                 // (`---` with a line of text right after it could open a
                 // metadata block)
@@ -1156,48 +1221,133 @@ impl Writer<'_> {
 
     /// In a tight item, would `b`, written `text` right after `prev` (which
     /// ends `out`), go on it: as a lazy line of the paragraph it ends in, or
-    /// as more of it? (Paragraphs, divs and headings aside: `blocks`.)
-    fn goes_on(&self, prev: &Block, b: &Block, out: &str, text: &str) -> bool {
+    /// as more of it? (Text after a definition list: `blocks`.) `text_next`:
+    /// it begins with a line of text, or is a div.
+    /// `seen`: a blank line would make the list loose.
+    fn goes_on(
+        &self,
+        prev: &Block,
+        b: &Block,
+        out: &str,
+        text: &str,
+        text_next: bool,
+        seen: bool,
+    ) -> bool {
         // a block that interrupts no paragraph
         let weak = match b {
             Block::LineBlock(_) => self.ext.has(Extension::LineBlocks),
-            Block::Table(_) => self.ext.has(Extension::PipeTables),
+            // (a line of attributes interrupts one)
+            Block::Table(_) => self.ext.has(Extension::PipeTables) && !text.starts_with('{'),
             Block::DefinitionList(_) => self.ext.has(Extension::DefinitionLists),
             _ => false,
         };
         let tex =
             |b: &Block| matches!(b, Block::RawBlock(r) if r.format == "tex" || r.format == "latex");
+        let own = weak || tex(b);
+        // (raw HTML may be written in a fence)
+        let words = text_next && !matches!(b, Block::Div(_)) && !text.starts_with("```");
+        // (after a table with a caption or attributes there is a line where
+        // it does no harm, whatever the table ends in)
+        let captioned = matches!(last_leaf(prev), Block::Table(t)
+            if !t.caption.content.is_empty() || !attr_is_empty(&t.attr))
+            && (!seen || self.quote_like(self.unwrapped(prev)));
+        // a line of attributes interrupts a paragraph, but is a caption's
+        let of_caption = text.starts_with('{')
+            && matches!(last_leaf(prev), Block::Table(t)
+                if matches!(t.caption.content.last(), None | Some(Block::Plain(_) | Block::Para(_))));
+        let lazy = open_end(prev, out) && (own || words || of_caption)
+            || captioned
+                && (own
+                    || matches!(b, Block::Plain(_) | Block::Para(_)) && self.quote_like(prev)
+                    // (an alert)
+                    || words
+                        && !matches!(b, Block::Header(_))
+                        && self.quote_like(prev)
+                        && matches!(prev, Block::Div(_)));
         // rows go on after rows (a grid table's after its `+` line)
+        let last = out.rsplit('\n').next().unwrap_or_default();
         let rows = || {
-            let last = out.rsplit('\n').next().unwrap_or_default();
-            last.starts_with('|') && text.starts_with('|')
+            last.starts_with('|') && begins_as_row(text)
                 || last.starts_with('+') && text.starts_with(['|', '+'])
         };
-        match prev {
+        match self.unwrapped(prev) {
             // (raw TeX after a quote or a list: `blocks`; an alert here)
-            Block::Div(_) if self.quote_like(prev) => {
-                self.quote_like(b) || (weak || tex(b)) && open_para(prev)
-            }
+            Block::Div(_) if self.quote_like(prev) => self.quote_like(b) || lazy,
             Block::BlockQuote(_) if self.quote_like(b) && !matches!(b, Block::BlockQuote(_)) => {
                 true
             }
-            Block::BlockQuote(_) | Block::BulletList(_) | Block::OrderedList(_) => {
-                (weak || tex(b) || matches!(b, Block::Para(_) | Block::Plain(_))) && open_para(prev)
-            }
-            Block::DefinitionList(_) => {
-                weak && !matches!(b, Block::DefinitionList(_)) && open_para(prev)
-            }
+            Block::BlockQuote(_) | Block::BulletList(_) | Block::OrderedList(_) => lazy,
+            Block::DefinitionList(_) => weak && !matches!(b, Block::DefinitionList(_)) && lazy,
             Block::LineBlock(_) => matches!(b, Block::Table(_)) && weak && rows(),
             Block::Table(t) => {
-                // a caption is a paragraph
-                if t.caption.content.is_empty() && attr_is_empty(&t.attr) {
-                    weak && !matches!(b, Block::DefinitionList(_)) && rows()
+                if t.caption.content.is_empty() && last.starts_with(['|', '+']) {
+                    rows()
                 } else {
-                    weak || tex(b)
+                    // a caption is a paragraph (but what goes on after its
+                    // attributes, if text, is read as a paragraph of its own)
+                    let text = matches!(b, Block::Plain(_) | Block::Para(_));
+                    lazy && !(text && out.ends_with('}'))
                 }
             }
+            Block::Plain(_) => weak,
             // two raw TeX blocks would be one
-            _ => tex(prev) && tex(b),
+            prev => tex(prev) && tex(b),
+        }
+    }
+
+    /// The line, `>`, that ends the paragraph that `prev` (which ends `out`)
+    /// ends in, inside its block quote, where `b` comes after it: the quote
+    /// is `prev`, or ends a list in it (`- > a`, then `  >`).
+    fn quote_line(&self, prev: &Block, b: &Block, out: &str) -> Option<String> {
+        if self.quote_like(self.unwrapped(prev)) && self.quote_like(b) {
+            return None;
+        }
+        let quotes = self.closing_quote(prev)?;
+        // the prefix of the last line, a later line's
+        let last = out.rsplit('\n').next().unwrap_or_default();
+        let (at, _) = last.match_indices('>').nth(quotes - 1)?;
+        // (an example's later lines are four columns in, whatever its label)
+        let prefix = last[..=at].replace("(@) ", "    ");
+        let line = |c| if c == '>' { '>' } else { ' ' };
+        (!prefix.contains('@')).then(|| prefix.chars().map(line).collect())
+    }
+
+    /// Which of the block quotes that the block ends in, from the outside
+    /// (1), ends in a paragraph that a `>` line would end? Not one that ends
+    /// in a list: a blank line in it would make that loose.
+    fn closing_quote(&self, b: &Block) -> Option<usize> {
+        let b = self.unwrapped(b);
+        let inner = || last_child(b).and_then(|b| self.closing_quote(b));
+        match b {
+            Block::BulletList(_) | Block::OrderedList(_) | Block::DefinitionList(_) => inner(),
+            _ if !self.quote_like(b) => None,
+            _ if ends_quoted_para(b) => Some(1),
+            _ => inner().map(|n| n + 1),
+        }
+    }
+
+    /// Would a table right after the block go on it, with no `>` line to
+    /// part them?
+    fn runs_into_table(&self, prev: &Block) -> bool {
+        match self.unwrapped(prev) {
+            Block::Table(_) | Block::LineBlock(_) => true,
+            // (a blank line parts these: `blocks`)
+            Block::DefinitionList(_) => false,
+            p => open_para(p) && self.closing_quote(p).is_none(),
+        }
+    }
+
+    /// The block that a line of attributes is on (its wrapper div's), or the
+    /// block itself: how its text ends.
+    fn unwrapped<'b>(&self, b: &'b Block) -> &'b Block {
+        match b {
+            Block::Div(d) if is_wrapper(&d.attr) && self.ext.has(Extension::Attributes) => {
+                match d.content.as_slice() {
+                    [inner] => inner,
+                    _ => b,
+                }
+            }
+            _ => b,
         }
     }
 
@@ -2025,15 +2175,25 @@ impl Writer<'_> {
     /// after it, and an HTML table one after it, which makes the list
     /// loose when read back: an item with such a table and another block
     /// makes it loose from the start (so that the text written is a fixed
-    /// point).
+    /// point). But where a `Plain` shows the list tight, a pipe table that
+    /// reads back without the blank lines does not.
     fn list_tight(&self, items: &[Vec<Block>]) -> bool {
+        let pipes = self.ext.has(Extension::PipeTables) && !no_plain(items);
         is_tight(items)
             && (self.ext.is_pfm()
                 || !items.iter().any(|i| {
                     i.iter().enumerate().any(|(k, b)| match b {
                         Block::Table(t) if self.table_is_html(t) => k + 1 < i.len(),
                         // (its caption is a paragraph after it)
-                        Block::Table(t) => i.len() > 1 || !t.caption.content.is_empty(),
+                        Block::Table(t) => {
+                            !t.caption.content.is_empty()
+                                || i.len() > 1
+                                    && !(pipes
+                                        && (k == 0
+                                            || !attr_is_empty(&t.attr)
+                                                && self.attrs_ok(Extension::TableAttributes)
+                                            || !self.runs_into_table(&i[k - 1])))
+                        }
                         _ => false,
                     })
                 }))
@@ -2065,6 +2225,11 @@ impl Writer<'_> {
     /// is never written.
     fn pfm_table(&mut self, t: &panir::Table) -> String {
         let notes = self.notes.len();
+        let attrs_first = std::mem::take(&mut self.attrs_first);
+        let first = match own_attrs(t, self.ext) {
+            a if attrs_first && !attr_is_empty(&a) => format!("{}\n", attr_text(&a)),
+            _ => String::new(),
+        };
         let drawn = if self.ext.has(Extension::TableWidthAttributes) {
             let mut d = t.clone();
             for c in &mut d.col_specs {
@@ -2083,20 +2248,22 @@ impl Writer<'_> {
         // table_syntax: a table read from a grid table stays one
         let grid = self.ext.has(Extension::TableSyntax) && crate::table_attrs::is_grid(t);
         if let Some(pipe) = (!grid).then(|| self.pfm_pipe(&drawn)).flatten() {
-            let text = format!("{pipe}{}", self.table_caption(t));
+            let text = format!("{first}{pipe}{}", self.table_caption(t, attrs_first));
             if self.table_reads_back(&text, t, notes) {
                 return text;
             }
             self.notes.truncate(notes);
         }
         let grid = self.pfm_grid(&drawn);
-        format!("{grid}{}", self.table_caption(t))
+        format!("{first}{grid}{}", self.table_caption(t, attrs_first))
     }
 
-    /// `: caption {attributes}`, after a blank line (or nothing). With
+    /// `: caption {attributes}`, after a blank line (but where that would
+    /// make a tight list loose: `blank_seen`), or nothing. With
     /// table_captions_x, a caption's later blocks follow, indented, and the
-    /// short caption is an attribute.
-    fn table_caption(&mut self, t: &panir::Table) -> String {
+    /// short caption is an attribute. `attrs_first`: the table's own
+    /// attributes are written already, on a line before it.
+    fn table_caption(&mut self, t: &panir::Table, attrs_first: bool) -> String {
         if !self.ext.has(Extension::TableCaptions) {
             return String::new();
         }
@@ -2127,11 +2294,10 @@ impl Writer<'_> {
             bs if x => (String::new(), self.blocks(bs, false)),
             bs => (self.blocks(bs, true).replace('\n', " "), String::new()),
         };
-        let mut attr = t.attr.clone();
-        if self.ext.has(Extension::TableSyntax) {
-            attr.attributes
-                .retain(|(k, _)| k != crate::table_attrs::TABLE_SYNTAX);
-        }
+        let mut attr = match attrs_first {
+            true => Attr::default(),
+            false => own_attrs(t, self.ext),
+        };
         if self.ext.has(Extension::TableWidthAttributes) {
             use crate::table_attrs::{
                 BODY_HEADS, ROW_HEADS, WIDTHS, format_body_heads, format_row_heads, format_widths,
@@ -2156,13 +2322,14 @@ impl Writer<'_> {
         } else {
             String::new()
         };
+        let apart = if self.blank_seen { "\n" } else { "\n\n" };
         if text.is_empty() && attrs.is_empty() {
             // blocks alone: the first right after the `:`, as a list
             // item's (a caption's blocks are indented as a definition's)
             return if rest.is_empty() {
                 String::new()
             } else {
-                format!("\n\n: {}", indent(&rest, "  ", false))
+                format!("{apart}: {}", indent(&rest, "  ", false))
             };
         }
         let sep = if text.is_empty() || attrs.is_empty() {
@@ -2172,7 +2339,7 @@ impl Writer<'_> {
         };
         // one space after the `:`, so that the blocks' indentation is
         // the caption's
-        let mut out = format!("\n\n: {text}{sep}{attrs}");
+        let mut out = format!("{apart}: {text}{sep}{attrs}");
         if !rest.is_empty() {
             out.push_str("\n\n");
             out.push_str(&indent(&rest, "  ", true));
@@ -3187,10 +3354,15 @@ impl Writer<'_> {
                 } else {
                     '"'
                 };
+                let read = self.ext.has(Extension::Smart);
+                // (right after a word it would be an apostrophe or a closing
+                // quote; right before one, `text`)
+                if read && matches!(prev, Some(Inline::Str(_))) {
+                    last_as_entity(out);
+                }
                 out.push(c);
                 let single = usize::from(c == '\'');
                 self.single_quotes += single;
-                let read = self.ext.has(Extension::Smart);
                 out.push_str(&self.delimited_seq(&q.content, read));
                 self.single_quotes -= single;
                 out.push(c);
@@ -3422,10 +3594,8 @@ impl Writer<'_> {
                         .chars()
                         .next(),
                 ))
-            && let Some(last) = out.chars().next_back().filter(|&l| is_word(Some(l)))
         {
-            out.pop();
-            out.push_str(&format!("&#{};", last as u32));
+            last_as_entity(out);
         }
         let delim = || std::iter::repeat_n(c, n);
         out.extend(delim());
@@ -3686,7 +3856,11 @@ impl Writer<'_> {
                 let inner = out.trim_end_matches(|x| self.same_run(c, x));
                 // (nor can `_` close inside one)
                 self.mixed && c == '_' || !is_word(inner.chars().next_back())
-            });
+            })
+            // (nor does a quotation end right before a word)
+            || matches!(before, Some(Inline::Quoted(_)))
+                && self.ext.has(Extension::Smart)
+                && is_word(s.chars().next());
         // (an inline after the text that is not a space or a line ending
         // is written beginning with a character that is not whitespace)
         let inline_after = matches!(after, Some(x)
@@ -3929,7 +4103,7 @@ impl Writer<'_> {
             match c {
                 '`' | '*' | '_' | '^' | '$' | '<' | ']' | '!' => return false,
                 // (in an item a line block or a table may be right before)
-                '|' if self.in_table == 0 => {
+                '|' if self.in_table == 0 && !self.after_rows => {
                     return block_start && self.item_depth > 0 && self.ext.is_pfm();
                 }
                 '{' if !block_start && !rest.contains(&'}') => return false,
@@ -3960,6 +4134,7 @@ impl Writer<'_> {
             // text, which then writes back the same)
             // (in the CommonMark flavours' pipe tables every `|` of a
             // cell's text is escaped after, code's and links' too)
+            '|' if self.after_rows && self.in_table == 0 && self.place != Place::Cell => true,
             '|' if self.ext.is_pfm() => self.in_table > 0 || line_start,
             '|' => line_start && self.in_table == 0 && has(Extension::PipeTables),
             // attributes: after code, a link, an image, a span or other
@@ -5937,6 +6112,35 @@ fn longest_fence_colons(s: &str) -> usize {
         .unwrap_or(0)
 }
 
+/// `open_para`, for a block that ends the text `out`: a table's attributes
+/// may be written before it.
+fn open_end(b: &Block, out: &str) -> bool {
+    open_para(b) && !(matches!(last_leaf(b), Block::Table(_)) && out.ends_with(['|', '+']))
+}
+
+/// Does the text's first line have a `|` that separates cells?
+fn begins_as_row(text: &str) -> bool {
+    !crate::block::pipe_separators(text.lines().next().unwrap_or_default()).is_empty()
+}
+
+/// The word's last character, if the text ends in a word, as an entity.
+fn last_as_entity(out: &mut String) {
+    if let Some(last) = out.chars().next_back().filter(|&l| is_word(Some(l))) {
+        out.pop();
+        out.push_str(&format!("&#{};", last as u32));
+    }
+}
+
+/// A table's attributes, but `table-syntax` (table_syntax's record).
+fn own_attrs(t: &panir::Table, ext: Extensions) -> Attr {
+    let mut attr = t.attr.clone();
+    if ext.has(Extension::TableSyntax) {
+        attr.attributes
+            .retain(|(k, _)| k != crate::table_attrs::TABLE_SYNTAX);
+    }
+    attr
+}
+
 /// Does the block end in a paragraph, which a line after it would go on
 /// (lazily, after a list or a block quote)?
 fn ends_in_paragraph(b: &Block) -> bool {
@@ -5950,39 +6154,48 @@ fn ends_in_paragraph(b: &Block) -> bool {
     }
 }
 
+/// The last block of the block's last item or definition, or of the quote.
+fn last_child(b: &Block) -> Option<&Block> {
+    match b {
+        Block::BlockQuote(bs) => bs.last(),
+        Block::Div(d) if alert_type(d).is_some() => d.content[1..].last(),
+        Block::Div(d) if is_wrapper(&d.attr) => d.content.last(),
+        Block::BulletList(items) => items.last()?.last(),
+        Block::OrderedList(l) => l.content.last()?.last(),
+        Block::DefinitionList(items) => items.last()?.1.last()?.last(),
+        _ => None,
+    }
+}
+
+/// The last block in the block, however deep.
+fn last_leaf(b: &Block) -> &Block {
+    last_child(b).map_or(b, last_leaf)
+}
+
 /// Does the block end in a paragraph's line, which a line with no prefix
 /// right after it would go on?
 fn open_para(b: &Block) -> bool {
-    let last = |bs: &[Block]| bs.last().is_some_and(open_para);
-    match b {
+    match last_leaf(b) {
         Block::Para(_) | Block::Plain(_) => true,
-        Block::BlockQuote(bs) => last(bs),
-        Block::Div(d) if alert_type(d).is_some() => last(&d.content[1..]),
-        Block::BulletList(items) => items.last().is_some_and(|i| last(i)),
-        Block::OrderedList(l) => l.content.last().is_some_and(|i| last(i)),
-        Block::DefinitionList(items) => items
-            .last()
-            .and_then(|(_, defs)| defs.last())
-            .is_some_and(|d| last(d)),
         // (a caption)
-        Block::Table(t) => !t.caption.content.is_empty() || !attr_is_empty(&t.attr),
+        Block::Table(t) => match t.caption.content.as_slice() {
+            [] => !attr_is_empty(&t.attr),
+            [.., last] => open_para(last),
+        },
         _ => false,
     }
 }
 
-/// Does the block quote (or alert) end in a paragraph of its own, or of a
-/// quote in it?
+/// Does the block quote (or alert) end in a paragraph of its own, or in a
+/// quote that ends in one?
 fn ends_quoted_para(b: &Block) -> bool {
-    let bs = match b {
-        Block::BlockQuote(bs) => &bs[..],
-        Block::Div(d) if alert_type(d).is_some() => &d.content[1..],
-        _ => return false,
-    };
-    matches!(bs.last(), Some(Block::Para(_) | Block::Plain(_)))
-        || bs.last().is_some_and(|b| match b {
-            Block::Table(_) => open_para(b),
-            _ => ends_quoted_para(b),
-        })
+    match last_child(b) {
+        Some(Block::Para(_) | Block::Plain(_)) => true,
+        Some(b @ Block::Table(_)) => open_para(b),
+        // (a blank line in this quote is none in a list in that one)
+        Some(b @ (Block::BlockQuote(_) | Block::Div(_))) => open_para(b),
+        _ => false,
+    }
 }
 
 /// (a figure is read from a paragraph alone, which a tight list's is not)

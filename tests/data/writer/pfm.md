@@ -310,6 +310,389 @@ A definition list takes the blank line before a table itself:
 - z
 ````````````````````````````````
 
+That line is there only where it is needed: what interrupts a paragraph, or
+comes after a block that ends in none, is right after it, where a blank line
+would make the list loose:
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- - a
+  > [!NOTE]
+  > b
+- z
+. pfm commonmark_x
+- - a
+  > [!NOTE]
+  > b
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- p
+  > [!NOTE]
+  > b
+- z
+. pfm commonmark_x
+- p
+  > [!NOTE]
+  > b
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=commonmark_x
+- - a
+  ::: x
+  b
+  :::
+- z
+. commonmark_x
+- - a
+  ::: x
+  b
+  :::
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=commonmark_x
+- - a
+  {#i}
+  > b
+- z
+. commonmark_x
+- - a
+  {#i}
+  > b
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=commonmark_x
+- t
+  : d
+  ::: x
+  b
+  :::
+- z
+. commonmark_x
+- t
+  : d
+  ::: x
+  b
+  :::
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- t
+  : ```
+    x
+    ```
+  <a>
+- z
+. pfm commonmark_x
+- t
+  : ```
+    x
+    ```
+  <a>
+- z
+````````````````````````````````
+
+A table's caption and attributes come right after it there:
+
+```````````````````````````````` example flavours=pfm
+- | h |
+  |---|
+  | c |
+  : cap {#i}
+- z
+. pfm
+- | h |
+  |---|
+  | c |
+  : cap {#i}
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- | h |
+  |---|
+  | c |
+  : {#i}
+  p
+- z
+. pfm
+- | h |
+  |---|
+  | c |
+  : {#i}
+  p
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- +---+
+  | a |
+  +---+
+  : cap
+  - b
+- z
+. pfm
+- +---+
+  | a |
+  +---+
+  : cap
+  - b
+- z
+````````````````````````````````
+
+or the attributes on a line before it, where it would go on the block before,
+or what comes next on its caption:
+
+```````````````````````````````` example flavours=pfm
+- - a
+  {#i}
+  | h |
+  |---|
+  | c |
+  : cap
+- z
+. pfm
+- - a
+  {#i}
+  | h |
+  |---|
+  | c |
+  : cap
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- {#i}
+  | h |
+  |---|
+  | c |
+  t
+  : d
+- z
+. pfm
+- {#i}
+  | h |
+  |---|
+  | c |
+  t
+  : d
+- z
+````````````````````````````````
+
+In the CommonMark flavours too, a table needs no blank line there:
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- # h
+  | h |
+  |---|
+  | c |
+  p
+- z
+. pfm commonmark_x
+- # h
+  | h |
+  |---|
+  | c |
+  p
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- | h |
+  |---|
+  | c |
+  - a
+- z
+. pfm commonmark_x
+- | h |
+  |---|
+  | c |
+  - a
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- > a
+  >
+  | h |
+  |---|
+  | c |
+- z
+. pfm commonmark_x
+- > a
+  >
+  | h |
+  |---|
+  | c |
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=commonmark_x
+- t
+  : d
+
+  | h |
+  |---|
+  | c |
+- z
+. commonmark_x
+- t
+  : d
+
+  | h |
+  |---|
+  | c |
+- z
+````````````````````````````````
+
+but the text after it a backslash before a `|`, and a quote that begins with a
+table an empty line, or that line would be a row:
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- | h |
+  |---|
+  | c |
+  p \| q
+- z
+. pfm commonmark_x
+- | h |
+  |---|
+  | c |
+  p \| q
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- | h |
+  |---|
+  | c |
+  - a \| b
+- z
+. pfm commonmark_x
+- | h |
+  |---|
+  | c |
+  - a \| b
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm
+- | h |
+  |---|
+  | c |
+  >
+  > | h |
+  > |---|
+  > | c |
+- z
+. pfm commonmark_x
+- | h |
+  |---|
+  | c |
+  >
+  > | h |
+  > |---|
+  > | c |
+- z
+````````````````````````````````
+
+The `>` line is as far in as the quote is, which may end a list or another
+quote:
+
+```````````````````````````````` example
+- - > a
+    >
+  p
+- z
+. pfm commonmark_x
+- - > a
+    >
+  p
+- z
+````````````````````````````````
+
+```````````````````````````````` example
+- > 1. > a
+  >    >
+  p
+- z
+. pfm commonmark_x
+- > 1. > a
+  >    >
+  p
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- t
+  : > d
+    >
+  p
+- z
+. pfm commonmark_x
+- t
+  : > d
+
+  p
+- z
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+- (@) > a
+      >
+  | l
+- z
+. pfm
+- (@) > a
+      >
+  | l
+- z
+````````````````````````````````
+
+Attributes on the block before change nothing:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- {#i}
+  > a
+
+  t
+  : d
+. pfm commonmark_x
+- {#i}
+  > a
+
+  t
+  : d
+````````````````````````````````
+
+Nor is a native div gone on:
+
+```````````````````````````````` example flavours=pfm
+- <div>
+
+  a
+
+  </div>
+
+  ```
+  x
+  ```
+. pfm
+- <div>
+
+  a
+
+  </div>
+
+  ```
+  x
+  ```
+````````````````````````````````
+
 ### Example lists
 
 The AST keeps each example list's start, not its items' markers, nor

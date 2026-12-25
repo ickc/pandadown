@@ -60,6 +60,26 @@ Reading is as in 1.2.
   quote.
 - **Fixed, in the writer (every format):** emphasis inside emphasis that
   opens inside a word (`o*b***b*o*`) reads back: `&#111;_b*b*o_`.
+- **Fixed, in the writer (every format):** a tight list became loose where
+  the writer put a blank line that was not needed: before an alert, a fenced
+  div or a line of attributes after a paragraph or a list, between a table
+  and its caption (pfm), and around any table (commonmark_x, gfm). There is
+  none now where another item shows the list tight. In pfm a table's
+  attributes may then be on a line before it. Only text that did not read
+  back changes.
+- **Fixed, in the writer (every format):** in such a list, what follows a
+  quote that ends a list (`- - > a`, then `    >`, then `  p`) did not read
+  back. The `>` line is written as far in as the quote is.
+- **Fixed, in the writer (every format):** in a tight item, text with a `|`
+  right after a table became a row of it. The `|` is escaped.
+- **Fixed, in the writer:** a quotation right beside a word (with smart) did
+  not read back. The word's character is written as an entity, as beside
+  emphasis (`&#120;"a"`).
+- **In the writer:** a block of a tight item that only a blank line parts
+  from the one before (`<li>x<table>` from pandoc's html reader) is written
+  after one, so that the list reads back loose; it was written as part of
+  that block. The closed list's entry 30; 29 is new too (strikeout in
+  strikeout beside a word).
 
 ## pfm 1.2 (2026-12-22)
 

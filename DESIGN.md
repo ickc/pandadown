@@ -289,12 +289,18 @@ read back with the same extensions, it gives the same AST.
   - in a tight item, a blank line too before what would otherwise go on
     the block before (a line block, a table or a definition list after a
     quote's or a list's paragraph, rows after rows, anything after a
-    caption, an alert after a quote, raw TeX after raw TeX). Where an
-    item of the list has a `Plain`, that blank line would make the list
-    loose: a block quote that ends in a paragraph then ends with a `>`
-    line instead (a definition list before a table takes the blank line
-    either way). After a list or a definition list in such a list there
-    is no such line, and the block reads back as part of it;
+    caption, an alert after a quote, raw TeX after raw TeX);
+  - where an item of the list has a `Plain`, a blank line would make the
+    list loose, so there is none that is not needed (one place decides:
+    `blocks`): a block that interrupts a paragraph (an alert, a fenced div,
+    a line of attributes) comes right after it; a table's caption right
+    after the table, or its attributes on a line before it, where it would
+    go on the block before or the next block on its caption; text right
+    after a table's rows, each `|` in it escaped. A block quote that ends in
+    a paragraph, alone or at a list's end, ends it with a `>` line, as far
+    in as the quote. After a definition list a blank line is not seen before
+    text or a pipe table, and is written. What is left has no such text (30
+    below);
   - a loose list's only item, with one block, gets an unused reference
     definition after a blank line (else it would be tight);
   - a paragraph that is empty or starts with a line ending (what a
@@ -849,6 +855,26 @@ text reads back, and is pinned in `pfm.md`.
     `tests/roundtrip.rs` leaves such documents out. It was so before
     entry 12 was withdrawn, under whose name it was left out. Added
     2026-12-25.
+29. **Strikeout in strikeout beside a word, and a subscript in a subscript
+    beside one** (`~~a~~b~~~~`): a run of `~` right beside a word closes
+    what is open before it opens anything, and an entity for the word's
+    character does not change that. So too strikeout that begins with
+    strikeout where a paragraph begins (`~~~~` is a code block's fence),
+    and a subscript whose whole content is a subscript (`~~b~~` is
+    strikeout); a superscript in a superscript beside a word as well. Such
+    an AST comes from elsewhere: what a text does give reads back (all
+    336,000 texts of up to seven of `~~`, `~`, a letter, a space, `.` and
+    an entity, in pfm, commonmark_x and gfm each), as does nesting with a
+    space between. Added 2026-12-25.
+30. **A tight item's block that would go on the one before** (every
+    flavour): a table, a line block, a definition list or text after a list
+    that ends in a paragraph, or a table after a paragraph, where a `Plain`
+    in the list shows it tight. Only a blank line parts them, which makes
+    the list loose, and so it is written: the blocks stay apart, and the
+    `Plain`s read back as `Para`s. No reader of the flavour makes one, but
+    pandoc's html and docx readers do (`<li>x<table>…`). Where a block
+    quote ends the list, a `>` line in it parts them, and that reads back
+    (`pfm.md`). Added 2026-12-25.
 
 ### The writer's fixes (2026-12-17)
 

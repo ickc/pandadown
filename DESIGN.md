@@ -2129,7 +2129,13 @@ pandoc's quirks). For a live preview, an editor can render `Cite` nodes
 with citeproc-js or hayagriva, as math is left to MathJax. `pixi run
 test-lua` (in CI, Linux, with pixi's pandoc 3.12.1) checks every pfm input
 through pandoc, and `--citeproc`'s HTML against pandoc's own reader.
-Not passed on: `--abbreviations` files, input file names.
+Not passed on: `--abbreviations` files.
+The input files' names are (2026-12-25): the command takes
+`--source=LINE:PATH` for text on standard input that is files already
+joined, which is what pandoc tells a custom reader (and libpandoc a
+registered format's: libpandoc-js) of its sources. LINE is `Source`'s
+`first_line`; pandoc's sources each end with a line ending, so their lines
+add up to where the next begins.
 
 **Inline notes (2026-10-02)**, `tests/data/pandoc/inline_notes.md`, 16
 examples. `^[` pushes the `^` (a superscript delimiter, or text) and a

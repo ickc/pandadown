@@ -2155,7 +2155,13 @@ pandoc's quirks). For a live preview, an editor can render `Cite` nodes
 with citeproc-js or hayagriva, as math is left to MathJax. `pixi run
 test-lua` (in CI, Linux, with pixi's pandoc 3.12.1) checks every pfm input
 through pandoc, and `--citeproc`'s HTML against pandoc's own reader.
-Not passed on: `--abbreviations` files, input file names.
+Not passed on: `--abbreviations` files.
+The input files' names are (2026-12-25): the command takes
+`--source=LINE:PATH` for text on standard input that is files already
+joined, which is what pandoc tells a custom reader (and libpandoc a
+registered format's: libpandoc-js) of its sources. LINE is `Source`'s
+`first_line`; pandoc's sources each end with a line ending, so their lines
+add up to where the next begins.
 
 **Inline notes (2026-10-02)**, `tests/data/pandoc/inline_notes.md`, 16
 examples. `^[` pushes the `^` (a superscript delimiter, or text) and a
@@ -3634,7 +3640,9 @@ no lines. The pieces joined are `markdown_to_html`'s HTML byte for byte
 (`tests/source_map.rs`, on every test input and on random documents). That
 is what an editor needs to keep a source pane and a preview pane together:
 which part of the preview a line made, and which lines a part of the
-preview came from. The questions of 2026-10-01, answered for this slice:
+preview came from. `markdown_to_html_blocks_with` gives a function each
+block before it is written, for what a filter would do in a document
+read whole. The questions of 2026-10-01, answered for this slice:
 
 - **Lines, not offsets.** The reader changes the text before it parses
   it: tabs become spaces, `\r\n` and `\r` become `\n`, the text is made

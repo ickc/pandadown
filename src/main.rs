@@ -1,6 +1,6 @@
 //! `pandadown`: markdown in, pandoc's JSON or HTML out.
 //!
-//!     pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]
+//!     pandadown [-f FORMAT|json] [-t html|json|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [--source LINE:PATH]... [FILE...]
 //!
 //! FORMAT is `commonmark`, `commonmark_x`, `gfm` or `pfm`, with
 //! `+ext`/`-ext`, as pandoc's `-f`, `taskpaper` (`pandadown::taskpaper`),
@@ -10,6 +10,12 @@
 //! in the input, its kind and its text, indented by how deep it nests.
 //! With no FILE, standard input; several are joined with a blank line
 //! between them, as pandoc does (JSON: their blocks in turn).
+//! `--source=LINE:PATH`, once a file, says that standard input is files
+//! already joined: the file at PATH begins at line LINE (counted from 1,
+//! the lines increasing). rebase_relative_paths rebases links on PATH's
+//! directory, and pfm reads a metadata block at the top of each file. The
+//! lines and paths are what pandoc tells a custom reader of its sources.
+//! It goes with no FILE, and says nothing to `-f json` or `-f taskpaper`.
 //! The output goes to standard output, or to `-o FILE`. The options are
 //! pandoc's, by its names.
 
@@ -22,7 +28,7 @@ use std::process::ExitCode;
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-const USAGE: &str = "usage: pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [FILE...]";
+const USAGE: &str = "usage: pandadown [-f FORMAT|taskpaper|json] [-t html|json|spans|taskpaper|FORMAT] [-o FILE] [--tab-stop N | --preserve-tabs] [--columns N] [--wrap auto|none|preserve] [--source LINE:PATH]... [FILE...]";
 
 fn usage() -> ExitCode {
     eprintln!("{USAGE}");
@@ -34,6 +40,31 @@ fn unknown_output(to: &str) -> ExitCode {
         "pandadown: unknown output format {to} (html, json, spans, taskpaper, or a markdown format)"
     );
     ExitCode::from(2)
+}
+
+/// `--source`'s `LINE:PATH`, after the sources before it. The path is all
+/// after the first colon, so it may hold colons.
+fn source(value: &str, before: &[pandadown::Source]) -> Result<pandadown::Source, String> {
+    let (line, path) = value
+        .split_once(':')
+        .ok_or_else(|| format!("--source {value}: not LINE:PATH"))?;
+    let first_line = line
+        .parse()
+        .ok()
+        .filter(|&n: &usize| n > 0)
+        .ok_or_else(|| format!("--source {value}: {line:?} is no line number (from 1)"))?;
+    if let Some(last) = before.last()
+        && first_line <= last.first_line
+    {
+        return Err(format!(
+            "--source {value}: its line must be after the source before it, which begins at line {}",
+            last.first_line
+        ));
+    }
+    Ok(pandadown::Source {
+        first_line,
+        path: path.to_owned(),
+    })
 }
 
 /// What to write: the output's format, as `-t` names it.
@@ -84,6 +115,8 @@ fn main() -> ExitCode {
     let mut wrap_given = false;
     let mut output_file = None;
     let mut files = Vec::new();
+    // (`--source`: the files standard input is joined from)
+    let mut named = Vec::new();
     // (`--name=value` as `--name value`, as pandoc takes them)
     let mut args = std::env::args()
         .skip(1)
@@ -128,6 +161,16 @@ fn main() -> ExitCode {
                 Ok("preserve") => wrap = pandadown::Wrap::Preserve,
                 _ => return usage(),
             },
+            "--source" => match value(&a) {
+                Ok(v) => match source(&v, &named) {
+                    Ok(s) => named.push(s),
+                    Err(why) => {
+                        eprintln!("pandadown: {why}");
+                        return ExitCode::from(2);
+                    }
+                },
+                Err(e) => return e,
+            },
             "-h" | "--help" => {
                 println!("{USAGE}");
                 return ExitCode::SUCCESS;
@@ -151,6 +194,10 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if !named.is_empty() && !files.is_empty() {
+        eprintln!("pandadown: --source names standard input's files; it goes with no FILE");
+        return ExitCode::from(2);
+    }
     let mut texts = Vec::new();
     let stdin_only = files.is_empty();
     if stdin_only {
@@ -287,7 +334,7 @@ fn main() -> ExitCode {
             }
         };
         let (input, sources) = if stdin_only {
-            (texts.pop().map(|t| t.1).unwrap_or_default(), Vec::new())
+            (texts.pop().map(|t| t.1).unwrap_or_default(), named)
         } else {
             pandadown::join_files(&texts)
         };

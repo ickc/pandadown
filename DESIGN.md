@@ -2596,8 +2596,10 @@ How it is read (specs `grid_tables_x.md`, `table_captions_x.md`,
 Limits (the writer can't say them, so they don't read back): a one-paragraph
 caption is `Plain` (a `Para` reads back as `Plain`, as in pandoc's
 markdown); a body without rows; a cell's own attribute named `align` with
-`left`, `center` or `right`, or a table's named `short-caption` or
-`body-heads`, is read as what it names.
+`left`, `center` or `right` is read as what it names. (A table's own named
+`short-caption`, `widths` or the like is written on the line before the
+table, where it is an attribute as any other, since 2026-12-25; with
+`attributes` off there is no such line.)
 
 Results: every one of the private corpus's 888 files reads and writes identically
 with the extensions on and off (none uses them); pandoc's own test

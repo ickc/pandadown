@@ -1806,3 +1806,72 @@ needs blank lines, made the item loose):
   - c
   * d
 ````````````````````````````````
+
+### A table's attributes named as a caption's (2026-12-25)
+
+`widths`, `row-heads`, `body-heads` and `short-caption` say something of the
+table among its caption's attributes. On the line before a table they are
+attributes like any other, and are written there again, with the table's
+others:
+
+```````````````````````````````` example flavours=pfm
+{widths="0.3 0.7"}
+| a | b |
+|---|---|
+| 1 | 2 |
+. pfm
+{widths="0.3 0.7"}
+| a | b |
+|---|---|
+| 1 | 2 |
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm
+{short-caption="s"}
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: Cap {#t}
+. pfm
+{#t short-caption="s"}
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: Cap
+````````````````````````````````
+
+Beside the caption's own of that name:
+
+```````````````````````````````` example flavours=pfm
+{widths="0.3,0.7"}
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: Cap {widths="0.5 0.5"}
+. pfm
+{widths="0.3,0.7"}
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: Cap {widths="0.5 0.5"}
+````````````````````````````````
+
+A value that says nothing there (three columns' widths) goes in the caption,
+as any attribute does:
+
+```````````````````````````````` example flavours=pfm
+{widths="1/3 1/3 1/3"}
+| a | b |
+|---|---|
+| 1 | 2 |
+. pfm
+| a | b |
+|---|---|
+| 1 | 2 |
+
+: {widths="1/3 1/3 1/3"}
+````````````````````````````````

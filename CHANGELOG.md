@@ -75,6 +75,10 @@ Reading is as in 1.2.
 - **Fixed, in the writer:** a quotation right beside a word (with smart) did
   not read back. The word's character is written as an entity, as beside
   emphasis (`&#120;"a"`).
+- **Fixed, in the writer (pfm):** `widths`, `row-heads`, `body-heads` or
+  `short-caption` on the line before a table, where they are attributes like
+  any other, were written in its caption, where they are the table's widths,
+  heads or short caption. They are written on that line again.
 - **In the writer:** a block of a tight item that only a blank line parts
   from the one before (`<li>x<table>` from pandoc's html reader) is written
   after one, so that the list reads back loose; it was written as part of

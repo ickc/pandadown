@@ -136,13 +136,13 @@ fn metadata_of_each_file() {
 #[test]
 fn sources_of_stdin() {
     let dir = std::env::temp_dir().join(format!("pandadown-cli-source-{}", std::process::id()));
-    std::fs::create_dir_all(dir.join("notes/a:b")).unwrap();
+    std::fs::create_dir_all(dir.join("notes/a=b")).unwrap();
     std::fs::create_dir_all(dir.join("trees")).unwrap();
     // (the second has no final line ending, the third is empty, and a
-    // directory and a file have names with colons and `=`)
+    // directory and a file have names with `=`)
     let files = [
         (
-            "notes/a:b/x=y.md",
+            "notes/a=b/x=y.md",
             "---\na: 1\nonly: A\n---\n\n![w](wren.jpg) ![o][oak] [up](../map.pdf)\n",
         ),
         (
@@ -186,8 +186,8 @@ fn sources_of_stdin() {
         assert_eq!(stdout(&from_stdin), stdout(&from_files), "{format}");
         if format.ends_with("rebase_relative_paths") {
             for want in [
-                "notes/a:b/wren.jpg",
-                "notes/a:b/../map.pdf",
+                "notes/a=b/wren.jpg",
+                "notes/a=b/../map.pdf",
                 "trees/oak.jpg",
                 "trees/beech.jpg",
                 "\"here.jpg\"",
@@ -201,17 +201,18 @@ fn sources_of_stdin() {
         }
     }
     std::fs::remove_dir_all(&dir).ok();
-    // the value apart from its option
+    // the value apart from its option; the path holds a colon (which no
+    // file's name has on Windows)
     let one = pandadown(
         &[
             "-f",
             "commonmark+rebase_relative_paths",
             "--source",
-            "1:d/in.md",
+            "1:d/a:b/in.md",
         ],
         "![x](x.png)\n",
     );
-    assert!(stdout(&one).contains("src=\"d/x.png\""), "{}", stdout(&one));
+    assert!(stdout(&one).contains("src=\"d/a:b/x.png\""), "{}", stdout(&one));
 }
 
 #[test]

@@ -602,12 +602,39 @@ pub struct HtmlBlock {
 /// assert_eq!(blocks[1], HtmlBlock { html: "\n<p>Some <em>text</em>\nhere.</p>".into(), lines: Some((3, 4)) });
 /// ```
 pub fn markdown_to_html_blocks(input: &str, opts: &Options) -> Vec<HtmlBlock> {
+    markdown_to_html_blocks_with(input, opts, |_| |_: &mut Vec<panir::Block>| {})
+}
+
+/// [`markdown_to_html_blocks`] through a filter of one block at a time:
+/// `filter` is given the metadata, once, and gives the function that
+/// changes each top-level block before it is written (footnotes in it
+/// included). What it leaves in the place of a block is that block's
+/// piece, with its lines.
+///
+/// ```
+/// use pandadown::{Extensions, Options, panir::Block};
+///
+/// let opts = Options::new(Extensions::PFM);
+/// let blocks = pandadown::markdown_to_html_blocks_with("---\nrules: false\n---\n\na\n\n---\n", &opts, |meta| {
+///     let rules = meta.contains_key("rules");
+///     move |blocks: &mut Vec<Block>| blocks.retain(|b| !(rules && matches!(b, Block::HorizontalRule)))
+/// });
+/// assert_eq!(blocks[0].html, "<p>a</p>");
+/// assert_eq!((blocks[1].html.as_str(), blocks[1].lines), ("", Some((7, 7))));
+/// ```
+pub fn markdown_to_html_blocks_with<F: FnMut(&mut Vec<panir::Block>)>(
+    input: &str,
+    opts: &Options,
+    filter: impl FnOnce(&mut panir::Meta) -> F,
+) -> Vec<HtmlBlock> {
     let opts = &*unmarked(opts);
-    let p = prepare(input, opts, false);
+    let mut p = prepare(input, opts, false);
+    let mut filter = filter(&mut p.meta);
     let mut w = html::Writer::new();
     // where each block's HTML ends
     let mut ends = Vec::new();
-    convert_each(&p, opts, false, |bs, lines| {
+    convert_each(&p, opts, false, |mut bs, lines| {
+        filter(&mut bs);
         w.top_blocks(&bs);
         ends.push((w.len(), lines));
     });

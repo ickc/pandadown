@@ -146,6 +146,15 @@ And of a quotation, with smart:
 "a " b and " a" and ' a ' and " "
 ````````````````````````````````
 
+A quotation right beside a word would be an apostrophe or a quotation mark
+alone: the word's character beside it is an entity, as beside emphasis:
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+&#120;"a" and "a"&#120; and &#120;'a'&#120; and **x**"a"
+. pfm commonmark_x
+&#120;"a" and "a"&#120; and &#120;'a'&#120; and **x**"a"
+````````````````````````````````
+
 Emphasis within emphasis that needs the other delimiter begins or ends in
 punctuation too, tried last:
 

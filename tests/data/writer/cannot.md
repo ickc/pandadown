@@ -320,3 +320,100 @@ foo****bar***\*\*\*\*\*\*baz
 foo******bar*********baz
 foo**bar*********baz
 ````````````````````````````````
+
+### 29. Strikeout in strikeout, or a subscript in a subscript, beside a word
+
+```````````````````````````````` example json flavours=pfm,commonmark_x,gfm cannot=29
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Strikeout","c":[{"t":"Str","c":"a"},{"t":"Strikeout","c":[{"t":"Str","c":"b"}]}]}]}]
+. pfm commonmark_x
+x ~~a~~b~~~~
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Strikeout","c":[{"t":"Str","c":"a"}]},{"t":"Str","c":"b~~~~"}]}]
+````````````````````````````````
+
+At a paragraph's start, `~~~~` is a code block's fence:
+
+```````````````````````````````` example json flavours=pfm,commonmark_x,gfm cannot=29
+[{"t":"Para","c":[{"t":"Strikeout","c":[{"t":"Strikeout","c":[{"t":"Str","c":"b"}]},{"t":"Space"},{"t":"Str","c":"c"}]}]}]
+. pfm commonmark_x
+~~~~b~~ c~~
+. reads back
+[{"t":"CodeBlock","c":[["",["b~~"],[]],""]}]
+. written again
+```b~~
+```
+````````````````````````````````
+
+A subscript that is all of a subscript is strikeout:
+
+```````````````````````````````` example json flavours=pfm,commonmark_x cannot=29
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Subscript","c":[{"t":"Subscript","c":[{"t":"Str","c":"b"}]}]}]}]
+. pfm commonmark_x
+x ~~b~~
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Strikeout","c":[{"t":"Str","c":"b"}]}]}]
+````````````````````````````````
+
+### 30. A tight item's block that would go on the one before
+
+```````````````````````````````` example json flavours=pfm,commonmark_x,gfm cannot=30
+[{"t":"BulletList","c":[[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Plain","c":[{"t":"Str","c":"z"}]}]]}]
+. pfm
+- - a
+
+  | h |
+  |---|
+  | c |
+- z
+. reads back
+[{"t":"BulletList","c":[[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Para","c":[{"t":"Str","c":"z"}]}]]}]
+. written again
+- - a
+
+  | h |
+  |---|
+  | c |
+
+- z
+. commonmark_x
+- - a
+
+  | h |
+  |---|
+  | c |
+
+- z
+. reads back
+[{"t":"BulletList","c":[[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Para","c":[{"t":"Str","c":"z"}]}]]}]
+````````````````````````````````
+
+```````````````````````````````` example json flavours=pfm,commonmark_x,gfm cannot=30
+[{"t":"BulletList","c":[[{"t":"Plain","c":[{"t":"Str","c":"a"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Plain","c":[{"t":"Str","c":"z"}]}]]}]
+. pfm
+- a
+
+  | h |
+  |---|
+  | c |
+- z
+. reads back
+[{"t":"BulletList","c":[[{"t":"Para","c":[{"t":"Str","c":"a"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Para","c":[{"t":"Str","c":"z"}]}]]}]
+. written again
+- a
+
+  | h |
+  |---|
+  | c |
+
+- z
+. commonmark_x
+- a
+
+  | h |
+  |---|
+  | c |
+
+- z
+. reads back
+[{"t":"BulletList","c":[[{"t":"Para","c":[{"t":"Str","c":"a"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Para","c":[{"t":"Str","c":"z"}]}]]}]
+````````````````````````````````

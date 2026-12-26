@@ -2222,14 +2222,11 @@ impl Writer<'_> {
     /// table_width_attributes, its widths and row header columns are among
     /// them, and the table is drawn without. With table_syntax, a table
     /// whose `table-syntax` is `grid` is a grid table, and that attribute
-    /// is never written.
+    /// is never written. The table's own attributes are its caption's; but
+    /// on a line before the table where one would say something there
+    /// (`widths="0.3 0.7"` on that line is an attribute like any other).
     fn pfm_table(&mut self, t: &panir::Table) -> String {
         let notes = self.notes.len();
-        let attrs_first = std::mem::take(&mut self.attrs_first);
-        let first = match own_attrs(t, self.ext) {
-            a if attrs_first && !attr_is_empty(&a) => format!("{}\n", attr_text(&a)),
-            _ => String::new(),
-        };
         let drawn = if self.ext.has(Extension::TableWidthAttributes) {
             let mut d = t.clone();
             for c in &mut d.col_specs {
@@ -2245,6 +2242,13 @@ impl Writer<'_> {
         } else {
             std::borrow::Cow::Borrowed(t)
         };
+        let own = own_attrs(t, self.ext);
+        let attrs_first = std::mem::take(&mut self.attrs_first)
+            || self.ext.has(Extension::Attributes) && self.says_more(&own, t, &drawn);
+        let first = match attr_is_empty(&own) || !attrs_first {
+            true => String::new(),
+            false => format!("{}\n", attr_text(&own)),
+        };
         // table_syntax: a table read from a grid table stays one
         let grid = self.ext.has(Extension::TableSyntax) && crate::table_attrs::is_grid(t);
         if let Some(pipe) = (!grid).then(|| self.pfm_pipe(&drawn)).flatten() {
@@ -2256,6 +2260,30 @@ impl Writer<'_> {
         }
         let grid = self.pfm_grid(&drawn);
         format!("{first}{grid}{}", self.table_caption(t, attrs_first))
+    }
+
+    /// Would one of the table's own attributes (`own`), among its caption's,
+    /// be read as the table's widths, heads or short caption, or be there
+    /// twice beside `t`'s own of that name? `drawn`: the table as the reader
+    /// has it before them.
+    fn says_more(&self, own: &Attr, t: &panir::Table, drawn: &panir::Table) -> bool {
+        use crate::table_attrs::{
+            BODY_HEADS, ROW_HEADS, WIDTHS, apply, format_body_heads, format_row_heads,
+            format_widths,
+        };
+        let has = |keys: &[&str]| own.attributes.iter().any(|(k, _)| keys.contains(&&**k));
+        self.ext.has(Extension::TableCaptionsX) && has(&[crate::table_x::SHORT_CAPTION])
+            || self.ext.has(Extension::TableWidthAttributes)
+                && has(&[WIDTHS, ROW_HEADS, BODY_HEADS])
+                && (has(&[WIDTHS]) && format_widths(t).is_some()
+                    || has(&[ROW_HEADS]) && format_row_heads(t).is_some()
+                    || has(&[BODY_HEADS]) && format_body_heads(t).is_some()
+                    || {
+                        let mut read = drawn.clone();
+                        read.attr = own.clone();
+                        apply(&mut read);
+                        read.attr != *own
+                    })
     }
 
     /// `: caption {attributes}`, after a blank line (but where that would

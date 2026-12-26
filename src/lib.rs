@@ -98,7 +98,7 @@ mod write_table;
 mod yaml;
 
 pub use ext::{Extension, Extensions, FormatError};
-pub use html::to_html;
+pub use html::{HtmlPiece, to_html, to_html_notes, to_html_piece};
 pub use markdown::{Wrap, WriteOptions, to_markdown, to_markdown_with};
 pub use panir;
 pub use source_syntax::remove_source_marks;

@@ -17,6 +17,53 @@ pub fn to_html(doc: &Pandoc) -> String {
     w.finish()
 }
 
+/// A part of a document as [`to_html_piece`] writes it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HtmlPiece {
+    /// Its blocks, one to a line; empty if they write nothing (raw TeX).
+    pub html: String,
+    /// The bodies of its footnotes, for [`to_html_notes`].
+    pub notes: Vec<String>,
+}
+
+/// Some top-level blocks of a document, written on their own: for a page
+/// that replaces only what changed. All that they take from the rest of the
+/// document is how many footnotes are before them. The pieces of a document,
+/// each on a line, and then [`to_html_notes`] of all their notes, are
+/// [`to_html`]'s HTML, but for empty lines between blocks.
+///
+/// ```
+/// use pandadown::{panir::Block, to_html_notes, to_html_piece};
+///
+/// let piece = to_html_piece(&[Block::Para(vec![note("n")])], 2);
+/// assert!(piece.html.starts_with("<p><a href=\"#fn3\""));
+/// assert_eq!(piece.notes.len(), 1);
+/// assert!(to_html_notes(&["a".into(), "b".into(), piece.notes[0].clone()]).contains("<li id=\"fn3\"><p>n"));
+/// # use pandadown::panir::Inline;
+/// # fn note(s: &str) -> Inline { Inline::Note(vec![Block::Para(vec![s.into()])]) }
+/// ```
+pub fn to_html_piece(blocks: &[Block], notes_before: usize) -> HtmlPiece {
+    let mut w = Writer::new();
+    // (a note's number is its place in the list)
+    w.notes = vec![String::new(); notes_before];
+    w.top_blocks(blocks);
+    HtmlPiece {
+        html: w.out,
+        notes: w.notes.split_off(notes_before),
+    }
+}
+
+/// The section of a document's footnotes, from the bodies that
+/// [`to_html_piece`] gave, in order; empty without any.
+pub fn to_html_notes(notes: &[String]) -> String {
+    let mut w = Writer::new();
+    if !notes.is_empty() {
+        w.notes = notes.to_vec();
+        w.footnotes();
+    }
+    w.out
+}
+
 pub(crate) struct Writer {
     /// something was written at the top level
     any: bool,

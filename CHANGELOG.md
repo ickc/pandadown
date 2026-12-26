@@ -11,6 +11,8 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 
 ## pandadown, not released yet
 
+- `to_html_piece` and `to_html_notes`: a document's HTML written a part at a
+  time, for a page that replaces only what changed.
 - `markdown_to_html_blocks_with`: `markdown_to_html_blocks` through a filter
   of one top-level block at a time.
 - The command: `--source=LINE:PATH`, repeatable, names the files that

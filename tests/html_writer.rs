@@ -85,6 +85,43 @@ fn streaming_writes_the_same() {
 
 /// What pandadown writes where it differs from pandoc on purpose (the known
 /// cases' ASTs; DESIGN.md, "The HTML writer on any AST").
+/// A document written a block at a time is the document, but for empty
+/// lines between blocks.
+#[test]
+fn pieces_are_the_whole() {
+    let lines = |s: &str| {
+        let kept: Vec<&str> = s.lines().filter(|l| !l.is_empty()).collect();
+        kept.join("\n")
+    };
+    let mut noted = 0;
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let texts = fs::read_dir(data).unwrap().filter_map(|f| {
+        let path = f.unwrap().path();
+        (path.extension()? == "md").then(|| fs::read_to_string(path).unwrap())
+    });
+    let read = |text: String| {
+        let opts = pandadown::Options::new(pandadown::Extensions::PFM);
+        pandadown::parse_with(&text, &opts)
+    };
+    let two = "a^[n *m*] b[^x]\n\n[^x]: p\n\n    q\n\n- c^[d^[e]]\n\n# h^[i]\n".to_string();
+    let docs = (cases().into_iter())
+        .map(|c| serde_json::from_value(c.ast).unwrap())
+        .chain(texts.chain([two]).map(read));
+    for doc in docs {
+        let doc: pandadown::panir::Pandoc = doc;
+        let (mut all, mut notes) = (Vec::new(), Vec::new());
+        for b in &doc.blocks {
+            let piece = pandadown::to_html_piece(std::slice::from_ref(b), notes.len());
+            all.push(piece.html);
+            notes.extend(piece.notes);
+        }
+        noted += notes.len();
+        all.push(pandadown::to_html_notes(&notes));
+        assert_eq!(lines(&all.join("\n")), lines(&pandadown::to_html(&doc)));
+    }
+    assert!(noted > 5, "{noted}");
+}
+
 #[test]
 fn deliberate() {
     let known = known();

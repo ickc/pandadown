@@ -305,7 +305,7 @@ fn many_tables_of_short_rows() {
 #[test]
 fn aliases_in_many_files() {
     let file = |k: usize| {
-        let list = |x: &str| vec![x; 8].join(",");
+        let list = |x: &str| [x; 8].join(",");
         let first = format!("---\nk{k}a0: &k{k}a0 [{}]\n", list("x"));
         (1..5).fold(first, |s, i| {
             let alias = format!("*k{k}a{}", i - 1);

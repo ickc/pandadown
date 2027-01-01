@@ -1636,7 +1636,8 @@ reads differently.
   most 100,000 nodes and characters to a metadata block (pandoc's own
   limit since 3.13: ten lines of ten aliases each to the line before are
   10^10 nodes from 500 bytes, which took all the memory there was; past
-  the limit the block is no metadata, as any YAML that pandoc refuses).
+  the limit the block is no metadata, as any YAML that pandoc refuses;
+  the blocks of the files after the first share one limit).
 
 ## Performance and memory: realistic expectations
 

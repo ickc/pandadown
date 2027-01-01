@@ -14,6 +14,7 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 - The cells that pipe tables' short rows are filled with are bounded for the
   whole document, not only for each table: many small tables, a wide header
   over short rows, took memory out of all proportion to their text.
+  The same for YAML's aliases in the metadata blocks of files joined.
 - The writer, with source_syntax and lines filled (`--wrap auto`), stopped with
   a panic at a reference such as `[x]` after two words.
 - Linear time where it was not: the writer on a word of very many `{`, `#` or

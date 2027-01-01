@@ -299,3 +299,24 @@ fn many_tables_of_short_rows() {
         );
     }
 }
+
+/// Files joined, each with a metadata block whose aliases are just within
+/// the limit: the later ones share one.
+#[test]
+fn aliases_in_many_files() {
+    let file = |k: usize| {
+        let list = |x: &str| vec![x; 8].join(",");
+        let first = format!("---\nk{k}a0: &k{k}a0 [{}]\n", list("x"));
+        (1..5).fold(first, |s, i| {
+            let alias = format!("*k{k}a{}", i - 1);
+            s + &format!("k{k}a{i}: &k{k}a{i} [{}]\n", list(&alias))
+        }) + "---\n\nw\n"
+    };
+    let files: Vec<(String, String)> = (0..50).map(|k| (format!("{k}.md"), file(k))).collect();
+    let (text, sources) = pandadown::join_files(&files);
+    let mut opts = pandadown::Options::new(pandadown::Extensions::PFM);
+    opts.sources = sources;
+    let json = pandadown::panir::to_string(&pandadown::parse_with(&text, &opts));
+    assert!(json.contains("k0a4") && json.contains("k1a4"));
+    assert!(json.len() < 10_000_000, "{} of {}", json.len(), text.len());
+}

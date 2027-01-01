@@ -294,6 +294,8 @@ fn file_metadata(
     let inner = opts.inner();
     let parse = |s: &str, unterminated: bool| read(s, &inner, Whole::Value { unterminated }).blocks;
     let mut cuts = Vec::new();
+    // (one limit for all the later files' blocks: there may be many files)
+    let mut aliases = yaml::ALIAS_LIMIT;
     for (k, file) in opts.sources.iter().enumerate().skip(1) {
         let from = start(file.first_line.max(1));
         // (a block ends within its file: an unclosed one is no block)
@@ -305,7 +307,7 @@ fn file_metadata(
             continue;
         }
         if let Some((yaml_text, end)) = yaml::front_matter(&text[from..to])
-            && let Some(m) = yaml::metadata(yaml_text, &parse)
+            && let Some(m) = yaml::metadata(yaml_text, &mut aliases, &parse)
         {
             meta.extend(m);
             cuts.push((from, from + end));
@@ -412,7 +414,7 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         // `block::parse_unterminated`)
         let parse =
             |s: &str, unterminated: bool| read(s, &inner, Whole::Value { unterminated }).blocks;
-        if let Some(yaml_meta) = yaml::metadata(yaml_text, &parse) {
+        if let Some(yaml_meta) = yaml::metadata(yaml_text, &mut { yaml::ALIAS_LIMIT }, &parse) {
             if body == 0 {
                 yaml_lines = yaml_text.matches('\n').count() + 2;
             }

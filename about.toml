@@ -26,3 +26,13 @@ targets = [
 
 ignore-dev-dependencies = true
 ignore-build-dependencies = true
+
+# The crate's own licence, named: it also holds mimalloc's, of its C sources,
+# and which of the two was taken was not the same on every machine. Mimalloc's
+# is in THIRD-PARTY-NOTICES.md.
+[libmimalloc-sys.clarify]
+license = "MIT"
+
+[[libmimalloc-sys.clarify.files]]
+path = "LICENSE.txt"
+checksum = "a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b"

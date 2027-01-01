@@ -39,6 +39,15 @@ A `;` in a prefix or suffix is escaped, which splits no citations (#91):
 [{"t":"Para","c":[{"t":"Cite","c":[[{"citationId":"a","citationPrefix":[{"t":"Str","c":"x;"},{"t":"Space"},{"t":"Str","c":"y"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[x\\;"},{"t":"Space"},{"t":"Str","c":"y"},{"t":"Space"},{"t":"Str","c":"@a]"}]]}]}]
 ````````````````````````````````
 
+Right after a word, `@a` is text: the word's last character is written as
+an entity:
+
+```````````````````````````````` example flavours=pfm
+&#97;@a and b&#99;@a [p. 2], &#100;-@a
+. pfm
+&#97;@a and b&#99;@a [p. 2], &#100;-@a
+````````````````````````````````
+
 ### Raw TeX
 
 As it is where it reads back: first in a paragraph, or a command:
@@ -1216,6 +1225,23 @@ Emphasis in emphasis with `*` for both, where it reads back:
 ***a*** and ***b* c**
 . pfm commonmark_x
 ***a*** and ***b* c**
+````````````````````````````````
+
+Nor is there a space between the break that ends a caption and its
+attributes, which would make the two a no-break space:
+
+```````````````````````````````` example flavours=pfm
+| a |
+|---|
+| b |
+
+: cap \{#i}
+. pfm
+| a |
+|---|
+| b |
+
+: cap\{#i}
 ````````````````````````````````
 
 ### As typed

@@ -874,7 +874,41 @@ text reads back, and is pinned in `pfm.md`.
     `Plain`s read back as `Para`s. No reader of the flavour makes one, but
     pandoc's html and docx readers do (`<li>x<table>…`). Where a block
     quote ends the list, a `>` line in it parts them, and that reads back
-    (`pfm.md`). Added 2026-12-25.
+    (`pfm.md`). Added 2026-12-25. So too two block quotes in a row, which
+    a text does give: with a reference definition between them. Nobody
+    types that for its own sake, and two quotes from elsewhere (an HTML
+    list's) are better off a blank line apart (added 2027-01-01, as are
+    31 to 34; Claude, Kolen's to overrule).
+31. **What the reader takes for a blank line, in a tight list** (every
+    flavour): a task item's one line right after a blank line leaves the
+    lists around it as that blank line did, so where a loose inner list
+    ends in such an item, and the list around it goes on, that one is
+    loose too (commonmark-hs's reading). The input had no blank line
+    there, or the text on the line after the box; the writer puts a blank
+    line between a loose list's items. An empty definition is such a line
+    too (`: `, left by a line of attributes or a reference definition).
+    An unused reference definition after either would keep the list tight,
+    but whether more of an outer list follows is known only where the
+    lists around it are written: some thirty lines, in three places. What
+    is lost is that the outer list's texts read back as `Para`s.
+32. **An empty paragraph in a tight item** (pfm, commonmark_x): a
+    `Plain` with nothing in it, left by a reference definition and a line
+    of attributes. It is written as an empty item. It could be written as
+    an empty `Para` is (`[_]: #`, then `{.empty}`), but pandoc's other
+    readers and filters give empty `Plain`s too, and each would then be
+    two lines of that.
+33. **A caption that begins with attributes alone, and goes on** (pfm):
+    the attributes are the table's, and what they leave is a caption
+    whose first line is empty. Where that line is a definition list's
+    term's or a heading's, it begins with a line ending or is empty (as
+    14 and 20); where the table's attributes are written on the line
+    before it, nothing is left to hold an empty first paragraph's place,
+    and the next reads back as a `Plain`.
+34. **Attributes on part of a word, or on delimiters around nothing**
+    (pfm, commonmark_x): attributes go on the last piece of text that the
+    reader has, which is a word as a rule, but an entity alone
+    (`a&#97;{.b}`), or the two quotes or the strikeout that held nothing
+    (`""{.b}`). The writer writes the text, whose last piece is another.
 
 ### The writer's fixes (2026-12-17)
 

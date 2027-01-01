@@ -2042,8 +2042,10 @@ impl Writer<'_> {
         }
         let pad = " ".repeat(width);
         // spaces at the start (raw HTML's) would count as the item's
-        // indentation: the marker alone on its line
-        if body.starts_with(' ') {
+        // indentation: the marker alone on its line; so too before two
+        // empty items' markers (`- - -` is a rule)
+        let first = body.lines().next().unwrap_or_default();
+        if body.starts_with(' ') || marker == "-" && first.split_whitespace().eq(["-", "-"]) {
             return format!("{marker}\n{}", indent(&body, &pad, true));
         }
         // (a task item's box is not part of the indentation; an example's
@@ -2360,7 +2362,11 @@ impl Writer<'_> {
                 format!("{apart}: {}", indent(&rest, "  ", false))
             };
         }
-        let sep = if text.is_empty() || attrs.is_empty() {
+        // (after a line break, a space would make its backslash `\ `)
+        let sep = if text.is_empty()
+            || attrs.is_empty()
+            || self.ext.final_backslash_breaks() && odd_backslashes(&text)
+        {
             ""
         } else {
             " "
@@ -3396,7 +3402,18 @@ impl Writer<'_> {
                 out.push(c);
             }
             // (without citations there is none here: `Uncite`)
-            Inline::Cite(c) => self.cite(c, out),
+            Inline::Cite(c) => {
+                let mut text = String::new();
+                self.cite(c, &mut text);
+                // (`@a` right after a word is text)
+                if matches!(prev, Some(Inline::Str(_)))
+                    && !text.starts_with('[')
+                    && crate::cite::after_word(out.chars().next_back())
+                {
+                    last_as_entity(out);
+                }
+                out.push_str(&text);
+            }
             Inline::Code(c) => {
                 if self.in_pipe {
                     out.push_str(&code_span(&c.text).replace('|', "\\|"));

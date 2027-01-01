@@ -292,7 +292,7 @@ fn file_metadata(
     starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
     let start = |line: usize| starts.get(line - 1).copied().unwrap_or(text.len());
     let inner = opts.inner();
-    let parse = |s: &str, unterminated: bool| read(s, &inner, unterminated).blocks;
+    let parse = |s: &str, unterminated: bool| read(s, &inner, Whole::Value { unterminated }).blocks;
     let mut cuts = Vec::new();
     for (k, file) in opts.sources.iter().enumerate().skip(1) {
         let from = start(file.first_line.max(1));
@@ -410,7 +410,8 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
         // (a value without a final line ending is parsed without one,
         // by pandoc's markdown and by commonmark-hs alike:
         // `block::parse_unterminated`)
-        let parse = |s: &str, unterminated: bool| read(s, &inner, unterminated).blocks;
+        let parse =
+            |s: &str, unterminated: bool| read(s, &inner, Whole::Value { unterminated }).blocks;
         if let Some(yaml_meta) = yaml::metadata(yaml_text, &parse) {
             if body == 0 {
                 yaml_lines = yaml_text.matches('\n').count() + 2;
@@ -464,22 +465,33 @@ fn prepare_meta<'a>(input: &'a str, opts: &Options, unterminated: bool) -> Prepa
     }
 }
 
+/// What is read as a whole.
+#[derive(Clone, Copy, PartialEq)]
+enum Whole {
+    Document,
+    /// a metadata value; `unterminated`: read as having no final line
+    /// ending, as pandoc reads one (see `block::parse_unterminated`)
+    Value {
+        unterminated: bool,
+    },
+}
+
 /// Parse a prepared input; each top-level block, converted, goes to `f`,
 /// with the lines of the input it came from (first and last, from 1).
-/// With `unterminated`, the text is read as having no final line ending,
-/// as pandoc reads a metadata value (see `block::parse_unterminated`).
 fn convert_each(
     p: &Prepared,
     opts: &Options,
-    unterminated: bool,
+    what: Whole,
     mut f: impl FnMut(Vec<panir::Block>, (usize, usize)),
 ) {
     let ext = opts.extensions.without(Extension::YamlMetadataBlock);
     let text = &p.text[p.body..];
-    let tree = if unterminated {
-        block::parse_unterminated(text, ext)
-    } else {
-        block::parse_blocks(text, ext, &p.parts)
+    let tree = match what {
+        Whole::Document => block::parse_blocks(text, ext, &p.parts),
+        Whole::Value {
+            unterminated: false,
+        } => block::parse_inside(text, ext, false),
+        Whole::Value { unterminated: true } => block::parse_unterminated(text, ext),
     };
     let mut notes = ext.has(Extension::Citations).then(|| p.notes.clone());
     convert::convert_each(
@@ -497,9 +509,9 @@ fn convert_each(
     );
 }
 
-/// The whole document, its blocks and metadata (`unterminated`: see
-/// `convert_each`).
-fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
+/// The whole document, or a metadata value: its blocks and metadata.
+fn read(input: &str, opts: &Options, what: Whole) -> Pandoc {
+    let unterminated = what == Whole::Value { unterminated: true };
     // a metadata value of one line has no line ending: a backslash at its
     // end is a backslash, as pandoc's markdown reads it (its line break is
     // a backslash before a line ending)
@@ -515,7 +527,7 @@ fn read(input: &str, opts: &Options, unterminated: bool) -> Pandoc {
     };
     let p = prepare(input, opts, unterminated);
     let mut blocks = Vec::new();
-    convert_each(&p, opts, unterminated, |bs, _| blocks.extend(bs));
+    convert_each(&p, opts, what, |bs, _| blocks.extend(bs));
     let mut doc = Pandoc::new(blocks);
     doc.meta = p.meta;
     if opts.extensions.has(Extension::SourceSyntax) {
@@ -538,7 +550,7 @@ fn unmarked(opts: &Options) -> std::borrow::Cow<'_, Options> {
 
 /// Read a document with the given options.
 pub fn parse_with(input: &str, opts: &Options) -> Pandoc {
-    read(input, opts, false)
+    read(input, opts, Whole::Document)
 }
 
 /// How many lines the YAML metadata block at the top of a text takes, its
@@ -565,7 +577,7 @@ pub fn markdown_to_html(input: &str, opts: &Options) -> String {
     let opts = &*unmarked(opts);
     let p = prepare(input, opts, false);
     let mut w = html::Writer::new();
-    convert_each(&p, opts, false, |bs, _| w.top_blocks(&bs));
+    convert_each(&p, opts, Whole::Document, |bs, _| w.top_blocks(&bs));
     w.finish()
 }
 
@@ -633,7 +645,7 @@ pub fn markdown_to_html_blocks_with<F: FnMut(&mut Vec<panir::Block>)>(
     let mut w = html::Writer::new();
     // where each block's HTML ends
     let mut ends = Vec::new();
-    convert_each(&p, opts, false, |mut bs, lines| {
+    convert_each(&p, opts, Whole::Document, |mut bs, lines| {
         filter(&mut bs);
         w.top_blocks(&bs);
         ends.push((w.len(), lines));
@@ -750,7 +762,7 @@ pub fn markdown_to_json<W: std::io::Write>(
     out.write_all(open.as_bytes())?;
     let mut first = true;
     let mut err = Ok(());
-    convert_each(&p, opts, false, |bs, _| {
+    convert_each(&p, opts, Whole::Document, |bs, _| {
         for b in bs {
             if err.is_err() {
                 return;

@@ -274,6 +274,9 @@ struct Parser<'a> {
     tex_budget: usize,
     /// grid tables: bytes left to look ahead
     table_budget: usize,
+    /// pipe tables: how many more cells their short rows may be filled with
+    /// in all (a bound for each table alone lets many small ones add up)
+    fill_budget: usize,
     /// example_lists: labels' numbers and lines, the next number, and the
     /// label of the marker just read
     examples: HashMap<String, (u64, usize)>,
@@ -356,12 +359,25 @@ fn accepts_lines(k: &Kind) -> bool {
 /// first and last, from 1, in order and apart), of those lines only, each
 /// part's blocks ending with it (`Options::fragments`).
 pub(crate) fn parse_blocks(input: &str, ext: Extensions, parts: &[(usize, usize)]) -> BlockTree {
-    parse_blocks_with(input, ext, false, false, parts)
+    parse_blocks_with(input, ext, false, false, parts, FILL + input.len())
 }
 
 /// As [`parse_blocks`], recording for the source spans (`BlockTree::rec`).
 pub(crate) fn parse_recording(input: &str, ext: Extensions, parts: &[(usize, usize)]) -> BlockTree {
-    parse_blocks_with(input, ext, false, true, parts)
+    parse_blocks_with(input, ext, false, true, parts, FILL + input.len())
+}
+
+/// How many cells the short rows of a document's pipe tables may be filled
+/// with, besides one for each byte of its text; and for each byte of a text
+/// inside it that is parsed by itself (a grid table's cell, a metadata
+/// value), since there may be many.
+const FILL: usize = 200_000;
+const FILL_INSIDE: usize = 4;
+
+/// As [`parse_blocks`], and with `record` [`parse_recording`], for a text
+/// inside a document: a grid table's cell, a metadata value.
+pub(crate) fn parse_inside(input: &str, ext: Extensions, record: bool) -> BlockTree {
+    parse_blocks_with(input, ext, false, record, &[], FILL_INSIDE * input.len())
 }
 
 /// As [`parse_blocks`], for text that pandoc parses without a final line
@@ -374,7 +390,7 @@ pub(crate) fn parse_recording(input: &str, ext: Extensions, parts: &[(usize, usi
 /// ending there: DESIGN.md, "Upstream issues" 5); only the line's text
 /// has none (an HTML block's last line, as commonmark-hs's).
 pub(crate) fn parse_unterminated(input: &str, ext: Extensions) -> BlockTree {
-    parse_blocks_with(input, ext, true, false, &[])
+    parse_blocks_with(input, ext, true, false, &[], FILL_INSIDE * input.len())
 }
 
 /// Each top-level block's last line that is not blank (`Node::end_line`),
@@ -533,6 +549,7 @@ fn parse_blocks_with(
     unterminated: bool,
     record: bool,
     parts: &[(usize, usize)],
+    fill: usize,
 ) -> BlockTree {
     let mut p = Parser {
         ext,
@@ -550,6 +567,7 @@ fn parse_blocks_with(
         line_start: 0,
         tex_budget: 4 * input.len() + 1024,
         table_budget: 4 * input.len() + 1024,
+        fill_budget: fill,
         examples: HashMap::new(),
         next_example: 1,
         example_label: None,
@@ -1598,8 +1616,11 @@ impl<'a> Parser<'a> {
                             cells.truncate(t.aligns.len());
                             t.widest = t.widest.max(row_columns(rest, t.aligns.len()));
                             t.cells += cells.len();
+                            let filled = t.aligns.len() - cells.len();
                             t.rows.push(cells);
-                            if t.rows.len() * t.aligns.len() - t.cells > 200_000 {
+                            let all = self.fill_budget.checked_sub(filled);
+                            self.fill_budget = all.unwrap_or(0);
+                            if all.is_none() || t.rows.len() * t.aligns.len() - t.cells > 200_000 {
                                 return Continue::NotMatched;
                             }
                         }

@@ -254,3 +254,48 @@ fn taskpaper_deep() {
         });
     }
 }
+
+/// Many small tables, each a wide header over short rows, are filled within
+/// bounds of the text, wherever they are.
+#[test]
+fn many_tables_of_short_rows() {
+    let table = |indent: &str, end: &str| {
+        let (head, rule) = ("|a".repeat(300), "|-".repeat(300));
+        let pad = |s: &str| format!("{indent}{s:<602}{end}\n");
+        pad(&(head + "|")) + &pad(&(rule + "|")) + &pad("|b|").repeat(300)
+    };
+    let short = (format!("{}\n{}\n", "|a".repeat(300) + "|", "|-".repeat(300) + "|")
+        + &"|b|\n".repeat(300)
+        + "\n")
+        .repeat(60);
+    let line = format!("+{}+\n", "-".repeat(604));
+    let grid = line.clone() + &(table("| ", " |") + &line).repeat(3);
+    let yaml = (0..60).fold("---\n".to_string(), |s, k| {
+        let value = table("  ", "").replace(" \n", "\n");
+        let value: String = value
+            .lines()
+            .map(|l| format!("{}\n", l.trim_end()))
+            .collect();
+        s + &format!("k{k}: |\n{value}")
+    }) + "---\n\nx\n";
+    for (what, text, per_byte) in [
+        ("tables", short, 30),
+        ("cells", grid, 200),
+        ("metadata", yaml, 200),
+    ] {
+        let doc = pandadown::parse_format(&text, "pfm").unwrap();
+        let json = pandadown::panir::to_string(&doc);
+        assert!(json.contains("Table"), "{what}");
+        println!(
+            "{what}: {} KB, {} KB of JSON",
+            text.len() / 1000,
+            json.len() / 1000
+        );
+        assert!(
+            json.len() < 20_000_000 + per_byte * text.len(),
+            "{what}: {} of {}",
+            json.len(),
+            text.len()
+        );
+    }
+}

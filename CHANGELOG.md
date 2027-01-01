@@ -11,6 +11,9 @@ The crate's releases have entries of their own, `## pandadown VERSION`.
 
 ## pandadown, not released yet
 
+- The cells that pipe tables' short rows are filled with are bounded for the
+  whole document, not only for each table: many small tables, a wide header
+  over short rows, took memory out of all proportion to their text.
 - `to_html_piece` and `to_html_notes`: a document's HTML written a part at a
   time, for a page that replaces only what changed.
 - `markdown_to_html_blocks_with`: `markdown_to_html_blocks` through a filter

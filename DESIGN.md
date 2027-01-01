@@ -1630,11 +1630,13 @@ reads differently.
   own cap (64).
 - No output out of proportion to the input: what references copy is
   bounded (deviation 16), a pipe table's short rows are filled with at
-  most 200,000 cells, and YAML's aliases add at most 100,000 nodes and
-  characters to a metadata block (pandoc's own limit since 3.13: ten
-  lines of ten aliases each to the line before are 10^10 nodes from 500
-  bytes, which took all the memory there was; past the limit the block
-  is no metadata, as any YAML that pandoc refuses).
+  most 200,000 cells, those of all the document's tables with 200,000
+  and one for each byte of its text (in a grid table's cell or a
+  metadata value, 4 for each of its bytes), and YAML's aliases add at
+  most 100,000 nodes and characters to a metadata block (pandoc's own
+  limit since 3.13: ten lines of ten aliases each to the line before are
+  10^10 nodes from 500 bytes, which took all the memory there was; past
+  the limit the block is no metadata, as any YAML that pandoc refuses).
 
 ## Performance and memory: realistic expectations
 

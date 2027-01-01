@@ -659,7 +659,7 @@ fn cell_spans(
     out: &mut Vec<crate::spans::Raw>,
 ) {
     let ext = c.cell_ext();
-    let tree = block::parse_recording(text, ext, &[]);
+    let tree = block::parse_inside(text, ext, true);
     out.extend(tree.element_spans());
     if let Some(r) = &tree.rec {
         out.extend_from_slice(&r.spans);
@@ -1318,7 +1318,7 @@ impl Converter<'_> {
                         .grid_cell_texts(n)
                         .iter()
                         .map(|text| {
-                            let tree = block::parse_blocks(text, ext, &[]);
+                            let tree = block::parse_inside(text, ext, false);
                             self.cell_converter(&tree, ext, None)
                                 .walk_headings(ids, refs)
                         })
@@ -1817,7 +1817,7 @@ impl Converter<'_> {
     /// in this one (references, notes and examples are the document's).
     fn cell_blocks(&self, text: &str, ids: Option<&CellIds>) -> Vec<Block> {
         let ext = self.cell_ext();
-        let tree = block::parse_blocks(text, ext, &[]);
+        let tree = block::parse_inside(text, ext, false);
         let c = self.cell_converter(&tree, ext, ids);
         let mut out = Vec::new();
         let mut html = Vec::new();

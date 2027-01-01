@@ -127,6 +127,32 @@ fn links() {
     stays("[a](/a) and [a]\n\n[a]: /a\n");
 }
 
+/// A reference in a paragraph that is filled, where a line may end at each
+/// space before it.
+#[test]
+fn links_in_filled_lines() {
+    let text = "one two [x] three @a [x] and\u{a0}so [x]\n\n[x]: /u\n";
+    for columns in [10, 72] {
+        let options = pandadown::WriteOptions {
+            wrap: pandadown::Wrap::Auto,
+            columns,
+        };
+        let doc = pandadown::parse(text, on());
+        let written = pandadown::to_markdown_with(&doc, on(), &options);
+        assert!(written.contains("[x]"), "{written}");
+        assert_eq!(
+            off_lines(&pandadown::parse(&written, on())),
+            off_lines(&doc),
+            "{written}"
+        );
+    }
+}
+
+/// The document with each line ending a space.
+fn off_lines(doc: &Pandoc) -> String {
+    pandadown::panir::to_string(doc).replace("SoftBreak", "Space")
+}
+
 #[test]
 fn examples() {
     stays("(@) One.\n(@foo) Two.\n(@bar) Three.\n\nAs (@foo) and @bar show.\n");
@@ -292,12 +318,23 @@ struct Case {
     markdown: String,
 }
 
-/// Read and written with `ext`: the same AST, and the same text again?
-fn round_trips(text: &str, ext: Extensions) -> bool {
+/// Read and written with `ext`, its lines as they are: the same AST, and
+/// the same text again? And with its lines filled, but for where they end?
+fn round_trips(text: &str, ext: Extensions) -> [bool; 2] {
     let d1 = pandadown::parse(text, ext);
     let m1 = write(&d1, ext);
     let d2 = pandadown::parse(&m1, ext);
-    d1 == d2 && write(&d2, ext) == m1
+    let options = pandadown::WriteOptions {
+        wrap: pandadown::Wrap::Auto,
+        columns: 20,
+    };
+    let fill = |d: &Pandoc| pandadown::to_markdown_with(d, ext, &options);
+    let f1 = fill(&d1);
+    let d3 = pandadown::parse(&f1, ext);
+    [
+        d1 == d2 && write(&d2, ext) == m1,
+        off_lines(&d1) == off_lines(&d3) && fill(&d3) == f1,
+    ]
 }
 
 fn marks(doc: &Pandoc) -> usize {
@@ -334,12 +371,12 @@ impl Tally {
         if plain != pandadown::parse(text, ext) {
             self.other.push(text.to_owned());
         }
-        if !round_trips(text, ext) {
-            return;
+        let (plain, marked) = (round_trips(text, ext), round_trips(text, with));
+        if plain[0] {
+            self.checked += 1;
+            self.marks += n;
         }
-        self.checked += 1;
-        self.marks += n;
-        if !round_trips(text, with) {
+        if (0..2).any(|k| plain[k] && !marked[k]) {
             self.lost.push(text.to_owned());
         }
     }

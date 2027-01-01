@@ -176,6 +176,12 @@ pub fn cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(usize) -> String>)
         // what references copy is bounded (DESIGN.md, deviation 16)
         ("a note referred to again and again", "commonmark_x", Box::new(|n| "\n---\n[^a]".repeat(n / 15) + &"::: a".repeat(n / 15))),
         ("a long destination referred to again and again", "commonmark", Box::new(|n| "[a] ".repeat(n / 8) + "\n\n[a]: /" + &"u".repeat(n / 2))),
+        ("TeX commands and a comment without a line ending", "pfm", Box::new(|n| r"a\foo%b".repeat(n / 7))),
+        ("braces in a word", "commonmark_x", Box::new(|n| "{".repeat(n))),
+        ("braces in a word, closed", "commonmark_x", Box::new(|n| "{".repeat(n) + "}")),
+        ("hashes in a word", "commonmark_x", Box::new(|n| "a".to_owned() + &"#".repeat(n))),
+        ("hashes in a heading", "commonmark_x", Box::new(|n| "# a".to_owned() + &"#".repeat(n) + "b")),
+        ("dots in a word", "commonmark_x", Box::new(|n| "a".to_owned() + &".".repeat(n))),
         ("aliases of aliases", "commonmark_x", Box::new(|n| {
             let lines = (n / 2000).min(40);
             "---\na0: &a0 [x, x, x, x, x, x, x, x, x, x]\n".to_owned()

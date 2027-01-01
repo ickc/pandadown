@@ -271,7 +271,7 @@ struct Parser<'a> {
     doc: &'a str,
     line_start: usize,
     /// raw_tex: bytes left to scan for blocks (bounds the work to linear)
-    tex_budget: usize,
+    tex_budget: crate::tex::Budget,
     /// grid tables: bytes left to look ahead
     table_budget: usize,
     /// pipe tables: how many more cells their short rows may be filled with
@@ -565,7 +565,7 @@ fn parse_blocks_with(
         line_number: 0,
         doc: input,
         line_start: 0,
-        tex_budget: 4 * input.len() + 1024,
+        tex_budget: crate::tex::Budget::new(input.len()),
         table_budget: 4 * input.len() + 1024,
         fill_budget: fill,
         examples: HashMap::new(),

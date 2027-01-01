@@ -298,7 +298,7 @@ struct Parser<'a, 'c> {
     /// inline note in them reads brackets' contents again: #114)
     cite_budget: Rc<Cell<usize>>,
     /// raw_tex: bytes left to scan for groups and environments
-    tex_budget: usize,
+    tex_budget: crate::tex::Budget,
     /// wikilinks: the last search for a `]`, from where and where it was
     /// found (none: from there on there is no `]`); later searches from
     /// inside that stretch find the same, so each byte is searched once
@@ -389,7 +389,7 @@ impl<'a, 'c> Parser<'a, 'c> {
             cite_close: None,
             brace_ends: None,
             cite_budget: Rc::new(Cell::new(4 * s.len() + 1024)),
-            tex_budget: 4 * s.len() + 1024,
+            tex_budget: crate::tex::Budget::new(s.len()),
             next_close: None,
             no_domain: 0..0,
             last_at: if ctx.ext.has(Extension::AutolinkBareUris) {

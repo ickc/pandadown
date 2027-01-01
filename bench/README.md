@@ -60,6 +60,11 @@ Markdown to each one's tree:
 | **pandadown** | **pandoc's AST** | **263 ms** | **373 ms** | **242 ms** | **290 ms** | **158 MB (15.0×)** |
 | markdown-rs | mdast | 53.5 s | 54.1 s | 1.6 s (1.2 MB) | 1.5 s (1.2 MB) | 529 MB (50×) |
 
+Again on 2027-01-01, on another machine (Ryzen 9 9950X, rustc 1.100, a
+single thread, 10.7 MB): pandadown streamed 135 ms on prose and 136 ms on
+the spec in CommonMark, 196 and 157 ms in GFM, in 34 to 58 MB;
+pulldown-cmark 30 to 35 ms, comrak 89 to 138 ms: the same ratios.
+
 In short: pulldown-cmark reads 3–6× as fast as pandadown, in less memory;
 comrak 1.3–1.5× as fast, in about two and a half times the memory of
 pandadown's streamed HTML; markdown-it about 0.7× as fast; markdown-rs much

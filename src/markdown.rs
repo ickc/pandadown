@@ -400,6 +400,18 @@ fn ends_in_unclosed_html(b: &Block) -> bool {
 /// NEL: the paragraph is then written again without it.
 const BREAK: char = '\u{85}';
 
+/// What follows a character in its text (`Writer::needs_escape`).
+#[derive(Clone, Copy)]
+struct Rest<'a> {
+    chars: &'a [char],
+    /// a `}` is among them
+    brace: bool,
+    /// they are all `#`, or none
+    hashes: bool,
+    /// what comes after the text; `None`: not known
+    after: Option<char>,
+}
+
 struct Writer<'a> {
     ext: Extensions,
     wrap: Wrap,
@@ -3059,8 +3071,10 @@ impl Writer<'_> {
     fn define_labels(&self, text: &str, notes: usize, read: &mut String) -> [bool; 2] {
         let mut open = None;
         let mut defined = std::collections::HashSet::new();
-        let mut escaped = false;
-        for (i, b) in text.bytes().enumerate() {
+        // (from the first `[`: most blocks have none)
+        let first = text.find('[').unwrap_or(text.len());
+        let mut escaped = odd_backslashes(&text[..first]);
+        for (i, b) in text.bytes().enumerate().skip(first) {
             let was = escaped;
             escaped = b == b'\\' && !was;
             if was {
@@ -3181,8 +3195,8 @@ impl Writer<'_> {
         let after_key = matches!(prev, Some(Inline::Cite(_)))
             || matches!(prev, Some(Inline::Space | Inline::SoftBreak)) && {
                 let before = before.trim_end_matches([' ', '\n', BREAK]);
-                let word = before.rfind([' ', '\n', BREAK]).map_or(0, |i| i + 1);
-                before[word..].contains('@')
+                let word = before.rsplit([' ', '\n', BREAK]).next();
+                word.is_some_and(|w| w.contains('@'))
             };
         let alone = !after_key
             && match next {
@@ -3943,6 +3957,9 @@ impl Writer<'_> {
         let backslash_math = self.ext.has(Extension::TexMathSingleBackslash)
             || self.ext.has(Extension::TexMathDoubleBackslash);
         let single_backslash_math = self.ext.has(Extension::TexMathSingleBackslash);
+        // (found once: a long run of `{` or `#` is not read again at each)
+        let last_brace = chars.iter().rposition(|&x| x == '}');
+        let hashes = chars.iter().rposition(|&x| x != '#').map_or(0, |k| k + 1);
         for (i, &c) in chars.iter().enumerate() {
             let next = chars.get(i + 1).copied().or(after);
             // `$x$5` is no math: the digit as an entity
@@ -4013,7 +4030,13 @@ impl Writer<'_> {
                 c.is_ascii_punctuation()
                     && (!matches!(c, ',' | ';' | '?' | '%' | '/') || (c == ';' && self.in_cite))
             } else {
-                c.is_ascii_punctuation() && self.needs_escape(c, out, next, &chars[i + 1..], after)
+                let rest = Rest {
+                    chars: &chars[i + 1..],
+                    brace: last_brace.is_some_and(|k| k > i),
+                    hashes: hashes <= i + 1,
+                    after,
+                };
+                c.is_ascii_punctuation() && self.needs_escape(c, out, next, rest)
             };
             if escape {
                 out.push('\\');
@@ -4081,19 +4104,17 @@ impl Writer<'_> {
     }
 
     /// Would `c`, written after `out` and before `next` (`None`: not
-    /// known; `rest` is the rest of its text, `after` what comes after
-    /// that), mean something but text? For pfm and pandoc's
+    /// known; `rest` is the rest of its text), mean something but text? For pfm and pandoc's
     /// markdown, with the writer's extensions. What it misses,
     /// `block_inlines` catches (the text does not read back: it is written
     /// again, escaped generously).
-    fn needs_escape(
-        &self,
-        c: char,
-        out: &str,
-        next: Option<char>,
-        rest: &[char],
-        after: Option<char>,
-    ) -> bool {
+    fn needs_escape(&self, c: char, out: &str, next: Option<char>, rest: Rest) -> bool {
+        let Rest {
+            chars: rest,
+            brace,
+            hashes,
+            after,
+        } = rest;
         let has = |e| self.ext.has(e);
         let prev = out.chars().next_back();
         // (an escaped `-` before is no part of a dash)
@@ -4151,7 +4172,7 @@ impl Writer<'_> {
                 '|' if self.in_table == 0 && !self.after_rows => {
                     return block_start && self.item_depth > 0 && self.ext.is_pfm();
                 }
-                '{' if !block_start && !rest.contains(&'}') => return false,
+                '{' if !block_start && !brace => return false,
                 // (a task's box: its item is not read here)
                 '[' => {
                     let task = match rest {
@@ -4238,11 +4259,12 @@ impl Writer<'_> {
                 marker
                     // an ellipsis: three dots or more
                     || has(Extension::Smart) && {
-                        let dots = out.bytes().rev().take_while(|&x| x == b'.').count();
+                        // (three are enough to know)
+                        let dots = out.bytes().rev().take(3).take_while(|&x| x == b'.').count();
                         // (the first of them escaped is none of it)
                         let before = dots
                             - usize::from(dots > 0 && odd_backslashes(&out[..out.len() - dots]));
-                        let after = rest.iter().take_while(|&&x| x == '.').count();
+                        let after = rest.iter().take(2).take_while(|&&x| x == '.').count();
                         before + 1 + after >= 3
                     }
             }
@@ -4284,11 +4306,13 @@ impl Writer<'_> {
             }
             // a heading's hashes, before its text and (closing) after it
             '#' => {
-                let k = rest.iter().take_while(|&&x| x == '#').count();
-                let ends = word_ends(rest.get(k).copied().or(after));
-                line_start && (ends || matches!(next, Some('.' | ')')))
+                let ends = || {
+                    let k = rest.iter().take_while(|&&x| x == '#').count();
+                    word_ends(rest.get(k).copied().or(after))
+                };
+                line_start && (ends() || matches!(next, Some('.' | ')')))
                     || self.place == Place::Heading
-                        && k == rest.len()
+                        && hashes
                         && after == Some('\n')
                         && prev.is_none_or(|p| p.is_whitespace() || p == '#')
             }
@@ -6424,7 +6448,9 @@ fn code_span(text: &str) -> String {
 /// neither attributes nor a raw attribute (a quote, which might hide the
 /// closer, is never taken as plain).
 fn braces_are_text(rest: &[char]) -> bool {
-    let Some(end) = rest.iter().position(|&c| c == '}') else {
+    // (not looked for far: a word of many `{` would be read again at each)
+    const FAR: usize = 256;
+    let Some(end) = rest.iter().take(FAR).position(|&c| c == '}') else {
         return false;
     };
     let s: String = std::iter::once('{')

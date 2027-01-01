@@ -79,9 +79,13 @@ pub(crate) fn front_matter(input: &str) -> Option<(&str, usize)> {
 
 /// Parse the YAML of a metadata block into metadata: `None` if it is not
 /// YAML, or not a mapping (pandoc then reads the block as markdown).
-pub(crate) fn metadata(yaml: &str, parse: &dyn Fn(&str, bool) -> Vec<Block>) -> Option<Meta> {
+pub(crate) fn metadata(
+    yaml: &str,
+    aliases: &mut usize,
+    parse: &dyn Fn(&str, bool) -> Vec<Block>,
+) -> Option<Meta> {
     let text = format!("---\n{yaml}...\n");
-    let value = parse_yaml(&text)?;
+    let value = parse_yaml(&text, aliases)?;
     match value {
         Value::Map(kvs) => {
             let mut meta = Meta::new();
@@ -199,7 +203,7 @@ fn block_inlines(b: Block, out: &mut Inlines) {
 
 // ------------------------------------------------------------- YAML
 
-fn parse_yaml(text: &str) -> Option<Value> {
+fn parse_yaml(text: &str, aliases: &mut usize) -> Option<Value> {
     let mut events = Vec::new();
     for ev in Parser::new_from_str(text) {
         let (ev, _) = ev.ok()?;
@@ -208,7 +212,7 @@ fn parse_yaml(text: &str) -> Option<Value> {
     let mut it = events.into_iter().peekable();
     let mut anchors = Anchors {
         values: Vec::new(),
-        left: ALIAS_LIMIT,
+        left: *aliases,
     };
     // stream start, document start
     loop {
@@ -222,7 +226,9 @@ fn parse_yaml(text: &str) -> Option<Value> {
     if matches!(it.peek(), Some(Event::DocumentEnd)) {
         return Some(Value::Null);
     }
-    node(&mut it, &mut anchors, 0)
+    let value = node(&mut it, &mut anchors, 0);
+    *aliases = anchors.left;
+    value
 }
 
 /// What YAML's aliases may add to a metadata block, in nodes and
@@ -230,7 +236,7 @@ fn parse_yaml(text: &str) -> Option<Value> {
 /// 100000 nodes and characters" is an error). An alias copies what its
 /// anchor names, and anchors may hold aliases: ten lines of ten aliases
 /// each, to the line before, are 10^10 nodes from 500 bytes.
-const ALIAS_LIMIT: usize = 100_000;
+pub(crate) const ALIAS_LIMIT: usize = 100_000;
 
 /// The anchored values (a scalar with its text as written), and what
 /// aliases may still add.
@@ -577,7 +583,7 @@ mod tests {
     /// What pandoc 3.13 rejects, with its reason: not metadata.
     #[test]
     fn rejected() {
-        let ok = |y: &str| parse_yaml(&format!("---\n{y}...\n")).is_some();
+        let ok = |y: &str| parse_yaml(&format!("---\n{y}...\n"), &mut { ALIAS_LIMIT }).is_some();
         for y in [
             "a: 1\na: 2\n",            // duplicate key "a"
             "'a': 1\na: 2\n",          // the same text

@@ -254,3 +254,69 @@ fn taskpaper_deep() {
         });
     }
 }
+
+/// Many small tables, each a wide header over short rows, are filled within
+/// bounds of the text, wherever they are.
+#[test]
+fn many_tables_of_short_rows() {
+    let table = |indent: &str, end: &str| {
+        let (head, rule) = ("|a".repeat(300), "|-".repeat(300));
+        let pad = |s: &str| format!("{indent}{s:<602}{end}\n");
+        pad(&(head + "|")) + &pad(&(rule + "|")) + &pad("|b|").repeat(300)
+    };
+    let short = (format!("{}\n{}\n", "|a".repeat(300) + "|", "|-".repeat(300) + "|")
+        + &"|b|\n".repeat(300)
+        + "\n")
+        .repeat(60);
+    let line = format!("+{}+\n", "-".repeat(604));
+    let grid = line.clone() + &(table("| ", " |") + &line).repeat(3);
+    let yaml = (0..60).fold("---\n".to_string(), |s, k| {
+        let value = table("  ", "").replace(" \n", "\n");
+        let value: String = value
+            .lines()
+            .map(|l| format!("{}\n", l.trim_end()))
+            .collect();
+        s + &format!("k{k}: |\n{value}")
+    }) + "---\n\nx\n";
+    for (what, text, per_byte) in [
+        ("tables", short, 30),
+        ("cells", grid, 200),
+        ("metadata", yaml, 200),
+    ] {
+        let doc = pandadown::parse_format(&text, "pfm").unwrap();
+        let json = pandadown::panir::to_string(&doc);
+        assert!(json.contains("Table"), "{what}");
+        println!(
+            "{what}: {} KB, {} KB of JSON",
+            text.len() / 1000,
+            json.len() / 1000
+        );
+        assert!(
+            json.len() < 20_000_000 + per_byte * text.len(),
+            "{what}: {} of {}",
+            json.len(),
+            text.len()
+        );
+    }
+}
+
+/// Files joined, each with a metadata block whose aliases are just within
+/// the limit: the later ones share one.
+#[test]
+fn aliases_in_many_files() {
+    let file = |k: usize| {
+        let list = |x: &str| [x; 8].join(",");
+        let first = format!("---\nk{k}a0: &k{k}a0 [{}]\n", list("x"));
+        (1..5).fold(first, |s, i| {
+            let alias = format!("*k{k}a{}", i - 1);
+            s + &format!("k{k}a{i}: &k{k}a{i} [{}]\n", list(&alias))
+        }) + "---\n\nw\n"
+    };
+    let files: Vec<(String, String)> = (0..50).map(|k| (format!("{k}.md"), file(k))).collect();
+    let (text, sources) = pandadown::join_files(&files);
+    let mut opts = pandadown::Options::new(pandadown::Extensions::PFM);
+    opts.sources = sources;
+    let json = pandadown::panir::to_string(&pandadown::parse_with(&text, &opts));
+    assert!(json.contains("k0a4") && json.contains("k1a4"));
+    assert!(json.len() < 10_000_000, "{} of {}", json.len(), text.len());
+}

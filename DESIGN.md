@@ -1630,11 +1630,14 @@ reads differently.
   own cap (64).
 - No output out of proportion to the input: what references copy is
   bounded (deviation 16), a pipe table's short rows are filled with at
-  most 200,000 cells, and YAML's aliases add at most 100,000 nodes and
-  characters to a metadata block (pandoc's own limit since 3.13: ten
-  lines of ten aliases each to the line before are 10^10 nodes from 500
-  bytes, which took all the memory there was; past the limit the block
-  is no metadata, as any YAML that pandoc refuses).
+  most 200,000 cells, those of all the document's tables with 200,000
+  and one for each byte of its text (in a grid table's cell or a
+  metadata value, 4 for each of its bytes), and YAML's aliases add at
+  most 100,000 nodes and characters to a metadata block (pandoc's own
+  limit since 3.13: ten lines of ten aliases each to the line before are
+  10^10 nodes from 500 bytes, which took all the memory there was; past
+  the limit the block is no metadata, as any YAML that pandoc refuses;
+  the blocks of the files after the first share one limit).
 
 ## Performance and memory: realistic expectations
 
@@ -1682,6 +1685,13 @@ reads differently.
     table built from groups; the writer copies a plain word whole, not
     a character at a time. What is left: the allocator, copying, `Text`'s
     UTF-8 check on every read (the price of no `unsafe`), escaping.
+
+  - 2027-01-01, the same counts on 1 MB of prose, after pfm's new base,
+    source_syntax and the writer's formatting: HTML as in November
+    (commonmark 188M, commonmark_x 226M, gfm 269M; pfm 233M, where it was
+    274M), memory the same. The pfm writer 537M, 10% more than on
+    2026-12-19: about half for the formatter's choices, which read more
+    of the text back, half for source_syntax's labels.
 
   As wasm (`js/pandadown.mjs`, Node), the speed is the same: 0.6 MB in 13 ms.
 
@@ -3071,6 +3081,26 @@ barrier a bracket number; failed domains, email names and `]` searches
 remembered; the space test asked last, from a table. The output is the
 same on 200,000 random documents (JSON, HTML and the markdown writer's,
 byte for byte).
+
+### And again (2027-01-01)
+
+The search was made wider (`examples/superlinear.rs`): two more shapes, a
+square (`a` s times, then `b`, all s times), which finds work and output
+that are a product of two lengths, and a long head with many lines that use
+it; numbered labels, pfm's own syntax and source_syntax; the HTML in
+pieces, the source spans and the filled writer beside the HTML; the size of
+the document beside the time. It counts the thread's own time on the
+processor, so it can run on a busy machine. Found, in 8,400 inputs, and
+none in 10,400 more once mended:
+
+| input | where | before | the cause |
+|---|---|---|---|
+| `{`×n, `#`×n | the writer | 160 KB: 0.1 and 0.6 s, 320 KB: 0.5 and 2.5 s | each looked for a `}`, or the end of the run, through the rest of its word |
+| `\foo%`×n in a text without a line ending | the reader, pfm | 160 KB: 1 s, 320 KB: 4 s | each `%` looked for its comment's end to the end of the text, which was not taken from the budget |
+| `one two [x]`, lines filled, source_syntax | the writer | a panic | a place in the text counted one byte after a character of two |
+
+The size of no document was out of proportion, now that the cells which
+short rows are filled with are bounded for the whole document ("Safety").
 
 ## The HTML writer on any AST (2026-11-21)
 

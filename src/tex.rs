@@ -17,15 +17,45 @@ use crate::tex_commands::{
     INLINE_ENVS, MACRO_DEFS, NO_OPTIONS, ONE_ARG, ZERO_ARGS,
 };
 
+/// What may still be read of a text in search of raw TeX.
+pub(crate) struct Budget {
+    /// how many bytes
+    left: usize,
+    /// from here on the text has no line ending (so no `%` is looked at for
+    /// its comment's end again, which would cost each the rest of the text)
+    last_line: usize,
+}
+
+impl Budget {
+    /// For a text of `len` bytes.
+    pub(crate) fn new(len: usize) -> Budget {
+        Budget {
+            left: 4 * len + 1024,
+            last_line: usize::MAX,
+        }
+    }
+
+    fn scan<'s>(&self, s: &'s str, start: usize) -> Tex<'s> {
+        let mut t = Tex::new(s, start, self.left);
+        t.last_line = self.last_line;
+        t
+    }
+
+    fn spend(&mut self, t: &Tex<'_>, start: usize) {
+        self.left = self.left.saturating_sub(t.read(start));
+        self.last_line = t.last_line;
+    }
+}
+
 /// A raw TeX command at `i` (a backslash and a letter) in inline text:
 /// the command's name and where the raw TeX ends. Each byte read is taken
 /// from `budget`; once it is spent, none.
 ///
 /// The clean room's site `raw-tex`: cleanroom/contracts/raw-tex.md.
-pub(crate) fn command<'s>(s: &'s str, i: usize, budget: &mut usize) -> Option<(&'s str, usize)> {
-    let mut t = Tex::new(s, i, *budget);
+pub(crate) fn command<'s>(s: &'s str, i: usize, budget: &mut Budget) -> Option<(&'s str, usize)> {
+    let mut t = budget.scan(s, i);
     let r = t.command(i);
-    *budget = budget.saturating_sub(t.read(i));
+    budget.spend(&t, i);
     let end = r?;
     Some((t.name(i), end))
 }
@@ -36,11 +66,11 @@ pub(crate) fn command<'s>(s: &'s str, i: usize, budget: &mut usize) -> Option<(&
 /// then `> [a]`). Each byte read is taken from `budget`.
 ///
 /// The clean room's site `raw-tex`: cleanroom/contracts/raw-tex.md.
-pub(crate) fn block(s: &str, i: usize, quotes: usize, budget: &mut usize) -> Option<usize> {
-    let mut t = Tex::new(s, i, *budget);
+pub(crate) fn block(s: &str, i: usize, quotes: usize, budget: &mut Budget) -> Option<usize> {
+    let mut t = budget.scan(s, i);
     t.quotes = quotes;
     let r = t.block(i);
-    *budget = budget.saturating_sub(t.read(i));
+    budget.spend(&t, i);
     r
 }
 
@@ -201,6 +231,8 @@ struct Tex<'a> {
     /// the last line whitespace went on to: its start, and where its
     /// content begins (after the quotes' markers)
     line: (usize, usize),
+    /// `Budget::last_line`
+    last_line: usize,
 }
 
 impl<'a> Tex<'a> {
@@ -213,6 +245,7 @@ impl<'a> Tex<'a> {
             depth: 0,
             quotes: 0,
             line: (0, 0),
+            last_line: usize::MAX,
         }
     }
 
@@ -275,12 +308,20 @@ impl<'a> Tex<'a> {
         let nl = match self.byte(j) {
             Some(b'\n') => j,
             // a comment is whitespace to its line's end, its line ending too
+            Some(b'%') if j >= self.last_line => return j,
             Some(b'%') => match self.b[j..self.limit].iter().position(|&c| c == b'\n') {
                 Some(k) => {
                     self.far = self.far.max(j + k + 1);
                     j + k
                 }
-                None => return j,
+                None if self.limit == self.b.len() => {
+                    self.last_line = j;
+                    return j;
+                }
+                None => {
+                    self.far = self.limit;
+                    return j;
+                }
             },
             _ => return j,
         };

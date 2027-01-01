@@ -417,3 +417,175 @@ x ~~b~~
 . reads back
 [{"t":"BulletList","c":[[{"t":"Para","c":[{"t":"Str","c":"a"}]},{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"c"}]}]]]]]]],[["",[],[]],[]]]}],[{"t":"Para","c":[{"t":"Str","c":"z"}]}]]}]
 ````````````````````````````````
+
+Two quotes, which only a reference definition between them parts:
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm cannot=30
+- > a
+  >
+  [x]: /u
+  > b
+- c
+. pfm commonmark_x
+- > a
+
+  > b
+- c
+. reads back
+[{"t":"BulletList","c":[[{"t":"BlockQuote","c":[{"t":"Para","c":[{"t":"Str","c":"a"}]}]},{"t":"BlockQuote","c":[{"t":"Para","c":[{"t":"Str","c":"b"}]}]}],[{"t":"Para","c":[{"t":"Str","c":"c"}]}]]}]
+. written again
+- > a
+
+  > b
+
+- c
+````````````````````````````````
+
+### 31. What the reader takes for a blank line, in a tight list
+
+A task item's one line right after the blank line of a loose inner list:
+
+```````````````````````````````` example flavours=pfm,commonmark_x,gfm cannot=31
+- group
+  - a
+
+    b
+  - [ ] c
+- x
+. pfm commonmark_x
+- group
+  - a
+
+    b
+
+  - [ ] c
+- x
+. reads back
+[{"t":"BulletList","c":[[{"t":"Para","c":[{"t":"Str","c":"group"}]},{"t":"BulletList","c":[[{"t":"Para","c":[{"t":"Str","c":"a"}]},{"t":"Para","c":[{"t":"Str","c":"b"}]}],[{"t":"Para","c":[{"t":"Str","c":"☐"},{"t":"Space"},{"t":"Str","c":"c"}]}]]}],[{"t":"Para","c":[{"t":"Str","c":"x"}]}]]}]
+. written again
+- group
+
+  - a
+
+    b
+
+  - [ ] c
+
+- x
+````````````````````````````````
+
+An empty definition:
+
+```````````````````````````````` example flavours=pfm,commonmark_x cannot=31
+- a
+  : {#i}
+- x
+. pfm commonmark_x
+- a
+  : 
+- {#i}
+  x
+. reads back
+[{"t":"BulletList","c":[[{"t":"DefinitionList","c":[[[{"t":"Str","c":"a"}],[[]]]]}],[{"t":"Div","c":[["i",[],[["wrapper","1"]]],[{"t":"Para","c":[{"t":"Str","c":"x"}]}]]}]]}]
+. written again
+- a
+  : 
+
+- {#i}
+  x
+````````````````````````````````
+
+### 32. An empty paragraph in a tight item
+
+```````````````````````````````` example flavours=pfm,commonmark_x cannot=32
+- [a]: /u
+  {#i}
+- x
+. pfm commonmark_x
+-
+- x
+. reads back
+[{"t":"BulletList","c":[[],[{"t":"Plain","c":[{"t":"Str","c":"x"}]}]]}]
+````````````````````````````````
+
+### 33. A caption that begins with attributes alone, and goes on
+
+```````````````````````````````` example flavours=pfm cannot=33
+| a |
+|---|
+| b |
+
+: {#i}
+  d
+  : e
+. pfm
++---+
+| a |
++===+
+| b |
++---+
+
+: 
+  d
+  : e
+. reads back
+[{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]]]]]]],[["",[],[]],[]]]},{"t":"DefinitionList","c":[[[{"t":"Str","c":":"},{"t":"SoftBreak"},{"t":"Str","c":"d"}],[[{"t":"Plain","c":[{"t":"Str","c":"e"}]}]]]]}]
+. written again
+| a |
+|---|
+| b |
+
+\:
+d
+: e
+````````````````````````````````
+
+With the attributes on the line before the table, where its own
+`short-caption` keeps them:
+
+```````````````````````````````` example flavours=pfm cannot=33
+{short-caption=s}
+| a |
+|---|
+| b |
+
+: {#i}
+
+  b
+. pfm
+{#i short-caption="s"}
++---+
+| a |
++===+
+| b |
++---+
+
+: b
+. reads back
+[{"t":"Table","c":[["i",[],[["short-caption","s"]]],[null,[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]],[[{"t":"AlignDefault"},{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]]]],[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"b"}]}]]]]]]],[["",[],[]],[]]]}]
+. written again
+{#i short-caption="s"}
+| a |
+|---|
+| b |
+
+: b
+````````````````````````````````
+
+### 34. Attributes on part of a word, or on delimiters around nothing
+
+```````````````````````````````` example flavours=pfm,commonmark_x cannot=34
+a&#97;{.b}
+. pfm commonmark_x
+aa{.b}
+. reads back
+[{"t":"Para","c":[{"t":"Span","c":[["",["b"],[["wrapper","1"]]],[{"t":"Str","c":"aa"}]]}]}]
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x cannot=34
+x ""{.b} y
+. pfm commonmark_x
+x ““{.b} y
+. reads back
+[{"t":"Para","c":[{"t":"Str","c":"x"},{"t":"Space"},{"t":"Str","c":"“"},{"t":"Span","c":[["",["b"],[["wrapper","1"]]],[{"t":"Str","c":"“"}]]},{"t":"Space"},{"t":"Str","c":"y"}]}]
+````````````````````````````````

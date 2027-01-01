@@ -86,6 +86,18 @@ Reading is as in 1.2.
   after one, so that the list reads back loose; it was written as part of
   that block. The closed list's entry 30; 29 is new too (strikeout in
   strikeout beside a word).
+- **Fixed, in the writer (every format):** three or more empty items
+  nested in each other were written `- - -`, which is a rule. The marker
+  before the last two is alone on its line now.
+- **Fixed, in the writer (pfm):** a caption that ends in a line break, then
+  attributes (`: cap \{#i}`), was written with a space between, which makes
+  a no-break space. It is written as it was.
+- **Fixed, in the writer (pfm):** an author-in-text citation right after a
+  word (`&#97;@a`) was written as text. The word's last character is
+  written as an entity.
+- **In the writer:** the closed list has four more entries, 31 to 34, and 30
+  one more case. None is in the real documents it is checked with; what is
+  written is as it was.
 
 ## pfm 1.2 (2026-12-22)
 

@@ -155,6 +155,24 @@ alone on the first line:
     <div>
 ````````````````````````````````
 
+Nor can the line be a marker before two empty items' (`- - -` is a rule):
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- + -
+. pfm commonmark_x
+-
+  - -
+````````````````````````````````
+
+```````````````````````````````` example flavours=pfm,commonmark_x
+- a
+- + - +
+. pfm commonmark_x
+- a
+- -
+    - -
+````````````````````````````````
+
 ### A task item
 
 An empty task item swallows the blank line after it (as commonmark-hs
